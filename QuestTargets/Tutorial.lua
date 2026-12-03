@@ -4,6 +4,7 @@ local Tutorial = {}
 NS.Tutorial = Tutorial
 
 local TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialMrrml"
+local BUBBLE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialBubble"
 local INVITATION = "NEXT_INTRO_INVITATION"
 local WIDTH, HEIGHT = 414, 244
 local panel, app, step, steps, afterIntro, previousScroll
@@ -66,7 +67,13 @@ end
 local function render()
     local actions = steps[step]
     local text, secondary = L(actions.text), actions.secondary
-    if step == "markChoice" and not NS.Core.PingAvailable() then
+    local offerMacro = step == "choose" and NS.MasterMacro.Available() and type(PickupMacro) == "function"
+    local macroIndex = step == "macro" and NS.MasterMacro.OwnedIndex(app)
+    if offerMacro then
+        text = L("tutorialChooseMacro")
+    elseif step == "macro" and not macroIndex then
+        text = L(panel.macroError or "masterMacroFailed")
+    elseif step == "markChoice" and not NS.Core.PingAvailable() then
         text, secondary = L("tutorialMarkChoiceOnly"), nil
     elseif step == "markPractice" then
         local _, bound = UI.MasterBindingText()
@@ -86,14 +93,25 @@ local function render()
     end
     if finishButton then finishButton:SetShown(not not secureFinish) end
     setButton(panel.secondary, secondary, actions.alternate)
+    setButton(panel.tertiary, offerMacro and "tutorialMacroChoice" or nil, actions.macro)
+    panel.macro:SetShown(not not macroIndex)
+    if macroIndex then
+        local icon
+        if GetMacroInfo then icon = select(2, GetMacroInfo(macroIndex)) end
+        panel.macro:SetNormalTexture(icon or NS.MasterMacro.Icon)
+    end
+    local buttonY = step == "macro" and -68 or -46
     if actions.primary then
         panel.primary:ClearAllPoints()
-        panel.primary:SetPoint("CENTER", panel.bubble, "CENTER", secondary and -72 or 0, -46)
+        panel.primary:SetWidth(offerMacro and 126 or 140)
+        panel.primary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and -130 or secondary and -72 or 0, buttonY)
     end
     if secondary then
         panel.secondary:ClearAllPoints()
-        panel.secondary:SetPoint("CENTER", panel.bubble, "CENTER", actions.primary and 72 or 0, -46)
+        panel.secondary:SetWidth(offerMacro and 126 or 140)
+        panel.secondary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and 0 or actions.primary and 72 or 0, buttonY)
     end
+    if offerMacro then panel.primary:SetText(L("tutorialMacroMaster")) end
     local pointer = panel.pointer
     local row = (step == "practice" or step == "markPractice") and UI.rows and UI.rows[1]
     if row and row.entry and row.entry.tutorial then
@@ -171,8 +189,10 @@ local function practice(hotkeysOnly)
         local _, bound = UI.MasterBindingText()
         if not bound then return end
     end
-    app.db.hotkeysOnly = hotkeysOnly
-    app.db.masterHidden = hotkeysOnly
+    if hotkeysOnly ~= nil then
+        app.db.hotkeysOnly = hotkeysOnly
+        app.db.masterHidden = hotkeysOnly
+    end
     previousScroll = app.scrollOffset
     app.scrollOffset = 0
     app.tutorialQuest = true
@@ -197,7 +217,7 @@ function Tutorial.PracticeClicked()
         app.db.targetFeedback.master = markingMode
         app.db.targetFeedback.questList = markingMode
         clearPracticeQuest()
-        UI.RenderMaster(app)
+        NS.RestedXP.Sync(app)
         showStep("celebrate")
     end
 end
@@ -226,7 +246,14 @@ end
 steps = {
     welcome = {text="tutorialWelcome", primary="tutorialFinish", advance=function() showStep("choose") end},
     choose = {text="tutorialChoose", primary="tutorialButton", advance=showMasterButton,
-        secondary="tutorialKeyOnly", alternate=function() showStep("bind") end},
+        secondary="tutorialKeyOnly", alternate=function() showStep("bind") end,
+        macro=function()
+            local result = NS.MasterMacro.Toggle(app, true)
+            panel.macroError = result ~= "masterMacroEnabled" and result or nil
+            showStep("macro")
+        end},
+    macro = {text="tutorialMacroDrag", primary="tutorialContinue", advance=function() practice() end,
+        secondary="tutorialBack", alternate=function() showStep("choose") end},
     optional = {text="tutorialOptional", primary="tutorialContinue", advance=function() practice(false) end,
         secondary="tutorialWithoutKey", alternate=function() practice(false) end},
     bind = {text="tutorialBind", primary="tutorialContinue", advance=function() practice(true) end,
@@ -252,27 +279,43 @@ local function createPanel()
     window:SetPoint("CENTER")
     window:SetFrameStrata("DIALOG")
     local bubble = window:CreateTexture(nil, "ARTWORK")
-    bubble:SetTexture(TEXTURE)
-    bubble:SetTexCoord(0.5, 1, 0, 1)
+    bubble:SetTexture(BUBBLE)
     bubble:SetPoint("CENTER")
     bubble:SetSize(WIDTH, HEIGHT)
     local mrrml = window:CreateTexture(nil, "ARTWORK")
     mrrml:SetTexture(TEXTURE)
     mrrml:SetTexCoord(0.5, 0, 0, 1)
     mrrml:SetSize(112, 138)
-    mrrml:SetPoint("RIGHT", bubble, "BOTTOMLEFT", 3, -16)
+    mrrml:SetPoint("RIGHT", bubble, "BOTTOMLEFT", 26, -17)
     local title = window:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("BOTTOM", bubble, "TOP", 0, 9)
     title:SetText("Next! Intro")
     local text = window:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     text:SetPoint("CENTER", bubble, "CENTER", 0, 37)
-    text:SetWidth(272)
+    text:SetWidth(336)
     text:SetJustifyH("CENTER")
     text:SetTextColor(0.22, 0.10, 0.04)
     text:SetShadowColor(0, 0, 0, 0)
     window.text, window.bubble, window.mrrml, window.title = text, bubble, mrrml, title
     window.primary = button(window, 140)
     window.secondary = button(window, 140)
+    window.tertiary = button(window, 126)
+    window.tertiary:SetPoint("CENTER", bubble, "CENTER", 130, -46)
+    local macro = CreateFrame("Button", nil, window)
+    macro:SetSize(42, 42)
+    macro:SetPoint("CENTER", bubble, "CENTER", 0, -13)
+    macro:EnableMouse(true)
+    macro:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    macro:RegisterForDrag("LeftButton")
+    macro:SetScript("OnDragStart", function()
+        if InCombatLockdown() or (GetCursorInfo and GetCursorInfo()) then return end
+        local index = NS.MasterMacro.OwnedIndex(app)
+        if index and PickupMacro then PickupMacro(index) end
+    end)
+    local macroName = macro:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    macroName:SetPoint("BOTTOM", macro, "BOTTOM", 0, 2)
+    macroName:SetText("Next!")
+    window.macro = macro
     window.key = button(window, 166)
     window.key:SetPoint("CENTER", bubble, "CENTER", 0, -13)
     window.key:SetScript("OnClick", function(self)

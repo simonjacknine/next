@@ -6,11 +6,14 @@ import test_quest_targets as addon
 class NativeBindingsTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
-    def test_native_click_actions_are_registered_and_packaged(self):
+    def test_native_bindings_are_registered_and_packaged(self):
         actions = ET.parse(addon.ROOT / 'QuestTargets/Bindings.xml').getroot().findall('Binding')
         self.assertEqual([item.attrib['name'] for item in actions],
                          ['CLICK QuestTargetsMaster:LeftButton', 'CLICK QuestTargetsFocused:LeftButton',
-                          'CLICK QuestTargetsItemTree:LeftButton', 'CLICK QuestTargetsRareScannerMark:LeftButton'])
+                          'CLICK QuestTargetsItemTree:LeftButton', 'CLICK QuestTargetsRareScannerMark:LeftButton',
+                          'CLICK QuestTargetsRestedXPTarget:LeftButton',
+                          'QUESTTARGETS_TOGGLE_TRACKER'])
+        self.assertEqual(actions[-1].text.strip(), 'QuestTargets_ToggleTargetTracker();')
         self.assertTrue(all(item.attrib['category'] == 'Next' for item in actions))
         self.assertIn('Bindings.xml', (addon.ROOT/'tools/package_quest_targets.ps1').read_text())
         self.lua.execute('''boot()
@@ -18,6 +21,8 @@ class NativeBindingsTests(unittest.TestCase):
             assert(_G['BINDING_NAME_CLICK QuestTargetsMaster:LeftButton']==NS.L('masterDefault'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsFocused:LeftButton']==NS.L('focusHotkey'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsRareScannerMark:LeftButton']==NS.L('rareScannerBinding'))
+            assert(_G['BINDING_NAME_CLICK QuestTargetsRestedXPTarget:LeftButton']==NS.L('restedXPBinding'))
+            assert(BINDING_NAME_QUESTTARGETS_TOGGLE_TRACKER==NS.L('targetTrackerBinding'))
         ''')
 
     def test_native_assign_clear_and_reload_do_not_restore_stale_focus_keys(self):
@@ -45,6 +50,6 @@ class NativeBindingsTests(unittest.TestCase):
     def test_native_labels_use_saved_language(self):
         self.lua.execute('''
             QuestTargetsDB={language='deDE'}; boot()
-            assert(_G['BINDING_NAME_CLICK QuestTargetsMaster:LeftButton']=='Questziel anvisieren')
+            assert(_G['BINDING_NAME_CLICK QuestTargetsMaster:LeftButton']=='Next!-Ziel anvisieren')
             assert(_G['BINDING_NAME_CLICK QuestTargetsFocused:LeftButton']==NS.L('focusHotkey'))
         ''')

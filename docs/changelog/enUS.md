@@ -2,7 +2,23 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.0 – Preview
+## 1.9.0 – Dec 3, 2026
+
+### Action Bar Macros
+- **New on all supported WoW clients.** Next! creates the **Next!** master macro per character, plus **ItemTree Mobs** and **Next! Rares** for enabled ItemTree, RareScanner, or SilverDragon integrations. Drag the macros from **/macro** to your action bar.
+- Restore your Next! macros under **Buttons & Bar → Display → Reset macros**.
+
+### Next! Intro
+- Mrrml shows you how to drag the new macro onto your action bar. Open **Next! Intro** with **/qt intro**.
+
+### Adventure Guide Forever
+- **New: Adventure Guide Forever support.** Enable **Search all modules** to include targets from the current guide step. Quest givers and turn-ins require QuestieDB for Forever.
+
+### Target Tracker
+- Find quests by mob name or show and hide **Target Tracker** with a keybind. Next! also follows the quest you focus in WoW’s tracker.
+
+### Options and Display
+- **Display** and **Modules** have their own sections. Clicking **Defaults** updates the open Next! options page immediately.
 
 ### EllesmereUI
 - **EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.

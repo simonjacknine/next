@@ -73,6 +73,22 @@ local function syncIntegrations(app, idle)
     NS.RestedXP.Sync(app, rareEntry)
 end
 
+local function syncNativeQuestFocus(app, active)
+    local getQuestID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID
+    if type(getQuestID) ~= "function" then return end
+    local questID = getQuestID()
+    if not Core.Readable(questID) then return end
+    questID = type(questID) == "number" and questID > 0 and questID or 0
+    local previous = app.nativeFocusQuestID
+    if questID == previous then return end
+    app.nativeFocusQuestID = questID
+    if active[questID] then
+        app.db.focusQuestID = questID
+    elseif app.db.focusQuestID == previous then
+        app.db.focusQuestID = nil
+    end
+end
+
 function app:Refresh(forceResolution)
     if not self.db then return end
     if InCombatLockdown() then self.dirty = true; UI.UpdateStatus(self); return end
@@ -100,6 +116,7 @@ function app:Refresh(forceResolution)
     if not (err or pending) then
         local active = {}
         for _, quest in ipairs(allQuests) do active[quest.id] = true end
+        syncNativeQuestFocus(self, active)
         if self.db.focusQuestID and not active[self.db.focusQuestID] then self.db.focusQuestID = nil end
         for questID in pairs(self.resolutionCache) do
             if not active[questID] then self.resolutionCache[questID] = nil end
@@ -146,6 +163,10 @@ function app:Toggle()
     UI.frame:SetShown(not self.db.hidden)
 end
 
+function QuestTargets_ToggleTargetTracker()
+    app:Toggle()
+end
+
 function app:ToggleFilter()
     if InCombatLockdown() then message(NS.L("filterCombat")); return end
     if self.tutorialQuest then return end
@@ -170,6 +191,7 @@ end
 
 function app:Poll()
     if not self.db or not UI.frame or InCombatLockdown() then return end
+    UI.UpdateDefaultMasterPosition(self)
     if self.dirty or self.pendingData then self:Refresh(false); return end
     local rendered = self:Scan()
     if rendered ~= nil then syncIntegrations(self, not rendered) end
@@ -206,14 +228,17 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             if app.db and (loadedName == "QuestieDB" or loadedName == "SilverDragon" or loadedName == "RareScanner"
                 or loadedName == "Questie" or loadedName == "RXPGuides" or loadedName == "ItemTree"
                 or loadedName == "Polestar" or loadedName == "FollowTheArrow" or loadedName == "Guidelime"
+                or loadedName == "AdventureGuideForever"
                 or loadedName == "EllesmereUIQuestTracker" or loadedName == "FlareUI" or loadedName == "OneMoreQuest") then
                 app:Schedule()
             end
             return
         end
-        NS.Tutorial.Initialize(type(QuestTargetsDB) == "table" and next(QuestTargetsDB) ~= nil)
+        local existingCharacter = type(QuestTargetsDB) == "table" and next(QuestTargetsDB) ~= nil
+        NS.Tutorial.Initialize(existingCharacter)
         if type(QuestTargetsDB) ~= "table" then QuestTargetsDB = {} end
         app.db = QuestTargetsDB
+        app.db.masterMacroSetupPending = nil
         -- Manual overrides from 0.1 remain untouched but are never used for detection.
         local locale = GetLocale()
         if type(app.db.autoTargets) ~= "table" or app.db.autoTargets.locale ~= locale
@@ -231,6 +256,13 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             and math.floor(math.max(0, math.min(100, contrastIntensity))) or NS.DEFAULT_QUEST_CONTRAST_INTENSITY
         app.db.watchedOnly = app.db.watchedOnly == true
         app.db.masterHidden = app.db.masterHidden == true
+        if not app.db.targetButtonVisibilityMigrated then
+            if app.db.restedXPButton == nil and app.db.restedXPIntegration == false then
+                app.db.restedXPIntegration = nil
+            end
+            app.db.targetButtonVisibilityMigrated = true
+        end
+        app.db.restedXPButton = nil
         app.db.masterOrientation = app.db.masterOrientation == "vertical" and "vertical" or "horizontal"
         local spacing = app.db.masterSpacing
         app.db.masterSpacing = type(spacing) == "number" and spacing == spacing
@@ -284,13 +316,19 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         if type(icon) ~= "number" or icon < 1 or icon > 8 or icon % 1 ~= 0 then app.db.markerIcon = 8 end
         NS.UpdateBindingLabels()
     elseif event == "UPDATE_BINDINGS" then
+        UI.RefreshMasterTooltip()
         if app.db and app.focusBindingsInitialized then
             app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = GetBindingKey("CLICK QuestTargetsFocused:LeftButton")
             app:Schedule()
         end
     elseif event == "PLAYER_LOGIN" then
         app.loggedIn = true
+        if C_SuperTrack and type(C_SuperTrack.GetSuperTrackedQuestID) == "function"
+            and (not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid("SUPER_TRACKING_CHANGED")) then
+            events:RegisterEvent("SUPER_TRACKING_CHANGED")
+        end
         UI.RegisterSettings(app)
+        NS.MasterMacro.Initialize(app)
         NS.Tutorial.OnLogin(app, showMissingDatabase)
         NS.PatchNotes.OnLogin()
         app:Schedule()
@@ -300,10 +338,8 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         -- Observe delayed secure target results without rescanning quests or
         -- writing any protected attributes from the event handler.
         Core.ConfirmSearchResult()
-        if app.db and app.db.itemTreeMacroBody and not InCombatLockdown() then
-            -- Let the targeting macro finish before rewriting its stored body.
-            C_Timer.After(0, function() NS.ItemTree.SyncMacro(app) end)
-        end
+        NS.MasterMacro.TargetChanged(app)
+        NS.ItemTree.TargetChanged(app)
     elseif event == "PLAYER_REGEN_DISABLED" then
         NS.OneMoreQuestTracker.Suspend()
         UI.CancelBindingAssignment()
@@ -315,6 +351,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         UI.UpdateStatus(app)
     elseif event == "PLAYER_REGEN_ENABLED" then
         UI.RegisterSettings(app)
+        NS.MasterMacro.Initialize(app)
         NS.PatchNotes.TryPending()
         UI.StopResizing(app)
         UI.StopMoving(app.db)
@@ -334,6 +371,14 @@ end)
 
 SLASH_QUESTTARGETS1 = "/qt"
 SLASH_QUESTTARGETS2 = "/questtargets"
+SLASH_QUESTTARGETSMASTER1 = "/nxt"
+SlashCmdList.QUESTTARGETSMASTER = function(input)
+    local action, generation = Core.Clean(input):match("^([cir]) (%d+)$")
+    if action == "c" then NS.MasterMacro.Completed(app, tonumber(generation))
+    elseif action == "r" and app.db then NS.RareScanner.CompleteMacro(app, tonumber(generation))
+    elseif action == "i" and app.db then NS.ItemTree.CompleteMacro(app, tonumber(generation)) end
+end
+
 SlashCmdList.QUESTTARGETS = function(input)
     -- Lua 5.1 string.lower can corrupt UTF-8 command aliases under the host
     -- locale. Lowercase ASCII letters only; keep accented and CJK bytes intact.
@@ -355,7 +400,19 @@ SlashCmdList.QUESTTARGETS = function(input)
             cycle.candidates or 0, click.unit or NS.L("debugNone")))
         message(NS.L("debugResult"):format(boolText(click.selected)))
         if click.name then message(NS.L("debugName"):format(click.name)) end
+        local native = NS.MasterMacro.lastResult
+        if native then message(NS.L("masterMacroDebug"):format(native.commands, boolText(native.selected))) end
+        if NS.MasterMacro.problem then message(NS.L(NS.MasterMacro.problem)) end
+        if NS.MasterMacro.positionUsedNewBody ~= nil then
+            message(NS.L("masterMacroPositionDebug"):format(boolText(NS.MasterMacro.positionUsedNewBody)))
+        end
         NS.Diagnostics.Print(app)
+    elseif command == "macro position" and app.db then
+        message(NS.L(NS.MasterMacro.TogglePositionTrial(app)))
+    elseif command == "macro repair" and app.db then
+        message(NS.L(NS.MasterMacro.Repair(app)))
+    elseif (command == "macro" or command == "macro off") and app.db then
+        message(NS.L(NS.MasterMacro.Toggle(app, command == "macro")))
     elseif command == "refresh" or command == "aktualisieren" then app:Refresh()
     elseif command == "intro" then
         if InCombatLockdown() then message(NS.L("commandCombat")); return end

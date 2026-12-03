@@ -7,6 +7,71 @@ class TrackerControlsTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
     database = addon.QuestTargetsTests.database
 
+    def test_tracker_uses_lower_space_for_rows_without_resizing(self):
+        self.lua.execute(r'''
+            for id=3,8 do
+                quests[id]={questID=id,title='Quest '..id,objectives=quests[1].objectives}
+            end
+            QuestTargetsDB={menuHeight=282, position={x=200,y=50}}
+            boot()
+            local ui, app=NS.UI, NS.app
+            assert(ui.PAGE_SIZE==5 and ui.rows[5]:IsShown())
+            assert(ui.scrollbar:IsShown() and ui.frame:GetHeight()==282)
+            ui.search:SetText('no match')
+            ui.search.scripts.OnTextChanged(ui.search)
+            assert(ui.empty:IsShown() and not ui.scrollbar:IsShown())
+            assert(ui.frame:GetHeight()==282 and ui.frame.point[5]==50)
+        ''')
+
+    def test_native_quest_focus_updates_target_tracker_and_focus_button(self):
+        self.lua.execute(r'''
+            local nativeQuestID=1
+            C_SuperTrack={
+                GetSuperTrackedQuestID=function() return nativeQuestID end,
+                SetSuperTrackedQuestID=function() error('Next must only read native focus') end,
+            }
+            QuestTargetsDB={hidden=false}
+            boot()
+            local ui, app=NS.UI, NS.app
+            assert(app.db.focusQuestID==1 and ui.focusButton.entry.questID==1)
+            assert(ui.rows[1].focusMark:IsShown())
+            nativeQuestID=2
+            combat=true
+            event('SUPER_TRACKING_CHANGED'); flush()
+            assert(ui.focusButton.entry.questID==1)
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(app.db.focusQuestID==2 and ui.focusButton.entry.questID==2)
+            nativeQuestID=0
+            event('SUPER_TRACKING_CHANGED'); flush()
+            assert(not app.db.focusQuestID and not ui.focusButton.entry)
+            ui.ToggleFocus(app,ui.rows[1].entry)
+            event('SUPER_TRACKING_CHANGED'); flush()
+            assert(app.db.focusQuestID==1)
+        ''')
+
+    def test_tracker_keybind_uses_the_native_binding_and_defers_in_combat(self):
+        self.lua.execute(r'''
+            QuestTargetsDB={hidden=true}
+            boot()
+            local ui, app=NS.UI, NS.app
+            ui.Settings(app)
+            assert(BINDING_NAME_QUESTTARGETS_TOGGLE_TRACKER=='Show/Hide Target Tracker')
+            local bind=ui.settings.targetTrackerHotkey
+            bind.scripts.OnClick(bind)
+            bind.scripts.OnKeyDown(bind,'J')
+            assert(GetBindingKey('QUESTTARGETS_TOGGLE_TRACKER')=='J')
+            assert(not ui.frame:IsShown())
+            QuestTargets_ToggleTargetTracker()
+            assert(ui.frame:IsShown())
+            combat=true
+            QuestTargets_ToggleTargetTracker()
+            assert(ui.frame:IsShown())
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(not ui.frame:IsShown())
+        ''')
+
     def test_transparent_toolbar_hides_with_eye_after_latest_hover(self):
         self.lua.execute("""
             table.insert(quests, 1, {title='Tanaris',isHeader=true})
@@ -20,32 +85,32 @@ class TrackerControlsTests(unittest.TestCase):
                 else after(delay, callback) end
             end
             local function hover(over)
-                ui.frame.mouseOver = over
+                local scale=ui.frame:GetEffectiveScale()
+                ui.frame.top=700
+                cursorX, cursorY = 180*scale, (over and 659 or 630)*scale
                 ui.frame.scripts.OnUpdate(ui.frame)
             end
-            assert(not ui.search:IsVisible() and ui.transparencyButton:GetAlpha()==0)
+            assert(ui.trackerToolbar:GetAlpha()==0 and ui.transparencyButton:GetAlpha()==0)
             assert(ui.settingsButton:GetAlpha()==0)
             hover(true)
-            assert(ui.search:IsVisible() and ui.filter:IsVisible())
+            assert(ui.trackerToolbar:GetAlpha()==1 and ui.filter:IsVisible())
             assert(ui.collapseZones:IsVisible() and ui.transparencyButton:GetAlpha()==1)
             assert(ui.settingsButton:GetAlpha()==1)
             hover(false)
-            assert(#pending==1 and ui.search:IsVisible())
+            assert(#pending==1 and ui.trackerToolbar:GetAlpha()==1)
             hover(true)
             hover(false)
             assert(#pending==2)
             pending[1]()
-            assert(ui.search:IsVisible() and ui.transparencyButton:GetAlpha()==1)
-            ui.search.focused = true
+            assert(ui.trackerToolbar:GetAlpha()==1 and ui.transparencyButton:GetAlpha()==1)
             pending[2]()
-            assert(not ui.search:IsVisible() and not ui.search:HasFocus())
-            assert(not ui.filter:IsVisible() and not ui.collapseZones:IsVisible() and ui.transparencyButton:GetAlpha()==0)
+            assert(ui.trackerToolbar:GetAlpha()==0 and ui.transparencyButton:GetAlpha()==0)
             hover(true)
             hover(false)
             app.db.transparencyMode=false
             ui.UpdateTransparency(app)
             pending[3]()
-            assert(ui.search:IsVisible() and ui.filter:IsVisible())
+            assert(ui.trackerToolbar:GetAlpha()==1 and ui.filter:IsVisible())
         """)
 
     def test_search_preserves_collapsed_groups_targets_and_watch_filter(self):
@@ -151,6 +216,13 @@ class TrackerControlsTests(unittest.TestCase):
             local text = tooltip()
             assert(text:find(NS.L('questOutsideZoneTargets') .. '|Sea Elemental|Sea Spray',1,true))
             assert(not text:find(NS.L('questNoTarget'),1,true))
+            local function search(value)
+                ui.search:SetText(value)
+                ui.search.scripts.OnTextChanged(ui.search)
+            end
+            search('  eLeMeNtAl  ')
+            assert(#app.questListRows==1 and row.entry.questID==7721)
+            assert(not row:GetAttribute('macrotext1') and not master:GetAttribute('macrotext1'))
             app:Refresh(false)
             assert(tooltip()==text)
 
@@ -158,6 +230,11 @@ class TrackerControlsTests(unittest.TestCase):
             assert(row.detail:GetText()==NS.L('detail'):format('0/10',1,2))
             assert(row:GetAttribute('macrotext1'):find('Sea Spray',1,true))
             assert(not tooltip():find(NS.L('questOutsideZoneTargets'),1,true))
+            search('sPrAy')
+            assert(#app.questListRows==1 and row.entry.questID==7721)
+            search('no match')
+            assert(#app.questListRows==0)
+            search('')
 
             records.Npc[5463]={name='Remote Elemental',spawns={[440]={{40,50}}}}
             local localQuestMacro, localMasterMacro = row:GetAttribute('macrotext1'), master:GetAttribute('macrotext1')

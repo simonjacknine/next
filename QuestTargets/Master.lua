@@ -3,6 +3,8 @@ local UI, Core = NS.UI, NS.Core
 local L = NS.L
 local COMPASS_UP = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassUp"
 local COMPASS_DOWN = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassDown"
+-- Center the opaque compass silhouette in the minimap texture crop.
+local MINIMAP_ICON_COORDS = {-0.5 / 256, 255.5 / 256, -6.5 / 256, 249.5 / 256}
 
 function UI.SetTargetButtonTextures(button)
     button:SetNormalTexture(COMPASS_UP)
@@ -202,7 +204,7 @@ function UI.LayoutTargetButtons(app)
     local vertical = app.db.masterOrientation == "vertical"
     local spacing = app.db.masterSpacing
     local visible = not app.db.hotkeysOnly
-    local masterShown = visible and master:IsShown()
+    local masterShown = visible and not app.db.masterHidden
     local previous = masterShown and master or nil
     local first = previous
     local count = masterShown and 1 or 0
@@ -237,12 +239,10 @@ function UI.LayoutTargetButtons(app)
         end
         previous = button
     end
-    local rested = NS.RestedXP.button
-    place(visible and rested and rested:IsShown() and rested)
     local item = NS.ItemTree.target
     place(visible and item and item.inBar and item)
     local rare = NS.RareScanner.markButton
-    place(visible and rare and rare:IsShown() and rare)
+    place(visible and rare and rare.inBar and rare)
     local offsetX = vertical and 0 or math.max(0, barWidth - width) / 2
     local offsetY = vertical and -math.max(0, barHeight - height) / 2 or 0
     local changed = master.barWidth ~= barWidth or master.barHeight ~= barHeight
@@ -255,6 +255,52 @@ function UI.LayoutTargetButtons(app)
         if barWidth == 0 then UI.EndMasterMove(app, false)
         else UI.UpdateMasterMove(app) end
     end
+end
+
+local function validMasterPosition(position)
+    return type(position) == "table" and type(position.x) == "number" and type(position.y) == "number"
+end
+
+local function placeMaster(position)
+    UI.master:ClearAllPoints()
+    UI.master:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
+end
+
+local function actionBarBounds(bar)
+    if not bar or not bar:IsVisible() then return end
+    local left, right, top = bar:GetLeft(), bar:GetRight(), bar:GetTop()
+    if not left or not right or not top then return end
+    local scale = bar:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    return left * scale, right * scale, top * scale
+end
+
+local function defaultMasterPosition()
+    local left, right, top = actionBarBounds(MultiBarBottomLeft)
+    local otherLeft, otherRight, otherTop = actionBarBounds(MultiBarBottomRight)
+    if not left or not otherLeft then return {x = 0, y = -180} end
+    local gapLeft, gapRight = right, otherLeft
+    if left > otherLeft then gapLeft, gapRight = otherRight, left end
+    local centerX, centerY = UIParent:GetCenter()
+    return {
+        x = (gapLeft + gapRight) / 2 - centerX,
+        y = math.max(top, otherTop) + UI.master:GetHeight() / 2 + 6 - centerY,
+    }
+end
+
+function UI.UpdateDefaultMasterPosition(app)
+    local master = UI.master
+    if not master or master.moving or UI.masterMoveActive or InCombatLockdown()
+        or validMasterPosition(app.db.masterPosition) then return end
+    local position = defaultMasterPosition()
+    local point, parent, anchor, x, y = master:GetPoint()
+    if point ~= "CENTER" or parent ~= UIParent or anchor ~= "CENTER" or x ~= position.x or y ~= position.y then
+        placeMaster(position)
+    end
+end
+
+function UI.RefreshMasterTooltip()
+    local master = UI.master
+    if master and GameTooltip:IsOwned(master) then master:GetScript("OnEnter")(master) end
 end
 
 function UI.RenderMaster(app)
@@ -274,11 +320,7 @@ function UI.RenderMaster(app)
         frame:GetNormalTexture():SetAllPoints(frame)
         frame:GetPushedTexture():SetAllPoints(frame)
         local pos = app.db.masterPosition
-        if type(pos) == "table" and type(pos.x) == "number" and type(pos.y) == "number" then
-            frame:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
-        else
-            frame:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
-        end
+        if validMasterPosition(pos) then placeMaster(pos) end
         frame:SetScript("OnDragStart", function(self)
             if app.db.masterLocked then return end
             if UI.masterMoveActive then UI.StartMasterMoveDrag(app); return end
@@ -317,8 +359,17 @@ function UI.RenderMaster(app)
         frame:SetScript("OnEnter", function(self)
             if not app.db.showTooltips then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:ClearLines()
             GameTooltip:SetText(L("masterTooltipTitle"))
             GameTooltip:AddLine(L(app.db.masterAllModules == false and "masterQuestOnlyTip" or "masterTip1"), 1, 1, 1, true)
+            if app.db.masterAllModules ~= false then
+                local modules = NS.RestedXP.MasterModules(app)
+                local names = #modules > 0 and table.concat(modules, ", ") or L("masterModulesNone")
+                GameTooltip:AddLine(L("masterModulesTooltip"):format(names), 1, 1, 1, true)
+            end
+            local first, second = UI.MasterBindingLabels()
+            if first then GameTooltip:AddLine(L("masterBindingsTooltip"):format(
+                second and (first .. " / " .. second) or first), 1, 1, 1, true) end
             GameTooltip:AddLine(L(app.db.masterLocked and "masterLockTip" or "masterTip2"), 1, 0.82, 0, true)
             GameTooltip:Show()
         end)
@@ -328,6 +379,7 @@ function UI.RenderMaster(app)
     UI.StopMaster(app)
     local size = math.floor(60 * app.db.masterModernScale + 0.5)
     if UI.master:GetWidth() ~= size then UI.master:SetSize(size, size) end
+    UI.UpdateDefaultMasterPosition(app)
     UI.CreateMinimap(app)
     local entry = {title = L("active"), refs = {}, names = {}, nameList = {}, finisherNames = {}}
     for _, quest in ipairs(Core.QuestEntriesFor(app, true)) do
@@ -362,10 +414,9 @@ function UI.RenderMaster(app)
     UI.master.defaultEntry = entry
     UI.master.entry = entry
     UI.master:SetAttribute("macrotext1", (Core.EntryMacro(entry, Core.TargetFeedbackSettings(app.db, "master"))))
-    local hotkeysOnly = app.db.hotkeysOnly == true
-    UI.master:SetShown(hotkeysOnly or not app.db.masterHidden)
-    UI.master:SetAlpha(hotkeysOnly and 0 or 1)
-    UI.master:EnableMouse(not hotkeysOnly)
+    local visible = not app.db.hotkeysOnly and not app.db.masterHidden
+    UI.master:SetAlpha(visible and 1 or 0)
+    UI.master:EnableMouse(visible)
     UI.LayoutTargetButtons(app)
     UI.RenderFocus(app)
 end
@@ -407,7 +458,7 @@ function UI.CreateMinimap(app)
     if UI.minimap or not Minimap then return end
     local icon = LibStub("LibDBIcon-1.0")
     local broker = LibStub("LibDataBroker-1.1"):NewDataObject("QuestTargets", {
-        type = "launcher", label = L("title"), icon = COMPASS_UP,
+        type = "launcher", label = L("title"), icon = COMPASS_UP, iconCoords = MINIMAP_ICON_COORDS,
         OnClick = function(_, mouseButton)
             if mouseButton == "RightButton" then UI.Settings(app) else app:Toggle() end
         end,
@@ -419,6 +470,20 @@ function UI.CreateMinimap(app)
     })
     icon:Register("QuestTargets", broker, app.db.minimap)
     UI.minimap = icon:GetMinimapButton("QuestTargets")
+    local button = UI.minimap
+    local ring = button and button.border
+    if button and button.icon and ring and ring:GetTexture() == 136430 then
+        -- File 136430 is 64×64, with the circular opening at (20.75, 20).
+        local width, height = ring:GetWidth(), ring:GetHeight()
+        local size = math.min(width, height) * 29 / 64
+        button.icon:SetSize(size, size)
+        button.icon:ClearAllPoints()
+        button.icon:SetPoint("CENTER", ring, "TOPLEFT", width * 20.75 / 64, -height * 20 / 64)
+    elseif button and button.icon and button.background then
+        button.icon:SetSize(24, 24)
+        button.icon:ClearAllPoints()
+        button.icon:SetPoint("CENTER", button.background, "CENTER")
+    end
 end
 
 function UI.SetMinimapShown(app, shown)
@@ -452,11 +517,6 @@ local function moveCursor(show)
         SetCursor(nil)
         edit.ownsCursor = false
     end
-end
-
-local function placeMaster(position)
-    UI.master:ClearAllPoints()
-    UI.master:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
 end
 
 local function placeEditor(position)
@@ -550,7 +610,7 @@ end
 function UI.ResetMasterMove(app)
     if not UI.masterMoveActive or InCombatLockdown() then return end
     UI.StopMasterMoveDrag(app)
-    local position = {x = 0, y = -180}
+    local position = defaultMasterPosition()
     UI.masterMove.released = position
     placeEditor(position)
     placeMaster(position)
@@ -618,8 +678,7 @@ function UI.BeginMasterMove(app)
     if not UI.masterMove then createMasterMove(app) end
     local edit = UI.masterMove
     local saved = app.db.masterPosition
-    local valid = type(saved) == "table" and type(saved.x) == "number" and type(saved.y) == "number"
-    edit.original = valid and {x=saved.x, y=saved.y} or {x=0, y=-180}
+    edit.original = validMasterPosition(saved) and {x=saved.x, y=saved.y} or defaultMasterPosition()
     edit.released = {x=edit.original.x, y=edit.original.y}
     placeEditor(edit.original)
     UI.masterMoveActive = true

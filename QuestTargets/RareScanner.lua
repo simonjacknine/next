@@ -126,8 +126,8 @@ function Integration.MarkingAvailable()
     return provider() ~= nil
 end
 
-function Integration.ButtonEnabled(app)
-    return app.db.rareScannerButton ~= false and Integration.MarkingAvailable()
+function Integration.EnabledProvider(app)
+    if app.db.rareScannerIntegration ~= false then return provider() end
 end
 
 function Integration.ZoneAvailable()
@@ -419,7 +419,7 @@ local function loadZoneSpawnBatch(app, cache)
     C_Timer.After(0, function()
         cache.scheduled = false
         if zoneCache ~= cache or InCombatLockdown() or app.db.rareScannerZone ~= true
-            or app.db.rareScannerButton == false or not rareScannerAvailable() or not Integration.ZoneAvailable() then return end
+            or app.db.rareScannerIntegration == false or not rareScannerAvailable() or not Integration.ZoneAvailable() then return end
         local mapID, instanceID = zoneLocation()
         if mapID == cache.mapID and instanceID == cache.instanceID then loadZoneSpawnBatch(app, cache) end
     end)
@@ -456,7 +456,7 @@ local function searchEntry(app)
 end
 
 function Integration.SearchEntry(app)
-    if Integration.ButtonEnabled(app) then
+    if Integration.EnabledProvider(app) then
         return searchEntry(app)
     end
 end
@@ -511,7 +511,7 @@ local function prepareMarkMacro(target, entry, clicked, db)
     if target:GetAttribute("macrotext1") ~= macro then target:SetAttribute("macrotext1", macro) end
     target.markedNames = entry and entry.nameList or nil
     local active = entry ~= nil
-    local alpha = db.hotkeysOnly and 0 or (active and 1 or 0.5)
+    local alpha = target.inBar and (active and 1 or 0.5) or 0
     if target:GetAlpha() ~= alpha then target:SetAlpha(alpha) end
     if target.markActive ~= active then
         target.markActive = active
@@ -527,6 +527,8 @@ local function createMarkButton(app)
     target:RegisterForClicks("AnyUp")
     target:SetAttribute("useOnKeyDown", false)
     target:SetAttribute("type1", "macro")
+    target:SetSize(1, 1)
+    target:SetPoint("CENTER", NS.UI.master, "CENTER")
     -- Keep its place on the bar and block the action from clicks and bindings during combat.
     target:SetAttribute("_onstate-qtcombat", [[
         if newstate == "combat" then self:SetAttribute("type1", nil)
@@ -537,7 +539,8 @@ local function createMarkButton(app)
     target:SetScript("PreClick", function(self, mouseButton, down)
         if mouseButton == "LeftButton" and not down and not InCombatLockdown() then
             NS.Proximity.Sample()
-            prepareMarkMacro(self, Integration.ButtonEnabled(app) and searchEntry(app) or nil, true, app.db)
+            prepareMarkMacro(self, Integration.SearchEntry(app), true, app.db)
+            NS.MasterMacro.QueueSync(app, true)
         end
     end)
     target:SetScript("OnEnter", function(self)
@@ -561,25 +564,71 @@ local function createMarkButton(app)
     return target
 end
 
+local rareMacro = {}
+local rareMacroName, rareMacroIcon = "Next! Rares", "INV_Misc_Skull_01"
+local rareGuard = "/stopmacro [combat]\n"
+local rareCallback = "\n/nxt r "
+
+function Integration.SyncMacro(app, entry, enabled)
+    if not NS.MasterMacro.Available() then return end
+    local core = NS.Core
+    local key = entry and table.concat(entry.nameList, "\n") or ""
+    if key ~= rareMacro.key then rareMacro.key, rareMacro.start = key, nil end
+    local keep = entry and core.ValidCurrentTarget(entry, true) and "/stopmacro [exists,nodead]\n" or ""
+    local commands, nextIndex = core.EntryMacro(entry, core.TargetFeedbackSettings(app.db, "rare"),
+        rareMacro.start, nil, core.MACRO_BYTES - #rareGuard - #keep - #rareCallback - 4)
+    local macro = commands and rareGuard .. keep .. commands
+    local generation = (rareMacro.generation or 0) % 9999 + 1
+    if rareMacro.commands == macro and rareMacro.nextIndex == nextIndex then
+        generation = rareMacro.generation or generation
+    end
+    local text = macro and macro .. rareCallback .. generation or "/stopmacro"
+    if #text > core.MACRO_BYTES then text, macro, nextIndex = "/stopmacro", nil, nil end
+    if not NS.MasterMacro.SyncModule(app, rareMacroName, rareMacroIcon, "rareMacroBody", text, enabled) then
+        rareMacro.body = nil
+        return
+    end
+    rareMacro.commands, rareMacro.body, rareMacro.generation = macro, text, generation
+    rareMacro.entry, rareMacro.nextIndex = entry, nextIndex
+end
+
+function Integration.CompleteMacro(app, generation)
+    if InCombatLockdown() or generation ~= rareMacro.generation or not rareMacro.commands then return end
+    local attempted = rareMacro.body
+    C_Timer.After(0, function()
+        if InCombatLockdown() or attempted ~= rareMacro.body then return end
+        if not NS.Core.ValidCurrentTarget(rareMacro.entry, true) then rareMacro.start = rareMacro.nextIndex end
+        local entry = Integration.SearchEntry(app)
+        Integration.SyncMacro(app, entry, Integration.EnabledProvider(app) ~= nil)
+    end)
+end
+
+function Integration.ResetMacro(app)
+    rareMacro.start, rareMacro.body, rareMacro.commands = nil, nil, nil
+    if not NS.MasterMacro.SyncModule(app, rareMacroName, rareMacroIcon, "rareMacroBody", "/stopmacro",
+        Integration.EnabledProvider(app) ~= nil, true) then
+        return rareMacroName
+    end
+end
+
 function Integration.SyncMark(app)
     if InCombatLockdown() or not NS.UI.master then return false end
     observeOverlays()
-    local show = Integration.ButtonEnabled(app)
+    local enabled = Integration.EnabledProvider(app) ~= nil
     local target = Integration.markButton
-    local created = not target and show
+    local created = not target and enabled
     if created then target = createMarkButton(app) end
-    if not target then return false end
-    if not show then zoneCache, silverZoneCache = nil, nil end
-    local entry = show and searchEntry(app) or nil
+    if not target then Integration.SyncMacro(app, nil, false); return false end
+    if not enabled then zoneCache, silverZoneCache = nil, nil end
+    local entry = enabled and searchEntry(app) or nil
+    Integration.SyncMacro(app, entry, enabled)
+    local inBar = enabled and app.db.rareScannerButton ~= false and not app.db.hotkeysOnly
+    local layoutChanged = target.inBar ~= inBar
+    target.inBar = inBar
     prepareMarkMacro(target, entry, false, app.db)
-    local mouseEnabled = not app.db.hotkeysOnly
-    if target.mouseEnabled ~= mouseEnabled then
-        target:EnableMouse(mouseEnabled)
-        target.mouseEnabled = mouseEnabled
-    end
-    local visibilityChanged = target:IsShown() ~= show
-    if visibilityChanged then target:SetShown(show) end
-    if created or visibilityChanged then NS.UI.LayoutTargetButtons(app) end
+    if layoutChanged then target:EnableMouse(inBar) end
+    if target:IsShown() ~= enabled then target:SetShown(enabled) end
+    if created or layoutChanged then NS.UI.LayoutTargetButtons(app) end
     return entry or false
 end
 

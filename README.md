@@ -54,14 +54,14 @@ keyboard/controller key requires confirmation before replacing its old action.
 - Configurable target markers, hotkeys, and tooltips.
 - Compact native addon settings in every supported client, with a minimap button and a resizable, movable compass button bar.
 - Quest-specific target buttons appear automatically beside quest rows in Questie's tracker when Questie is installed and enabled.
-- Right-click a quest icon in either quest list to focus that quest. The always-visible focus highlight is shared between both lists; a separate configurable hotkey targets only the focused quest while the master button keeps its normal behavior.
-- **RestedXP:** Enable **Show RestedXP button** under **Buttons & Bar > Targeting Bar: Modules**. The blue compass looks for targets in your active guide step, including mobs, quest NPCs and flight masters. The master button includes these guide targets alongside targets from its other sources.
-- **RareScanner:** Mark a rare on the world map, then use the purple compass or its hotkeys to search marked rares. Enable **Scan all rares in zone** under **Buttons & Bar > Targeting Bar: Modules** to include unmarked rares. On WoW Forever, click a rare icon on the minimap to look for that rare directly.
-- **Polestar on WoW Forever:** Enable **Follow Polestar guide targets** under **Buttons & Bar > Targeting Bar: Modules** to use the main compass for named, open goals in the displayed Polestar step. Secure updates wait until combat ends.
-- **Guidelime on WoW Forever:** The master button and its hotkey include active NPC targets when target buttons are enabled in Guidelime. Disable **Guidelime guide targets** under **Buttons & Bar** if desired.
-- Optional transparency mode immediately leaves only the quest list visible. Its toggle icon hides two seconds after the cursor leaves the window and reappears when the cursor moves anywhere over it. A 90% transparent draggable strip is shown only while the cursor is over the window.
+- Right-click a quest icon in the Target Tracker to focus it, or focus it in WoW’s tracker on clients that support native quest focus. The **Target focused quest** hotkey searches only that quest.
+- **RestedXP:** In **Buttons & Bar > Modules**, enable **Follow RestedXP guide target** and **Search all modules** to include active guide targets in the master search. The separate **Target RestedXP guide objective** hotkey searches only the guide’s targets.
+- **RareScanner:** Mark a rare on the world map, then use the purple compass or its hotkeys to search marked rares. Enable **Scan all rares in zone** under **Buttons & Bar > Modules** to include unmarked rares. On WoW Forever, click a rare icon on the minimap to look for that rare directly.
+- **Polestar on WoW Forever:** Enable **Follow Polestar guide targets** under **Buttons & Bar > Modules** to use the main compass for named, open goals in the displayed Polestar step. Secure updates wait until combat ends.
+- **Guidelime on WoW Forever:** Enable **Follow Guidelime guide targets** under **Buttons & Bar > Modules** to include active NPC targets in the master search. Enable the target buttons in Guidelime.
+- Use **Show/Hide Target Tracker** to toggle the window. In transparency mode, hovering over the title and search area reveals the controls, which hide two seconds after you leave that area.
 - The compact quest window has adjacent Settings and Feedback buttons; quest data also refreshes automatically or with `/qt refresh`.
-- Under **Buttons & Bar**, choose the visible compasses in **Targeting Bar: Modules**. Adjust orientation, scale, spacing, the bronze border and dividers in **Targeting Bar: Appearance & Position**.
+- Under **Buttons & Bar**, choose the visible compasses in **Display**. Adjust orientation, scale, spacing, the bronze border and dividers in **Targeting Bar: Appearance & Position**.
 - English, German, Spanish, French, Turkish, and Simplified Chinese.
 - In-game feedback button with a copyable link and a QR code for
   [the public feedback form](https://feedback.jacknine.org/). Scan the code with

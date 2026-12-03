@@ -2,7 +2,23 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.0 – Önizleme
+## 1.9.0 – 3 Aralık 2026
+
+### Eylem çubuğu makroları
+- **Desteklenen tüm WoW istemcilerinde yeni.** Next!, her karakter için ana **Next!** makrosunu oluşturur. ItemTree, RareScanner veya SilverDragon entegrasyonları etkinse **ItemTree Mobs** ve **Next! Rares** de eklenir. Makroları **/macro** penceresinden eylem çubuğuna sürükle.
+- Next! makrolarını **Düğmeler ve çubuk → Görünüm → Makroları sıfırla** yolundan geri yükle.
+
+### Next! tanıtımı
+- Mrrml yeni makroyu eylem çubuğuna sürüklemeyi gösterir. **Next! tanıtımını** **/qt intro** ile aç.
+
+### Adventure Guide Forever
+- **Yeni: Adventure Guide Forever desteği.** Geçerli rehber adımındaki hedefleri eklemek için **Tüm modüllerde ara** seçeneğini aç. Görev veren ve teslim alan NPC’ler için Forever sürümüne uygun QuestieDB gerekir.
+
+### Target Tracker
+- Görevleri yaratık adına göre ara veya bir kısayolla **Target Tracker**’ı açıp kapat. Next!, WoW takipçisinde odaklandığın görevi de izler.
+
+### Seçenekler ve görünüm
+- **Görünüm** ve **Modüller** ayrı bölümlerde. Varsayılanlar geri yüklendiğinde açık Next! seçenekleri hemen güncellenir.
 
 ### EllesmereUI
 - **EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.

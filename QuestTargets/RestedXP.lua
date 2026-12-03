@@ -65,11 +65,16 @@ local function currentNames(rxp, validNames)
 end
 
 -- Polestar's view includes applicability, completion and its chosen NPC.
-local function polestarNames(validNames)
+local function polestar()
     local ps = _G.Polestar
     local engine = ps and ps.Engine
-    if type(engine) ~= "table" or type(engine.GetStepIndex) ~= "function"
-        or type(engine.GetStepView) ~= "function" then return end
+    if type(engine) == "table" and type(engine.GetStepIndex) == "function"
+        and type(engine.GetStepView) == "function" then return ps, engine end
+end
+
+local function polestarNames(validNames)
+    local ps, engine = polestar()
+    if not engine then return end
     local ok, index = pcall(engine.GetStepIndex)
     if not ok or type(index) ~= "number" then return {}, {} end
     local got, view = pcall(engine.GetStepView, index, true)
@@ -162,6 +167,24 @@ function Integration.GuidelimeAvailable()
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     return type(interface) == "number" and interface >= 16000 and interface < 17000
         and type(isLoaded) == "function" and isLoaded("Guidelime") == true
+end
+
+function Integration.MasterModules(app)
+    local db, names = app.db, {}
+    if db.masterAllModules == false then return names end
+    if db.restedXPIntegration ~= false and restedXP() then names[#names + 1] = "RestedXP" end
+    if db.polestarIntegration ~= false and polestar() then names[#names + 1] = "Polestar" end
+    if db.followTheArrowIntegration ~= false and Integration.FollowTheArrowAvailable() then
+        names[#names + 1] = "Follow The Arrow"
+    end
+    if db.guidelimeIntegration ~= false and Integration.GuidelimeAvailable() then names[#names + 1] = "Guidelime" end
+    if db.adventureGuideIntegration ~= false and NS.AdventureGuide.Available() then
+        names[#names + 1] = "Adventure Guide Forever"
+    end
+    if NS.ItemTree.Enabled(app) then names[#names + 1] = "ItemTree" end
+    local rare = NS.RareScanner.EnabledProvider(app)
+    if rare then names[#names + 1] = rare end
+    return names
 end
 
 local function guidelimeNames(validNames)
@@ -298,6 +321,13 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
                 add(names, friendly, ids)
             end
         end
+        if app.db.adventureGuideIntegration ~= false then
+            local names, friendly = NS.AdventureGuide.Targets(app)
+            if names then
+                if not db and not hasSources then entry.preferredName = names[1] end
+                add(names, friendly)
+            end
+        end
         local itemTree = NS.ItemTree.SearchEntry(app)
         if rareEntry == nil then rareEntry = NS.RareScanner.SearchEntry(app) end
         if itemTree then add(itemTree.nameList, itemTree.finisherNames, {}, itemTree.mapPoints) end
@@ -341,12 +371,15 @@ local function prepareCombatMacro(app, button, setting)
     if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
 end
 
-local function createButton()
+local function createBindingTarget()
     local button = CreateFrame("Button", "QuestTargetsRestedXPTarget", UIParent, "SecureActionButtonTemplate")
     button:RegisterForClicks("LeftButtonUp")
     button:SetAttribute("type1", "macro")
     button:SetAttribute("useOnKeyDown", false)
-    UI.StyleTargetButton(button, 0.28, 0.65, 1)
+    button:SetSize(1, 1)
+    button:SetPoint("CENTER", UI.master, "CENTER")
+    button:SetAlpha(0)
+    button:EnableMouse(false)
     button:SetScript("PreClick", function(self, mouseButton, down)
         if mouseButton ~= "LeftButton" or down then return end
         local app = NS.app
@@ -354,6 +387,7 @@ local function createButton()
             Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
         else
             prepareClick(app, self, nil, "restedXP")
+            NS.MasterMacro.QueueSync(app, true)
         end
     end)
     button:SetScript("PostClick", function(self, mouseButton, down)
@@ -361,42 +395,32 @@ local function createButton()
         Core.RecordClickResult()
         prepareCombatMacro(NS.app, self, "restedXP")
     end)
-    button:SetScript("OnEnter", function(self)
-        if not NS.app.db.showTooltips then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(NS.L("restedXPTooltipTitle"))
-        GameTooltip:AddLine(NS.L("restedXPSourceTip"), 1, 1, 1, true)
-        if not self.entry then GameTooltip:AddLine(NS.L("restedXPNoTarget"), 1, 0.82, 0, true) end
-        GameTooltip:Show()
-    end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    button:Hide()
     return button
 end
 
 function Integration.Sync(app, rareEntry)
     if InCombatLockdown() or not app.db or not UI.master then return end
+    NS.AdventureGuide.Subscribe(app)
     local rxp = app.db.restedXPIntegration ~= false and restedXP()
     Integration.active = rxp and true or false
     local polestar = app.db.polestarIntegration ~= false and _G.Polestar and type(_G.Polestar.Engine) == "table"
-    local itemTree = app.db.itemTreeButton ~= false and _G.ItemTree and _G.ItemTree.UI
+    local itemTree = NS.ItemTree.Enabled(app)
     if rxp or polestar or itemTree then Proximity.PrepareNameIndex(NS.Database.Provider()) end
     local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
+    if app.db.masterMacroEnabled then Proximity.Sample() end
     UI.master.entry = rankedEntry(app, UI.master.defaultEntry, rxpTargets, rareEntry, UI.master.entry)
     prepareCombatMacro(app, UI.master, "master")
-    if rxp and not Integration.button then Integration.button = createButton() end
+    NS.MasterMacro.Sync(app, UI.master.entry)
+    if rxp and not Integration.button then Integration.button = createBindingTarget() end
     local button = Integration.button
     if button then
         button.entry = rxpTargets and rankedEntry(app, nil, rxpTargets, nil, button.entry) or nil
         prepareCombatMacro(app, button, "restedXP")
-        local show = Integration.active and not app.db.hotkeysOnly
-        if button:IsShown() ~= show then
-            button:SetShown(show)
-            UI.LayoutTargetButtons(app)
-        end
+        if button:IsShown() ~= Integration.active then button:SetShown(Integration.active) end
     end
 end
 
 function Integration.PreClick(app, button)
     prepareClick(app, button, button.defaultEntry, "master")
+    NS.MasterMacro.QueueSync(app)
 end

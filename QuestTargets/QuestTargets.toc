@@ -14,9 +14,9 @@
 ## IconTexture: Interface\AddOns\QuestTargets\Textures\QuestCompassUp
 ## Notes: Anklickbare Ziele für offene Quests.
 ## Author: jackNine
-## Version: 1.8.7
+## Version: 1.9.0
 ## X-AddonGazette: 1
-## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest
+## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest
 ## SavedVariablesPerCharacter: QuestTargetsDB
 ## SavedVariables: QuestTargetsNewsDB
 
@@ -39,10 +39,12 @@ UI.lua
 Resize.lua
 SettingsRows.xml
 Master.lua
+MasterMacro.lua
 QuestieTracker.lua
 EllesmereTracker.lua
 FlareUITracker.lua
 OneMoreQuestTracker.lua
+AdventureGuide.lua
 RestedXP.lua
 ItemTree.lua
 RareScanner.lua

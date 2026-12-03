@@ -1,0 +1,484 @@
+import unittest
+
+import test_quest_targets as addon
+
+
+class MasterMacroTests(unittest.TestCase):
+    setUp = addon.QuestTargetsTests.setUp
+
+    def mock_macros(self, interface=16001):
+        self.lua.globals().macroTestInterface = interface
+        self.lua.execute(r"""
+            GetBuildInfo=function() return '', '', '', macroTestInterface end
+            if macroTestInterface==16001 or macroTestInterface==120105 then
+                Constants={MacroConsts={MAX_ACCOUNT_MACROS=120}}
+            else
+                MAX_ACCOUNT_MACROS=120
+            end
+            macroIndex=nil
+            macroBody=nil
+            edits=0
+            GetMacroIndexByName=function() return macroIndex or 0 end
+            GetMacroBody=function(index) if index==macroIndex then return macroBody end end
+            CreateMacro=function(name, icon, body, character)
+                assert(not combat and not macroIndex and name=='Next!' and character)
+                macroIndex, macroBody, macroIcon=121, body, icon
+                return macroIndex
+            end
+            EditMacro=function(index, _, _, body)
+                assert(not combat and index==macroIndex and #body<=255)
+                macroBody=body
+                edits=edits+1
+            end
+        """)
+
+    def test_module_macros_are_character_specific_and_respect_ownership(self):
+        for flavor, interface in (('Forever', 16001), ('Retail', 120105), ('Classic Era', 11509),
+                                  ('TBC Classic', 20506), ('Mists Classic', 50504)):
+            with self.subTest(flavor=flavor):
+                self.setUp()
+                self.mock_macros(interface)
+                self.check_module_macros()
+
+    def check_module_macros(self):
+        self.lua.execute(r"""
+            local indices, macros, count={}, {}, 120
+            GetMacroIndexByName=function(name) return indices[name] or 0 end
+            GetMacroBody=function(index) return macros[index] and macros[index].body end
+            CreateMacro=function(name, icon, body, character)
+                assert(not combat and not indices[name] and character and #body<=255)
+                count=count+1
+                indices[name], macros[count]=count, {icon=icon,body=body}
+            end
+            EditMacro=function(index, _, _, body)
+                assert(not combat and #body<=255)
+                macros[index].body=body
+            end
+            function GetRealZoneText() return 'Local zone' end
+            QuestTargetsDB={itemTreeButton=false,itemTreeTargets={{name='Farm wolf',zones={['local zone']=true}}}}
+            ItemTree={UI={}}
+            boot()
+            local farm=macros[indices['ItemTree Mobs']]
+            assert(farm and farm.icon=='INV_Misc_Bag_10' and farm.body:find('Farm wolf',1,true))
+            assert(not indices['Next! Rares'])
+            local app, rares=NS.app, NS.RareScanner
+            RegisterStateDriver=function() end
+            RSOverlayMixin={OnAcquired=function() end}
+            local lib=LibStub
+            LibStub=function(name, silent)
+                if name=='AceAddon-3.0' then
+                    return {GetAddon=function(_, addon)
+                        if addon=='RareScanner' then return {db={char={},global={}}} end
+                    end}
+                end
+                return lib(name, silent)
+            end
+            event('ADDON_LOADED','RareScanner'); flush()
+            local rare=macros[indices['Next! Rares']]
+            assert(rare and rare.icon=='INV_Misc_Skull_01' and rare.body=='/stopmacro')
+            local entry={name='First rare',nameList={'First rare'},names={['First rare']=true},refs={}}
+            rares.SyncMacro(app,entry,true)
+            assert(rare.body:find('/stopmacro [combat]',1,true) and rare.body:find('First rare',1,true))
+            rares.SyncMacro(app,nil,false)
+            assert(rare.body=='/stopmacro')
+            rare.body='/say mine'
+            rares.SyncMacro(app,entry,true)
+            assert(rare.body=='/say mine')
+        """)
+
+    def test_reset_restores_owned_macros_in_place_and_recreates_missing_modules(self):
+        self.lua.execute(r"""
+            GetBuildInfo=function() return '', '', '', 16001 end
+            GetRealZoneText=function() return 'Local zone' end
+            RegisterStateDriver=function() end
+            MAX_ACCOUNT_MACROS=120
+            local indices, macros, count={}, {}, 120
+            GetMacroIndexByName=function(name) return indices[name] or 0 end
+            GetMacroBody=function(index) return macros[index] end
+            CreateMacro=function(name, icon, body, character)
+                assert(not combat and not indices[name] and character and #body<=255)
+                count=count+1
+                indices[name], macros[count]=count, body
+            end
+            EditMacro=function(index, _, _, body)
+                assert(not combat and #body<=255 and macros[index])
+                macros[index]=body
+            end
+            QuestTargetsDB={itemTreeTargets={{name='Farm wolf',zones={['local zone']=true}}}}
+            ItemTree={UI={}}
+            boot()
+            local app, native = NS.app, NS.MasterMacro
+            local master, farm = indices['Next!'], indices['ItemTree Mobs']
+            NS.RareScanner.EnabledProvider=function() return 'SilverDragon' end
+            NS.RareScanner.SyncMacro(app,nil,true)
+            local rare = indices['Next! Rares']
+            assert(master and farm and rare)
+            macros[master], macros[farm], macros[rare]='/say master','/say farm','/say rare'
+            macros[1], macros[200]='/say account','/say unrelated'
+            combat=true
+            native.ResetAll(app)
+            assert(macros[master]=='/say master' and macros[farm]=='/say farm' and macros[rare]=='/say rare')
+            combat=false
+            assert(#native.ResetAll(app)==0)
+            assert(indices['Next!']==master and indices['ItemTree Mobs']==farm and indices['Next! Rares']==rare)
+            assert(macros[master]==app.db.masterMacroBody and macros[master]~='/say master')
+            assert(macros[farm]:find('Farm wolf',1,true) and macros[rare]=='/stopmacro')
+            assert(macros[1]=='/say account' and macros[200]=='/say unrelated')
+            indices['ItemTree Mobs'],macros[farm]=1,nil
+            indices['Next! Rares'],macros[rare]=nil,nil
+            local failures=native.ResetAll(app)
+            assert(#failures==1 and failures[1]=='ItemTree Mobs' and macros[1]=='/say account')
+            assert(indices['Next! Rares'] and macros[indices['Next! Rares']]=='/stopmacro')
+            assert(native.Toggle(app,false)=='masterMacroDisabled')
+            macros[master]='/say master'
+            failures=native.ResetAll(app)
+            assert(#failures==1 and failures[1]=='ItemTree Mobs')
+            assert(app.db.masterMacroEnabled==false and macros[master]=='/stopmacro')
+        """)
+
+    def test_hiding_target_buttons_preserves_secure_bindings_and_macro_sources(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            quests={}
+            function GetRealZoneText() return 'Local zone' end
+            QuestTargetsDB={masterHidden=true, restedXPButton=true, itemTreeButton=false,
+                itemTreeTargets={{name='Farm',zones={['local zone']=true}}}, autoMark=false}
+            ItemTree={UI={}}
+            local original=LibStub
+            LibStub=function(name, silent)
+                if name=='AceAddon-3.0' then return {GetAddon=function(_, addon)
+                    if addon=='RXPGuides' then
+                        return {RXPFrame={activeSteps={}}, GetCreatureName=function() end,
+                            targeting={GetCurrentTargets=function() return {}, {'Guide'}, {} end}}
+                    end
+                end} end
+                return original(name, silent)
+            end
+            boot()
+            local app, ui=NS.app, NS.UI
+            SlashCmdList.QUESTTARGETS('macro')
+            local master, guide, farm=ui.master, NS.RestedXP.button, NS.ItemTree.target
+            assert(master:IsShown() and master:GetAlpha()==0 and master.barWidth==0)
+            assert(guide:IsShown() and guide:GetAlpha()==0 and not guide.inBar)
+            assert(farm:IsShown() and farm:GetAlpha()==0)
+            assert(master.entry.names.Guide and master.entry.names.Farm)
+            assert(macroBody:find('Guide',1,true) and macroBody:find('Farm',1,true))
+            ui.Settings(app)
+            assert(ui.settings.masterModulesToggle.enabled~=false)
+            local bind=ui.settings.restedXPHotkey
+            bind.scripts.OnClick(bind)
+            bind.scripts.OnKeyDown(bind, 'G')
+            assert(GetBindingKey('CLICK QuestTargetsRestedXPTarget:LeftButton')=='G')
+            master.scripts.PreClick(master,'LeftButton',false)
+            assert(master.entry.names.Guide and master.entry.names.Farm)
+            guide.scripts.PreClick(guide,'LeftButton',false)
+            assert(guide:GetAttribute('macrotext1'):find('Guide',1,true))
+            farm.scripts.PreClick(farm,'LeftButton',false)
+            assert(farm:GetAttribute('macrotext1'):find('Farm',1,true))
+            app.db.itemTreeIntegration=false
+            app:Refresh(false)
+            assert(not farm:GetAttribute('macrotext1') and not master.entry.names.Farm)
+            assert(not macroBody:find('Farm',1,true) and macroBody:find('Guide',1,true))
+            app.db.masterAllModules=false
+            app:Refresh(false)
+            assert(macroBody=='/stopmacro' and guide:GetAttribute('macrotext1'))
+            assert(GetBindingKey('CLICK QuestTargetsRestedXPTarget:LeftButton')=='G')
+            app.db.masterAllModules=true
+            ui.settings.restedXPToggle.scripts.OnClick()
+            master.scripts.PreClick(master,'LeftButton',false)
+            assert((not master.entry or not master.entry.names.Guide) and macroBody=='/stopmacro')
+            assert(not guide:GetAttribute('macrotext1'))
+            ui.settings.restedXPToggle.scripts.OnClick()
+            assert(master.entry.names.Guide and macroBody:find('Guide',1,true))
+            app.db.itemTreeIntegration=true
+            app.db.hotkeysOnly=true
+            app:Refresh(false)
+            ui.UpdateSettings(app)
+            ui.settings.itemTreeToggle.scripts.OnClick()
+            app:Refresh(false)
+            assert(not guide.inBar and master:GetAlpha()==0 and farm.inBar)
+        """)
+
+    def test_legacy_restedxp_visibility_migrates_once(self):
+        self.lua.execute(r"""
+            QuestTargetsDB={restedXPIntegration=false, itemTreeButton=false, rareScannerButton=false}
+            boot()
+            local db=NS.app.db
+            assert(db.restedXPButton==nil and db.restedXPIntegration~=false)
+            assert(db.itemTreeButton==false and db.rareScannerButton==false)
+            db.restedXPIntegration=false
+            event('ADDON_LOADED','QuestTargets')
+            assert(db.restedXPButton==nil and db.restedXPIntegration==false)
+        """)
+
+    def test_native_macro_rotates_misses_and_clears_after_combat(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            QuestTargetsDB={hidden=true}
+            boot()
+            local app, native=NS.app, NS.MasterMacro
+            assert(macroIndex==121 and app.db.masterMacroEnabled)
+            local entry={nameList={}, names={}, refs={}, finisherNames={}, distanceOrder=true}
+            for i=1,12 do
+                local name='Example creature '..i
+                entry.nameList[i], entry.names[name]=name, true
+            end
+            entry.name=entry.nameList[1]
+            NS.UI.master.entry=entry
+            native.Sync(app, entry)
+            local first, count=macroBody, edits
+            assert(#first<=255 and first:find('/stopmacro [combat,exists,harm,nodead]',1,true))
+            native.Sync(app, entry)
+            assert(edits==count)
+            SlashCmdList.QUESTTARGETSMASTER('c '..native.generation)
+            flush()
+            assert(macroBody~=first and native.lastResult.selected==false)
+            local second=macroBody
+            combat=true
+            native.Sync(app, nil)
+            assert(macroBody==second)
+            combat=false
+            native.Sync(app, nil)
+            assert(macroBody=='/stopmacro')
+            SlashCmdList.QUESTTARGETS('macro off')
+            assert(not app.db.masterMacroEnabled and macroBody=='/stopmacro')
+        """)
+
+    def test_existing_character_and_account_macros_are_preserved(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            QuestTargetsDB={hidden=true, masterMacroEnabled=false}
+            boot()
+            for _, index in ipairs({1,121}) do
+                macroIndex, macroBody=index,'/say player macro'
+                SlashCmdList.QUESTTARGETS('macro')
+                assert(not NS.app.db.masterMacroEnabled and edits==0)
+                assert(macroBody=='/say player macro')
+            end
+        """)
+
+    def test_existing_character_macro_updates_on_quest_completion_and_turn_in(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            QuestTargetsDB={hidden=true, autoMark=false}
+            quests[2]=nil
+            NS.Database.ResolveTurnIns=function(quest)
+                return quest.ready and {['Marshal Dughan']=true} or {}
+            end
+            boot()
+            local slot=macroIndex
+            assert(slot==121 and macroBody:find('Waldwolf',1,true))
+            quests[1].ready=true
+            event('QUEST_LOG_UPDATE'); flush()
+            assert(macroBody:find('Marshal Dughan',1,true) and not macroBody:find('Waldwolf',1,true))
+            combat=true
+            event('PLAYER_REGEN_DISABLED')
+            quests={}
+            event('QUEST_TURNED_IN',1); flush()
+            assert(macroBody:find('Marshal Dughan',1,true))
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(macroIndex==slot and macroBody=='/stopmacro')
+        """)
+
+    def test_manual_edit_pauses_sync_until_explicit_repair(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            boot()
+            local slot=macroIndex
+            macroBody='/say my change'
+            quests={}
+            local before=#messages
+            event('QUEST_TURNED_IN',1); flush()
+            assert(macroBody=='/say my change' and #messages==before+1)
+            tick()
+            assert(#messages==before+1)
+            SlashCmdList.QUESTTARGETS('macro repair')
+            assert(macroIndex==slot and macroBody=='/stopmacro')
+            assert(NS.app.db.masterMacroBody==macroBody)
+        """)
+
+    def test_direct_master_click_syncs_new_guide_targets_before_periodic_poll(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            quests={}
+            local guideTarget='Earlier guide NPC'
+            local rxp={RXPFrame={activeSteps={}}, GetCreatureName=function() end,
+                targeting={GetCurrentTargets=function() return {guideTarget}, {}, {} end}}
+            local original=LibStub
+            LibStub=function(name, silent)
+                if name=='AceAddon-3.0' then return {GetAddon=function(_, addon)
+                    if addon=='RXPGuides' then return rxp end
+                end} end
+                return original(name, silent)
+            end
+            boot()
+            assert(macroBody:find(guideTarget,1,true))
+            guideTarget='New guide NPC'
+            local master=NS.UI.master
+            master.scripts.PreClick(master,'LeftButton',false)
+            master.scripts.PostClick(master,'LeftButton',false)
+            flush()
+            assert(macroBody:find(guideTarget,1,true) and not macroBody:find('Earlier guide NPC',1,true))
+            guideTarget='Following guide NPC'
+            local guide=NS.RestedXP.button
+            guide.scripts.PreClick(guide,'LeftButton',false)
+            guide.scripts.PostClick(guide,'LeftButton',false)
+            flush()
+            assert(macroBody:find(guideTarget,1,true) and not macroBody:find('New guide NPC',1,true))
+        """)
+
+    def test_first_login_creates_sword_macro_and_intro_can_drag_it(self):
+        for flavor, interface in (('Forever', 16001), ('Retail', 120105), ('Classic Era', 11509),
+                                  ('TBC Classic', 20506), ('Mists Classic', 50504)):
+            with self.subTest(flavor=flavor):
+                self.setUp()
+                self.mock_macros(interface)
+                self.check_first_login_macro_and_intro()
+
+    def check_first_login_macro_and_intro(self):
+        self.lua.execute(r"""
+            local picked
+            PickupMacro=function(index) picked=index end
+            prepareBindingPopups()
+            boot()
+            assert(NS.MasterMacro.Available())
+            assert(NS.app.db.masterMacroEnabled and macroIndex==121)
+            assert(macroBody:find('/targetexact',1,true) and #macroBody<=255)
+            assert(macroIcon==NS.MasterMacro.Icon)
+            acceptBindingPopup()
+            local intro=QuestTargetsTutorial
+            intro.primary.scripts.OnClick()
+            assert(intro.tertiary:IsShown() and intro.text:GetText()==NS.L('tutorialChooseMacro'))
+            intro.tertiary.scripts.OnClick()
+            assert(intro.macro:IsShown() and intro.text:GetText()==NS.L('tutorialMacroDrag'))
+            intro.macro.scripts.OnDragStart()
+            assert(picked==121)
+            intro.primary.scripts.OnClick()
+            assert(not intro.macro:IsShown() and NS.UI.rows[1].entry.tutorial)
+            assert(not NS.app.db.hotkeysOnly and NS.app.db.masterMacroEnabled)
+            NS.UI.Settings(NS.app)
+            assert(NS.UI.settings.macroResetButton:GetText()==NS.L('resetMacros'))
+        """)
+
+    def test_first_login_defers_macro_creation_in_combat(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            combat=true
+            boot()
+            assert(not macroIndex)
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(macroIndex==121 and NS.app.db.masterMacroEnabled)
+            SlashCmdList.QUESTTARGETS('macro off')
+            event('PLAYER_LOGIN'); flush()
+            assert(not NS.app.db.masterMacroEnabled)
+        """)
+
+    def test_confirmed_target_is_kept_until_it_dies_or_changes(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            boot()
+            local app, native=NS.app, NS.MasterMacro
+            SlashCmdList.QUESTTARGETS('macro')
+            local entry={name='Kobold Vermin', nameList={'Kobold Vermin','Kobold Worker','Gryan Stoutmantle'},
+                names={['Kobold Vermin']=true,['Kobold Worker']=true,['Gryan Stoutmantle']=true},
+                finisherNames={['Gryan Stoutmantle']=true}, refs={}, distanceOrder=true}
+            NS.UI.master.entry=entry
+            native.Sync(app, entry)
+            local search=macroBody
+            units.target={name='Kobold Vermin'}
+            event('PLAYER_TARGET_CHANGED')
+            SlashCmdList.QUESTTARGETSMASTER('c '..native.generation)
+            flush()
+            assert(native.lastResult.selected==true)
+            local keep=macroBody
+            assert(keep:find('/stopmacro [exists,harm,nodead]\n',1,true)==1)
+            assert(keep:find('/cleartarget',1,true) and #keep<=255)
+            assert(keep:find('/targetexact [noexists] Kobold Vermin',1,true))
+            units.target.dead=true
+            native.Sync(app, entry)
+            assert(macroBody:match('^/stopmacro %[%s*combat,'))
+            units.target={name='Gryan Stoutmantle',friendly=true}
+            event('PLAYER_TARGET_CHANGED')
+            flush()
+            assert(macroBody:find('/stopmacro [exists,noharm,nodead]\n',1,true)==1)
+            units.target={name='Unrelated NPC',friendly=true}
+            event('PLAYER_TARGET_CHANGED')
+            flush()
+            assert(macroBody:match('^/stopmacro %[%s*combat,'))
+        """)
+
+    def test_position_trial_uses_current_native_slot_and_detects_old_macro_execution(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            boot()
+            local app, native=NS.app, NS.MasterMacro
+            SlashCmdList.QUESTTARGETS('macro')
+            local entry={name='Alpha', nameList={'Alpha','Bravo'}, names={Alpha=true,Bravo=true},
+                finisherNames={}, refs={}, distanceOrder=true}
+            NS.UI.master.entry=entry
+            native.Sync(app, entry)
+            local previous=native.generation
+            local create=CreateFrame
+            local trialFrame
+            CreateFrame=function(...)
+                trialFrame=create(...)
+                trialFrame.SetPropagateKeyboardInput=function(self, value) self.propagates=value end
+                return trialFrame
+            end
+            ShowFocus=nil
+            GetCurrentKeyBoardFocus=function() return ShowFocus end
+            ActionButton12.GetPagedID=function() return 24 end
+            GetActionInfo=function(slot)
+                assert(slot==24)
+                return 'macro', 121
+            end
+            SetBinding('SHIFT-H','ACTIONBUTTON12')
+            shiftDown=true
+            local samples=0
+            NS.Proximity.Sample=function()
+                samples=samples+1
+                entry.nameList={'Bravo','Alpha'}
+                return true
+            end
+            SlashCmdList.QUESTTARGETS('macro position')
+            assert(trialFrame:IsShown() and trialFrame.propagates)
+            local press=trialFrame.scripts.OnKeyDown
+            ShowFocus=true
+            press(trialFrame,'H')
+            ShowFocus=nil
+            press(trialFrame,'J')
+            assert(samples==0)
+            press(trialFrame,'H')
+            assert(samples==1 and native.generation~=previous)
+            SlashCmdList.QUESTTARGETSMASTER('c '..previous)
+            assert(native.positionUsedNewBody==false and not native.pending)
+            SlashCmdList.QUESTTARGETS('macro position')
+            assert(not trialFrame:IsShown())
+        """)
+
+    def test_master_key_labels_appear_only_in_tooltip_and_update_without_reloading(self):
+        self.lua.execute(r"""
+            boot()
+            local master=NS.UI.master
+            local action='CLICK QuestTargetsMaster:LeftButton'
+            assert(not master.hotkey)
+            master.scripts.OnEnter(master)
+            SetBinding('SHIFT-G',action)
+            SetBinding('BUTTON4',action)
+            combat=true
+            event('UPDATE_BINDINGS')
+            assert(not master.hotkey)
+            local found
+            for _, line in ipairs(GameTooltip.lines) do
+                if line==NS.L('masterBindingsTooltip'):format('SHIFT-G / BUTTON4') then found=true end
+            end
+            assert(found)
+            SetBinding('SHIFT-G')
+            SetBinding('BUTTON4')
+            event('UPDATE_BINDINGS')
+            for _, line in ipairs(GameTooltip.lines) do
+                assert(not line:find('SHIFT-G',1,true) and not line:find('BUTTON4',1,true))
+            end
+        """)

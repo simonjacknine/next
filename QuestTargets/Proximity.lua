@@ -106,7 +106,7 @@ function P.MovedFrom(position)
     return moved(position, P.position)
 end
 
--- Only search clicks sample the player position.
+-- Sample from targeting clicks and opt-in action bar macro updates.
 function P.Sample()
     local ok, position = pcall(playerPosition)
     if not ok then position = nil end

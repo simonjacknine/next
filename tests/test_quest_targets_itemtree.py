@@ -7,6 +7,73 @@ class ItemTreeTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
     database = addon.QuestTargetsTests.database
 
+    def test_import_full_sources_and_rotate_only_local_action_bar_targets(self):
+        proximity.ProximityTests.spatial(self)
+        self.lua.execute('''
+            local zone='Elwynn Forest'
+            function GetRealZoneText() return zone end
+            C_Map.GetAreaInfo=function(id) return id==215 and 'Other zone' or 'Elwynn Forest' end
+            local frame=CreateFrame('Frame',nil,UIParent)
+            local function row(name, place)
+                return {kind='row',depth=1,node={kind='npc',name=name},source={type='Drop',zone=place}}
+            end
+            local rows={row('Bloodhound Runt','Other zone')}
+            for i=2,27 do rows[i]=row('Remote Wolf '..i,'Other zone') end
+            rows[28]=row('Young Wolf')
+            for i=29,31 do rows[i]=row('Local Wolf '..i,'Elwynn Forest') end
+            local options={showPredicted=true,filter='drops'}
+            ItemTree={UI={Frame={frame=frame,rootKey='item:2672',View=function() return 'sources' end},
+                Tree={pane=frame,rows={rows[1]},vm={opts=options},
+                    RowPlaceGroups=function(entry)
+                        if entry==rows[28] then
+                            return {{zone='Elwynn Forest',points={{map=1411,x=50,y=50}}}}
+                        end
+                    end}},
+                ViewModel={New=function(key, view, opts)
+                    assert(key=='item:2672' and view=='sources' and opts.showPredicted and not opts.filter)
+                    assert(options.filter=='drops')
+                    local expanded
+                    return {SetSearching=function(_, value) expanded=value end,
+                        Rows=function() assert(expanded); return rows end}
+                end}}
+            boot()
+            local macro
+            MAX_ACCOUNT_MACROS=120
+            function GetMacroIndexByName() return macro and 121 or 0 end
+            function GetMacroBody() return macro end
+            function CreateMacro(_, _, body) macro=body; return 121 end
+            function EditMacro(_, _, _, body) assert(not combat); macro=body; return 121 end
+            NS.ItemTree.Import(NS.app)
+            local target=NS.ItemTree.target
+            assert(#NS.app.db.itemTreeTargets==31 and #target.entry.nameList==4)
+            assert(macro:match('/targetexact [^ ]+ ([^\\n]+)')=='Young Wolf', macro)
+            assert(not macro:find('Bloodhound Runt',1,true))
+            assert(not NS.UI.master.entry.names['Bloodhound Runt'])
+            target.scripts.OnEnter(target)
+            assert(table.concat(GameTooltip.lines,'|'):find('Young Wolf',1,true))
+            assert(not table.concat(GameTooltip.lines,'|'):find('Bloodhound Runt',1,true))
+            local visited={}
+            local function click()
+                for name in macro:gmatch('/targetexact [^ ]+ ([^\\n]+)') do visited[name]=true end
+                SlashCmdList.QUESTTARGETSMASTER(assert(macro:match('/nxt (i %d+)')))
+                flush()
+            end
+            local initial=macro
+            click()
+            assert(macro~=initial, 'A missed click must advance without a target event')
+            for _=1,4 do click() end
+            for i=29,31 do assert(visited['Local Wolf '..i]) end
+            units.target={name='Young Wolf'}
+            click()
+            assert(macro=='/stopmacro [harm,nodead]', macro)
+            units.target=nil
+            zone='Other zone'; event('ZONE_CHANGED_NEW_AREA'); flush()
+            assert(#NS.app.db.itemTreeTargets==31 and #target.entry.nameList==27)
+            assert(macro:find('Bloodhound Runt',1,true) and not macro:find('Young Wolf',1,true))
+            zone='Unknown zone'; event('ZONE_CHANGED_NEW_AREA'); flush()
+            assert(not target.entry and macro=='/stopmacro')
+        ''')
+
     def test_import_ranks_current_zone_then_spawn_distance_without_a_macro_slot(self):
         proximity.ProximityTests.spatial(self)
         self.lua.execute('''
@@ -23,7 +90,8 @@ class ItemTreeTests(unittest.TestCase):
             NS.ItemTree.Import(NS.app)
             local target=NS.ItemTree.target
             target.scripts.PreClick(target,'LeftButton',false)
-            assert(table.concat(target.entry.nameList,'|')=='Waldwolf|Junger Waldwolf|AAA outside zone')
+            assert(table.concat(target.entry.nameList,'|')=='Waldwolf|Junger Waldwolf')
+            assert(#NS.app.db.itemTreeTargets==3)
             assert(NS.Proximity.Distance('Waldwolf') < NS.Proximity.Distance('Junger Waldwolf'))
             px=0.7
             target.scripts.PreClick(target,'LeftButton',false)
@@ -47,11 +115,12 @@ class ItemTreeTests(unittest.TestCase):
 
     def test_import_current_mob_drops_and_assign_key(self):
         self.lua.execute('''
+            function GetRealZoneText() return 'Local zone' end
             QuestTargetsDB={showTooltips=false}; boot()
             local frame=CreateFrame('Frame',nil,UIParent)
             local pane=CreateFrame('Frame',nil,frame)
             local function row(name, source, depth)
-                return {kind='row',depth=depth or 1,node={kind='npc',name=name},source={type=source}}
+                return {kind='row',depth=depth or 1,node={kind='npc',name=name},source={type=source,zone='Local zone'}}
             end
             ItemTree={UI={Frame={frame=frame,rootKey='item:2673',View=function() return 'sources' end},
                 Tree={pane=pane,rows={row('Kojote','Drop'),row('Kojote','Drop'),
@@ -70,6 +139,7 @@ class ItemTreeTests(unittest.TestCase):
             assert(button:IsShown() and button.parent==frame)
             button.scripts.OnClick()
             assert(macro:find('Kojote',1,true) and macro:find('Kojotenrudelanführer',1,true))
+            assert(NS.UI.master.entry.names.Kojote)
             assert(macro:match('^/stopmacro %[combat,harm,nodead%]'))
             units.target={name='Unrelated wolf'}
             event('PLAYER_TARGET_CHANGED'); flush()
@@ -136,6 +206,17 @@ class ItemTreeTests(unittest.TestCase):
             key.scripts.OnClick(key)
             key.scripts.OnKeyDown(key,'F9')
             assert(GetBindingAction('F9')=='CLICK QuestTargetsItemTree:LeftButton')
+            local enabledMacro=macro
+            NS.app.db.itemTreeButton=false
+            NS.ItemTree.Sync(NS.app)
+            assert(target:IsShown() and target:GetAlpha()==0 and macro==enabledMacro)
+            NS.app.db.itemTreeIntegration=false
+            NS.ItemTree.Sync(NS.app)
+            assert(macro=='/stopmacro' and not target:GetAttribute('macrotext1'))
+            NS.app.db.itemTreeIntegration=true
+            NS.ItemTree.Sync(NS.app)
+            assert(macro:gsub('/nxt i %d+', '')==enabledMacro:gsub('/nxt i %d+', '')
+                and target:GetAttribute('macrotext1'))
             ItemTree.UI.Tree.rows={row('New mob','Drop')}
             combat=true; button.scripts.OnClick(); combat=false
             assert(not macro:find('New mob',1,true) and #target.entry.nameList==8)

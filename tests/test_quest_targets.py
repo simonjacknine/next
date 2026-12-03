@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -209,22 +209,38 @@ class QuestTargetsTests(unittest.TestCase):
             assert(app.db.masterModernScale==1.2 and not app.db.masterDividers)
         ''')
 
-    def test_transparency_reveals_icon_over_window_and_marks_drag_area(self):
+    def test_transparency_reveals_controls_over_fixed_header_and_keeps_search_usable(self):
         self.lua.execute('''
             boot()
             local ui, app = NS.UI, NS.app
-            ui.frame.mouseOver=false
+            ui.frame.top=700
+            ui.frame:SetScale(0.8)
+            local function move(x, y)
+                cursorX, cursorY = x*0.8, y*0.8
+                ui.frame.scripts.OnUpdate(ui.frame,0.2)
+            end
             ui.transparencyButton.scripts.OnClick()
             assert(ui.dragHint:GetAlpha()==0)
             flush()
             assert(ui.transparencyButton:GetAlpha()==0)
-            ui.frame.mouseOver=true
-            ui.frame.scripts.OnUpdate(ui.frame,0.2)
+            move(180, 638)
+            assert(ui.transparencyButton:GetAlpha()==0 and ui.dragHint:GetAlpha()==0)
+            ui.drag.mouseOver=true
+            move(180, 690)
+            assert(ui.transparencyButton:GetAlpha()==1 and ui.dragHint:GetAlpha()==0.1)
+            move(20, 659)
+            ui.drag.mouseOver=false
+            flush()
+            assert(ui.transparencyButton:GetAlpha()==0)
+            move(180, 659)
             assert(ui.transparencyButton:GetAlpha()==1)
-            assert(ui.dragHint:GetAlpha()==0.1)
-            ui.frame.mouseOver=false
-            ui.frame.scripts.OnUpdate(ui.frame,0.2)
             assert(ui.dragHint:GetAlpha()==0)
+            ui.search.focused=true
+            move(180, 638)
+            flush()
+            assert(ui.trackerToolbar:GetAlpha()==1)
+            ui.search.focused=false
+            ui.frame.scripts.OnUpdate(ui.frame,0.2)
             flush()
             assert(ui.transparencyButton:GetAlpha()==0)
             ui.transparencyButton.scripts.OnClick()
@@ -256,7 +272,6 @@ class QuestTargetsTests(unittest.TestCase):
         self.lua.execute('''
             boot()
             local ui=NS.UI
-            assert(ui.frame.height==354)
             assert(ui.refreshButton==nil)
             assert(ui.settingsButton.width==20 and not ui.feedbackButton)
             assert(ui.settingsButton.point[1]=='LEFT' and ui.settingsButton.point[2]==ui.transparencyButton)
@@ -299,7 +314,8 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.transparencyButton.normalTexture.texture:find('TransparencyEye',1,true))
             assert(ui.transparencyButton.pushedTexture.texture:find('TransparencyEye',1,true))
             assert(type(ui.frame.scripts.OnUpdate)=='function')
-            ui.frame.mouseOver = true
+            ui.frame.top=700
+            cursorX, cursorY = 112*ui.frame:GetEffectiveScale(), 690*ui.frame:GetEffectiveScale()
             ui.transparencyButton.scripts.OnClick()
             assert(app.db.transparencyMode and ui.settings.transparencyToggle:GetChecked())
             assert(ui.chromeAlpha == 0)
@@ -316,12 +332,14 @@ class QuestTargetsTests(unittest.TestCase):
             flush()
             assert(ui.transparencyButton:GetAlpha() == 1)
             ui.transparencyButton.mouseOver = false
-            ui.frame.mouseOver = false
+            cursorX, cursorY = 0, 0
             ui.transparencyButton.scripts.OnLeave(ui.transparencyButton)
+            ui.frame.scripts.OnUpdate(ui.frame,0.2)
             flush()
             assert(ui.transparencyButton:GetAlpha() == 0)
-            ui.transparencyButton.mouseOver = true
+            cursorX, cursorY = 112*ui.frame:GetEffectiveScale(), 690*ui.frame:GetEffectiveScale()
             ui.transparencyButton.scripts.OnEnter(ui.transparencyButton)
+            ui.frame.scripts.OnUpdate(ui.frame,0.2)
             assert(ui.transparencyButton:GetAlpha() == 1)
             ui.settings.transparencyToggle.scripts.OnClick()
             flush()
@@ -347,6 +365,10 @@ class QuestTargetsTests(unittest.TestCase):
             assert(panel.pages[4].scroll.shown and not panel.pages[1].scroll.shown)
             assert(panel.hotkey.text==NS.L('unbound'))
             assert(panel.hotkeyAction.text==NS.L('masterDefault'))
+            GameTooltip:ClearLines()
+            panel.hotkey.scripts.OnEnter(panel.hotkey)
+            assert(GameTooltip.text=='Target Next!' and GameTooltip.lines[1]:find('Search all modules',1,true))
+            panel.hotkey.scripts.OnLeave(panel.hotkey)
             panel.hotkey.scripts.OnClick(panel.hotkey)
             NS.UI.SelectSettingsTab(1)
             assert(not panel.hotkey.listening and panel.hotkey.text==NS.L('unbound'))
@@ -531,11 +553,53 @@ class QuestTargetsTests(unittest.TestCase):
                     button.scripts.OnEnter(button)
                     assert(GameTooltip.text=='Next Target')
                     assert(GameTooltip.lines[1]==NS.L(allModules and 'masterTip1' or 'masterQuestOnlyTip'))
-                    assert(#GameTooltip.lines==2)
-                    assert(GameTooltip.lines[2]==NS.L(locked and 'masterLockTip' or 'masterTip2'))
-                    assert(GameTooltip.lines[2]:find('right mouse button',1,true))
+                    assert(#GameTooltip.lines==(allModules and 3 or 2))
+                    if allModules then assert(GameTooltip.lines[2]==NS.L('masterModulesTooltip'):format(NS.L('masterModulesNone'))) end
+                    assert(GameTooltip.lines[#GameTooltip.lines]==NS.L(locked and 'masterLockTip' or 'masterTip2'))
+                    assert(GameTooltip.lines[#GameTooltip.lines]:find('right mouse button',1,true))
                 end
             end
+        ''')
+
+    def test_master_tooltip_lists_only_available_and_enabled_sources(self):
+        self.lua.execute('''
+            boot()
+            local app, button = NS.app, NS.UI.master
+            GetBuildInfo=function() return '', '', '', 16001 end
+            C_AddOns={IsAddOnLoaded=function(addon)
+                return addon=='Guidelime' or addon=='FollowTheArrow'
+            end}
+            GetMacroIndexByName=function() end
+            GetMacroBody=function() end
+            Polestar={Engine={GetStepIndex=function() end,GetStepView=function() end}}
+            AdventureGuideForever={API={version=1,Status=function() end,CurrentStop=function() end}}
+            ItemTree={UI={}}
+            RegisterStateDriver=function() end
+            local ready=function() end
+            SilverDragon={db={},NameForMob=ready,GetData=ready,GetXY=ready,
+                GetModule=ready,IterateRelevantMobs=ready,ShouldIgnoreMob=ready}
+            local lib=LibStub
+            LibStub=function(name,silent)
+                if name=='AceAddon-3.0' then return {GetAddon=function(_, addon)
+                    if addon=='RXPGuides' then return {RXPFrame={activeSteps={}},GetCreatureName=ready} end
+                    if addon=='RareScanner' then return {db={}} end
+                end} end
+                return lib(name,silent)
+            end
+            local function tooltip()
+                GameTooltip:ClearLines()
+                button.scripts.OnEnter(button)
+                return GameTooltip.lines[2]
+            end
+            assert(tooltip()==NS.L('masterModulesTooltip'):format(
+                'RestedXP, Polestar, Follow The Arrow, Guidelime, Adventure Guide Forever, ItemTree, SilverDragon'))
+            RSOverlayMixin={OnAcquired=ready}
+            app.db.polestarIntegration=false
+            app.db.itemTreeIntegration=false
+            assert(tooltip()==NS.L('masterModulesTooltip'):format(
+                'RestedXP, Follow The Arrow, Guidelime, Adventure Guide Forever, RareScanner'))
+            app.db.masterAllModules=false
+            assert(tooltip()==NS.L('masterTip2'))
         ''')
 
     def test_combat_during_window_drag_releases_refresh_gate_and_saves_position_later(self):
@@ -570,6 +634,24 @@ class QuestTargetsTests(unittest.TestCase):
             loadedAddons={Questie=false,RXPGuides=false}
             C_AddOns={IsAddOnLoaded=function(name) return loadedAddons[name] end}
             GetBuildInfo=function() return '', '', '', settingsTestInterface end
+            if settingsTestInterface==16001 or settingsTestInterface==120105 then
+                Constants={MacroConsts={MAX_ACCOUNT_MACROS=120}}
+            else
+                MAX_ACCOUNT_MACROS=120
+            end
+            local macroSlots, macroBodies, macroCount={},{},120
+            GetMacroIndexByName=function(name) return macroSlots[name] or 0 end
+            GetMacroBody=function(index) return macroBodies[index] end
+            CreateMacro=function(name, icon, body, character)
+                assert(character and not combat and not macroSlots[name])
+                macroCount=macroCount+1
+                macroSlots[name], macroBodies[macroCount]=macroCount, body
+                return macroCount
+            end
+            EditMacro=function(index, _, _, body)
+                assert(not combat and index>120)
+                macroBodies[index]=body
+            end
             local supportsPing=settingsTestInterface==16001 or settingsTestInterface==120105
             C_Ping=supportsPing and {SendMacroPing=function() error('Insecure ping') end} or nil
             StaticPopupDialogs={}
@@ -684,7 +766,13 @@ class QuestTargetsTests(unittest.TestCase):
                     list.Header={Title=list:CreateFontString(nil,'ARTWORK'),
                         DefaultsButton=createFrame('Button',nil,list,'UIPanelButtonTemplate')}
                     list.Header.DefaultsButton.Text=list:CreateFontString(nil,'ARTWORK')
-                    function list:Display(rows) self.rows=rows end
+                    function list:Display(rows)
+                        self.rows, self.visibleValues=rows, {}
+                        for _, row in ipairs(rows) do
+                            local setting=row.data.setting
+                            if setting then self.visibleValues[setting.variable]=setting.GetValue() end
+                        end
+                    end
                     function list:RepairDisplay(pageLayout)
                         assert(self.rows==pageLayout:GetInitializers())
                         nativeRepairs=(nativeRepairs or 0)+1
@@ -787,12 +875,15 @@ class QuestTargetsTests(unittest.TestCase):
                 'questWindowSection','showMenu','transparencyMode','groupQuestZones','questHighContrast','questContrastIntensity','windowSize','targetMarkers',
                 'feedbackMaster','feedbackRestedXP','feedbackItemTree','feedbackRareScanner','feedbackFocus',
                 'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
-                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding'})
-            verifyPage(buttonsLayout, {'barModulesSection','showMaster','masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','restedXPIntegration',
-                'showItemTreeButton','showRareScannerButton','rareScannerZone','barAppearanceSection',
+                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding'})
+            local expectedButtons={'display','showMaster','showItemTreeButton','showRareScannerButton','showTooltips',
+                'barModulesSection','masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
+                'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers',
-                'masterLocked','masterMove','integrationSection','showTooltips',
-                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons'})
+                'masterLocked','masterMove','integrationSection',
+                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons'}
+            table.insert(expectedButtons, 6, 'actionBarMacros')
+            verifyPage(buttonsLayout, expectedButtons)
             local feedbackMasterRow=layout.initializers[15]
             local feedbackDescription=feedbackMasterRow.data.description
             assert(feedbackDescription:find('255',1,true))
@@ -801,32 +892,46 @@ class QuestTargetsTests(unittest.TestCase):
             for _,item in ipairs(buttonsLayout.initializers) do
                 if item.data.setting then controls[item.data.setting.variable:gsub('^QUESTTARGETS_','')]=item end
             end
-            for child,parent in pairs({masterAllModules='showMaster',polestarIntegration='showMaster',followTheArrowIntegration='showMaster',guidelimeIntegration='showMaster',rareScannerZone='showRareScannerButton',
+            for child,parent in pairs({rareScannerZone='rareScannerIntegration',
                 questieTrackerOffset='questieTrackerButtons',ellesmereTrackerOffset='ellesmereTrackerButtons'}) do
                 assert(controls[child].parentInitializer==controls[parent] and controls[child].predicate, child)
             end
+            for _,key in ipairs({'masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration'}) do
+                assert(not controls[key].parentInitializer, key)
+            end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
-            assert(moduleSetting.GetValue()==true and controls.masterAllModules.predicate())
+            assert(moduleSetting.GetValue()==true)
+            nativeSettings.QUESTTARGETS_showMaster.SetValue(false)
             moduleSetting.SetValue(false)
             assert(NS.app.db.masterAllModules==false and moduleSetting.GetValue()==false)
             moduleSetting.SetValue(true)
             assert(NS.app.db.masterAllModules==true)
+            nativeSettings.QUESTTARGETS_showMaster.SetValue(true)
             assert(not controls.polestarIntegration.predicate())
             assert(not controls.followTheArrowIntegration.predicate())
             assert(not controls.guidelimeIntegration.predicate())
+            assert(not controls.adventureGuideIntegration.predicate())
             assert(not controls.rareScannerZone.predicate())
             assert(nativeSettings.QUESTTARGETS_showRareScannerButton.default==false)
             assert(not nativeSettings.QUESTTARGETS_showRareScannerButton.GetValue())
             local zoneAvailable, markingAvailable=NS.RareScanner.ZoneAvailable,NS.RareScanner.MarkingAvailable
+            local enabledProvider=NS.RareScanner.EnabledProvider
             NS.RareScanner.ZoneAvailable=function() return true end
             NS.RareScanner.MarkingAvailable=function() return true end
+            NS.RareScanner.EnabledProvider=function(app)
+                if app.db.rareScannerIntegration~=false then return 'RareScanner' end
+            end
             assert(controls.rareScannerZone.predicate())
             NS.app.db.rareScannerButton=false
+            assert(controls.rareScannerZone.predicate())
+            NS.app.db.rareScannerIntegration=false
             assert(not controls.rareScannerZone.predicate())
+            NS.app.db.rareScannerIntegration=nil
             assert(nativeSettings.QUESTTARGETS_showRareScannerButton.default==false)
             assert(not nativeSettings.QUESTTARGETS_showRareScannerButton.GetValue())
             NS.app.db.rareScannerButton=true
             NS.RareScanner.ZoneAvailable,NS.RareScanner.MarkingAvailable=zoneAvailable,markingAvailable
+            NS.RareScanner.EnabledProvider=enabledProvider
             local allOptions={}
             for _,layoutToRead in ipairs({layout,buttonsLayout}) do
                 for _,item in ipairs(layoutToRead.initializers) do allOptions[#allOptions+1]=item end
@@ -847,7 +952,7 @@ class QuestTargetsTests(unittest.TestCase):
             loadedAddons.Polestar=true
             assert(controls.polestarIntegration.predicate())
             nativeSettings.QUESTTARGETS_showMaster.SetValue(false)
-            assert(not controls.polestarIntegration.predicate())
+            assert(controls.polestarIntegration.predicate())
             nativeSettings.QUESTTARGETS_showMaster.SetValue(true)
             polestarSetting.SetValue(true)
             assert(NS.app.db.polestarIntegration==true)
@@ -871,8 +976,16 @@ class QuestTargetsTests(unittest.TestCase):
                 for _,category in ipairs({nativeCategory,NS.UI.nativeButtonsCategory}) do
                     app.db.showTooltips=false
                     app.db.masterSpacing=19
+                    app.db.muteDeadTargetSound=false
                     app.db.ellesmereTrackerButtons=true
                     app.db.rareScannerButton=false
+                    local visible=category.page
+                    local wasShown=visible:IsShown()
+                    local variable=category==nativeCategory and 'QUESTTARGETS_muteDeadTargetSound'
+                        or 'QUESTTARGETS_showTooltips'
+                    visible:Show()
+                    visible.scripts.OnShow()
+                    assert(visible.visibleValues[variable]==false)
                     category.page.Header.DefaultsButton.scripts.OnClick()
                     assert(shownPopup=='NEXT_RESTORE_DEFAULTS')
                     assert(not app.db.showTooltips and app.db.masterSpacing==19)
@@ -884,7 +997,28 @@ class QuestTargetsTests(unittest.TestCase):
                     assert(app.db.showTooltips and app.db.masterSpacing==0)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
                     assert(app.db.rareScannerButton==nil)
+                    assert(visible.visibleValues[variable]==true, 'Defaults did not update displayed values')
+                    if not wasShown then visible:Hide() end
                 end
+                StaticPopup_Show=oldPopup
+            end
+            local resetRow=NS.UI.nativeMacroReset
+            assert(resetRow and resetRow.data.buttonText==NS.L('resetMacros'))
+            do
+                local native, app, oldPopup=NS.MasterMacro, NS.app, StaticPopup_Show
+                local reset=native.ResetAll
+                local resetCalls=0
+                native.ResetAll=function(current)
+                    assert(current==app)
+                    resetCalls=resetCalls+1
+                    return {}
+                end
+                StaticPopup_Show=function(key) assert(key=='NEXT_RESET_MACROS'); shownPopup=key end
+                resetRow.data.buttonClick()
+                assert(shownPopup=='NEXT_RESET_MACROS' and resetCalls==0)
+                StaticPopupDialogs[shownPopup].OnAccept()
+                assert(resetCalls==1)
+                native.ResetAll=reset
                 StaticPopup_Show=oldPopup
             end
             local soundSetting=nativeSettings.QUESTTARGETS_muteDeadTargetSound
@@ -1183,16 +1317,18 @@ class QuestTargetsTests(unittest.TestCase):
         self.lua.execute('''boot()
             local frame = NS.UI.frame
             assert(frame.width == 282 and frame.height == 354)
-            frame:ClearAllPoints()
-            frame:SetPoint('CENTER', UIParent, 'CENTER', 137, -42)
             NS.app.db.position = {x=137,y=-42}
+            NS.UI.RestorePosition(NS.app.db)
+            local function assertPosition()
+                assert(frame.point[4] == 137 and frame.point[5] == -42)
+            end
             for i=3,9 do quests[i]={questID=i,title='Quest '..i,objectives={{type='monster',text='Wolf getötet: 0/1',numRequired=1,numFulfilled=0,finished=false}}} end
             NS.app:Refresh()
-            assert(frame.point[4] == 137 and frame.point[5] == -42)
+            assertPosition()
             NS.UI.ScrollQuests(NS.app, 1)
-            assert(frame.point[4] == 137 and frame.point[5] == -42)
+            assertPosition()
             NS.app:ToggleFilter()
-            assert(frame.point[4] == 137 and frame.point[5] == -42)
+            assertPosition()
         ''')
 
     def test_questlog_helpers_are_never_entered_in_combat(self):
@@ -1365,9 +1501,28 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_minimap_is_registered_with_libdbicon_and_legacy_angle_migrates(self):
         self.lua.execute("""
+            local icons=LibStub('LibDBIcon-1.0')
+            local register=icons.Register
+            function icons:Register(name, ...)
+                register(self,name,...)
+                local frame=self:GetMinimapButton(name)
+                frame.background=frame:CreateTexture(nil,'BACKGROUND')
+                frame.border=frame:CreateTexture(nil,'OVERLAY')
+                frame.border.texture=136430
+                frame.border:SetSize(53,53)
+                frame.icon=frame:CreateTexture(nil,'ARTWORK')
+                frame.icon:SetSize(17,17)
+            end
             QuestTargetsDB={minimapAngle=math.pi/2}
             boot()
             assert(dbiconObjects.QuestTargets==NS.UI.minimap)
+            local frame=NS.UI.minimap
+            assert(frame.icon:GetWidth()==53*29/64 and frame.icon:GetHeight()==53*29/64)
+            assert(frame.icon.point[1]=='CENTER' and frame.icon.point[2]==frame.border)
+            assert(frame.icon.point[3]=='TOPLEFT' and frame.icon.point[4]==53*20.75/64)
+            assert(frame.icon.point[5]==-53*20/64)
+            local coords=brokerObjects.QuestTargets.iconCoords
+            assert((coords[1]+coords[2])/2==127.5/256 and (coords[3]+coords[4])/2==121.5/256)
             assert(math.abs(NS.app.db.minimap.minimapPos-90)<0.001)
             local old=NS.UI.frame.shown
             brokerObjects.QuestTargets.OnClick(NS.UI.minimap,'LeftButton')
@@ -1463,7 +1618,7 @@ class QuestTargetsTests(unittest.TestCase):
             local master, options = ui.master, ui.masterSettings
             local rare = CreateFrame('Button', nil, UIParent, 'SecureActionButtonTemplate')
             local item = CreateFrame('Button', nil, UIParent, 'SecureActionButtonTemplate')
-            item.inBar = true
+            item.inBar, rare.inBar = true, true
             NS.RareScanner.markButton, NS.ItemTree.target = rare, item
             NS.RareScanner.SyncMark = function() end
             NS.ItemTree.Sync = function() end
@@ -1503,7 +1658,7 @@ class QuestTargetsTests(unittest.TestCase):
 
             assert(not app.db.masterDividers and #border.dividers==0 and border.borderColor[4]==1)
             assert(options.borderToggle.parent==options.dividersToggle.parent
-                and options.borderToggle.parent.localeKey=='targetBar')
+                and options.borderToggle.parent.localeKey=='barAppearanceSection')
             options.dividersToggle.scripts.OnClick(); flush()
             local divider=border.dividers[1]
             assert(#border.dividers==2 and divider:IsShown() and border.dividers[2]:IsShown())
@@ -1524,9 +1679,9 @@ class QuestTargetsTests(unittest.TestCase):
             app.db.masterOrientation='horizontal'; app:Refresh()
             assert(border.width==137 and border.height==76 and border.point[4]==30)
             assert(divider.point[3]=='CENTER' and divider.point[4]==0 and divider.width==3 and divider.height==52)
-            item.inBar=false; rare:Hide(); ui.LayoutTargetButtons(app)
+            item.inBar=false; rare.inBar=false; ui.LayoutTargetButtons(app)
             assert(not border:IsShown())
-            rare:Show(); ui.LayoutTargetButtons(app)
+            rare.inBar=true; ui.LayoutTargetButtons(app)
             assert(border:IsShown() and border.parent==rare and border.width==77)
             assert(not divider:IsShown())
             options.borderToggle.scripts.OnClick(); flush()
@@ -1566,7 +1721,7 @@ class QuestTargetsTests(unittest.TestCase):
             for index, info in ipairs(dropdownChoices) do assert(info.text==labels[index]) end
             dropdownChoices[5].func()
             assert(NS.app.db.language=='trTR' and not reloaded)
-            assert(NS.UI.frame.TitleContainer.TitleText.text=='Next!')
+            assert(NS.UI.frame.TitleContainer.TitleText.text=='Target Tracker')
             assert(NS.UI.settings.languageDropdown.selectedID==5)
             assert(NS.UI.settings.languageDropdown.text=='Türkçe')
             assert(NS.UI.settings.refreshButton == nil)
@@ -1720,7 +1875,7 @@ class QuestTargetsTests(unittest.TestCase):
             settings.scaleSlider:SetValue(0.9); flush()
             assert(master.shown and NS.UI.frame.shown and NS.UI.frame.scale == scale)
             combat = false; event('PLAYER_REGEN_ENABLED')
-            assert(not master.shown and not NS.UI.frame.shown)
+            assert(master.shown and master:GetAlpha()==0 and not NS.UI.frame.shown)
             assert(NS.UI.frame.scale < scale)
             event('ADDON_LOADED','QuestTargets')
             assert(NS.app.db.masterHidden and NS.app.db.hidden)
@@ -2522,7 +2677,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(master.entry.names['Försterin Mira'])
             local macro=master.attributes.macrotext1
             assert(macro:find('Waldwolf',1,true) < macro:find('Försterin Mira',1,true))
-            assert(macro:find('/tm [exists,harm,nodead] !8',1,true))
+            assert(macro:find('/tm [exists,nodead] !8',1,true))
             assert(not QuestTargetsTarget1.attributes.macrotext1:find('/tm [exists,nodead]',1,true))
             quests[1].ready=true
             quests[1].objectives[1].finished=true
@@ -2553,7 +2708,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(macro:find('Waldwolf',1,true))
             assert(macro:find('Försterin Mira',1,true))
             assert(macro:find('Waldwolf',1,true)<macro:find('Försterin Mira',1,true))
-            assert(macro:find('/tm [exists,harm,nodead] !8',1,true))
+            assert(macro:find('/tm [exists,nodead] !8',1,true))
         ''')
 
     def test_zone_filter_keeps_only_known_local_mobs_and_turnin_npcs(self):
@@ -2630,8 +2785,8 @@ class QuestTargetsTests(unittest.TestCase):
             local npc=plate('Försterin Mira','','')
             npc.guid='ready-npc'; npc.friendly=true
             local macro=NS.Core.ClickMacro(master.entry,NS.app.allEntries,NS.app.db,master)
-            assert(macro:find('/targetexact [nocombat] Försterin Mira',1,true))
-            assert(not macro:find('/tm',1,true))
+            assert(macro=='/cleartarget [nocombat]\\n/targetexact [nocombat] Försterin Mira'
+                ..'\\n/tm [nocombat,exists,nodead] !8')
             master.scripts.PostClick(master,'LeftButton')
             assert(markedTarget==nil)
             currentGUID='ready-npc'
@@ -2639,13 +2794,24 @@ class QuestTargetsTests(unittest.TestCase):
             assert(markedTarget==nil)
             macro=NS.Core.ClickMacro(master.entry,NS.app.allEntries,NS.app.db,master)
             assert(macro=='\\n/tm [nocombat,exists,nodead] !8')
-            -- A previous player target does not change the role priority:
-            -- mob names precede ready NPCs, with safe hostile-only marking.
+            -- The exact-name macro clears the previous player before it can mark a match.
             nameplates={}; currentGUID='friendly-player'; markedTarget=nil
             macro=NS.Core.ClickMacro(master.entry,NS.app.allEntries,NS.app.db,master)
             assert(macro:find('/cleartarget',1,true))
             assert(macro:find('Waldwolf',1,true)<macro:find('Försterin Mira',1,true))
-            assert(not macro:find('/tm [exists,nodead]',1,true))
+            assert(macro:find('/tm [exists,nodead]',1,true))
+            -- Keep a previously valid quest target on a miss, after the marker guard.
+            npc=plate('Försterin Mira','','')
+            npc.guid='ready-npc'; npc.friendly=true
+            units.previous={name='Waldwolf',guid='previous-mob'}
+            currentGUID='previous-mob'
+            macro=NS.Core.ClickMacro(master.entry,NS.app.allEntries,NS.app.db,master)
+            assert(macro:find('/cleartarget [nocombat]',1,true)==1)
+            assert(macro:find('/tm [nocombat,exists,nodead] !8\\n/targetlasttarget [nocombat,noexists]',1,true))
+            local fallback=NS.Core.Macro('Försterin Mira',NS.app.db,true)
+            assert(fallback:find('/tm [exists,nodead] !8',1,true))
+            local longFallback=NS.Core.Macro(string.rep('A',180),NS.app.db,true)
+            assert(#longFallback<=NS.Core.MACRO_BYTES and not longFallback:find('/tm',1,true))
         ''')
 
     def test_turnin_npcs_require_ready_matching_quest_and_npc_source(self):

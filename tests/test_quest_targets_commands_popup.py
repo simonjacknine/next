@@ -50,7 +50,7 @@ class CommandsPopupTests(unittest.TestCase):
             assert(NS.Language()==1)
             boot()
             assert(NS.Language()==1 and NS.L('settings')=='Settings')
-            assert(NS.L('masterDefault')=='Target quest objective')
+            assert(NS.L('masterDefault')=='Target Next!')
             NS.app.db.language='deDE'
             assert(NS.Language()==2 and NS.L('settings')=='Einstellungen')
         ''')

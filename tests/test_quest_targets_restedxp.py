@@ -313,7 +313,7 @@ class RestedXPTests(unittest.TestCase):
             assert(not macro:find('/cleartarget',1,true))
         ''')
 
-    def test_guided_master_and_bar_button_cycle_matching_quest_targets(self):
+    def test_guided_master_and_dedicated_hotkey_cycle_matching_quest_targets(self):
         self.lua.execute('''
             quests[3]={questID=3,title='Spinnen',objectives={
                 {type='monster',text='Spinne getötet: 0/3',numFulfilled=0,numRequired=3,finished=false}}}
@@ -331,14 +331,14 @@ class RestedXPTests(unittest.TestCase):
             assert(NS.UI.master.entry.name=='Nicht im Questlog')
             local button=NS.RestedXP.button
             assert(button and button.parent==UIParent and button:IsVisible())
-            assert(button.point[2]==NS.UI.master and button.point[3]=='RIGHT')
+            assert(button.point[2]==NS.UI.master and button.point[3]=='CENTER' and button:GetAlpha()==0)
             local compass=NS.UI.master:GetNormalTexture():GetTexture()
-            assert(button:GetNormalTexture():GetTexture()==compass)
             ItemTree={UI={}}
-            NS.app.db.itemTreeTargets={{name='Imported-only mob'}}
+            function GetRealZoneText() return 'Local zone' end
+            NS.app.db.itemTreeTargets={{name='Imported-only mob',zones={['local zone']=true}}}
             event('ADDON_LOADED','ItemTree'); flush()
             local item=NS.ItemTree.target
-            assert(item and item.inBar and item.point[2]==button)
+            assert(item and item.inBar and item.point[2]==NS.UI.master)
             assert(item.attributes.macrotext1:find('Imported-only mob',1,true))
             NS.UI.master.scripts.PreClick(NS.UI.master,'LeftButton',false)
             assert(NS.UI.master.entry.names['Imported-only mob'])
@@ -346,14 +346,13 @@ class RestedXPTests(unittest.TestCase):
             assert(not button.attributes.macrotext1:find('Imported-only mob',1,true))
             assert(item:GetNormalTexture():GetTexture()==compass)
             assert(item:GetNormalTexture().vertexColor[1]>item:GetNormalTexture().vertexColor[3])
-            assert(button:GetNormalTexture().vertexColor[3]>button:GetNormalTexture().vertexColor[1])
             item:Hide()
             NS.ItemTree.Sync(NS.app)
             assert(item:IsShown() and item:GetAlpha()==1)
             local size=button:GetWidth()
             NS.app.db.masterModernScale=1.5
             NS.UI.RenderMaster(NS.app)
-            assert(button:GetWidth()>size and item:GetWidth()==button:GetWidth())
+            assert(button:GetWidth()==size and item:GetWidth()==NS.UI.master:GetWidth())
             assert(button.attributes.type1=='macro')
             assert(button.entry.name=='Nicht im Questlog')
             assert(button.attributes.macrotext1:find('Nicht im Questlog',1,true))
@@ -389,8 +388,8 @@ class RestedXPTests(unittest.TestCase):
             assert(item.inBar and item.point[3]=='CENTER' and NS.UI.BeginMasterMove(NS.app))
             NS.UI.EndMasterMove(NS.app, false)
             NS.UI.settings.itemTreeToggle.scripts.OnClick()
-            assert(not item.inBar and NS.UI.master.barWidth==0)
-            assert(NS.UI.master.entry.nameList[1]=='Spinne' or NS.UI.master.entry.nameList[1]=='Waldwolf')
+            assert(not item.inBar and item:IsShown() and NS.UI.master.barWidth==0)
+            assert(NS.ItemTree.SearchEntry(NS.app)==item.entry)
         ''')
 
     def test_no_restedxp_and_inactive_step_do_not_target_unrelated_quests(self):

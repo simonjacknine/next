@@ -41,6 +41,7 @@ function methods:SetScrollChild(child) self.scrollChild = child end
 function methods:RegisterEvent(event) self.events[event] = true end
 function methods:SetAttribute(key, value) guard(self); self.attributes[key] = value end
 function methods:SetPoint(...) guard(self); self.point = {...} end
+function methods:GetPoint() return unpack(self.point or {}) end
 function methods:ClearAllPoints() guard(self); self.point = nil; self.allPoints = false end
 function methods:SetSize(w, h) guard(self); self.width = w; self.height = h end
 function methods:SetHeight(h) guard(self); self.height = h end
@@ -71,6 +72,7 @@ function methods:GetHeight() return self.height or 1080 end
 function methods:GetWidth() return self.width or 140 end
 function methods:GetCenter() return self.centerX or 900, self.centerY or 500 end
 function methods:GetLeft() return self.left or 100 end
+function methods:GetTop() return self.top or select(2,self:GetCenter()) + self:GetHeight()/2 end
 function methods:GetScale() return self.scale or 1 end
 function methods:GetEffectiveScale() return self.scale or 1 end
 function methods:IsMouseOver() return self.mouseOver == true end
@@ -143,6 +145,7 @@ function methods:SetTexture(texture)
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TargetBarDivider'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\PatchNotesGreetings'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TutorialMrrml'
+        or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TutorialBubble'
         or texture == 'Interface\\Cursor\\Point'
         or texture == 'Interface\\Minimap\\MiniMap-TrackingBorder'
         or texture == 'Interface\\WorldMap\\UI-QuestPoi-NumberIcons'

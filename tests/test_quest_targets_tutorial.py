@@ -19,12 +19,14 @@ class TutorialTests(unittest.TestCase):
             assert(intro and intro:IsShown())
             assert(intro.title:IsShown() and intro.title:GetText() == 'Next! Intro')
             assert(intro.bubble:GetWidth() == 414 and intro.bubble:GetHeight() == 244)
+            assert(intro.bubble:GetTexture()=='Interface\\\\AddOns\\\\QuestTargets\\\\Textures\\\\TutorialBubble')
             local mascotAnchor = intro.mrrml.point
             assert(mascotAnchor[2] == intro.bubble and mascotAnchor[3] == 'BOTTOMLEFT')
             assert(intro.primary.point[2] == intro.bubble and intro.primary.point[4] == 0)
             assert(intro.primary:GetText() == 'Next!' and not intro.secondary:IsShown() and not intro.close:IsShown())
             intro.primary.scripts.OnClick()
             assert(not intro.title:IsShown())
+            assert(not intro.tertiary:IsShown())
             intro.primary.scripts.OnClick()
             assert(intro.pointer:IsShown() and NS.UI.master:IsShown())
             intro.pointer.scripts.OnUpdate(intro.pointer, 0.1)
@@ -156,7 +158,7 @@ class TutorialTests(unittest.TestCase):
             NS.UI.settings.masterToggle.scripts.OnClick()
             flush()
             assert(not NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha() == 1)
-            assert(NS.ItemTree.target.inBar)
+            assert(not NS.ItemTree.target.inBar and NS.ItemTree.Enabled(NS.app))
         """)
 
     def test_native_intro_can_be_declined_and_reopened_by_slash_command(self):

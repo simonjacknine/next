@@ -2,7 +2,23 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.0 – Aperçu
+## 1.9.0 – 3 décembre 2026
+
+### Macros de barre d’action
+- **Nouveau sur tous les clients WoW pris en charge.** Next! crée la macro principale **Next!** par personnage et ajoute **ItemTree Mobs** et **Next! Rares** pour les intégrations actives d’ItemTree, de RareScanner ou de SilverDragon. Glisse les macros de **/macro** vers ta barre d’action.
+- Rétablis les macros de Next! dans **Boutons et barre → Affichage → Réinitialiser les macros**.
+
+### Introduction de Next!
+- Mrrml te montre comment glisser la nouvelle macro dans ta barre d’action. Ouvre l’**introduction de Next!** avec **/qt intro**.
+
+### Adventure Guide Forever
+- **Nouveau : prise en charge d’Adventure Guide Forever.** Active **Rechercher dans tous les modules** pour inclure les cibles de l’étape actuelle. Les PNJ de début et de fin de quête nécessitent QuestieDB pour Forever.
+
+### Target Tracker
+- Recherche les quêtes par nom de créature ou affiche et masque **Target Tracker** avec un raccourci. Next! suit aussi la quête mise en suivi prioritaire dans WoW.
+
+### Options et affichage
+- **Affichage** et **Modules** ont leurs propres sections. La restauration des réglages par défaut actualise aussitôt la page d’options ouverte.
 
 ### EllesmereUI
 - **Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.

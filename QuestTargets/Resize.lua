@@ -9,7 +9,8 @@ end
 function UI.LayoutWindow(app)
     if InCombatLockdown() then return end
     local width, height = UI.frame:GetWidth(), UI.frame:GetHeight()
-    UI.PAGE_SIZE = math.max(2, math.min(20, math.floor((height - 120) / 39)))
+    -- Reserve 62 units above the rows and roughly 25 below the last full row.
+    UI.PAGE_SIZE = math.max(2, math.min(20, math.floor((height - 84) / 39)))
     for index, row in ipairs(UI.rows) do
         row:SetWidth(width - 44)
         row.nameText:SetWidth(width - 77)

@@ -141,6 +141,9 @@ class RareScannerTests(unittest.TestCase):
             assert(button.markedNames[1]=='Close rare')
             app.db.rareScannerButton=false
             integration.SyncMark(app)
+            assert(button:IsShown() and button:GetAlpha()==0 and integration.SearchEntry(app))
+            app.db.rareScannerIntegration=false
+            integration.SyncMark(app)
             assert(not button:IsShown() and not integration.SearchEntry(app))
         """)
 
@@ -486,7 +489,10 @@ class RareScannerTests(unittest.TestCase):
             assert(b:IsShown() and b:GetAlpha()==1 and macroHas('Singer'))
             assert(b.barAnchor==NS.UI.master)
             NS.UI.settings.rareScannerToggle.scripts.OnClick()
-            assert(not b:IsShown() and b:GetAttribute('macrotext1')==nil and GetBindingAction('T')==command)
+            assert(b:IsShown() and b:GetAlpha()==0 and macroHas('Singer') and GetBindingAction('T')==command)
+            assert(NS.UI.master.entry.names['Singer'])
+            b.scripts.PreClick(b,'LeftButton',false)
+            assert(macroHas('Singer'))
             NS.UI.settings.rareScannerToggle.scripts.OnClick()
             assert(b:IsShown())
             mark(5,'Other rare',true,{})

@@ -137,22 +137,23 @@ function Core.ObjectiveLabel(text)
     return (Core.Clean(text):gsub("%s+", " "))
 end
 
-function Core.Macro(name, settings, allowFriendly)
+function Core.Macro(name, settings, allowFriendly, budget)
     name = Core.SafeName(name)
     if not name then return end
     -- Let the client's targeting rules choose the match. No scan, attack, or cast.
     -- Discard a dead match; this cannot search past a corpse or cycle same-name mobs.
     local text = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget\n/targetexact " .. name .. "\n/cleartarget [dead]"
-    local clearsBeforeSearch = #text <= Core.MACRO_BYTES
+    budget = budget or Core.MACRO_BYTES
+    local clearsBeforeSearch = #text <= budget
     if not clearsBeforeSearch then
         -- An unusually long name gets a complete command of its own. Preserve
         -- the previous target on a miss instead of clearing it beforehand.
         text = "/stopmacro [combat,harm,nodead]\n/targetexact " .. name .. "\n/cleartarget [dead]"
     end
     local ping = Core.PingEnabled(settings)
-    local marker = ping and clearsBeforeSearch and Core.MarkerMacro(settings, false, allowFriendly)
-        or not ping and not allowFriendly and Core.MarkerMacro(settings) or ""
-    if #text + #marker <= Core.MACRO_BYTES then text = text .. marker end
+    local marker = (clearsBeforeSearch or (not ping and not allowFriendly))
+        and Core.MarkerMacro(settings, false, allowFriendly) or ""
+    if #text + #marker <= budget then text = text .. marker end
     return text
 end
 
@@ -337,7 +338,17 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         if #macro + #marker <= Core.MACRO_BYTES then return macro .. marker end
         return macro
     end
-    return "/targetexact [nocombat] " .. name .. (friendly and "" or Core.MarkerMacro(settings, true))
+    local search = "/targetexact [nocombat] " .. name
+    if not friendly then return search .. Core.MarkerMacro(settings, true) end
+    local marker = Core.MarkerMacro(settings, true, true)
+    if marker == "" then return search end
+    -- A missed search must not mark the previous target. Restore a verified
+    -- previous quest target only after the guarded marker command has run.
+    local macro = "/cleartarget [nocombat]\n" .. search .. marker
+    if validCurrent or (preserveEntry and Core.ValidCurrentTarget(preserveEntry)) then
+        macro = macro .. "\n/targetlasttarget [nocombat,noexists]"
+    end
+    return #macro <= Core.MACRO_BYTES and macro or search
 end
 
 function Core.PrepareQuestRowClick(button, app, feedback)
@@ -362,20 +373,24 @@ function Core.ValidCurrentTarget(entry, allowFriendly)
     return entry.names and entry.names[name] == true or (not entry.names and entry.name == name)
 end
 
+function Core.SearchMacroMatches(entry, macro)
+    if not Core.ValidCurrentTarget(entry) then return false end
+    local name = Core.SafeName(UnitName("target"))
+    if not name then return false end
+    -- Only credit a living, valid target actually included in this attempt.
+    -- Also covers the single-name fallback for unusually long NPC names.
+    local text = macro .. "\n"
+    return text:find("/targetexact [noexists] " .. name .. "\n", 1, true) ~= nil
+        or text:find("/targetexact " .. name .. "\n", 1, true) ~= nil
+end
+
 function Core.ConfirmSearchResult()
     local attempt = Core.pendingSearch
     if not attempt or not attempt.macro or InCombatLockdown() then return end
     local entry = attempt.state.entry or attempt.entry
     if entry.questID ~= attempt.entry.questID
         or entry.proximityKey ~= attempt.proximityKey
-        or not Core.ValidCurrentTarget(entry) then return end
-    local name = Core.SafeName(UnitName("target"))
-    if not name then return end
-    -- Only credit a living, valid target actually included in this attempt.
-    -- Also covers the single-name fallback for unusually long NPC names.
-    local text = attempt.macro .. "\n"
-    if not text:find("/targetexact [noexists] " .. name .. "\n", 1, true)
-        and not text:find("/targetexact " .. name .. "\n", 1, true) then return end
+        or not Core.SearchMacroMatches(entry, attempt.macro) then return end
     attempt.state.fallbackIndex = attempt.startIndex
     attempt.state.fallbackFinisherIndex = attempt.finisherIndex
     attempt.click.selected = "true"
@@ -397,14 +412,15 @@ function Core.RecordClickResult()
     click.selected = readable(same) and tostring(same) or "nicht lesbar"
 end
 
-function Core.EntryMacro(entry, settings, startIndex, finisherIndex)
+function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     if not entry or not entry.name then return end
-    if not entry.names then return Core.Macro(entry.name, settings) end
+    if not entry.names then return Core.Macro(entry.name, settings, nil, budget) end
+    budget = budget or Core.MACRO_BYTES
     -- Combat does not permit validating arbitrary current target names. Preserve
     -- any living hostile target rather than risk losing an already valid one.
     local commands = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
     local allowFriendly = entry.finisherNames and next(entry.finisherNames) ~= nil
-    local tail = Core.MarkerMacro(settings, false, allowFriendly and Core.PingEnabled(settings))
+    local tail = Core.MarkerMacro(settings, false, allowFriendly)
     -- Leave no dead match blocking subsequent alternatives. Keep within the
     -- secure macro text budget; the visible-unit cycle still includes all names.
     if NS.Proximity then NS.Proximity.Order(entry) end
@@ -425,31 +441,31 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex)
         -- on the next unsuccessful click. A negative cursor records that debt.
         -- Never let the reserved NPC line permanently starve a long mob name.
         if type(finisherIndex) == "number" and finisherIndex < 0 then
-            return Core.Macro(entry.nameList[mobCount + firstFinisher], settings, true),
+            return Core.Macro(entry.nameList[mobCount + firstFinisher], settings, true, budget),
                 mobIndex, firstFinisher % finisherCount + 1
         end
         if mobCount > 0 and #commands + #targetLine(entry.nameList[mobIndex])
-            + #reserved + #tail > Core.MACRO_BYTES then
-            return Core.Macro(entry.nameList[mobIndex], settings),
+            + #reserved + #tail > budget then
+            return Core.Macro(entry.nameList[mobIndex], settings, nil, budget),
                 mobIndex % mobCount + 1, -firstFinisher
         end
         -- Always leave room for a ready quest NPC. Otherwise many mob names
         -- push every finisher past the 255-byte secure macro limit.
         for _ = 1, mobCount do
             local line = targetLine(entry.nameList[mobIndex])
-            if #commands + #line + #reserved + #tail > Core.MACRO_BYTES then break end
+            if #commands + #line + #reserved + #tail > budget then break end
             commands = commands .. line
             mobIndex = mobIndex % mobCount + 1
         end
-        if #commands + #reserved + #tail > Core.MACRO_BYTES then
-            return Core.Macro(entry.nameList[mobCount + firstFinisher], settings, true),
+        if #commands + #reserved + #tail > budget then
+            return Core.Macro(entry.nameList[mobCount + firstFinisher], settings, true, budget),
                 mobIndex, firstFinisher % finisherCount + 1
         end
         commands = commands .. reserved
         local nextFinisher = firstFinisher % finisherCount + 1
         for _ = 2, finisherCount do
             local line = targetLine(entry.nameList[mobCount + nextFinisher])
-            if #commands + #line + #tail > Core.MACRO_BYTES then break end
+            if #commands + #line + #tail > budget then break end
             commands = commands .. line
             nextFinisher = nextFinisher % finisherCount + 1
         end
@@ -463,7 +479,7 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex)
     if entry.retryClosest and index ~= 1 then
         local closest = targetLine(entry.nameList[1])
         -- Keep at least one slot for the next candidate, even with long names.
-        if #commands + #closest + #targetLine(entry.nameList[index]) + #tail <= Core.MACRO_BYTES then
+        if #commands + #closest + #targetLine(entry.nameList[index]) + #tail <= budget then
             commands = commands .. closest
             retryClosest = true
         end
@@ -472,9 +488,9 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex)
         if not retryClosest or index ~= 1 then
             local name = entry.nameList[index]
             local line = targetLine(name)
-            if #commands + #line + #tail > Core.MACRO_BYTES then
+            if #commands + #line + #tail > budget then
                 if offset == 1 then return Core.Macro(name, settings,
-                    entry.finisherNames and entry.finisherNames[name] == true), index % count + 1 end
+                    entry.finisherNames and entry.finisherNames[name] == true, budget), index % count + 1 end
                 break
             end
             commands = commands .. line

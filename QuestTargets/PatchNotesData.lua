@@ -2,7 +2,23 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.0", date = "Vorschau", sections = {
+        { version = "1.9.0", date = "03.12.2026", sections = {
+                { title = "Aktionsleistenmakros", items = {
+                    "**Neu auf allen unterstützten WoW-Clients.** Next! legt pro Charakter **Next!** für den Masterbutton an. Bei aktiver Integration kommen **ItemTree Mobs** und **Next! Rares** für RareScanner oder SilverDragon dazu. Zieh die Makros aus **/macro** auf die Aktionsleiste.",
+                    "Unter **Buttons & Leiste → Anzeige → Makros zurücksetzen** kannst du die Next!-Makros wiederherstellen.",
+                }},
+                { title = "Next! Intro", items = {
+                    "Mrrml zeigt dir im **Next!-Intro**, wie du das neue Makro auf deine Aktionsleiste ziehst. Öffne das Intro mit **/qt intro**.",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**Neu: Adventure Guide Forever.** Aktiviere **Alle Module durchsuchen**, damit Next! die Ziele des aktuellen Guide-Schritts anvisiert. Für Questgeber und Abgabe-NPCs wird QuestieDB für Forever benötigt.",
+                }},
+                { title = "Target Tracker", items = {
+                    "Suche Quests nach Mobnamen oder blende den **Target Tracker** per Hotkey ein und aus. Next! übernimmt auch die im WoW-Questtracker fokussierte Quest.",
+                }},
+                { title = "Optionen und Anzeige", items = {
+                    "**Anzeige** und **Module** haben eigene Abschnitte. Nach **Standardeinstellungen** zeigt die geöffnete Next!-Optionsseite die zurückgesetzten Werte sofort an.",
+                }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.",
                 }},
@@ -360,7 +376,23 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.0", date = "Preview", sections = {
+        { version = "1.9.0", date = "Dec 3, 2026", sections = {
+                { title = "Action Bar Macros", items = {
+                    "**New on all supported WoW clients.** Next! creates the **Next!** master macro per character, plus **ItemTree Mobs** and **Next! Rares** for enabled ItemTree, RareScanner, or SilverDragon integrations. Drag the macros from **/macro** to your action bar.",
+                    "Restore your Next! macros under **Buttons & Bar → Display → Reset macros**.",
+                }},
+                { title = "Next! Intro", items = {
+                    "Mrrml shows you how to drag the new macro onto your action bar. Open **Next! Intro** with **/qt intro**.",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**New: Adventure Guide Forever support.** Enable **Search all modules** to include targets from the current guide step. Quest givers and turn-ins require QuestieDB for Forever.",
+                }},
+                { title = "Target Tracker", items = {
+                    "Find quests by mob name or show and hide **Target Tracker** with a keybind. Next! also follows the quest you focus in WoW’s tracker.",
+                }},
+                { title = "Options and Display", items = {
+                    "**Display** and **Modules** have their own sections. Clicking **Defaults** updates the open Next! options page immediately.",
+                }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.",
                 }},
@@ -718,7 +750,23 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.0", date = "Vista previa", sections = {
+        { version = "1.9.0", date = "3 de diciembre de 2026", sections = {
+                { title = "Macros de la barra de acción", items = {
+                    "**Novedad en todos los clientes de WoW compatibles.** Next! crea la macro principal **Next!** por personaje y añade **ItemTree Mobs** y **Next! Rares** cuando las integraciones de ItemTree, RareScanner o SilverDragon están activadas. Arrástralas desde **/macro** a la barra de acción.",
+                    "Restaura las macros de Next! en **Botones y barra → Pantalla → Restablecer macros**.",
+                }},
+                { title = "Introducción de Next!", items = {
+                    "Mrrml te enseña a arrastrar la nueva macro a la barra de acción. Abre la **introducción de Next!** con **/qt intro**.",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**Nuevo: compatibilidad con Adventure Guide Forever.** Activa **Buscar en todos los módulos** para incluir los objetivos del paso actual. Los PNJ que dan o reciben misiones requieren QuestieDB para Forever.",
+                }},
+                { title = "Target Tracker", items = {
+                    "Busca misiones por nombre de criatura o muestra y oculta **Target Tracker** con un atajo. Next! también sigue la misión enfocada en el rastreador de WoW.",
+                }},
+                { title = "Opciones y pantalla", items = {
+                    "**Pantalla** y **Módulos** tienen apartados propios. Al restablecer los valores predeterminados, las opciones abiertas de Next! se actualizan de inmediato.",
+                }},
                 { title = "EllesmereUI", items = {
                     "**Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.",
                 }},
@@ -1076,7 +1124,23 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.0", date = "Aperçu", sections = {
+        { version = "1.9.0", date = "3 décembre 2026", sections = {
+                { title = "Macros de barre d’action", items = {
+                    "**Nouveau sur tous les clients WoW pris en charge.** Next! crée la macro principale **Next!** par personnage et ajoute **ItemTree Mobs** et **Next! Rares** pour les intégrations actives d’ItemTree, de RareScanner ou de SilverDragon. Glisse les macros de **/macro** vers ta barre d’action.",
+                    "Rétablis les macros de Next! dans **Boutons et barre → Affichage → Réinitialiser les macros**.",
+                }},
+                { title = "Introduction de Next!", items = {
+                    "Mrrml te montre comment glisser la nouvelle macro dans ta barre d’action. Ouvre l’**introduction de Next!** avec **/qt intro**.",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**Nouveau : prise en charge d’Adventure Guide Forever.** Active **Rechercher dans tous les modules** pour inclure les cibles de l’étape actuelle. Les PNJ de début et de fin de quête nécessitent QuestieDB pour Forever.",
+                }},
+                { title = "Target Tracker", items = {
+                    "Recherche les quêtes par nom de créature ou affiche et masque **Target Tracker** avec un raccourci. Next! suit aussi la quête mise en suivi prioritaire dans WoW.",
+                }},
+                { title = "Options et affichage", items = {
+                    "**Affichage** et **Modules** ont leurs propres sections. La restauration des réglages par défaut actualise aussitôt la page d’options ouverte.",
+                }},
                 { title = "EllesmereUI", items = {
                     "**Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.",
                 }},
@@ -1434,7 +1498,23 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.0", date = "Önizleme", sections = {
+        { version = "1.9.0", date = "3 Aralık 2026", sections = {
+                { title = "Eylem çubuğu makroları", items = {
+                    "**Desteklenen tüm WoW istemcilerinde yeni.** Next!, her karakter için ana **Next!** makrosunu oluşturur. ItemTree, RareScanner veya SilverDragon entegrasyonları etkinse **ItemTree Mobs** ve **Next! Rares** de eklenir. Makroları **/macro** penceresinden eylem çubuğuna sürükle.",
+                    "Next! makrolarını **Düğmeler ve çubuk → Görünüm → Makroları sıfırla** yolundan geri yükle.",
+                }},
+                { title = "Next! tanıtımı", items = {
+                    "Mrrml yeni makroyu eylem çubuğuna sürüklemeyi gösterir. **Next! tanıtımını** **/qt intro** ile aç.",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**Yeni: Adventure Guide Forever desteği.** Geçerli rehber adımındaki hedefleri eklemek için **Tüm modüllerde ara** seçeneğini aç. Görev veren ve teslim alan NPC’ler için Forever sürümüne uygun QuestieDB gerekir.",
+                }},
+                { title = "Target Tracker", items = {
+                    "Görevleri yaratık adına göre ara veya bir kısayolla **Target Tracker**’ı açıp kapat. Next!, WoW takipçisinde odaklandığın görevi de izler.",
+                }},
+                { title = "Seçenekler ve görünüm", items = {
+                    "**Görünüm** ve **Modüller** ayrı bölümlerde. Varsayılanlar geri yüklendiğinde açık Next! seçenekleri hemen güncellenir.",
+                }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.",
                 }},
@@ -1792,7 +1872,23 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.0", date = "预览", sections = {
+        { version = "1.9.0", date = "2026年12月3日", sections = {
+                { title = "动作条宏", items = {
+                    "**所有受支持的 WoW 客户端现已可用。** Next! 会为每个角色创建主宏 **Next!**。启用 ItemTree、RareScanner 或 SilverDragon 集成后，还会创建对应的 **ItemTree Mobs** 和 **Next! Rares**。从 **/macro** 将宏拖到动作条上即可使用。",
+                    "在 **按钮与按钮栏 → 显示 → 重置宏** 中恢复 Next! 宏。",
+                }},
+                { title = "Next! 入门", items = {
+                    "Mrrml 会演示如何把新宏拖到动作条上。输入 **/qt intro** 打开 **Next! 入门**。",
+                }},
+                { title = "Adventure Guide Forever", items = {
+                    "**新增 Adventure Guide Forever 支持。** 开启**搜索所有模块**以搜索当前指南步骤的目标。任务给予者和交付目标需要 Forever 版 QuestieDB。",
+                }},
+                { title = "Target Tracker", items = {
+                    "按怪物名称搜索任务，或使用快捷键显示和隐藏 **Target Tracker**。Next! 也会同步你在魔兽世界任务追踪器中聚焦的任务。",
+                }},
+                { title = "选项和显示", items = {
+                    "**显示**和**模块**设有独立分区。恢复默认设置后，打开的 Next! 选项会立即刷新。",
+                }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。",
                 }},

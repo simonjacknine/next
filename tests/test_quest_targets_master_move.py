@@ -6,6 +6,38 @@ import test_quest_targets as addon
 class MasterMoveTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    def test_default_master_sits_above_the_gap_between_native_bars(self):
+        self.lua.execute('''
+            local function bar(left,right,top,scale)
+                local frame=CreateFrame('Frame',nil,UIParent)
+                function frame:GetLeft() return left end
+                function frame:GetRight() return right end
+                function frame:GetTop() return top end
+                frame:SetScale(scale)
+                return frame
+            end
+            MultiBarBottomLeft=bar(75,775,130,1)
+            MultiBarBottomRight=bar(410,850,60,2)
+            boot()
+            local app, ui=NS.app, NS.UI
+            assert(ui.master.point[4]==(775+820)/2-900)
+            assert(ui.master.point[5]==130+ui.master:GetHeight()/2+6-500)
+            assert(app.db.masterPosition==nil)
+            MultiBarBottomRight:Hide()
+            app:Poll()
+            assert(ui.master.point[4]==0 and ui.master.point[5]==-180)
+            app.db.masterPosition={x=37,y=-82}
+            ui.master:SetPoint('CENTER',UIParent,'CENTER',37,-82)
+            MultiBarBottomRight:Show()
+            app:Poll()
+            assert(ui.master.point[4]==37 and ui.master.point[5]==-82)
+            assert(ui.BeginMasterMove(app))
+            ui.masterMove.reset.scripts.OnClick()
+            assert(ui.master.point[4]==(775+820)/2-900)
+            ui.masterMove.cancel.scripts.OnClick()
+            assert(ui.master.point[4]==37 and ui.master.point[5]==-82)
+        ''')
+
     def prepare(self):
         self.lua.execute('''
             cursorCalls={}

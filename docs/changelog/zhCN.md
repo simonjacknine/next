@@ -2,7 +2,23 @@
 
 面向玩家的更新记录，按版本从新到旧排列。历史安装说明仅适用于所列版本。
 
-## 1.9.0 – 预览
+## 1.9.0 – 2026年12月3日
+
+### 动作条宏
+- **所有受支持的 WoW 客户端现已可用。** Next! 会为每个角色创建主宏 **Next!**。启用 ItemTree、RareScanner 或 SilverDragon 集成后，还会创建对应的 **ItemTree Mobs** 和 **Next! Rares**。从 **/macro** 将宏拖到动作条上即可使用。
+- 在 **按钮与按钮栏 → 显示 → 重置宏** 中恢复 Next! 宏。
+
+### Next! 入门
+- Mrrml 会演示如何把新宏拖到动作条上。输入 **/qt intro** 打开 **Next! 入门**。
+
+### Adventure Guide Forever
+- **新增 Adventure Guide Forever 支持。** 开启**搜索所有模块**以搜索当前指南步骤的目标。任务给予者和交付目标需要 Forever 版 QuestieDB。
+
+### Target Tracker
+- 按怪物名称搜索任务，或使用快捷键显示和隐藏 **Target Tracker**。Next! 也会同步你在魔兽世界任务追踪器中聚焦的任务。
+
+### 选项和显示
+- **显示**和**模块**设有独立分区。恢复默认设置后，打开的 Next! 选项会立即刷新。
 
 ### EllesmereUI
 - **EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。

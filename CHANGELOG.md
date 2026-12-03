@@ -4,7 +4,23 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md)
 
-## 1.9.0 – Vorschau
+## 1.9.0 – 03.12.2026
+
+### Aktionsleistenmakros
+- **Neu auf allen unterstützten WoW-Clients.** Next! legt pro Charakter **Next!** für den Masterbutton an. Bei aktiver Integration kommen **ItemTree Mobs** und **Next! Rares** für RareScanner oder SilverDragon dazu. Zieh die Makros aus **/macro** auf die Aktionsleiste.
+- Unter **Buttons & Leiste → Anzeige → Makros zurücksetzen** kannst du die Next!-Makros wiederherstellen.
+
+### Next! Intro
+- Mrrml zeigt dir im **Next!-Intro**, wie du das neue Makro auf deine Aktionsleiste ziehst. Öffne das Intro mit **/qt intro**.
+
+### Adventure Guide Forever
+- **Neu: Adventure Guide Forever.** Aktiviere **Alle Module durchsuchen**, damit Next! die Ziele des aktuellen Guide-Schritts anvisiert. Für Questgeber und Abgabe-NPCs wird QuestieDB für Forever benötigt.
+
+### Target Tracker
+- Suche Quests nach Mobnamen oder blende den **Target Tracker** per Hotkey ein und aus. Next! übernimmt auch die im WoW-Questtracker fokussierte Quest.
+
+### Optionen und Anzeige
+- **Anzeige** und **Module** haben eigene Abschnitte. Nach **Standardeinstellungen** zeigt die geöffnete Next!-Optionsseite die zurückgesetzten Werte sofort an.
 
 ### EllesmereUI
 - **EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.

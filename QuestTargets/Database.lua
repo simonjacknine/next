@@ -212,17 +212,21 @@ function Database.Resolve(quest)
     return result, outsideZoneNames
 end
 
-function Database.ResolveTurnIns(quest)
-    if not quest.ready then return {} end
+local function resolveQuestNPCs(questID, field, title)
     local db = Database.Provider()
     if not db then return {} end
     local ok, names = pcall(function()
-        if Core.Clean(db.Quest.Get(quest.id, "name")) ~= Core.Clean(quest.title) then return {} end
-        local finishers = db.Quest.Get(quest.id, "finishedBy")
+        if title then
+            if Core.Clean(db.Quest.Get(questID, "name")) ~= Core.Clean(title) then return {} end
+        elseif db.flavor.name ~= "Forever" then
+            -- An unaccepted quest has no quest-log title to validate a reused Classic ID.
+            return {}
+        end
+        local sources = db.Quest.Get(questID, field)
         local result = {}
-        if type(finishers) == "table" then
-            -- [1] holds NPC IDs; [2] holds objects, which cannot be targeted.
-            for _, npcID in ipairs(finishers[1] or {}) do
+        if type(sources) == "table" then
+            -- Only the first list contains NPCs. Objects and items cannot be targeted.
+            for _, npcID in ipairs(sources[1] or {}) do
                 if id(npcID) then
                     local name = Core.SafeName(db.Npc.Get(npcID, "name"))
                     if name then
@@ -236,4 +240,13 @@ function Database.ResolveTurnIns(quest)
     end)
     if not ok then Database.status = NS.L("dbRead"); return {} end
     return names
+end
+
+function Database.ResolveTurnIns(quest)
+    if not quest.ready then return {} end
+    return resolveQuestNPCs(quest.id, "finishedBy", quest.title)
+end
+
+function Database.ResolvePickups(questID)
+    return resolveQuestNPCs(questID, "startedBy")
 end

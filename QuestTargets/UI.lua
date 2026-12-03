@@ -20,19 +20,54 @@ end
 
 local MASTER_BINDING = "CLICK QuestTargetsMaster:LeftButton"
 local FOCUS_BINDING = "CLICK QuestTargetsFocused:LeftButton"
+local RESTEDXP_BINDING = "CLICK QuestTargetsRestedXPTarget:LeftButton"
 local ITEMTREE_BINDING = "CLICK QuestTargetsItemTree:LeftButton"
 local RARESCANNER_BINDING = "CLICK QuestTargetsRareScannerMark:LeftButton"
+local TRACKER_BINDING = "QUESTTARGETS_TOGGLE_TRACKER"
 local function bindingAction(focused)
+    if focused == "restedXP" then return RESTEDXP_BINDING, "QuestTargetsRestedXPTarget" end
     if focused == "itemTree" then return ITEMTREE_BINDING, "QuestTargetsItemTree" end
     if focused == "rareScanner" then return RARESCANNER_BINDING, "QuestTargetsRareScannerMark" end
+    if focused == "targetTracker" then return TRACKER_BINDING end
     if focused then return FOCUS_BINDING, "QuestTargetsFocused" end
     return MASTER_BINDING, "QuestTargetsMaster"
 end
 
 local function bindingAvailable(action)
+    if action == "restedXP" then return addonLoaded("RXPGuides") end
     if action == "itemTree" then return addonLoaded("ItemTree") end
     if action == "rareScanner" then return NS.RareScanner.MarkingAvailable() end
     return true
+end
+
+local targetingOptions = {
+    {key="restedXPIntegration", field="restedXPIntegration", control="restedXPToggle", action="restedXP", tip="restedXPMasterTip"},
+    {key="itemTreeIntegration", field="itemTreeIntegration", control="itemTreeIntegrationToggle", action="itemTree", tip="moduleTargetingTip"},
+    {key="showItemTreeButton", field="itemTreeButton", control="itemTreeToggle", action="itemTree", tip="targetButtonVisibilityTip", visibility=true},
+    {key="rareScannerIntegration", field="rareScannerIntegration", control="rareScannerIntegrationToggle", action="rareScanner", tip="rareScannerButtonTip"},
+    {key="showRareScannerButton", field="rareScannerButton", control="rareScannerToggle", action="rareScanner", tip="targetButtonVisibilityTip", visibility=true},
+}
+
+local function useIndividualButtonVisibility(db)
+    if not db.hotkeysOnly then return end
+    db.hotkeysOnly, db.masterHidden = nil, true
+    for _, option in ipairs(targetingOptions) do
+        if option.visibility then db[option.field] = false end
+    end
+end
+
+local function targetingOptionEnabled(app, option)
+    return app.db[option.field] ~= false and not (option.visibility and app.db.hotkeysOnly)
+end
+
+local function setTargetingOption(app, option, value)
+    if InCombatLockdown() or not bindingAvailable(option.action) then return end
+    if value and option.visibility then useIndividualButtonVisibility(app.db) end
+    app.db[option.field] = value
+    if option.action == "itemTree" then NS.ItemTree.Sync(app) end
+    local rareEntry
+    if option.action == "rareScanner" then rareEntry = NS.RareScanner.SyncMark(app) end
+    NS.RestedXP.Sync(app, rareEntry)
 end
 
 local function bindingText(key)
@@ -47,6 +82,10 @@ local function setGamePadCapture(button, enabled)
 end
 
 local function replaceBindingPair(command, target, first, second)
+    local function assign(key)
+        if target then return SetBindingClick(key, target, "LeftButton") end
+        return SetBinding(key, command)
+    end
     local oldFirst, oldSecond = GetBindingKey(command)
     local displaced = {}
     for _, key in pairs({first, second}) do
@@ -60,11 +99,11 @@ local function replaceBindingPair(command, target, first, second)
     local keys = {first, second}
     for slot = 1, 2 do
         local key = keys[slot]
-        if key and not SetBindingClick(key, target, "LeftButton") then
+        if key and not assign(key) then
             if first then SetBinding(first) end
             if second then SetBinding(second) end
-            if oldFirst then SetBindingClick(oldFirst, target, "LeftButton") end
-            if oldSecond then SetBindingClick(oldSecond, target, "LeftButton") end
+            if oldFirst then assign(oldFirst) end
+            if oldSecond then assign(oldSecond) end
             for owner, original in pairs(displaced) do
                 local currentFirst, currentSecond = GetBindingKey(owner)
                 if currentFirst then SetBinding(currentFirst) end
@@ -148,8 +187,10 @@ UI.CancelBindingAssignment = stopBindingCapture
 local function bindingActionName(command)
     if command == MASTER_BINDING then return L("masterDefault") end
     if command == FOCUS_BINDING then return L("focusHotkey") end
+    if command == RESTEDXP_BINDING then return L("restedXPBinding") end
     if command == ITEMTREE_BINDING then return L("itemTreeBinding") end
     if command == RARESCANNER_BINDING then return L("rareScannerBinding") end
+    if command == TRACKER_BINDING then return L("targetTrackerBinding") end
     return GetBindingName and GetBindingName(command) or command
 end
 
@@ -290,6 +331,11 @@ function UI.MasterBindingText()
     return binding and bindingText(binding) or L("tutorialAssign"), binding ~= nil
 end
 
+function UI.MasterBindingLabels()
+    local first, second = GetBindingKey(MASTER_BINDING)
+    return first and bindingText(first), second and bindingText(second)
+end
+
 function UI.ToggleFocus(app, entry)
     if InCombatLockdown() or not entry or not entry.questID then return end
     if app.db.focusQuestID == entry.questID then
@@ -330,10 +376,23 @@ local function setChromeAlpha(alpha)
 end
 
 local function setTransparencyControlsShown(shown)
-    if not shown and UI.search:HasFocus() then UI.search:ClearFocus() end
-    UI.trackerToolbar:SetShown(shown)
+    UI.transparencyControlsShown = shown
+    UI.trackerToolbar:SetAlpha(shown and 1 or 0)
+    UI.search:EnableMouse(shown)
     UI.transparencyButton:SetAlpha(shown and 1 or 0)
     UI.settingsButton:SetAlpha(shown and 1 or 0)
+end
+
+local function overTransparencyControls()
+    if UI.transparencyControlsShown and UI.search:HasFocus() then return true end
+    local frame = UI.frame
+    local left, top = frame:GetLeft(), frame:GetTop()
+    if not left or not top then return false end
+    local scale = frame:GetEffectiveScale()
+    local x, y = GetCursorPosition()
+    x, y = x / scale, y / scale
+    -- Cover the title and search rows even when their controls are invisible.
+    return x >= left and x <= left + frame:GetWidth() and y <= top and y >= top - 56
 end
 
 local function scheduleTransparencyHide(app)
@@ -342,7 +401,7 @@ local function scheduleTransparencyHide(app)
     if not app.db.transparencyMode then return end
     C_Timer.After(2, function()
         if timer == UI.transparencyTimer and app.db.transparencyMode
-            and UI.transparencyButton and not UI.frame:IsMouseOver() then
+            and UI.transparencyButton and not overTransparencyControls() then
             setTransparencyControlsShown(false)
         end
     end)
@@ -352,13 +411,13 @@ function UI.UpdateTransparency(app)
     if not UI.frame then return end
     local alpha = app.db.transparencyMode and 0 or 1
     if UI.chromeAlpha ~= alpha then setChromeAlpha(alpha) end
-    local over = UI.frame:IsMouseOver()
+    local over = overTransparencyControls()
     UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
     setTransparencyControlsShown(not app.db.transparencyMode or over)
     if UI.dragHint then
-        UI.dragHint:SetAlpha(app.db.transparencyMode and over and 0.1 or 0)
+        UI.dragHint:SetAlpha(app.db.transparencyMode and UI.drag:IsMouseOver() and 0.1 or 0)
     end
-    if UI.resizeGrip then UI.resizeGrip:SetAlpha((not app.db.transparencyMode or over) and 1 or 0) end
+    if UI.resizeGrip then UI.resizeGrip:SetAlpha((not app.db.transparencyMode or UI.resizeGrip:IsMouseOver()) and 1 or 0) end
     if UI.transparencyButton then
         UI.transparencyButton:GetNormalTexture():SetDesaturated(not app.db.transparencyMode)
         UI.transparencyOver = app.db.transparencyMode and over
@@ -412,6 +471,14 @@ end
 
 local function questSearchText(text)
     return (strlower or string.lower)(NS.Core.Clean(text))
+end
+
+local function questNamesMatch(names, query)
+    if not names then return false end
+    for _, name in ipairs(names) do
+        if questSearchText(name):find(query, 1, true) then return true end
+    end
+    return false
 end
 
 local function questZoneState(app)
@@ -483,7 +550,7 @@ function UI.Create(app)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:EnableMouse(true)
-    frame.TitleContainer.TitleText:SetText("Next!")
+    frame.TitleContainer.TitleText:SetText("Target Tracker")
     NineSliceUtil.ApplyLayoutByName(frame.NineSlice, "ButtonFrameTemplateNoPortrait")
     frame:SetScale(math.min(1, UIParent:GetHeight() / 410) * app.db.menuScale)
     UI.RestorePosition(app.db)
@@ -513,13 +580,15 @@ function UI.Create(app)
         UI.StopMoving(app.db)
         if app.dirty then app:Schedule() end
     end)
-    frame:SetScript("OnUpdate", function(self)
+    frame:SetScript("OnUpdate", function()
         if not app.db.transparencyMode then return end
-        local over = self:IsMouseOver()
+        local dragAlpha = drag:IsMouseOver() and 0.1 or 0
+        if UI.dragHint:GetAlpha() ~= dragAlpha then UI.dragHint:SetAlpha(dragAlpha) end
+        local resizeAlpha = UI.resizeGrip and UI.resizeGrip:IsMouseOver() and 1 or 0
+        if UI.resizeGrip and UI.resizeGrip:GetAlpha() ~= resizeAlpha then UI.resizeGrip:SetAlpha(resizeAlpha) end
+        local over = overTransparencyControls()
         if over == UI.transparencyOver then return end
         UI.transparencyOver = over
-        if UI.resizeGrip then UI.resizeGrip:SetAlpha(over and 1 or 0) end
-        UI.dragHint:SetAlpha(over and 0.1 or 0)
         if over then
             UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
             setTransparencyControlsShown(true)
@@ -530,7 +599,10 @@ function UI.Create(app)
     frame:HookScript("OnHide", function()
         UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
         UI.transparencyOver = nil
-        if app.db.transparencyMode then setTransparencyControlsShown(false) end
+        if app.db.transparencyMode then
+            UI.search:ClearFocus()
+            setTransparencyControlsShown(false)
+        end
     end)
 
     UI.transparencyButton = CreateFrame("Button", nil, frame)
@@ -545,8 +617,6 @@ function UI.Create(app)
         UI.UpdateSettings(app)
     end)
     UI.transparencyButton:SetScript("OnEnter", function(self)
-        UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
-        setTransparencyControlsShown(true)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L("transparencyMode"))
         GameTooltip:AddLine(L("transparencyIconTip"), 1, 1, 1, true)
@@ -554,7 +624,6 @@ function UI.Create(app)
     end)
     UI.transparencyButton:SetScript("OnLeave", function()
         GameTooltip:Hide()
-        if not frame:IsMouseOver() then scheduleTransparencyHide(app) end
     end)
 
     local toolbar = CreateFrame("Frame", nil, frame)
@@ -850,6 +919,22 @@ local function openIntroFromSettings(app)
     NS.Tutorial.Open(app)
 end
 
+local function confirmMacroReset(app)
+    if InCombatLockdown() or not NS.MasterMacro.Available() or not StaticPopupDialogs or not StaticPopup_Show then return end
+    local dialog = "NEXT_RESET_MACROS"
+    StaticPopupDialogs[dialog] = {
+        text=L("resetMacrosConfirm"), button1=L("resetMacros"), button2=CANCEL,
+        timeout=0, whileDead=true, hideOnEscape=true,
+        OnAccept=function()
+            local failures = NS.MasterMacro.ResetAll(app)
+            if not failures then return end
+            if #failures == 0 then print(L("resetMacrosDone"))
+            else print(L("resetMacrosFailed"):format(table.concat(failures, ", "))) end
+        end,
+    }
+    StaticPopup_Show(dialog)
+end
+
 function UI.SelectSettingsTab(index)
     local panel = UI.settings
     if not panel or not panel.pages[index] then return end
@@ -868,7 +953,8 @@ function UI.LayoutSettings(app)
     panel.pages, panel.tabs, panel.groups = {}, {}, {}
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
-    local heights = {702, 308 + feedbackSpace, 1162, 310}
+    local macroSpace = NS.MasterMacro.Available() and 32 or 0
+    local heights = {702, 308 + feedbackSpace, 1362 + macroSpace, 386}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -916,37 +1002,48 @@ function UI.LayoutSettings(app)
     local window = settingsBox(general, "window", -191, 267)
     local language = settingsBox(general, "language", -492, 102)
     local marking = settingsBox(markers, "targetMarkers", -32, 260 + feedbackSpace)
-    local toggles = settingsBox(master, "buttons", -32, 366)
-    local bar = settingsBox(master, "targetBar", -422, 715)
-    local bindings = settingsBox(hotkeys, "hotkeys", -32, 271)
-    panel.groups = {display, window, language, marking, toggles, bar, bindings}
+    local buttonDisplay = settingsBox(master, "display", -32, 180 + macroSpace)
+    local modules = settingsBox(master, "barModulesSection", -236 - macroSpace, 300)
+    local bar = settingsBox(master, "barAppearanceSection", -560 - macroSpace, 438)
+    local trackers = settingsBox(master, "integrationSection", -1022 - macroSpace, 309)
+    local bindings = settingsBox(hotkeys, "hotkeys", -32, 347)
+    panel.groups = {display, window, language, marking, buttonDisplay, modules, bar, trackers, bindings}
     panel.displayText:Hide()
     panel.languageText:Hide()
     panel.hotkeysText:Hide()
     for i, control in ipairs({panel.menuToggle, panel.transparencyToggle}) do
         place(control, display, 18, -32 - (i-1)*30)
     end
-    for i, control in ipairs({panel.tooltipToggle, panel.minimapToggle, panel.questieTrackerToggle}) do
-        place(control, toggles, 18, -32 - (i-1)*30)
+    local displayControls = {panel.masterToggle}
+    local moduleControls = {panel.masterModulesToggle, panel.polestarToggle,
+        panel.followTheArrowToggle, panel.guidelimeToggle, panel.adventureGuideToggle}
+    for _, option in ipairs(targetingOptions) do
+        local controls = option.visibility and displayControls or moduleControls
+        controls[#controls + 1] = panel[option.control]
     end
-    place(panel.questieOffsetControl, toggles, 22, -122)
-    place(panel.ellesmereToggle, toggles, 18, -210)
-    place(panel.ellesmereOffsetControl, toggles, 22, -240)
-    place(panel.flareUIToggle, toggles, 18, -298)
-    place(panel.oneMoreQuestToggle, toggles, 18, -330)
-    for i, control in ipairs({panel.masterToggle, panel.masterModulesToggle, panel.polestarToggle,
-        panel.followTheArrowToggle, panel.guidelimeToggle, panel.restedXPToggle, panel.itemTreeToggle, panel.rareScannerToggle,
-        panel.rareScannerZoneToggle}) do
-        place(control, bar, i >= 2 and i <= 5 and 38 or 18, -32 - (i-1)*30)
+    displayControls[#displayControls + 1] = panel.tooltipToggle
+    displayControls[#displayControls + 1] = panel.minimapToggle
+    if macroSpace > 0 then
+        panel.macroResetButton = button(buttonDisplay, L("resetMacros"), 224, function() confirmMacroReset(app) end)
+        displayControls[#displayControls + 1] = panel.macroResetButton
     end
-    place(master.orientationLabel, bar, 22, -307)
-    place(master.orientationDropdown, bar, 176, -299)
-    place(master.spacingControl, bar, 22, -340)
-    master.spacingControl:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -22, -340)
-    place(master.backgroundToggle, bar, 18, -479)
-    place(master.borderToggle, bar, 18, -509)
-    place(master.dividersToggle, bar, 18, -539)
-    place(master.lockToggle, bar, 18, -569)
+    moduleControls[#moduleControls + 1] = panel.rareScannerZoneToggle
+    for i, control in ipairs(displayControls) do place(control, buttonDisplay, 18, -32 - (i-1)*30) end
+    for i, control in ipairs(moduleControls) do place(control, modules, 18, -32 - (i-1)*30) end
+    place(panel.questieTrackerToggle, trackers, 18, -32)
+    place(panel.questieOffsetControl, trackers, 22, -62)
+    place(panel.ellesmereToggle, trackers, 18, -150)
+    place(panel.ellesmereOffsetControl, trackers, 22, -180)
+    place(panel.flareUIToggle, trackers, 18, -238)
+    place(panel.oneMoreQuestToggle, trackers, 18, -270)
+    place(master.orientationLabel, bar, 22, -38)
+    place(master.orientationDropdown, bar, 176, -30)
+    place(master.spacingControl, bar, 22, -152)
+    master.spacingControl:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -22, -152)
+    place(master.backgroundToggle, bar, 18, -236)
+    place(master.borderToggle, bar, 18, -263)
+    place(master.dividersToggle, bar, 18, -290)
+    place(master.lockToggle, bar, 18, -317)
     place(panel.scaleControl, window, 22, -31)
     place(panel.groupQuestZonesToggle, window, 18, -113)
     place(panel.questHighContrastToggle, window, 18, -143)
@@ -962,11 +1059,11 @@ function UI.LayoutSettings(app)
     for index, choice in ipairs(panel.icons) do
         place(choice, marking, 20 + ((index - 1) % 4)*85, -71 - feedbackSpace - math.floor((index-1)/4)* 60)
     end
-    place(master.modernScaleControl, bar, 22, -395)
-    master.modernScaleControl:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -22, -395)
-    place(master.moveButton, bar, 18, -614)
-    place(master.moveHelp, bar, 18, -650)
-    master.moveHelp:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -18, -650)
+    place(master.modernScaleControl, bar, 22, -70)
+    master.modernScaleControl:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -22, -70)
+    place(master.moveButton, bar, 18, -346)
+    place(master.moveHelp, bar, 18, -376)
+    master.moveHelp:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -18, -376)
     panel.bindingHeaders = {}
     for slot = 1, 2 do
         local header = label(bindings, 0, 0, 160, "GameFontNormalSmall")
@@ -976,6 +1073,8 @@ function UI.LayoutSettings(app)
     for index, row in ipairs({
         {panel.hotkey, panel.hotkey2}, {panel.focusHotkey, panel.focusHotkey2},
         {panel.itemTreeHotkey, panel.itemTreeHotkey2}, {panel.rareScannerHotkey, panel.rareScannerHotkey2},
+        {panel.targetTrackerHotkey, panel.targetTrackerHotkey2},
+        {panel.restedXPHotkey, panel.restedXPHotkey2},
     }) do
         local y = -58 - (index - 1) * 38
         for _, control in ipairs(row) do
@@ -1002,9 +1101,15 @@ function UI.LayoutSettings(app)
     panel.rareScannerHotkeyAction = label(bindings, 18, -177, 210, "GameFontHighlight")
     panel.rareScannerHotkeyAction:SetText(L("rareScannerBinding"))
     panel.rareScannerHotkeyAction:SetPoint("TOPRIGHT", panel.rareScannerHotkey, "TOPLEFT", -12, -5)
-    place(panel.hotkeyNote, bindings, 18, -214)
+    panel.targetTrackerHotkeyAction = label(bindings, 18, -215, 210, "GameFontHighlight")
+    panel.targetTrackerHotkeyAction:SetText(L("targetTrackerBinding"))
+    panel.targetTrackerHotkeyAction:SetPoint("TOPRIGHT", panel.targetTrackerHotkey, "TOPLEFT", -12, -5)
+    panel.restedXPHotkeyAction = label(bindings, 18, -253, 210, "GameFontHighlight")
+    panel.restedXPHotkeyAction:SetText(L("restedXPBinding"))
+    panel.restedXPHotkeyAction:SetPoint("TOPRIGHT", panel.restedXPHotkey, "TOPLEFT", -12, -5)
+    place(panel.hotkeyNote, bindings, 18, -290)
     panel.hotkeyNote:SetWidth(450)
-    panel.hotkeyNote:SetPoint("TOPRIGHT", bindings, "TOPRIGHT", -18, -214)
+    panel.hotkeyNote:SetPoint("TOPRIGHT", bindings, "TOPRIGHT", -18, -290)
     panel.pages[4].scroll:SetScript("OnHide", function()
         stopBindingCapture()
         UI.UpdateSettings(app)
@@ -1155,14 +1260,13 @@ local function nativeSettings(app)
         polestarIntegration = "polestarIntegration",
         followTheArrowIntegration = "followTheArrowIntegration",
         guidelimeIntegration = "guidelimeIntegration",
-        restedXPIntegration = "restedXPIntegration",
-        showItemTreeButton = "itemTreeButton",
+        adventureGuideIntegration = "adventureGuideIntegration",
         questieTrackerButtons = "questieTrackerButtons",
         ellesmereTrackerButtons = "ellesmereTrackerButtons",
         flareUITrackerButtons = "flareUITrackerButtons",
         oneMoreQuestTrackerButtons = "oneMoreQuestTrackerButtons",
-        showRareScannerButton = "rareScannerButton",
     }
+    for _, option in ipairs(targetingOptions) do automaticOptions[option.key] = option.field end
     UI.nativeHeaders = {}
     UI.nativeButtons = {}
     local function section(key)
@@ -1255,7 +1359,20 @@ local function nativeSettings(app)
         localizedRow(initializer, key, description)
         return value, initializer
     end
-    local function refresh()
+    local function refreshPage(settingsPage, pageLayout, rebuild)
+        if not settingsPage:IsVisible() then return end
+        if not rebuild then
+            settingsPage:RepairDisplay(pageLayout)
+            return
+        end
+        -- RepairDisplay updates which rows exist, but leaves mounted controls
+        -- bound to their previous displayed values after direct proxy writes.
+        local scroll = settingsPage.ScrollBox
+        local position = scroll and scroll.GetScrollPercentage and scroll:GetScrollPercentage()
+        settingsPage:Display(pageLayout:GetInitializers())
+        if position and scroll.SetScrollPercentage then scroll:SetScrollPercentage(position, true) end
+    end
+    local function refresh(rebuild)
         for _, entry in ipairs(UI.nativeButtons) do
             local row = entry.initializer.row
             if row then row:RefreshBindings() end
@@ -1263,8 +1380,8 @@ local function nativeSettings(app)
         if privateList then
             updateTitle()
             updateButtonsTitle()
-            if page:IsVisible() then page:RepairDisplay(layout) end
-            if buttonsPage:IsVisible() then buttonsPage:RepairDisplay(buttonsLayout) end
+            refreshPage(page, layout, rebuild)
+            refreshPage(buttonsPage, buttonsLayout, rebuild)
         elseif SettingsInbound and SettingsInbound.RepairDisplay then
             SettingsInbound.RepairDisplay()
         end
@@ -1279,7 +1396,7 @@ local function nativeSettings(app)
         end
         for _, field in pairs(automaticOptions) do app.db[field] = nil end
         app:Refresh()
-        refresh()
+        refresh(true)
     end
 
     section("general")
@@ -1384,6 +1501,7 @@ local function nativeSettings(app)
             end,
         })
         layout:AddInitializer(initializer)
+        newsKeys[initializer] = key
         UI.nativeButtons[#UI.nativeButtons + 1] = {
             initializer=initializer, key=key, descriptionKey=descriptionKey}
     end
@@ -1391,6 +1509,8 @@ local function nativeSettings(app)
     bindingRow("focusHotkey", true, "focusHotkeyTip")
     bindingRow("itemTreeBinding", "itemTree", "itemTreeBindingTip")
     bindingRow("rareScannerBinding", "rareScanner", "rareScannerBindingTip")
+    bindingRow("targetTrackerBinding", "targetTracker", "showMenuTip")
+    bindingRow("restedXPBinding", "restedXP", "restedXPSourceTip")
 
     if privateList then
         activeCategory, activeLayout, buttonsPage, updateButtonsTitle = privatePage(category, "buttonsBar")
@@ -1400,17 +1520,37 @@ local function nativeSettings(app)
         activeCategory, activeLayout = Settings.RegisterVerticalLayoutSubcategory(category, L("buttonsBar"))
         UI.nativeButtonsCategory = activeCategory
     end
-    section("barModulesSection")
-    local masterToggle = checkboxSetting("showMaster", true, function() return not app.db.masterHidden end,
+    local function registerTargetingOption(option)
+        local function available() return bindingAvailable(option.action) end
+        local toggle = checkboxSetting(option.key, not not available(),
+            function() return not not available() and targetingOptionEnabled(app, option) end,
+            function(value) setTargetingOption(app, option, value) end, option.tip)
+        toggle:AddModifyPredicate(available)
+        return toggle
+    end
+
+    section("display")
+    checkboxSetting("showMaster", true, function() return not app.db.hotkeysOnly and not app.db.masterHidden end,
         function(value)
-            if value then app.db.hotkeysOnly = nil end
+            if value then useIndividualButtonVisibility(app.db) end
             app.db.masterHidden = not value
             app:Schedule()
         end, "masterMoveTip")
-    local masterModulesToggle = checkboxSetting("masterAllModules", true,
+    for _, option in ipairs(targetingOptions) do
+        if option.visibility then registerTargetingOption(option) end
+    end
+    checkboxSetting("showTooltips", true, function() return app.db.showTooltips end,
+        function(value) app.db.showTooltips = value end, "showTooltipsTip")
+    if NS.MasterMacro.Available() then
+        UI.nativeMacroReset = actionRow("actionBarMacros", "resetMacros", function()
+            confirmMacroReset(app)
+        end, "resetMacrosTip")
+    end
+
+    section("barModulesSection")
+    checkboxSetting("masterAllModules", true,
         function() return app.db.masterAllModules ~= false end,
         function(value) app.db.masterAllModules = value; app:Schedule() end, "masterAllModulesTip")
-    child(masterModulesToggle, masterToggle, function() return not app.db.masterHidden end)
     local polestarToggle = checkboxSetting("polestarIntegration", not not addonLoaded("Polestar"),
         function() return not not addonLoaded("Polestar") and app.db.polestarIntegration ~= false end,
         function(value)
@@ -1419,9 +1559,7 @@ local function nativeSettings(app)
             NS.RestedXP.Sync(app)
             UI.UpdateStatus(app)
         end, "polestarIntegrationTip")
-    child(polestarToggle, masterToggle, function()
-        return not app.db.masterHidden and addonLoaded("Polestar")
-    end)
+    polestarToggle:AddModifyPredicate(function() return addonLoaded("Polestar") end)
 
     local followTheArrowToggle = checkboxSetting("followTheArrowIntegration", not not NS.RestedXP.FollowTheArrowAvailable(),
         function() return not not NS.RestedXP.FollowTheArrowAvailable() and app.db.followTheArrowIntegration ~= false end,
@@ -1431,9 +1569,7 @@ local function nativeSettings(app)
             NS.RestedXP.Sync(app)
             UI.UpdateStatus(app)
         end, "followTheArrowIntegrationTip")
-    child(followTheArrowToggle, masterToggle, function()
-        return not app.db.masterHidden and NS.RestedXP.FollowTheArrowAvailable()
-    end)
+    followTheArrowToggle:AddModifyPredicate(function() return NS.RestedXP.FollowTheArrowAvailable() end)
 
     local guidelimeToggle = checkboxSetting("guidelimeIntegration", not not NS.RestedXP.GuidelimeAvailable(),
         function() return not not NS.RestedXP.GuidelimeAvailable() and app.db.guidelimeIntegration ~= false end,
@@ -1443,44 +1579,33 @@ local function nativeSettings(app)
             NS.RestedXP.Sync(app)
             UI.UpdateStatus(app)
         end, "guidelimeIntegrationTip")
-    child(guidelimeToggle, masterToggle, function()
-        return not app.db.masterHidden and NS.RestedXP.GuidelimeAvailable()
-    end)
+    guidelimeToggle:AddModifyPredicate(function() return NS.RestedXP.GuidelimeAvailable() end)
 
-    local restedXPToggle = checkboxSetting("restedXPIntegration", not not addonLoaded("RXPGuides"),
-        function() return not not addonLoaded("RXPGuides") and app.db.restedXPIntegration ~= false end,
+    local adventureGuideToggle = checkboxSetting("adventureGuideIntegration", not not NS.AdventureGuide.Available(),
+        function() return NS.AdventureGuide.Available() ~= nil and app.db.adventureGuideIntegration ~= false end,
         function(value)
-            if InCombatLockdown() or not addonLoaded("RXPGuides") then return end
-            app.db.restedXPIntegration = value
+            if InCombatLockdown() or not NS.AdventureGuide.Available() then return end
+            app.db.adventureGuideIntegration = value
             NS.RestedXP.Sync(app)
-        end, "restedXPIntegrationTip")
-    restedXPToggle:AddModifyPredicate(function() return addonLoaded("RXPGuides") end)
+        end, "adventureGuideIntegrationTip")
+    adventureGuideToggle:AddModifyPredicate(function() return NS.AdventureGuide.Available() ~= nil end)
 
-    local itemTreeToggle = checkboxSetting("showItemTreeButton", not not addonLoaded("ItemTree"),
-        function() return not not addonLoaded("ItemTree") and app.db.itemTreeButton ~= false end,
-        function(value)
-            if InCombatLockdown() or not addonLoaded("ItemTree") then return end
-            app.db.itemTreeButton = value
-            NS.ItemTree.Sync(app)
-        end, "itemTreeIntegrationTip")
-    itemTreeToggle:AddModifyPredicate(function() return addonLoaded("ItemTree") end)
-    local rareScannerToggle = checkboxSetting("showRareScannerButton", NS.RareScanner.MarkingAvailable(),
-        function() return NS.RareScanner.ButtonEnabled(app) end,
-        function(value)
-            if InCombatLockdown() or not NS.RareScanner.MarkingAvailable() then return end
-            app.db.rareScannerButton = value
-            NS.RareScanner.SyncMark(app)
-        end, "rareScannerButtonTip")
-    rareScannerToggle:AddModifyPredicate(NS.RareScanner.MarkingAvailable)
+    local rareIntegrationToggle
+    for _, option in ipairs(targetingOptions) do
+        if not option.visibility then
+            local toggle = registerTargetingOption(option)
+            if option.field == "rareScannerIntegration" then rareIntegrationToggle = toggle end
+        end
+    end
     local rareScannerZoneToggle = checkboxSetting("rareScannerZone", true,
         function() return app.db.rareScannerZone == true end,
         function(value, restoring)
             if InCombatLockdown() or (not restoring and not NS.RareScanner.ZoneAvailable()) then return end
             app.db.rareScannerZone = value
-            NS.RareScanner.SyncMark(app)
+            NS.RestedXP.Sync(app, NS.RareScanner.SyncMark(app))
         end, "rareScannerZoneTip")
-    child(rareScannerZoneToggle, rareScannerToggle, function()
-        return NS.RareScanner.ButtonEnabled(app) and NS.RareScanner.ZoneAvailable()
+    child(rareScannerZoneToggle, rareIntegrationToggle, function()
+        return NS.RareScanner.EnabledProvider(app) ~= nil and NS.RareScanner.ZoneAvailable()
     end)
 
     section("barAppearanceSection")
@@ -1507,8 +1632,6 @@ local function nativeSettings(app)
     end, "masterMoveHelp")
 
     section("integrationSection")
-    checkboxSetting("showTooltips", true, function() return app.db.showTooltips end,
-        function(value) app.db.showTooltips = value end, "showTooltipsTip")
     local questieToggle = checkboxSetting("questieTrackerButtons", not not addonLoaded("Questie"),
         function() return not not addonLoaded("Questie") and app.db.questieTrackerButtons ~= false end,
         function(value)
@@ -1639,8 +1762,8 @@ function UI.RegisterSettings(app)
         panel.displayText = label(panel, 20, -225, 330, "GameFontNormal")
         panel.displayText:SetText(L("display"))
         panel.masterToggle = checkbox(panel, L("showMaster"), function()
+            if not InCombatLockdown() then useIndividualButtonVisibility(app.db) end
             app.db.masterHidden = not app.db.masterHidden
-            if not app.db.masterHidden then app.db.hotkeysOnly = nil end
             app:Schedule(); UI.UpdateSettings(app)
         end)
         panel.masterToggle:SetScript("OnEnter", function(self)
@@ -1751,12 +1874,12 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.oneMoreQuestToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        panel.restedXPToggle = checkbox(panel, L("restedXPIntegration"), function()
-            if InCombatLockdown() or not addonLoaded("RXPGuides") then return end
-            app.db.restedXPIntegration = app.db.restedXPIntegration == false
-            NS.RestedXP.Sync(app)
-            UI.UpdateSettings(app)
-        end)
+        for _, option in ipairs(targetingOptions) do
+            panel[option.control] = checkbox(panel, L(option.key), function()
+                setTargetingOption(app, option, not targetingOptionEnabled(app, option))
+                UI.UpdateSettings(app)
+            end)
+        end
         panel.polestarToggle = checkbox(panel, L("polestarIntegration"), function()
             if InCombatLockdown() or not addonLoaded("Polestar") then return end
             app.db.polestarIntegration = app.db.polestarIntegration == false
@@ -1790,22 +1913,22 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.guidelimeToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        panel.itemTreeToggle = checkbox(panel, L("showItemTreeButton"), function()
-            if InCombatLockdown() or not addonLoaded("ItemTree") then return end
-            app.db.itemTreeButton = app.db.itemTreeButton == false
-            NS.ItemTree.Sync(app)
+        panel.adventureGuideToggle = checkbox(panel, L("adventureGuideIntegration"), function()
+            if InCombatLockdown() or not NS.AdventureGuide.Available() then return end
+            app.db.adventureGuideIntegration = app.db.adventureGuideIntegration == false
+            NS.RestedXP.Sync(app)
             UI.UpdateSettings(app)
         end)
-        panel.rareScannerToggle = checkbox(panel, L("showRareScannerButton"), function()
-            if InCombatLockdown() or not NS.RareScanner.MarkingAvailable() then return end
-            app.db.rareScannerButton = app.db.rareScannerButton == false
-            NS.RareScanner.SyncMark(app)
-            UI.UpdateSettings(app)
+        panel.adventureGuideToggle:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("adventureGuideIntegrationTip"), 1, 1, 1, true)
+            GameTooltip:Show()
         end)
+        panel.adventureGuideToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         panel.rareScannerZoneToggle = checkbox(panel, L("rareScannerZone"), function()
             if InCombatLockdown() or not NS.RareScanner.ZoneAvailable() then return end
             app.db.rareScannerZone = not app.db.rareScannerZone
-            NS.RareScanner.SyncMark(app)
+            NS.RestedXP.Sync(app, NS.RareScanner.SyncMark(app))
             UI.UpdateSettings(app)
         end)
         panel.hotkeysText = label(panel, 20, -472, 330, "GameFontNormal")
@@ -1819,11 +1942,11 @@ function UI.RegisterSettings(app)
                 if not bindingAvailable(focused) then return end
                 beginBindingCapture(self, app, focused, slot, function() UI.UpdateSettings(app) end)
             end)
-            if focused == true then
+            if type(focused) == "boolean" then
                 control:HookScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:SetText(L("focusHotkey"))
-                    GameTooltip:AddLine(L("focusHotkeyTip"), 1, 1, 1, true)
+                    GameTooltip:SetText(L(focused and "focusHotkey" or "masterDefault"))
+                    GameTooltip:AddLine(L(focused and "focusHotkeyTip" or "masterTip3"), 1, 1, 1, true)
                     GameTooltip:Show()
                 end)
                 control:HookScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1838,6 +1961,10 @@ function UI.RegisterSettings(app)
         panel.itemTreeHotkey2 = bindingButton("itemTree", 2)
         panel.rareScannerHotkey = bindingButton("rareScanner", 1)
         panel.rareScannerHotkey2 = bindingButton("rareScanner", 2)
+        panel.targetTrackerHotkey = bindingButton("targetTracker", 1)
+        panel.targetTrackerHotkey2 = bindingButton("targetTracker", 2)
+        panel.restedXPHotkey = bindingButton("restedXP", 1)
+        panel.restedXPHotkey2 = bindingButton("restedXP", 2)
         panel:SetScript("OnHide", stopBindingCapture)
         panel.hotkeyNote = label(panel, 20, -532, 520)
         panel.hotkeyNote:SetText(L("hotkeyNote"))
@@ -1965,9 +2092,8 @@ function UI.UpdateSettings(app)
     end
     UI.settings.soundToggle:SetChecked(app.db.muteDeadTargetSound)
     UI.settings.selection:SetText(string.format(L("marker"), UI.settings.names[app.db.markerIcon]))
-    UI.settings.masterToggle:SetChecked(not app.db.masterHidden)
+    UI.settings.masterToggle:SetChecked(not app.db.hotkeysOnly and not app.db.masterHidden)
     UI.settings.masterModulesToggle:SetChecked(app.db.masterAllModules ~= false)
-    UI.settings.masterModulesToggle:SetEnabled(not app.db.masterHidden)
     local menuShown = app.pendingVisibility
     if menuShown == nil then menuShown = not app.db.hidden end
     UI.settings.menuToggle:SetChecked(menuShown)
@@ -2007,11 +2133,22 @@ function UI.UpdateSettings(app)
     local offsetEnabled = questieAvailable and app.db.questieTrackerButtons ~= false
     UI.settings.questieOffsetControl.slider:SetEnabled(offsetEnabled)
     UI.settings.questieOffsetControl.edit:SetEnabled(offsetEnabled)
-    local restedXPAvailable = addonLoaded("RXPGuides")
-    UI.settings.restedXPToggle:SetChecked(not not restedXPAvailable and app.db.restedXPIntegration ~= false)
-    UI.settings.restedXPToggle:SetEnabled(restedXPAvailable)
-    UI.settings.restedXPToggle.caption:SetTextColor(restedXPAvailable and 1 or 0.5,
-        restedXPAvailable and 1 or 0.5, restedXPAvailable and 1 or 0.5)
+    local restedXPAvailable = bindingAvailable("restedXP")
+    UI.settings.restedXPHotkey:SetEnabled(restedXPAvailable)
+    UI.settings.restedXPHotkey2:SetEnabled(restedXPAvailable)
+    local restedGray = restedXPAvailable and 1 or 0.5
+    UI.settings.restedXPHotkeyAction:SetTextColor(restedGray, restedGray, restedGray)
+    local restedFirst, restedSecond = GetBindingKey(RESTEDXP_BINDING)
+    if not UI.settings.restedXPHotkey.listening then UI.settings.restedXPHotkey:SetText(bindingText(restedFirst)) end
+    if not UI.settings.restedXPHotkey2.listening then UI.settings.restedXPHotkey2:SetText(bindingText(restedSecond)) end
+    for _, option in ipairs(targetingOptions) do
+        local available = bindingAvailable(option.action)
+        local toggle = UI.settings[option.control]
+        toggle:SetChecked(available and targetingOptionEnabled(app, option))
+        toggle:SetEnabled(available)
+        local shade = available and 1 or 0.5
+        toggle.caption:SetTextColor(shade, shade, shade)
+    end
     local polestarAvailable = addonLoaded("Polestar")
     UI.settings.polestarToggle:SetChecked(not not polestarAvailable and app.db.polestarIntegration ~= false)
     UI.settings.polestarToggle:SetEnabled(polestarAvailable)
@@ -2019,16 +2156,22 @@ function UI.UpdateSettings(app)
     UI.settings.polestarToggle.caption:SetTextColor(polestarGray, polestarGray, polestarGray)
     local followTheArrowAvailable = NS.RestedXP.FollowTheArrowAvailable()
     UI.settings.followTheArrowToggle:SetChecked(not not followTheArrowAvailable and app.db.followTheArrowIntegration ~= false)
-    local followTheArrowEnabled = not app.db.masterHidden and followTheArrowAvailable
+    local followTheArrowEnabled = followTheArrowAvailable
     UI.settings.followTheArrowToggle:SetEnabled(followTheArrowEnabled)
     local followTheArrowGray = followTheArrowEnabled and 1 or 0.5
     UI.settings.followTheArrowToggle.caption:SetTextColor(followTheArrowGray, followTheArrowGray, followTheArrowGray)
     local guidelimeAvailable = NS.RestedXP.GuidelimeAvailable()
     UI.settings.guidelimeToggle:SetChecked(guidelimeAvailable and app.db.guidelimeIntegration ~= false)
-    local guidelimeEnabled = not app.db.masterHidden and guidelimeAvailable
+    local guidelimeEnabled = guidelimeAvailable
     UI.settings.guidelimeToggle:SetEnabled(guidelimeEnabled)
     local guidelimeGray = guidelimeEnabled and 1 or 0.5
     UI.settings.guidelimeToggle.caption:SetTextColor(guidelimeGray, guidelimeGray, guidelimeGray)
+    local adventureGuideAvailable = NS.AdventureGuide.Available() ~= nil
+    UI.settings.adventureGuideToggle:SetChecked(adventureGuideAvailable and app.db.adventureGuideIntegration ~= false)
+    local adventureGuideEnabled = adventureGuideAvailable
+    UI.settings.adventureGuideToggle:SetEnabled(adventureGuideEnabled)
+    local adventureGuideGray = adventureGuideEnabled and 1 or 0.5
+    UI.settings.adventureGuideToggle.caption:SetTextColor(adventureGuideGray, adventureGuideGray, adventureGuideGray)
     local first, second = GetBindingKey(MASTER_BINDING)
     if not UI.settings.hotkey.listening then UI.settings.hotkey:SetText(bindingText(first)) end
     if not UI.settings.hotkey2.listening then UI.settings.hotkey2:SetText(bindingText(second)) end
@@ -2036,22 +2179,15 @@ function UI.UpdateSettings(app)
     if not UI.settings.focusHotkey.listening then UI.settings.focusHotkey:SetText(bindingText(first)) end
     if not UI.settings.focusHotkey2.listening then UI.settings.focusHotkey2:SetText(bindingText(second)) end
     local itemTreeAvailable = addonLoaded("ItemTree")
-    UI.settings.itemTreeToggle:SetChecked(not not itemTreeAvailable and app.db.itemTreeButton ~= false)
-    UI.settings.rareScannerToggle:SetChecked(NS.RareScanner.ButtonEnabled(app))
     local rareScannerAvailable = NS.RareScanner.MarkingAvailable()
-    UI.settings.rareScannerToggle:SetEnabled(rareScannerAvailable)
-    local rareGray = rareScannerAvailable and 1 or 0.5
-    UI.settings.rareScannerToggle.caption:SetTextColor(rareGray, rareGray, rareGray)
     UI.settings.rareScannerZoneToggle:SetChecked(app.db.rareScannerZone == true)
     local zoneAvailable = NS.RareScanner.ZoneAvailable()
     UI.settings.rareScannerZoneToggle:SetEnabled(not not zoneAvailable)
-    rareGray = zoneAvailable and 1 or 0.5
+    local rareGray = zoneAvailable and 1 or 0.5
     UI.settings.rareScannerZoneToggle.caption:SetTextColor(rareGray, rareGray, rareGray)
-    UI.settings.itemTreeToggle:SetEnabled(itemTreeAvailable)
     UI.settings.itemTreeHotkey:SetEnabled(itemTreeAvailable)
     UI.settings.itemTreeHotkey2:SetEnabled(itemTreeAvailable)
     gray = itemTreeAvailable and 1 or 0.5
-    UI.settings.itemTreeToggle.caption:SetTextColor(gray, gray, gray)
     UI.settings.itemTreeHotkeyAction:SetTextColor(gray, gray, gray)
     first, second = GetBindingKey(ITEMTREE_BINDING)
     if not UI.settings.itemTreeHotkey.listening then UI.settings.itemTreeHotkey:SetText(bindingText(first)) end
@@ -2063,6 +2199,9 @@ function UI.UpdateSettings(app)
     first, second = GetBindingKey(RARESCANNER_BINDING)
     if not UI.settings.rareScannerHotkey.listening then UI.settings.rareScannerHotkey:SetText(bindingText(first)) end
     if not UI.settings.rareScannerHotkey2.listening then UI.settings.rareScannerHotkey2:SetText(bindingText(second)) end
+    first, second = GetBindingKey(TRACKER_BINDING)
+    if not UI.settings.targetTrackerHotkey.listening then UI.settings.targetTrackerHotkey:SetText(bindingText(first)) end
+    if not UI.settings.targetTrackerHotkey2.listening then UI.settings.targetTrackerHotkey2:SetText(bindingText(second)) end
     UIDropDownMenu_SetSelectedID(UI.settings.languageDropdown, NS.Language())
     UIDropDownMenu_SetText(UI.settings.languageDropdown, NS.LANGUAGE_NAMES[NS.Language()])
     for index, choice in ipairs(UI.settings.icons) do choice:SetEnabled(index ~= app.db.markerIcon) end
@@ -2082,6 +2221,7 @@ function UI.ApplyLanguage(app)
         panel.patchNotesButton:SetText(L("patchNotes"))
         panel.introButton:SetText(L("introStartSettings"))
         panel.feedbackButton:SetText(L("feedback"))
+        if panel.macroResetButton then panel.macroResetButton:SetText(L("resetMacros")) end
         if panel.tabs then
             for _, tab in ipairs(panel.tabs) do tab:SetText(L(tab.localeKey)) end
             for _, group in ipairs(panel.groups) do group.heading:SetText(L(group.localeKey)) end
@@ -2089,6 +2229,8 @@ function UI.ApplyLanguage(app)
             panel.focusHotkeyAction:SetText(L("focusHotkey"))
             panel.itemTreeHotkeyAction:SetText(L("itemTreeBinding"))
             panel.rareScannerHotkeyAction:SetText(L("rareScannerBinding"))
+            panel.targetTrackerHotkeyAction:SetText(L("targetTrackerBinding"))
+            panel.restedXPHotkeyAction:SetText(L("restedXPBinding"))
             for slot, header in ipairs(panel.bindingHeaders) do
                 header:SetText(L(slot == 1 and "bindingKey1" or "bindingKey2"))
             end
@@ -2111,12 +2253,13 @@ function UI.ApplyLanguage(app)
         panel.ellesmereOffsetControl.caption:SetText(L("ellesmereTrackerOffset"))
         panel.questieTrackerToggle.caption:SetText(L("questieTrackerButtons"))
         panel.questieOffsetControl.caption:SetText(L("questieTrackerOffset"))
-        panel.restedXPToggle.caption:SetText(L("restedXPIntegration"))
+        for _, option in ipairs(targetingOptions) do
+            panel[option.control].caption:SetText(L(option.key))
+        end
         panel.polestarToggle.caption:SetText(L("polestarIntegration"))
         panel.followTheArrowToggle.caption:SetText(L("followTheArrowIntegration"))
         panel.guidelimeToggle.caption:SetText(L("guidelimeIntegration"))
-        panel.itemTreeToggle.caption:SetText(L("showItemTreeButton"))
-        panel.rareScannerToggle.caption:SetText(L("showRareScannerButton"))
+        panel.adventureGuideToggle.caption:SetText(L("adventureGuideIntegration"))
         panel.rareScannerZoneToggle.caption:SetText(L("rareScannerZone"))
         panel.hotkeyNote:SetText(L("hotkeyNote"))
         panel.hotkeysText:SetText(L("hotkeys"))
@@ -2263,7 +2406,10 @@ function UI.Render(app)
     if not app.tutorialQuest and query and query ~= "" then
         local matches = {}
         for _, entry in ipairs(entries) do
-            if questSearchText(entry.title):find(query, 1, true) then
+            if questSearchText(entry.title):find(query, 1, true)
+                or questNamesMatch(entry.nameList, query)
+                or questNamesMatch(entry.outsideZoneNameList, query)
+            then
                 matches[#matches + 1] = entry
             end
         end
@@ -2415,7 +2561,7 @@ function UI.UpdateStatus(app)
         UI.settingsButton.statusHint = nil
         return
     end
-    if status == L("dbMissing") and app.db.masterAllModules ~= false and not app.db.masterHidden then
+    if status == L("dbMissing") and app.db.masterAllModules ~= false then
         if _G.Polestar and _G.Polestar.Engine and app.db.polestarIntegration == false then
             status = L("dbEnablePolestar")
         elseif NS.RestedXP.FollowTheArrowAvailable() and app.db.followTheArrowIntegration == false then

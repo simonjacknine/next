@@ -3,11 +3,14 @@ local Integration = {}
 NS.ItemTree = Integration
 
 local MACRO = "ItemTree Mobs"
+local ICON = "INV_Misc_Bag_10"
 local KEEP_TARGET = "/stopmacro [harm,nodead]"
 local SEARCH = "/stopmacro [combat,harm,nodead]\n/cleartarget [harm,nodead]"
 local TARGET_LINE = "\n/targetexact [noexists][dead][help] "
 local CLEAR_INVALID = "\n/cleartarget [dead][help]"
-local MARKER_BYTES = #NS.Core.MarkerMacro({autoMark=true, markerIcon=8})
+local IDLE = "/stopmacro"
+local CALLBACK = "\n/nxt i "
+local macroState = {}
 
 local function normalizeMacro(body)
     if type(body) ~= "string" then return end
@@ -20,6 +23,9 @@ local function isGeneratedMacro(index, body)
     if not body or (accountSlots and index <= accountSlots) then return false end
     -- A character macro can survive the loss of its saved ownership record.
     -- Accept only complete bodies produced by one of our previous layouts.
+    local original = body
+    body = body:gsub("\n/nxt i %d+$", "")
+    if original ~= body and body:sub(1, #SEARCH) ~= SEARCH then return false end
     local marker = body:match("\n/tm %[exists,harm,nodead%] ![1-8]$")
         or body:match("\n/ping %[@target,exists,harm,nodead%]$") or ""
     local suffix = CLEAR_INVALID .. marker
@@ -39,19 +45,25 @@ local function isGeneratedMacro(index, body)
     return false
 end
 
-local function buildMacro(names, settings)
+local function buildMacro(entry, settings, start)
+    if not entry then return IDLE end
+    if NS.Core.ValidCurrentTarget(entry) then return KEEP_TARGET end
     local lines = ""
-    local entry = { names = {} }
     local marker = NS.Core.MarkerMacro(NS.Core.TargetFeedbackSettings(settings, "itemTree"))
-    for _, name in ipairs(names) do
-        local line = TARGET_LINE .. name
-        if #SEARCH + #lines + #line + #CLEAR_INVALID + math.max(MARKER_BYTES, #marker) > NS.Core.MACRO_BYTES then break end
-        lines = lines .. line
-        entry.names[name] = true
+    local names = entry.nameList
+    local remaining = NS.Core.MACRO_BYTES - #SEARCH - #CLEAR_INVALID - #marker - #CALLBACK - 4
+    local index = start or 1
+    for _ = 1, #names do
+        local line = TARGET_LINE .. names[index]
+        if #line <= remaining - #lines then
+            lines = lines .. line
+        elseif #line <= remaining then
+            break
+        end
+        index = index % #names + 1
     end
-    if lines == "" then return end
-    local prefix = NS.Core.ValidCurrentTarget(entry) and KEEP_TARGET or SEARCH
-    return prefix .. lines .. CLEAR_INVALID .. marker
+    if lines == "" then return IDLE end
+    return SEARCH .. lines .. CLEAR_INVALID .. marker, index
 end
 
 local function sourceRows()
@@ -65,27 +77,54 @@ local function sourceRows()
     if ok and current == "sources" and type(tree.rows) == "table" then return tree.rows end
 end
 
-local function saveActionBarMacro(app, names)
-    local body = buildMacro(names, app.db)
-    if not body then return end
-
+local function saveActionBarMacro(app, body, importing)
     if not GetMacroIndexByName or not GetMacroBody or not CreateMacro or not EditMacro then
-        return print(NS.L("itemTreeMacroFailed"))
+        if importing then print(NS.L("itemTreeMacroFailed")) end
+        return
     end
     local index = GetMacroIndexByName(MACRO)
+    local macroConsts = Constants and Constants.MacroConsts
+    local accountSlots = macroConsts and macroConsts.MAX_ACCOUNT_MACROS or MAX_ACCOUNT_MACROS
     if index > 0 then
         local previous = normalizeMacro(GetMacroBody(index))
-        if not previous or (previous ~= body and previous ~= normalizeMacro(app.db.itemTreeMacroBody)
-            and not isGeneratedMacro(index, previous)) then
-            return print(NS.L("itemTreeMacroConflict"))
+        if (accountSlots and index <= accountSlots) or not previous
+            or (previous ~= normalizeMacro(app.db.itemTreeMacroBody)
+                and (app.db.itemTreeMacroBody or not isGeneratedMacro(index, previous))) then
+            if importing then print(NS.L("itemTreeMacroConflict")) end
+            return
         end
         if previous ~= body then pcall(EditMacro, index, MACRO, nil, body) end
+    elseif importing then
+        pcall(CreateMacro, MACRO, ICON, body, true)
     else
-        pcall(CreateMacro, MACRO, 134400, body, true)
+        return NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", body, Integration.Enabled(app))
     end
     index = GetMacroIndexByName(MACRO)
-    if index == 0 or normalizeMacro(GetMacroBody(index)) ~= body then return print(NS.L("itemTreeMacroFailed")) end
+    if index == 0 or normalizeMacro(GetMacroBody(index)) ~= body then
+        if importing then print(NS.L("itemTreeMacroFailed")) end
+        return
+    end
     app.db.itemTreeMacroBody = body
+    return true
+end
+
+local function allSourceRows(tree, root, visible)
+    local model = ItemTree.ViewModel
+    local current = tree.vm
+    if not model or type(model.New) ~= "function" or not current or type(current.opts) ~= "table" then
+        return visible
+    end
+    -- ItemTree's search expands capped groups and summaries. Use a separate
+    -- model so the player's filter and open groups stay where they were.
+    local ok, rows = pcall(function()
+        local options = {}
+        for key, value in pairs(current.opts) do options[key] = value end
+        options.filter = nil
+        local vm = model.New(root, "sources", options)
+        vm:SetSearching(true)
+        return vm:Rows()
+    end)
+    return ok and type(rows) == "table" and rows or visible
 end
 
 local function creatureID(node)
@@ -103,10 +142,43 @@ local function creatureID(node)
     return type(node.id) == "number" and node.id > 0 and node.id or nil
 end
 
+local function importLocations(tree, row, mob)
+    local zone = row.source.zone
+    if type(zone) == "string" and zone ~= "" then mob.zones[zone:lower()] = true end
+    if type(tree.RowPlaceGroups) ~= "function" then return end
+    local ok, groups = pcall(tree.RowPlaceGroups, row)
+    if not ok or type(groups) ~= "table" then return end
+    for _, group in ipairs(groups) do
+        local place = group.zone
+        if not place and group.areaId and C_Map and C_Map.GetAreaInfo then
+            place = C_Map.GetAreaInfo(group.areaId)
+        end
+        local zoneKey = type(place) == "string" and place ~= "" and place:lower() or nil
+        if zoneKey then mob.zones[zoneKey] = true end
+        local era = ItemTree.eraSources
+        local groupMap
+        if group.areaId and era and type(era.MapOf) == "function" then
+            local mapped, map = pcall(era.MapOf, era, group.areaId)
+            if mapped then groupMap = map end
+        end
+        for _, point in ipairs(group.points or {}) do
+            local map = tonumber(point.map or groupMap)
+            if map and type(point.x) == "number" and type(point.y) == "number" then
+                mob.points = mob.points or {}
+                mob.points[#mob.points + 1] = {map=map, x=point.x / 100, y=point.y / 100, zone=zoneKey}
+            end
+        end
+    end
+end
+
 function Integration.Import(app)
-    if InCombatLockdown() then return end
-    local names, targets, seen = {}, {}, {}
-    for _, row in ipairs(sourceRows() or {}) do
+    if InCombatLockdown() or app.db.itemTreeIntegration == false then return end
+    local visible = sourceRows()
+    if not visible then return end
+    local ui = ItemTree.UI
+    local tree = ui.Tree
+    local targets, seen = {}, {}
+    for _, row in ipairs(allSourceRows(tree, ui.Frame.rootKey, visible)) do
         local node = type(row) == "table" and row.node
         if node and row.kind == "row" and row.depth == 1 and node.kind == "npc"
             and row.source and row.source.type == "Drop" then
@@ -117,21 +189,19 @@ function Integration.Import(app)
                 if not mob then
                     mob = {name=name, ids={}, zones={}}
                     seen[key] = mob
-                    names[#names + 1] = name
                     targets[#targets + 1] = mob
                 end
                 local id = creatureID(node)
                 if id then mob.ids[id] = true end
-                local zone = row.source.zone
-                if type(zone) == "string" and zone ~= "" then mob.zones[zone:lower()] = true end
+                importLocations(tree, row, mob)
             end
         end
     end
     if #targets == 0 then return print(NS.L("itemTreeEmpty")) end
     app.db.itemTreeTargets = targets
-    Integration.Sync(app)
+    Integration.Sync(app, true)
     print(NS.L("itemTreeTargetsImported"):format(#targets))
-    saveActionBarMacro(app, names)
+    NS.RestedXP.Sync(app)
 end
 
 local function createTarget(app)
@@ -150,6 +220,7 @@ local function createTarget(app)
         end
         if mouseButton ~= "LeftButton" or down or InCombatLockdown() or not self.entry then return end
         NS.Core.SetClickMacro(self, NS.Core.ClickMacro(self.entry, {}, NS.Core.TargetFeedbackSettings(app.db, "itemTree"), self), app.db)
+        NS.MasterMacro.QueueSync(app, true)
     end)
     target:SetScript("PostClick", function(self, mouseButton, down)
         if mouseButton ~= "LeftButton" or down or InCombatLockdown() or not self.entry then return end
@@ -166,7 +237,9 @@ local function createTarget(app)
             for _, name in ipairs(self.entry.nameList) do
                 GameTooltip:AddLine(name, 1, 1, 1, true)
             end
-        elseif not self:GetAttribute("macro1") then
+        elseif app.db.itemTreeTargets then
+            GameTooltip:AddLine(NS.L("itemTreeNoZoneTargets"), 1, 0.82, 0, true)
+        else
             GameTooltip:AddLine(NS.L("itemTreeImport"), 1, 1, 1, true)
         end
         GameTooltip:Show()
@@ -176,54 +249,78 @@ local function createTarget(app)
     return target
 end
 
-function Integration.SyncMacro(app)
+function Integration.SyncMacro(app, importing)
     if InCombatLockdown() then return end
-    local body = normalizeMacro(app.db.itemTreeMacroBody)
-    if body and GetMacroIndexByName and GetMacroBody then
+    local entry = Integration.SearchEntry(app)
+    NS.Proximity.Order(entry)
+    local key = entry and entry.proximityKey
+    if entry ~= macroState.entry or key ~= macroState.key then macroState.start = nil end
+    local commands, nextIndex = buildMacro(entry, app.db, macroState.start)
+    local generation = (macroState.generation or 0) % 9999 + 1
+    if commands == macroState.commands and nextIndex == macroState.nextIndex
+        and entry == macroState.entry and key == macroState.key then
+        generation = macroState.generation or generation
+    end
+    local body = nextIndex and commands .. CALLBACK .. generation or commands
+    if not saveActionBarMacro(app, body, importing) then
+        macroState.body = nil
+        return
+    end
+    macroState.entry, macroState.key = entry, key
+    macroState.commands, macroState.nextIndex = commands, nextIndex
+    macroState.body, macroState.generation = body, generation
+end
+
+function Integration.CompleteMacro(app, generation)
+    local body, entry = macroState.body, macroState.entry
+    if InCombatLockdown() or generation ~= macroState.generation or not body
+        or not macroState.nextIndex or macroState.pending then return end
+    macroState.pending = true
+    C_Timer.After(0, function()
+        macroState.pending = nil
+        if InCombatLockdown() or body ~= macroState.body or entry ~= Integration.SearchEntry(app) then return end
         local index = GetMacroIndexByName(MACRO)
-        if index > 0 and normalizeMacro(GetMacroBody(index)) == body then
-            if EditMacro then
-                local names = {}
-                if type(app.db.itemTreeTargets) == "table" then
-                    for _, mob in ipairs(app.db.itemTreeTargets) do
-                        local name = type(mob) == "table" and NS.Core.SafeName(mob.name)
-                        if name then names[#names + 1] = name end
-                    end
-                else
-                    for line in body:gmatch("[^\n]+") do
-                        if line:sub(1, #TARGET_LINE - 1) == TARGET_LINE:sub(2) then
-                            local name = NS.Core.SafeName(line:sub(#TARGET_LINE))
-                            if name then names[#names + 1] = name end
-                        end
-                    end
-                end
-                local updated = buildMacro(names, app.db)
-                if updated and updated ~= body then
-                    pcall(EditMacro, index, MACRO, nil, updated)
-                    if normalizeMacro(GetMacroBody(index)) == updated then
-                        app.db.itemTreeMacroBody = updated
-                    end
-                end
-            end
-            if not app.db.itemTreeTargets then
-                local target = Integration.target or createTarget(app)
-                if target:GetAttribute("macro1") ~= MACRO then target:SetAttribute("macro1", MACRO) end
-            end
-        elseif Integration.target then
-            Integration.target:SetAttribute("macro1", nil)
-        end
+        if index == 0 or normalizeMacro(GetMacroBody(index)) ~= body then return end
+        local matched = NS.Core.ValidCurrentTarget(entry)
+        macroState.start = not matched and macroState.nextIndex or nil
+        NS.Proximity.Sample()
+        Integration.SyncMacro(app)
+    end)
+end
+
+function Integration.TargetChanged(app)
+    if not app.db or not app.db.itemTreeMacroBody or InCombatLockdown() then return end
+    C_Timer.After(0, function()
+        if not macroState.pending then Integration.SyncMacro(app) end
+    end)
+end
+
+function Integration.ResetMacro(app)
+    macroState.start, macroState.body, macroState.commands = nil, nil, nil
+    if not NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", IDLE, Integration.Enabled(app), true) then
+        return MACRO
     end
 end
 
 local function syncTarget(app)
     local targets = app.db.itemTreeTargets
-    if type(targets) ~= "table" or #targets == 0 then return end
+    if not Integration.Enabled(app) or type(targets) ~= "table" or #targets == 0 then
+        local target = Integration.target
+        if target then
+            target.entry, target.sources, target.restingMacro = nil, nil, nil
+            if target:GetAttribute("macrotext1") then target:SetAttribute("macrotext1", nil) end
+            target.sources = nil
+        end
+        return
+    end
     local target = Integration.target or createTarget(app)
     local db, zones = app.resolutionProvider, NS.Database.currentZoneNames
-    if target.sources ~= targets or target.provider ~= db or target.zones ~= zones then
-        local entry = {nameList={}, names={}, refs={}, localNames={}}
+    local realZone = GetRealZoneText and GetRealZoneText()
+    if target.sources ~= targets or target.provider ~= db or target.zones ~= zones or target.realZone ~= realZone then
+        local entry = {nameList={}, names={}, refs={}, mapPoints={}}
         local zoneNames = {}
         for zone in pairs(zones or {}) do zoneNames[zone:lower()] = true end
+        if type(realZone) == "string" and realZone ~= "" then zoneNames[realZone:lower()] = true end
         for _, mob in ipairs(targets) do
             local name = type(mob) == "table" and NS.Core.SafeName(mob.name)
             if name then
@@ -234,24 +331,34 @@ local function syncTarget(app)
                         if localized then name = localized; break end
                     end
                 end
-                if not entry.names[name] then
-                    entry.nameList[#entry.nameList + 1] = name
-                    entry.names[name] = true
-                end
+                local inZone
                 for zone in pairs(mob.zones or {}) do
-                    if zoneNames[zone] then entry.localNames[name] = true; break end
+                    if zoneNames[zone] then inZone = true; break end
                 end
-                if db then
+                if db and not inZone and C_Map and C_Map.GetAreaInfo then
                     for id in pairs(mob.ids or {}) do
-                        NS.Proximity.Register(db, id, name)
-                        if C_Map and C_Map.GetAreaInfo then
-                            for area in pairs(NS.Proximity.Spawns(db, id) or {}) do
-                                local ok, zone = pcall(C_Map.GetAreaInfo, area)
-                                if ok and type(zone) == "string" and zoneNames[zone:lower()] then
-                                    entry.localNames[name] = true
-                                    break
-                                end
-                            end
+                        for area in pairs(NS.Proximity.Spawns(db, id) or {}) do
+                            local ok, zone = pcall(C_Map.GetAreaInfo, area)
+                            if ok and type(zone) == "string" and zoneNames[zone:lower()] then inZone = true; break end
+                        end
+                        if inZone then break end
+                    end
+                end
+                if inZone then
+                    if not entry.names[name] then
+                        entry.nameList[#entry.nameList + 1] = name
+                        entry.names[name] = true
+                    end
+                    if db then
+                        for id in pairs(mob.ids or {}) do NS.Proximity.Register(db, id, name) end
+                    end
+                    for _, point in ipairs(mob.points or {}) do
+                        local world = (not point.zone or zoneNames[point.zone])
+                            and NS.Proximity.MapPoint(point.map, point.x, point.y)
+                        if world then
+                            local points = entry.mapPoints[name] or {}
+                            points[#points + 1] = world
+                            entry.mapPoints[name] = points
                         end
                     end
                 end
@@ -259,28 +366,32 @@ local function syncTarget(app)
         end
         entry.name = entry.nameList[1]
         target.entry = entry.name and entry or nil
-        target.sources, target.provider, target.zones = targets, db, zones
+        target.sources, target.provider, target.zones, target.realZone = targets, db, zones, realZone
         target.fallbackIndex, target.fallbackFinisherIndex, target.proximityKey = nil, nil, nil
-        target:SetAttribute("macro1", nil)
+        if target.entry then NS.Proximity.Sample() end
     end
     local macro = NS.Core.EntryMacro(target.entry, NS.Core.TargetFeedbackSettings(app.db, "itemTree"))
     target.restingMacro = macro
     if target:GetAttribute("macrotext1") ~= macro then target:SetAttribute("macrotext1", macro) end
 end
 
+function Integration.Enabled(app)
+    return app.db.itemTreeIntegration ~= false and ItemTree and ItemTree.UI ~= nil
+end
+
 function Integration.SearchEntry(app)
-    if app.db.itemTreeButton ~= false and ItemTree and ItemTree.UI and Integration.target then
+    if Integration.Enabled(app) and Integration.target then
         return Integration.target.entry
     end
 end
 
-function Integration.Sync(app)
+function Integration.Sync(app, importing)
     if InCombatLockdown() then return end
-    Integration.SyncMacro(app)
     syncTarget(app)
+    if Integration.Enabled(app) or app.db.itemTreeMacroBody then Integration.SyncMacro(app, importing) end
     local ui = ItemTree and ItemTree.UI
-    local enabled = ui ~= nil and app.db.itemTreeButton ~= false
-    local inBar = enabled and not app.db.hotkeysOnly
+    local enabled = Integration.Enabled(app)
+    local inBar = not not enabled and not app.db.hotkeysOnly and app.db.itemTreeButton ~= false
     local target = Integration.target or (enabled and createTarget(app))
     if target and target.inBar ~= inBar then
         target.inBar = inBar
@@ -308,5 +419,5 @@ function Integration.Sync(app)
         button:SetScript("OnLeave", function() GameTooltip:Hide() end)
         Integration.button = button
     end
-    Integration.button:SetShown(sourceRows() ~= nil)
+    Integration.button:SetShown(app.db.itemTreeIntegration ~= false and sourceRows() ~= nil)
 end

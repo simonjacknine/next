@@ -21,7 +21,7 @@ Ein normaler Linksklick auf ein Rare-Symbol auf der **Weltkarte** aktiviert
 RareScanners farbige Spawn-Markierung. Der violette **RareScanner Button** in
 der Zielleiste sucht alle aktiv markierten Rares. Bei langen Listen prüfen
 weitere Klicks die übrigen Namen. Ohne Ziel ist er grau und der Tooltip
-erklärt, wie man einen Rare markiert. Unter **Buttons & Leiste > Zielleiste: Module > RareScanner-Button anzeigen**
+erklärt, wie man einen Rare markiert. Unter **Buttons & Leiste > Anzeige > Rare-Zielbutton anzeigen**
 lässt sich der Kompass ausblenden.
 
 
@@ -94,10 +94,10 @@ Herkunft und Prüfsummen früherer kombinierter Pakete stehen im
   passenden Questzeile ein eigener Zielbutton. Er verwendet dieselben
   Questziele wie der Button im Questfenster von Next. Questie selbst bleibt
   unverändert; ohne Questie werden keine zusätzlichen Buttons angezeigt.
-- Unter **Buttons & Leiste > Zielleiste: Module** kannst du den blauen
-  **RestedXP-Button** anzeigen und optional **Polestar-Guideziele verwenden**.
-  Der blaue Button sucht nur aktive RestedXP-Ziele. Der Masterbutton übernimmt
-  Ziele aus beiden Guides gleichzeitig, wenn beide Integrationen aktiv sind.
+- Unter **Buttons & Leiste > Module** kannst du **RestedXP-Guideziel folgen**
+  und die Polestar-Integration aktivieren. Mit **Alle Module durchsuchen**
+  übernimmt die Master-Suche die Ziele der aktivierten Guides. Die eigene
+  Tastenbelegung **RestedXP-Guideziel anvisieren** sucht nur RestedXP-Ziele.
 - Der Masterbutton kombiniert das Questlog mit den aktivierten Quellen.
   Dazu gehören auch importierte ItemTree-Mobs und die RareScanner-Ziele.
   Außerhalb des Kampfes sortiert jeder Klick nach den nächstgelegenen bekannten

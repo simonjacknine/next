@@ -15,10 +15,11 @@ class PolestarTests(unittest.TestCase):
             NS.UI.Settings(NS.app)
             local options, master = NS.UI.settings, NS.UI.masterSettings
             local bar = master.lockToggle.parent
-            assert(options.polestarToggle.parent==bar)
-            assert(options.polestarToggle.point[2] > options.masterToggle.point[2])
-            assert(options.masterToggle.point[3] > options.polestarToggle.point[3])
-            assert(options.polestarToggle.point[3] > options.restedXPToggle.point[3])
+            local modules, display = options.polestarToggle.parent, options.masterToggle.parent
+            assert(modules.localeKey=='barModulesSection' and display.localeKey=='display')
+            assert(options.restedXPToggle.parent==modules and options.rareScannerZoneToggle.parent==modules)
+            assert(options.itemTreeToggle.parent==display and options.rareScannerToggle.parent==display)
+            assert(modules~=bar and modules~=display)
             assert(master.dividersToggle.point[3] > master.lockToggle.point[3])
             assert(master.lockToggle.point[3] > master.moveButton.point[3])
             assert(master.moveHelp.point[5] - master.moveHelp.height >= -bar.height)
