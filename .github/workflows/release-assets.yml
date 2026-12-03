@@ -41,7 +41,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if ($env:RELEASE_TAG -match '(-r[0-9]+)$') {
+          if ($env:RELEASE_TAG -match '(-rc?[0-9]+)$') {
             ./tools/package_quest_targets.ps1 -Revision $Matches[1]
           } else {
             ./tools/package_quest_targets.ps1

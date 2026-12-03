@@ -19,9 +19,11 @@ class CurseForgeTests(unittest.TestCase):
         self.assertEqual(cf.release_version('v1.4.1', {'isDraft': False, 'isPrerelease': False}), '1.4.1')
         self.assertEqual(cf.release_tag_parts('v1.9.0-r2'), ('1.9.0', '-r2'))
         self.assertEqual(cf.release_version('v1.9.0-r2', {}), '1.9.0')
+        self.assertEqual(cf.release_tag_parts('v1.9.0-rc2'), ('1.9.0', '-rc2'))
         self.assertEqual(cf.archive_name('1.9.0', '-r2'), 'Next-1.9.0-r2.zip')
         for tag, release in [('main', {}), ('v1.4.1-beta', {}),
                              ('v1.9.0-r1', {}), ('v1.9.0-r2', {'isPrerelease': True}),
+                             ('v1.9.0-rc2', {'isPrerelease': True}), ('v1.9.0-rc0', {}),
                              ('v1.4.1', {'isDraft': True}), ('v1.4.1', {'isPrerelease': True})]:
             with self.assertRaises(cf.PublishError):
                 cf.release_version(tag, release)
@@ -119,7 +121,7 @@ class CurseForgeTests(unittest.TestCase):
         self.assertIn(b'ZIP\x00DATA', body)
 
     def test_unified_release_uploads_once_with_every_game_version(self):
-        for version, revision in (('1.8.1', ''), ('1.9.0', '-r2')):
+        for version, revision in (('1.8.1', ''), ('1.9.0', '-r2'), ('1.9.0', '-rc2')):
             with self.subTest(version=version, revision=revision):
                 self.check_unified_release_upload(version, revision)
 

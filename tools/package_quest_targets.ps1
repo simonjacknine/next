@@ -3,7 +3,7 @@ param(
     [switch]$AddonOnly,
     [switch]$CurseForge,
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$PreviewVersion,
-    [ValidatePattern('^-r(?:[2-9]|[1-9]\d+)$')][string]$Revision,
+    [ValidatePattern('^(?:-r(?:[2-9]|[1-9]\d+)|-rc[1-9]\d*)$')][string]$Revision,
     [string]$OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
