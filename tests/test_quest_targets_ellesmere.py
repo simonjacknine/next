@@ -70,6 +70,29 @@ class EllesmereTrackerTests(unittest.TestCase):
             assert(not button:IsShown())
         ''')
 
+    def test_collapsed_tracker_rows_hide_buttons_immediately(self):
+        self.tracker()
+        self.lua.execute('''
+            QuestTargetsDB={ellesmereTrackerButtons=true}; boot()
+            local row=CreateFrame('Frame',nil,UIParent)
+            local slot=CreateFrame('Frame',nil,row)
+            rowCallback(slot,1); flush()
+            local button=NS.EllesmereTracker.buttons[1]
+            assert(button:IsShown())
+            -- EUI hides collapsed rows without running the row hook.
+            row:Hide(); slot.scripts.OnHide(slot)
+            assert(not button:IsShown() and button.attributes.macrotext1==nil)
+            row:Show(); slot.scripts.OnShow(slot); flush()
+            assert(button:IsShown() and button.entry.questID==1)
+            combat=true
+            row:Hide(); slot.scripts.OnHide(slot)
+            assert(button.entry, 'combat hide belongs to the secure state driver')
+            slot.scripts.OnShow(slot)
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(not button:IsShown() and #NS.EllesmereTracker.buttons==1)
+        ''')
+
     def test_row_reuse_visibility_focus_and_combat(self):
         self.tracker()
         self.lua.execute('''

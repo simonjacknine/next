@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.0 – Önizleme
+
+### EllesmereUI
+- **EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.
+
 ## 1.8.7 – 30 Kasım 2026
 
 ### Guidelime

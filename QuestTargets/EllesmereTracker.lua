@@ -22,6 +22,22 @@ local function valid(button, app)
         and button.slot:IsVisible() and button.questID == Integration.slots[button.slot]
 end
 
+local function queueSync()
+    if InCombatLockdown() or Integration.queued then return end
+    Integration.queued = true
+    C_Timer.After(0, function()
+        Integration.queued = false
+        Integration.Sync(NS.app)
+    end)
+end
+
+-- EUI hides rows when the tracker or a zone collapses without calling the row
+-- hook, so follow the slot's own visibility instead of waiting for the poll.
+local function slotHidden(slot)
+    local button = Integration.bySlot and Integration.bySlot[slot]
+    if button and button.entry and not InCombatLockdown() then clear(button) end
+end
+
 local function createButton(slot)
     -- The public row API explicitly forbids protected children. Copy positions
     -- onto UIParent, and hide securely in combat while EUI recycles its slots.
@@ -57,6 +73,8 @@ local function createButton(slot)
     button:Hide()
     Integration.buttons[#Integration.buttons + 1] = button
     Integration.bySlot[slot] = button
+    slot:HookScript("OnHide", slotHidden)
+    slot:HookScript("OnShow", queueSync)
     return button
 end
 
@@ -75,13 +93,7 @@ function Integration.Sync(app, periodic)
         Integration.bySlot = {}
         Integration.registered = EllesmereUI.RegisterQuestTrackerRow("QuestTargets", function(slot, questID)
             Integration.slots[slot] = questID
-            if not InCombatLockdown() and not Integration.queued then
-                Integration.queued = true
-                C_Timer.After(0, function()
-                    Integration.queued = false
-                    Integration.Sync(app)
-                end)
-            end
+            queueSync()
         end, 26) == true
     end
     local byID = {}

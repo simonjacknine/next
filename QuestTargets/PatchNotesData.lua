@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.0", date = "Vorschau", sections = {
+                { title = "EllesmereUI", items = {
+                    "**EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.",
+                }},
+            }},
         { version = "1.8.7", date = "30.11.2026", sections = {
                 { title = "Guidelime", items = {
                     "**Neu: Guidelime-Integration auf WoW Forever.** Der Masterbutton und sein Hotkey durchsuchen jetzt auch Guidelimes aktive Quest-NPCs und Mobs. Aktiviere dazu die Zielbuttons in Guidelime. Die Integration findest du unter **Buttons & Leiste**.",
@@ -355,6 +360,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.0", date = "Preview", sections = {
+                { title = "EllesmereUI", items = {
+                    "**EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.",
+                }},
+            }},
         { version = "1.8.7", date = "Nov 30, 2026", sections = {
                 { title = "Guidelime", items = {
                     "**New: Guidelime support on WoW Forever!** The master button and its hotkey now also search Guidelime’s active quest NPCs and mobs. Enable target buttons in Guidelime. The integration is available under **Buttons & Bar**.",
@@ -708,6 +718,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.0", date = "Vista previa", sections = {
+                { title = "EllesmereUI", items = {
+                    "**Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.",
+                }},
+            }},
         { version = "1.8.7", date = "30 de noviembre de 2026", sections = {
                 { title = "Guidelime", items = {
                     "**Nuevo: compatibilidad con Guidelime en WoW Forever.** El botón principal y su atajo también buscan los PNJ y enemigos activos de Guidelime. Activa los botones de objetivo en Guidelime. La integración está en **Botones y barra**.",
@@ -1061,6 +1076,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.0", date = "Aperçu", sections = {
+                { title = "EllesmereUI", items = {
+                    "**Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.",
+                }},
+            }},
         { version = "1.8.7", date = "30 novembre 2026", sections = {
                 { title = "Guidelime", items = {
                     "**Nouveau : intégration Guidelime sur WoW Forever.** Le bouton principal et son raccourci recherchent aussi les PNJ et les créatures des étapes actives de Guidelime. Activez les boutons de ciblage dans Guidelime. L’intégration est disponible dans **Boutons et barre**.",
@@ -1414,6 +1434,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.0", date = "Önizleme", sections = {
+                { title = "EllesmereUI", items = {
+                    "**EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.",
+                }},
+            }},
         { version = "1.8.7", date = "30 Kasım 2026", sections = {
                 { title = "Guidelime", items = {
                     "**Yeni: WoW Forever’da Guidelime desteği.** Ana düğme ve kısayolu artık Guidelime’ın etkin adımlarındaki NPC’leri ve yaratıkları da arıyor. Guidelime’da hedef düğmelerini aç. Entegrasyon **Düğmeler ve çubuk** bölümünde bulunur.",
@@ -1767,6 +1792,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.0", date = "预览", sections = {
+                { title = "EllesmereUI", items = {
+                    "**EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。",
+                }},
+            }},
         { version = "1.8.7", date = "2026年11月30日", sections = {
                 { title = "Guidelime", items = {
                     "**新增 WoW Forever 的 Guidelime 支持。** 主按钮及其快捷键现在也会搜索 Guidelime 当前步骤中的任务 NPC 和怪物。请在 Guidelime 中启用目标按钮。集成选项位于**按钮与按钮栏**。",
