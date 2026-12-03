@@ -10,7 +10,7 @@ class MasterMacroTests(unittest.TestCase):
         self.lua.globals().macroTestInterface = interface
         self.lua.execute(r"""
             GetBuildInfo=function() return '', '', '', macroTestInterface end
-            if macroTestInterface==16001 or macroTestInterface==120105 then
+            if macroTestInterface==16001 or macroTestInterface==120107 then
                 Constants={MacroConsts={MAX_ACCOUNT_MACROS=120}}
             else
                 MAX_ACCOUNT_MACROS=120
@@ -33,7 +33,7 @@ class MasterMacroTests(unittest.TestCase):
         """)
 
     def test_module_macros_are_character_specific_and_respect_ownership(self):
-        for flavor, interface in (('Forever', 16001), ('Retail', 120105), ('Classic Era', 11509),
+        for flavor, interface in (('Forever', 16001), ('Retail', 120107), ('Classic Era', 11509),
                                   ('TBC Classic', 20506), ('Mists Classic', 50504)):
             with self.subTest(flavor=flavor):
                 self.setUp()
@@ -329,7 +329,7 @@ class MasterMacroTests(unittest.TestCase):
         """)
 
     def test_first_login_creates_sword_macro_and_intro_can_drag_it(self):
-        for flavor, interface in (('Forever', 16001), ('Retail', 120105), ('Classic Era', 11509),
+        for flavor, interface in (('Forever', 16001), ('Retail', 120107), ('Classic Era', 11509),
                                   ('TBC Classic', 20506), ('Mists Classic', 50504)):
             with self.subTest(flavor=flavor):
                 self.setUp()

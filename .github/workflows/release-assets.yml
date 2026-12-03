@@ -26,21 +26,26 @@ jobs:
           python3 - <<'PY'
           import os
           from pathlib import Path
-          import re
           import sys
           sys.path.insert(0, 'tools')
-          from publish_curseforge import read_changelog
+          from publish_curseforge import read_changelog, release_tag_parts
           tag = os.environ['RELEASE_TAG']
-          if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
-              raise SystemExit('Only stable version tags are supported')
+          version, revision = release_tag_parts(tag)
           toc = Path('QuestTargets/QuestTargets.toc').read_text()
-          if f'## Version: {tag[1:]}' not in toc.splitlines():
+          if f'## Version: {version}' not in toc.splitlines():
               raise SystemExit('Release tag differs from addon version')
-          read_changelog(Path('.'), tag[1:])
+          read_changelog(Path('.'), version + revision)
           PY
       - name: Build universal addon-only package
         shell: pwsh
-        run: ./tools/package_quest_targets.ps1
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:RELEASE_TAG -match '(-r[0-9]+)$') {
+            ./tools/package_quest_targets.ps1 -Revision $Matches[1]
+          } else {
+            ./tools/package_quest_targets.ps1
+          }
       - name: Verify packages and write checksums
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -52,12 +57,12 @@ jobs:
           from pathlib import Path
           import sys
           sys.path.insert(0, 'tools')
-          from publish_curseforge import FLAVORS, archive_name, verify_asset
-          version = os.environ['RELEASE_TAG'][1:]
+          from publish_curseforge import FLAVORS, archive_name, release_tag_parts, verify_asset
+          version, revision = release_tag_parts(os.environ['RELEASE_TAG'])
           pins = json.loads(Path('tools/client-versions.json').read_text())['flavors']
-          files = [Path('dist') / archive_name(version)]
+          files = [Path('dist') / archive_name(version, revision)]
           checksums = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
-          verify_asset(files[0], version, checksums, [pins[flavor]['interface'] for flavor in FLAVORS])
+          verify_asset(files[0], version, checksums, [pins[flavor]['interface'] for flavor in FLAVORS], revision)
           Path('dist/SHA256SUMS.txt').write_text(''.join(f'{checksums[p.name]}  {p.name}\n' for p in files))
           PY
       - name: Attach packages to existing draft

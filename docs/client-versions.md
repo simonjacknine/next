@@ -1,8 +1,8 @@
-# Client pins (EU, checked 2026-10-31)
+# Client pins (EU)
 
 | Flavor | Product | Version/build | Interface |
 | --- | --- | --- | --- |
-| Retail | wow | 12.1.5.70688 | 120105 |
+| Retail | wow | 12.1.7.71263 | 120107 |
 | Classic Era | wow_classic_era | 1.15.9.70576 | 11509 |
 | Burning Crusade Anniversary | wow_anniversary | 2.5.6.70577 | 20506 |
 | Mists of Pandaria Classic | wow_classic | 5.5.4.70631 | 50504 |
@@ -12,6 +12,7 @@ Source: Blizzard's version service, the `eu` row of
 `https://eu.version.battle.net/<product>/versions`. Exact URLs are preserved
 in [client-versions.json](../tools/client-versions.json). Version metadata
 remains reachable independently of game-server availability.
+Retail was refreshed on 2026-12-03. The other pins were checked on 2026-10-31.
 
 Forever uses `wowf`; the older `wow_classic_beta` channel reports
 1.60.1.70532 and is not the current pin. PTR/beta builds of other products

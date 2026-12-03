@@ -622,7 +622,7 @@ class QuestTargetsTests(unittest.TestCase):
         ''')
 
     def test_all_flavors_use_native_compact_controls_and_keep_saved_values(self):
-        for flavor, interface in (('Forever', 16001), ('Retail', 120105),
+        for flavor, interface in (('Forever', 16001), ('Retail', 120107),
                                   ('Classic', 11509), ('TBC', 20506), ('Mists', 50504)):
             with self.subTest(flavor=flavor):
                 self.setUp()
@@ -634,7 +634,7 @@ class QuestTargetsTests(unittest.TestCase):
             loadedAddons={Questie=false,RXPGuides=false}
             C_AddOns={IsAddOnLoaded=function(name) return loadedAddons[name] end}
             GetBuildInfo=function() return '', '', '', settingsTestInterface end
-            if settingsTestInterface==16001 or settingsTestInterface==120105 then
+            if settingsTestInterface==16001 or settingsTestInterface==120107 then
                 Constants={MacroConsts={MAX_ACCOUNT_MACROS=120}}
             else
                 MAX_ACCOUNT_MACROS=120
@@ -652,7 +652,7 @@ class QuestTargetsTests(unittest.TestCase):
                 assert(not combat and index>120)
                 macroBodies[index]=body
             end
-            local supportsPing=settingsTestInterface==16001 or settingsTestInterface==120105
+            local supportsPing=settingsTestInterface==16001 or settingsTestInterface==120107
             C_Ping=supportsPing and {SendMacroPing=function() error('Insecure ping') end} or nil
             StaticPopupDialogs={}
             StaticPopup_Show=function(key) shownPopup=key end

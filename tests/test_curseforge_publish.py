@@ -17,7 +17,11 @@ SPEC.loader.exec_module(cf)
 class CurseForgeTests(unittest.TestCase):
     def test_only_published_stable_version_tags(self):
         self.assertEqual(cf.release_version('v1.4.1', {'isDraft': False, 'isPrerelease': False}), '1.4.1')
+        self.assertEqual(cf.release_tag_parts('v1.9.0-r2'), ('1.9.0', '-r2'))
+        self.assertEqual(cf.release_version('v1.9.0-r2', {}), '1.9.0')
+        self.assertEqual(cf.archive_name('1.9.0', '-r2'), 'Next-1.9.0-r2.zip')
         for tag, release in [('main', {}), ('v1.4.1-beta', {}),
+                             ('v1.9.0-r1', {}), ('v1.9.0-r2', {'isPrerelease': True}),
                              ('v1.4.1', {'isDraft': True}), ('v1.4.1', {'isPrerelease': True})]:
             with self.assertRaises(cf.PublishError):
                 cf.release_version(tag, release)
@@ -115,25 +119,33 @@ class CurseForgeTests(unittest.TestCase):
         self.assertIn(b'ZIP\x00DATA', body)
 
     def test_unified_release_uploads_once_with_every_game_version(self):
+        for version, revision in (('1.8.1', ''), ('1.9.0', '-r2')):
+            with self.subTest(version=version, revision=revision):
+                self.check_unified_release_upload(version, revision)
+
+    def check_unified_release_upload(self, version, revision):
         from types import SimpleNamespace
+        tag = 'v' + version + revision
+        filename = f'Next-{version}{revision}.zip'
+        pins = json.loads((ROOT/'tools/client-versions.json').read_text())['flavors']
+        interfaces = ', '.join(str(pin['interface']) for pin in pins.values())
         release = {'isDraft': False, 'isPrerelease': False, 'assets':
-                   [{'name': 'Next-1.8.1.zip'}, {'name': 'SHA256SUMS.txt'}]}
+                   [{'name': filename}, {'name': 'SHA256SUMS.txt'}]}
         def fake_gh(*args, **kwargs):
             if args[:2] == ('release', 'view'):
                 return SimpleNamespace(stdout=json.dumps(release))
             if args[:2] == ('release', 'download'):
                 folder = Path(args[args.index('--dir')+1])
-                path = folder / 'Next-1.8.1.zip'
+                path = folder / filename
                 with zipfile.ZipFile(path, 'w') as archive:
                     archive.writestr('QuestTargets/QuestTargets.toc',
-                        '## Version: 1.8.1\n## Interface: 11509, 20506, 50504, 16001, 120105\n')
+                        f'## Version: {version}\n## Interface: {interfaces}\n')
                     archive.writestr('QuestTargets/Bindings.xml', '<Bindings/>')
                 (folder/'SHA256SUMS.txt').write_text(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.name+'\n')
                 return SimpleNamespace(stdout='')
             if args[0] == 'api':
                 return SimpleNamespace(stdout=json.dumps({'sha': 'a'*40}))
             self.fail(f'Unexpected GitHub write: {args}')
-        pins = json.loads((ROOT/'tools/client-versions.json').read_text())['flavors']
         rows = [{'name': '.'.join(pin['version'].split('.')[:3]), 'id': i+1}
                 for i, pin in enumerate(pins.values())]
         uploads = []
@@ -143,18 +155,19 @@ class CurseForgeTests(unittest.TestCase):
             uploads.append(data)
             return {'id': 321}
         with patch.object(cf, 'gh', side_effect=fake_gh), \
-             patch.object(cf, 'read_changelog', return_value='- Player notes'), \
+             patch.object(cf, 'read_changelog', return_value='- Player notes') as notes, \
              patch.object(cf, 'cf_json', side_effect=fake_cf), \
              patch.object(cf, 'reserve_upload', return_value=True) as reserve, \
              patch.dict(os.environ, {'CURSEFORGE_ENABLED': 'true', 'CF_API_TOKEN': 'test-token',
                                      'GITHUB_REPOSITORY': 'simonrath/next', 'GITHUB_REPOSITORY_ID': '1387105477'}), \
-             patch.object(cf.sys, 'argv', ['publisher', '--tag', 'v1.8.1', '--publish']):
+             patch.object(cf.sys, 'argv', ['publisher', '--tag', tag, '--publish']):
             cf.main()
-            reserve.assert_called_once_with('simonrath/next', 'v1.8.1', 'All', 'a'*40)
+            notes.assert_called_once_with(ROOT, version + revision)
+            reserve.assert_called_once_with('simonrath/next', tag, 'All', 'a'*40)
         self.assertEqual(len(uploads), 1)
         metadata = json.loads(uploads[0].split(b'\r\n\r\n')[1].split(b'\r\n--')[0])
         self.assertEqual(set(metadata['gameVersions']), {1, 2, 3, 4, 5})
-        self.assertEqual(metadata['displayName'], 'Next 1.8.1')
+        self.assertEqual(metadata['displayName'], f'Next {version}{revision}')
 
     def test_foreign_repository_id_is_rejected_before_api_calls(self):
         with patch.dict(os.environ, {'GITHUB_REPOSITORY': 'simonrath/next',

@@ -23,6 +23,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ### EllesmereUI
 - **Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.
 
+### Retail
+- Compatibilité Retail mise à jour pour WoW 12.1.7.
+
 ## 1.8.7 – 30 novembre 2026
 
 ### Guidelime

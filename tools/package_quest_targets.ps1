@@ -3,6 +3,7 @@ param(
     [switch]$AddonOnly,
     [switch]$CurseForge,
     [ValidatePattern('^\d+\.\d+\.\d+$')][string]$PreviewVersion,
+    [ValidatePattern('^-r(?:[2-9]|[1-9]\d+)$')][string]$Revision,
     [string]$OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
@@ -12,6 +13,7 @@ $taskDist = Join-Path $taskRoot 'dist'
 if ($OutputDirectory) { $taskDist = [IO.Path]::GetFullPath($OutputDirectory) }
 $taskVersion = (Select-String -LiteralPath (Join-Path $taskAddon 'QuestTargets.toc') -Pattern '^## Version: (.+)$').Matches[0].Groups[1].Value
 if ($PreviewVersion) {
+    if ($Revision) { throw 'Preview builds cannot have a stable release revision' }
     $taskVersion = $PreviewVersion + '-preview.' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff') + 'Z'
 }
 & (Join-Path $PSScriptRoot 'update_patch_notes.ps1') -Check -Version $taskVersion
@@ -60,7 +62,7 @@ foreach ($taskFlavor in $taskFlavors) {
     foreach ($taskFile in $taskFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $taskAddon $taskFile))) { throw "Missing source: $taskFile" }
     }
-    $taskZip = Join-Path $taskDist "$taskArchivePrefix-$taskVersion.zip"
+    $taskZip = Join-Path $taskDist "$taskArchivePrefix-$taskVersion$Revision.zip"
     # Never replace an existing release or preview, including concurrent builds.
     $stream = [IO.File]::Open($taskZip, [IO.FileMode]::CreateNew)
     $archive = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create)

@@ -23,6 +23,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ### EllesmereUI
 - **Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.
 
+### Retail
+- Compatibilidad con Retail actualizada para WoW 12.1.7.
+
 ## 1.8.7 – 30 de noviembre de 2026
 
 ### Guidelime

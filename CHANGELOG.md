@@ -25,6 +25,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ### EllesmereUI
 - **EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.
 
+### Retail
+- Retail-Kompatibilität für WoW 12.1.7 aktualisiert.
+
 ## 1.8.7 – 30.11.2026
 
 ### Guidelime

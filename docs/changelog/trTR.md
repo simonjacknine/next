@@ -23,6 +23,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ### EllesmereUI
 - **EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.
 
+### Retail
+- Retail uyumluluğu WoW 12.1.7 için güncellendi.
+
 ## 1.8.7 – 30 Kasım 2026
 
 ### Guidelime

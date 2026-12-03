@@ -23,6 +23,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 ### EllesmereUI
 - **EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.
 
+### Retail
+- Updated Retail compatibility for WoW 12.1.7.
+
 ## 1.8.7 – Nov 30, 2026
 
 ### Guidelime

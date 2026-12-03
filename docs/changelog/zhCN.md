@@ -23,6 +23,9 @@
 ### EllesmereUI
 - **EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。
 
+### Retail
+- 更新了对正式服 WoW 12.1.7 的兼容性。
+
 ## 1.8.7 – 2026年11月30日
 
 ### Guidelime

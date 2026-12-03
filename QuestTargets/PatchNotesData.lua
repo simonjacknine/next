@@ -22,6 +22,9 @@ NS.PatchNotesData = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.",
                 }},
+                { title = "Retail", items = {
+                    "Retail-Kompatibilität für WoW 12.1.7 aktualisiert.",
+                }},
             }},
         { version = "1.8.7", date = "30.11.2026", sections = {
                 { title = "Guidelime", items = {
@@ -395,6 +398,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.",
+                }},
+                { title = "Retail", items = {
+                    "Updated Retail compatibility for WoW 12.1.7.",
                 }},
             }},
         { version = "1.8.7", date = "Nov 30, 2026", sections = {
@@ -770,6 +776,9 @@ NS.PatchNotesData = {
                 { title = "EllesmereUI", items = {
                     "**Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.",
                 }},
+                { title = "Retail", items = {
+                    "Compatibilidad con Retail actualizada para WoW 12.1.7.",
+                }},
             }},
         { version = "1.8.7", date = "30 de noviembre de 2026", sections = {
                 { title = "Guidelime", items = {
@@ -1143,6 +1152,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "EllesmereUI", items = {
                     "**Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.",
+                }},
+                { title = "Retail", items = {
+                    "Compatibilité Retail mise à jour pour WoW 12.1.7.",
                 }},
             }},
         { version = "1.8.7", date = "30 novembre 2026", sections = {
@@ -1518,6 +1530,9 @@ NS.PatchNotesData = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.",
                 }},
+                { title = "Retail", items = {
+                    "Retail uyumluluğu WoW 12.1.7 için güncellendi.",
+                }},
             }},
         { version = "1.8.7", date = "30 Kasım 2026", sections = {
                 { title = "Guidelime", items = {
@@ -1891,6 +1906,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。",
+                }},
+                { title = "Retail", items = {
+                    "更新了对正式服 WoW 12.1.7 的兼容性。",
                 }},
             }},
         { version = "1.8.7", date = "2026年11月30日", sections = {

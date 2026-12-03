@@ -57,7 +57,7 @@ class PackageTests(unittest.TestCase):
                         if line.startswith('## Interface: '))
         self.assertEqual(set(declared.split(', ')),
                          {str(pin['interface']) for pin in pins['flavors'].values()})
-        self.assertEqual(pins['flavors']['Retail']['interface'], 120105)
+        self.assertEqual(pins['flavors']['Retail']['interface'], 120107)
         for pin in pins['flavors'].values():
             self.assertTrue(pin['source'].startswith('https://eu.version.battle.net/'))
             self.assertTrue(pin['version'].endswith('.' + str(pin['build'])))
@@ -163,7 +163,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(package.testzip(), None)
             self.assertTrue(all(name.startswith('QuestTargets/') for name in package.namelist()))
             self.assertFalse(any(name.endswith('.md') for name in package.namelist()))
-            self.assertIn(b'120105', package.read('QuestTargets/QuestTargets.toc'))
+            self.assertIn(b'120107', package.read('QuestTargets/QuestTargets.toc'))
 
     def test_all_official_providers_satisfy_quest_targets_and_questie_contracts(self):
         require_provider_cache()

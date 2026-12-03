@@ -22,12 +22,18 @@ class PublishError(Exception):
     pass
 
 
+def release_tag_parts(tag):
+    match = re.fullmatch(r'v(\d+\.\d+\.\d+)(-r(?:[2-9]|[1-9]\d+))?', tag)
+    if not match:
+        raise PublishError('Expected vMAJOR.MINOR.PATCH or a stable revision such as v1.9.0-r2.')
+    return match[1], match[2] or ''
+
+
 def release_version(tag, release):
-    if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
-        raise PublishError('Only stable vMAJOR.MINOR.PATCH tags can be published.')
+    version, _ = release_tag_parts(tag)
     if release.get('isDraft') or release.get('isPrerelease'):
         raise PublishError('Drafts and prereleases are not published to CurseForge.')
-    return tag[1:]
+    return version
 
 
 def read_changelog(root, version):
@@ -66,12 +72,12 @@ def release_name(version):
     return 'Next' if base_version >= (1, 8, 1) else 'Quest Targets'
 
 
-def archive_name(version):
-    return f"{release_name(version).replace(' ', '')}-{version}.zip"
+def archive_name(version, revision=''):
+    return f"{release_name(version).replace(' ', '')}-{version}{revision}.zip"
 
 
-def verify_asset(path, version, checksums, interfaces):
-    expected_name = archive_name(version)
+def verify_asset(path, version, checksums, interfaces, revision=''):
+    expected_name = archive_name(version, revision)
     if path.name != expected_name or checksums.get(path.name) != hashlib.sha256(path.read_bytes()).hexdigest():
         raise PublishError(f'Archive name/checksum mismatch: {path.name}')
     try:
@@ -184,7 +190,8 @@ def main():
     release = json.loads(gh('release', 'view', args.tag, '--repo', repository,
                             '--json', 'isDraft,isPrerelease,tagName,assets').stdout)
     version = release_version(args.tag, release)
-    notes = read_changelog(ROOT, version)
+    _, revision = release_tag_parts(args.tag)
+    notes = read_changelog(ROOT, version + revision)
     flavors = list(FLAVORS)
     pins = json.loads((ROOT / 'tools/client-versions.json').read_text(encoding='utf-8'))['flavors']
     token = os.environ.get('CF_API_TOKEN', '')
@@ -196,7 +203,7 @@ def main():
             raise PublishError('Set CF_API_TOKEN to a CurseForge Upload API token, or use --offline-versions for a dry run.')
         rows = cf_json('/game/versions', token)
     versions = resolve_versions(rows, pins, flavors)
-    filenames = [archive_name(version)]
+    filenames = [archive_name(version, revision)]
     # Some release tools publish before attaching assets. Read-only waiting is safe.
     for attempt in range(13):
         assets = {asset['name']: asset for asset in release['assets']}
@@ -215,11 +222,11 @@ def main():
         checksums = read_checksums(folder / 'SHA256SUMS.txt')
         filename = filenames[0]
         path = folder / filename
-        verify_asset(path, version, checksums, [pins[flavor]['interface'] for flavor in flavors])
+        verify_asset(path, version, checksums, [pins[flavor]['interface'] for flavor in flavors], revision)
         digest = assets[filename].get('digest')
         if digest and digest != 'sha256:' + checksums[filename]:
             raise PublishError('GitHub asset digest differs from SHA256SUMS.txt.')
-        metadata = {'displayName': f'{release_name(version)} {version}',
+        metadata = {'displayName': f'{release_name(version)} {version}{revision}',
                     'changelog': notes, 'changelogType': 'markdown',
                     'gameVersions': list(dict.fromkeys(versions.values())), 'releaseType': 'release'}
         plans = [{'flavor': 'All', 'path': path, 'metadata': metadata}]
