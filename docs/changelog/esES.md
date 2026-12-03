@@ -2,7 +2,7 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.8.8 – Vista previa
+## 1.9.0 – Vista previa
 
 ### EllesmereUI
 - **Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.

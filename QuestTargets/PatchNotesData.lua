@@ -2,7 +2,7 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.8.8", date = "Vorschau", sections = {
+        { version = "1.9.0", date = "Vorschau", sections = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI-Tracker:** Klappst du im Custom Quest Tracker Quests oder Zonen ein, verschwinden die Next-Zielbuttons sofort statt erst nach kurzer Verzögerung.",
                 }},
@@ -360,7 +360,7 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.8.8", date = "Preview", sections = {
+        { version = "1.9.0", date = "Preview", sections = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.",
                 }},
@@ -718,7 +718,7 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.8.8", date = "Vista previa", sections = {
+        { version = "1.9.0", date = "Vista previa", sections = {
                 { title = "EllesmereUI", items = {
                     "**Rastreador de EllesmereUI:** Al plegar misiones o zonas en el Custom Quest Tracker, los botones de objetivo de Next desaparecen al instante en lugar de tras un breve retraso.",
                 }},
@@ -1076,7 +1076,7 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.8.8", date = "Aperçu", sections = {
+        { version = "1.9.0", date = "Aperçu", sections = {
                 { title = "EllesmereUI", items = {
                     "**Suivi d’EllesmereUI :** Quand tu replies des quêtes ou des zones dans le Custom Quest Tracker, les boutons de ciblage de Next disparaissent immédiatement au lieu d’après un court délai.",
                 }},
@@ -1434,7 +1434,7 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.8.8", date = "Önizleme", sections = {
+        { version = "1.9.0", date = "Önizleme", sections = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI takipçisi:** Custom Quest Tracker’da görevleri veya bölgeleri daralttığında Next hedef düğmeleri kısa bir gecikme yerine hemen kaybolur.",
                 }},
@@ -1792,7 +1792,7 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.8.8", date = "预览", sections = {
+        { version = "1.9.0", date = "预览", sections = {
                 { title = "EllesmereUI", items = {
                     "**EllesmereUI 追踪器：** 在 Custom Quest Tracker 中折叠任务或区域时，Next 的目标按钮会立即消失，而不再短暂延迟。",
                 }},

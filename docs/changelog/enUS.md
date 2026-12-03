@@ -2,7 +2,7 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.8.8 – Preview
+## 1.9.0 – Preview
 
 ### EllesmereUI
 - **EllesmereUI tracker:** Next target buttons now disappear immediately when you collapse quests or zones in the Custom Quest Tracker, instead of after a short delay.
