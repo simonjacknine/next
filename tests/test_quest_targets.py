@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -310,7 +310,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.closeButton.width==20 and ui.closeButton.height==20)
             assert(ui.closeButton.point[1]=='TOPRIGHT')
             assert(ui.closeButton.point[2]==-6 and ui.closeButton.point[3]==-1)
-            assert(ui.scrollbar.point[3]==-82 and ui.scrollbar.height==206)
+            assert(ui.scrollbar.point[3]==-82 and ui.scrollbar.height==224)
             assert(ui.transparencyButton.normalTexture.texture:find('TransparencyEye',1,true))
             assert(ui.transparencyButton.pushedTexture.texture:find('TransparencyEye',1,true))
             assert(type(ui.frame.scripts.OnUpdate)=='function')
@@ -875,14 +875,14 @@ class QuestTargetsTests(unittest.TestCase):
                 'questWindowSection','showMenu','transparencyMode','groupQuestZones','questHighContrast','questContrastIntensity','windowSize','targetMarkers',
                 'feedbackMaster','feedbackRestedXP','feedbackItemTree','feedbackRareScanner','feedbackFocus',
                 'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
-                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding'})
-            local expectedButtons={'display','showMaster','showItemTreeButton','showRareScannerButton','showTooltips',
-                'barModulesSection','masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
+                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','myTargetsAddCurrent'})
+            local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
+                'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers',
                 'masterLocked','masterMove','integrationSection',
                 'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons'}
-            table.insert(expectedButtons, 6, 'actionBarMacros')
+            table.insert(expectedButtons, 7, 'actionBarMacros')
             verifyPage(buttonsLayout, expectedButtons)
             local feedbackMasterRow=layout.initializers[15]
             local feedbackDescription=feedbackMasterRow.data.description
@@ -959,7 +959,7 @@ class QuestTargetsTests(unittest.TestCase):
             polestarSetting.SetValue(false)
             assert(NS.app.db.polestarIntegration==false)
             local defaults = {showMenu=false, feedbackRareScanner=supportsPing and 3 or 1,
-                muteDeadTargetSound=true, masterAllModules=true, masterDividers=true,
+                muteDeadTargetSound=true, masterAllModules=true, masterDividers=true, showMyTargetsButton=false,
                 showTooltips=true, ellesmereTrackerButtons=false, masterSpacing=0}
             for key, expected in pairs(defaults) do
                 assert(nativeSettings['QUESTTARGETS_'..key].default==expected, key)
@@ -1562,7 +1562,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.resizing and ui.frame.sizing=='BOTTOMRIGHT')
             ui.frame:SetSize(400,510)
             ui.frame.scripts.OnSizeChanged(ui.frame,400,510)
-            assert(ui.PAGE_SIZE==10 and ui.rows[1].width==356)
+            assert(ui.PAGE_SIZE==15 and ui.rows[1].width==356)
             ui.resizeGrip.scripts.OnMouseUp(ui.resizeGrip,'LeftButton')
             assert(not ui.resizing and app.db.menuWidth==400 and app.db.menuHeight==510)
             combat=true
@@ -1580,7 +1580,7 @@ class QuestTargetsTests(unittest.TestCase):
         self.lua.execute("""
             QuestTargetsDB={menuWidth=430,menuHeight=510}; boot()
             assert(NS.UI.frame.width==430 and NS.UI.frame.height==510)
-            assert(NS.UI.PAGE_SIZE==10)
+            assert(NS.UI.PAGE_SIZE==15)
         """)
         self.setUp()
         self.lua.execute("""
@@ -2265,9 +2265,9 @@ class QuestTargetsTests(unittest.TestCase):
             assert(NS.UI.scrollbar.shown and NS.UI.previous == nil and NS.UI.next == nil)
             NS.UI.frame.scripts.OnMouseWheel(NS.UI.frame, -1)
             assert(NS.app.scrollOffset == 1 and QuestTargetsTarget1.entry.name == 'Mob 2')
-            NS.UI.scrollbar:SetValue(9)
-            assert(NS.app.scrollOffset == 9 and QuestTargetsTarget1.entry.name == 'Mob 10')
-            assert(QuestTargetsTarget6.entry.name == 'Mob 15')
+            NS.UI.scrollbar:SetValue(99)
+            assert(NS.app.scrollOffset == 6 and QuestTargetsTarget1.entry.name == 'Mob 7')
+            assert(QuestTargetsTarget9.entry.name == 'Mob 15')
             for i=15,2,-1 do quests[i]=nil end
             event('QUEST_LOG_UPDATE'); flush()
             assert(NS.app.scrollOffset == 0 and QuestTargetsTarget1.entry.name == 'Mob 1')

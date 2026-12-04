@@ -2,6 +2,13 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.1 – Preview
+
+### My Targets
+- Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.
+- Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.
+- The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
+
 ## 1.9.0 – Dec 3, 2026
 
 ### Action Bar Macros

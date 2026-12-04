@@ -2,6 +2,13 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.1", date = "Vorschau", sections = {
+                { title = "Meine Ziele", items = {
+                    "Speichere Mobs im **Target Tracker** über die beiden Icons oder den Hotkey für dein aktuelles Ziel. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.",
+                    "Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.",
+                    "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
+                }},
+            }},
         { version = "1.9.0", date = "03.12.2026", sections = {
                 { title = "Aktionsleistenmakros", items = {
                     "**Neu auf allen unterstützten WoW-Clients.** Next! legt pro Charakter **Next!** für den Masterbutton an. Bei aktiver Integration kommen **ItemTree Mobs** und **Next! Rares** für RareScanner oder SilverDragon dazu. Zieh die Makros aus **/macro** auf die Aktionsleiste.",
@@ -379,6 +386,13 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.1", date = "Preview", sections = {
+                { title = "My Targets", items = {
+                    "Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.",
+                    "Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.",
+                    "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
+                }},
+            }},
         { version = "1.9.0", date = "Dec 3, 2026", sections = {
                 { title = "Action Bar Macros", items = {
                     "**New on all supported WoW clients.** Next! creates the **Next!** master macro per character, plus **ItemTree Mobs** and **Next! Rares** for enabled ItemTree, RareScanner, or SilverDragon integrations. Drag the macros from **/macro** to your action bar.",
@@ -756,6 +770,13 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.1", date = "Vista previa", sections = {
+                { title = "Mis objetivos", items = {
+                    "Guarda criaturas en el **Target Tracker** con los dos iconos o el atajo para el objetivo actual. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.",
+                    "En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.",
+                    "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
+                }},
+            }},
         { version = "1.9.0", date = "3 de diciembre de 2026", sections = {
                 { title = "Macros de la barra de acción", items = {
                     "**Novedad en todos los clientes de WoW compatibles.** Next! crea la macro principal **Next!** por personaje y añade **ItemTree Mobs** y **Next! Rares** cuando las integraciones de ItemTree, RareScanner o SilverDragon están activadas. Arrástralas desde **/macro** a la barra de acción.",
@@ -1133,6 +1154,13 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.1", date = "Aperçu", sections = {
+                { title = "Mes cibles", items = {
+                    "Enregistrez des créatures dans le **Target Tracker** avec les deux icônes ou le raccourci de la cible actuelle. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.",
+                    "Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.",
+                    "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
+                }},
+            }},
         { version = "1.9.0", date = "3 décembre 2026", sections = {
                 { title = "Macros de barre d’action", items = {
                     "**Nouveau sur tous les clients WoW pris en charge.** Next! crée la macro principale **Next!** par personnage et ajoute **ItemTree Mobs** et **Next! Rares** pour les intégrations actives d’ItemTree, de RareScanner ou de SilverDragon. Glisse les macros de **/macro** vers ta barre d’action.",
@@ -1510,6 +1538,13 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.1", date = "Önizleme", sections = {
+                { title = "Hedeflerim", items = {
+                    "İki simgeyle veya mevcut hedef kısayoluyla **Target Tracker** listesine yaratık kaydet. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.",
+                    "**Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.",
+                    "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
+                }},
+            }},
         { version = "1.9.0", date = "3 Aralık 2026", sections = {
                 { title = "Eylem çubuğu makroları", items = {
                     "**Desteklenen tüm WoW istemcilerinde yeni.** Next!, her karakter için ana **Next!** makrosunu oluşturur. ItemTree, RareScanner veya SilverDragon entegrasyonları etkinse **ItemTree Mobs** ve **Next! Rares** de eklenir. Makroları **/macro** penceresinden eylem çubuğuna sürükle.",
@@ -1887,6 +1922,13 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.1", date = "预览", sections = {
+                { title = "我的目标", items = {
+                    "通过两个添加图标或当前目标快捷键将怪物保存到 **Target Tracker**。点击已保存的怪物可直接选中，也可以开启**搜索我的目标**，将其纳入主搜索。",
+                    "你可以在**按钮与栏 → 显示**中开启一个用于选中已保存怪物的专用按钮。",
+                    "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
+                }},
+            }},
         { version = "1.9.0", date = "2026年12月3日", sections = {
                 { title = "动作条宏", items = {
                     "**所有受支持的 WoW 客户端现已可用。** Next! 会为每个角色创建主宏 **Next!**。启用 ItemTree、RareScanner 或 SilverDragon 集成后，还会创建对应的 **ItemTree Mobs** 和 **Next! Rares**。从 **/macro** 将宏拖到动作条上即可使用。",

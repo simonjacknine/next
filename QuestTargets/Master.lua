@@ -243,6 +243,8 @@ function UI.LayoutTargetButtons(app)
     place(visible and item and item.inBar and item)
     local rare = NS.RareScanner.markButton
     place(visible and rare and rare.inBar and rare)
+    local personal = NS.MyTargets.button
+    place(visible and personal and personal.inBar and personal)
     local offsetX = vertical and 0 or math.max(0, barWidth - width) / 2
     local offsetY = vertical and -math.max(0, barHeight - height) / 2 or 0
     local changed = master.barWidth ~= barWidth or master.barHeight ~= barHeight

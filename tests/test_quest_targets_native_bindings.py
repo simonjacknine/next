@@ -12,8 +12,9 @@ class NativeBindingsTests(unittest.TestCase):
                          ['CLICK QuestTargetsMaster:LeftButton', 'CLICK QuestTargetsFocused:LeftButton',
                           'CLICK QuestTargetsItemTree:LeftButton', 'CLICK QuestTargetsRareScannerMark:LeftButton',
                           'CLICK QuestTargetsRestedXPTarget:LeftButton',
-                          'QUESTTARGETS_TOGGLE_TRACKER'])
-        self.assertEqual(actions[-1].text.strip(), 'QuestTargets_ToggleTargetTracker();')
+                          'QUESTTARGETS_TOGGLE_TRACKER', 'QUESTTARGETS_ADD_CURRENT_TARGET'])
+        self.assertEqual(actions[-2].text.strip(), 'QuestTargets_ToggleTargetTracker();')
+        self.assertEqual(actions[-1].text.strip(), 'QuestTargets_AddCurrentTarget();')
         self.assertTrue(all(item.attrib['category'] == 'Next' for item in actions))
         self.assertIn('Bindings.xml', (addon.ROOT/'tools/package_quest_targets.ps1').read_text())
         self.lua.execute('''boot()
@@ -23,6 +24,7 @@ class NativeBindingsTests(unittest.TestCase):
             assert(_G['BINDING_NAME_CLICK QuestTargetsRareScannerMark:LeftButton']==NS.L('rareScannerBinding'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsRestedXPTarget:LeftButton']==NS.L('restedXPBinding'))
             assert(BINDING_NAME_QUESTTARGETS_TOGGLE_TRACKER==NS.L('targetTrackerBinding'))
+            assert(BINDING_NAME_QUESTTARGETS_ADD_CURRENT_TARGET==NS.L('myTargetsAddCurrent'))
         ''')
 
     def test_native_assign_clear_and_reload_do_not_restore_stale_focus_keys(self):

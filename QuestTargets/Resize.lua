@@ -10,16 +10,14 @@ function UI.LayoutWindow(app)
     if InCombatLockdown() then return end
     local width, height = UI.frame:GetWidth(), UI.frame:GetHeight()
     -- Reserve 62 units above the rows and roughly 25 below the last full row.
-    UI.PAGE_SIZE = math.max(2, math.min(20, math.floor((height - 84) / 39)))
+    UI.PAGE_SIZE = math.max(2, math.min(20, math.floor((height - 79) / UI.TRACKER_ROW_HEIGHT)))
     for index, row in ipairs(UI.rows) do
         row:SetWidth(width - 44)
-        row.nameText:SetWidth(width - 77)
-        row.detail:SetWidth(width - 77)
         UI.zoneHeaders[index]:SetWidth(width - 44)
         UI.zoneHeaders[index].caption:SetWidth(width - 47)
     end
     UI.empty:SetWidth(width - 48)
-    UI.scrollbar:SetHeight(UI.PAGE_SIZE * 39 - (UI.minimalQuestScroll and 0 or 28))
+    UI.scrollbar:SetHeight(UI.PAGE_SIZE * UI.TRACKER_ROW_HEIGHT - (UI.minimalQuestScroll and 0 or 28))
 end
 
 function UI.StopResizing(app)

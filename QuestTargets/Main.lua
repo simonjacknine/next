@@ -69,6 +69,8 @@ local function syncIntegrations(app, idle)
     NS.FlareUITracker.Sync(app, idle)
     NS.OneMoreQuestTracker.Sync(app, idle)
     NS.ItemTree.Sync(app)
+    NS.MyTargets.SyncButton(app)
+    NS.MyTargets.SyncMacro(app)
     local rareEntry = NS.RareScanner.SyncMark(app)
     NS.RestedXP.Sync(app, rareEntry)
 end
@@ -238,6 +240,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         NS.Tutorial.Initialize(existingCharacter)
         if type(QuestTargetsDB) ~= "table" then QuestTargetsDB = {} end
         app.db = QuestTargetsDB
+        NS.MyTargets.Load(app.db)
         app.db.masterMacroSetupPending = nil
         -- Manual overrides from 0.1 remain untouched but are never used for detection.
         local locale = GetLocale()
@@ -340,6 +343,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         Core.ConfirmSearchResult()
         NS.MasterMacro.TargetChanged(app)
         NS.ItemTree.TargetChanged(app)
+        NS.MyTargets.TargetChanged(app)
     elseif event == "PLAYER_REGEN_DISABLED" then
         NS.OneMoreQuestTracker.Suspend()
         UI.CancelBindingAssignment()
@@ -373,10 +377,11 @@ SLASH_QUESTTARGETS1 = "/qt"
 SLASH_QUESTTARGETS2 = "/questtargets"
 SLASH_QUESTTARGETSMASTER1 = "/nxt"
 SlashCmdList.QUESTTARGETSMASTER = function(input)
-    local action, generation = Core.Clean(input):match("^([cir]) (%d+)$")
+    local action, generation = Core.Clean(input):match("^([cirp]) (%d+)$")
     if action == "c" then NS.MasterMacro.Completed(app, tonumber(generation))
     elseif action == "r" and app.db then NS.RareScanner.CompleteMacro(app, tonumber(generation))
-    elseif action == "i" and app.db then NS.ItemTree.CompleteMacro(app, tonumber(generation)) end
+    elseif action == "i" and app.db then NS.ItemTree.CompleteMacro(app, tonumber(generation))
+    elseif action == "p" and app.db then NS.MyTargets.CompleteMacro(app, tonumber(generation)) end
 end
 
 SlashCmdList.QUESTTARGETS = function(input)

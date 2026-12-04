@@ -182,6 +182,7 @@ function Integration.MasterModules(app)
         names[#names + 1] = "Adventure Guide Forever"
     end
     if NS.ItemTree.Enabled(app) then names[#names + 1] = "ItemTree" end
+    if NS.MyTargets.Enabled(app) then names[#names + 1] = NS.L("myTargetsTitle") end
     local rare = NS.RareScanner.EnabledProvider(app)
     if rare then names[#names + 1] = rare end
     return names
@@ -253,7 +254,9 @@ local function sameRanking(entry, previous)
         or previous.sourceOrder ~= entry.sourceOrder or previous.preferredName ~= entry.preferredName
         or previous.title ~= entry.title then return false end
     for _, name in ipairs(entry.nameList) do
-        if entry.finisherNames[name] ~= previous.finisherNames[name] then return false end
+        if entry.finisherNames[name] ~= previous.finisherNames[name]
+            or (entry.hostileOnlyNames and entry.hostileOnlyNames[name])
+                ~= (previous.hostileOnlyNames and previous.hostileOnlyNames[name]) then return false end
         local points, old = entry.mapPoints[name], previous.mapPoints[name]
         if points ~= old then
             if not points or not old or #points ~= #old then return false end
@@ -333,10 +336,19 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
         if itemTree then add(itemTree.nameList, itemTree.finisherNames, {}, itemTree.mapPoints) end
         if rareEntry then add(rareEntry.nameList, rareEntry.finisherNames, nil, rareEntry.mapPoints) end
     end
-    local hasModules = hasSources
+    local personal = base and NS.MyTargets.Enabled(app) and app.db.myTargets
+    local hasPersonal = personal and #personal > 0
+    local hasModules = hasSources or hasPersonal
     if base then
         if not hasModules and (not Proximity.position or base.noDistanceRevision == Proximity.revision) then return base end
         add(base.nameList, base.finisherNames)
+    end
+    if hasPersonal then
+        entry.hostileOnlyNames = {}
+        for _, name in ipairs(personal) do
+            if not entry.names[name] then entry.hostileOnlyNames[name] = true end
+        end
+        add(personal, nil, {})
     end
     if #entry.nameList == 0 then return base end
     entry.sourceOrder = table.concat(entry.nameList, "\n")

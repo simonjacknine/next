@@ -137,18 +137,19 @@ function Core.ObjectiveLabel(text)
     return (Core.Clean(text):gsub("%s+", " "))
 end
 
-function Core.Macro(name, settings, allowFriendly, budget)
+function Core.Macro(name, settings, allowFriendly, budget, hostileOnly)
     name = Core.SafeName(name)
     if not name then return end
     -- Let the client's targeting rules choose the match. No scan, attack, or cast.
     -- Discard a dead match; this cannot search past a corpse or cycle same-name mobs.
-    local text = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget\n/targetexact " .. name .. "\n/cleartarget [dead]"
+    local cleanup = hostileOnly and "\n/cleartarget [dead][noharm]" or "\n/cleartarget [dead]"
+    local text = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget\n/targetexact " .. name .. cleanup
     budget = budget or Core.MACRO_BYTES
     local clearsBeforeSearch = #text <= budget
     if not clearsBeforeSearch then
         -- An unusually long name gets a complete command of its own. Preserve
         -- the previous target on a miss instead of clearing it beforehand.
-        text = "/stopmacro [combat,harm,nodead]\n/targetexact " .. name .. "\n/cleartarget [dead]"
+        text = "/stopmacro [combat,harm,nodead]\n/targetexact " .. name .. cleanup
     end
     local ping = Core.PingEnabled(settings)
     local marker = (clearsBeforeSearch or (not ping and not allowFriendly))
@@ -326,6 +327,11 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     -- This is a name search, NOT selection of a particular same-name instance.
     local name = Core.SafeName(UnitName(unit))
     if not name then return Core.EntryMacro(entry, settings) end
+    if entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
+        Core.lastClick.name = name
+        local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
+        return Core.Macro(name, settings, nil, Core.MACRO_BYTES - #restore, true) .. restore
+    end
     Core.lastClick.path = "Namenssuche aus Namensplakette"
     Core.lastClick.name = name
     -- Do not clear an existing valid target if the visible unit disappears.
@@ -414,7 +420,7 @@ end
 
 function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     if not entry or not entry.name then return end
-    if not entry.names then return Core.Macro(entry.name, settings, nil, budget) end
+    if not entry.names then return Core.Macro(entry.name, settings, nil, budget, entry.personal) end
     budget = budget or Core.MACRO_BYTES
     -- Combat does not permit validating arbitrary current target names. Preserve
     -- any living hostile target rather than risk losing an already valid one.
@@ -426,14 +432,15 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     if NS.Proximity then NS.Proximity.Order(entry) end
     local count = #entry.nameList
     if count == 0 then return end
+    local function targetLine(name)
+        local cleanup = entry.hostileOnlyNames and entry.hostileOnlyNames[name] and "[dead][noharm]" or "[dead]"
+        return "\n/targetexact [noexists] " .. name .. "\n/cleartarget " .. cleanup
+    end
     if allowFriendly and not entry.distanceOrder then
         local mobCount = entry.mobCount or 0
         local finisherCount = count - mobCount
         local firstFinisher = type(finisherIndex) == "number"
             and ((math.abs(finisherIndex) - 1) % finisherCount + 1) or 1
-        local function targetLine(name)
-            return "\n/targetexact [noexists] " .. name .. "\n/cleartarget [dead]"
-        end
         local reserved = targetLine(entry.nameList[mobCount + firstFinisher])
         local mobIndex = mobCount > 0 and
             (type(startIndex) == "number" and ((startIndex - 1) % mobCount + 1) or 1) or 1
@@ -446,7 +453,8 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         end
         if mobCount > 0 and #commands + #targetLine(entry.nameList[mobIndex])
             + #reserved + #tail > budget then
-            return Core.Macro(entry.nameList[mobIndex], settings, nil, budget),
+            local name = entry.nameList[mobIndex]
+            return Core.Macro(name, settings, nil, budget, entry.hostileOnlyNames and entry.hostileOnlyNames[name]),
                 mobIndex % mobCount + 1, -firstFinisher
         end
         -- Always leave room for a ready quest NPC. Otherwise many mob names
@@ -472,9 +480,6 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         return commands .. tail, mobIndex, nextFinisher
     end
     local index = type(startIndex) == "number" and ((startIndex - 1) % count + 1) or 1
-    local function targetLine(name)
-        return "\n/targetexact [noexists] " .. name .. "\n/cleartarget [dead]"
-    end
     local retryClosest = false
     if entry.retryClosest and index ~= 1 then
         local closest = targetLine(entry.nameList[1])
@@ -490,7 +495,8 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
             local line = targetLine(name)
             if #commands + #line + #tail > budget then
                 if offset == 1 then return Core.Macro(name, settings,
-                    entry.finisherNames and entry.finisherNames[name] == true, budget), index % count + 1 end
+                    entry.finisherNames and entry.finisherNames[name] == true, budget,
+                    entry.hostileOnlyNames and entry.hostileOnlyNames[name]), index % count + 1 end
                 break
             end
             commands = commands .. line

@@ -7,4 +7,7 @@
     <Binding name="QUESTTARGETS_TOGGLE_TRACKER" category="Next">
         QuestTargets_ToggleTargetTracker();
     </Binding>
+    <Binding name="QUESTTARGETS_ADD_CURRENT_TARGET" category="Next">
+        QuestTargets_AddCurrentTarget();
+    </Binding>
 </Bindings>

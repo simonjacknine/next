@@ -4,6 +4,7 @@ NS.UI = UI
 local L = NS.L
 local FEEDBACK_URL = "https://feedback.jacknine.org/"
 UI.PAGE_SIZE = 6
+UI.TRACKER_ROW_HEIGHT = 28
 
 function UI.OptionsTitle()
     local get = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
@@ -24,11 +25,13 @@ local RESTEDXP_BINDING = "CLICK QuestTargetsRestedXPTarget:LeftButton"
 local ITEMTREE_BINDING = "CLICK QuestTargetsItemTree:LeftButton"
 local RARESCANNER_BINDING = "CLICK QuestTargetsRareScannerMark:LeftButton"
 local TRACKER_BINDING = "QUESTTARGETS_TOGGLE_TRACKER"
+local ADD_MOB_BINDING = "QUESTTARGETS_ADD_CURRENT_TARGET"
 local function bindingAction(focused)
     if focused == "restedXP" then return RESTEDXP_BINDING, "QuestTargetsRestedXPTarget" end
     if focused == "itemTree" then return ITEMTREE_BINDING, "QuestTargetsItemTree" end
     if focused == "rareScanner" then return RARESCANNER_BINDING, "QuestTargetsRareScannerMark" end
     if focused == "targetTracker" then return TRACKER_BINDING end
+    if focused == "addCurrentMob" then return ADD_MOB_BINDING end
     if focused then return FOCUS_BINDING, "QuestTargetsFocused" end
     return MASTER_BINDING, "QuestTargetsMaster"
 end
@@ -41,6 +44,8 @@ local function bindingAvailable(action)
 end
 
 local targetingOptions = {
+    {key="showMyTargetsButton", field="myTargetsButton", control="myTargetsButtonToggle", action="myTargets",
+        tip="myTargetsButtonTip", visibility=true, default=false},
     {key="restedXPIntegration", field="restedXPIntegration", control="restedXPToggle", action="restedXP", tip="restedXPMasterTip"},
     {key="itemTreeIntegration", field="itemTreeIntegration", control="itemTreeIntegrationToggle", action="itemTree", tip="moduleTargetingTip"},
     {key="showItemTreeButton", field="itemTreeButton", control="itemTreeToggle", action="itemTree", tip="targetButtonVisibilityTip", visibility=true},
@@ -57,7 +62,10 @@ local function useIndividualButtonVisibility(db)
 end
 
 local function targetingOptionEnabled(app, option)
-    return app.db[option.field] ~= false and not (option.visibility and app.db.hotkeysOnly)
+    if option.visibility and app.db.hotkeysOnly then return false end
+    local value = app.db[option.field]
+    if value == nil then return option.default ~= false end
+    return value == true
 end
 
 local function setTargetingOption(app, option, value)
@@ -65,6 +73,7 @@ local function setTargetingOption(app, option, value)
     if value and option.visibility then useIndividualButtonVisibility(app.db) end
     app.db[option.field] = value
     if option.action == "itemTree" then NS.ItemTree.Sync(app) end
+    if option.action == "myTargets" then NS.MyTargets.SyncButton(app) end
     local rareEntry
     if option.action == "rareScanner" then rareEntry = NS.RareScanner.SyncMark(app) end
     NS.RestedXP.Sync(app, rareEntry)
@@ -379,6 +388,8 @@ local function setTransparencyControlsShown(shown)
     UI.transparencyControlsShown = shown
     UI.trackerToolbar:SetAlpha(shown and 1 or 0)
     UI.search:EnableMouse(shown)
+    UI.addCurrentMob:EnableMouse(shown)
+    UI.addMobByName:EnableMouse(shown)
     UI.transparencyButton:SetAlpha(shown and 1 or 0)
     UI.settingsButton:SetAlpha(shown and 1 or 0)
 end
@@ -451,11 +462,16 @@ local function setTrackerIconTextures(control, atlas, pressedAtlas, fallback, pr
     end
 end
 
-local function trackerIcon(parent, key, atlas, fallback, callback, pressedAtlas)
-    local control = CreateFrame("Button", nil, parent)
+local function trackerIcon(parent, key, atlas, fallback, callback, pressedAtlas, glyph)
+    local control = CreateFrame("Button", nil, parent, glyph and "UIPanelButtonTemplate" or nil)
     control:SetSize(24, 24)
     control.tooltipKey = key
-    setTrackerIconTextures(control, atlas, pressedAtlas, fallback)
+    if glyph then
+        control:SetText(glyph)
+        control:SetNormalFontObject("GameFontNormalSmall")
+    else
+        setTrackerIconTextures(control, atlas, pressedAtlas, fallback)
+    end
     control:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
     control:SetScript("OnClick", callback)
     control:SetScript("OnEnter", function(self)
@@ -502,11 +518,23 @@ local function questContrastBackground(parent)
     return background
 end
 
+local function personalTargetsCollapsed(app)
+    if app.searchCollapsedQuestZones then return app.searchCollapsedPersonal end
+    return app.db.myTargetsCollapsed
+end
+
+local function setPersonalTargetsCollapsed(app, collapsed)
+    if app.searchCollapsedQuestZones then app.searchCollapsedPersonal = collapsed
+    else app.db.myTargetsCollapsed = collapsed end
+end
+
 local function setAllQuestZones(app, collapsed)
-    if InCombatLockdown() or not app.questZoneKeys then return end
-    for _, zone in ipairs(app.questZoneKeys) do
-        questZoneState(app)[zone] = collapsed
+    if InCombatLockdown() then return end
+    local zones = questZoneState(app)
+    for _, zone in ipairs(app.questZoneKeys or {}) do
+        zones[zone] = collapsed
     end
+    if app.hasPersonalRows then setPersonalTargetsCollapsed(app, collapsed) end
     app.scrollOffset = 0
     UI.Render(app)
 end
@@ -632,10 +660,10 @@ function UI.Create(app)
     UI.collapseZones = trackerIcon(toolbar, "collapseQuestZones", nil, 130821, function()
         setAllQuestZones(app, not UI.collapseZones.allCollapsed or nil)
     end)
-    UI.collapseZones:SetPoint("TOPRIGHT", -12, -29)
+    UI.collapseZones:SetPoint("TOPLEFT", 10, -29)
     UI.filter = trackerIcon(toolbar, "all", "ui-questtrackerbutton-filter",
         "Interface\\Icons\\INV_Misc_Spyglass_03", function() app:ToggleFilter() end, "ui-questtrackerbutton-filter-pressed")
-    UI.filter:SetPoint("RIGHT", UI.collapseZones, "LEFT", -4, 0)
+    UI.filter:SetPoint("TOPRIGHT", -12, -29)
     UI.filter.hintKey = "questFilterIconTip"
     UI.collapseZones:Hide()
     local getTemplate = C_XMLUtil and C_XMLUtil.GetTemplateInfo
@@ -645,8 +673,13 @@ function UI.Create(app)
     UI.search:SetAutoFocus(false)
     UI.search:SetHeight(20)
     UI.search:SetMaxLetters(120)
-    UI.search:SetPoint("LEFT", frame, "TOPLEFT", 16, -41)
-    UI.search:SetPoint("RIGHT", UI.filter, "LEFT", -7, 0)
+    UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, nil,
+        QuestTargets_AddCurrentTarget, nil, "+")
+    UI.addCurrentMob:SetPoint("RIGHT", UI.filter, "LEFT", -4, 0)
+    UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, nil,
+        function() NS.MyTargets.Prompt(app) end, nil, "A+")
+    UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -4, 0)
+    UI.search:SetPoint("RIGHT", UI.addMobByName, "LEFT", -7, 0)
     if not searchTemplate then
         UI.search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
         UI.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -656,14 +689,16 @@ function UI.Create(app)
         if query == (app.questSearch or "") then return end
         app.questSearch = query
         app.searchCollapsedQuestZones = query ~= "" and {} or nil
+        app.searchCollapsedPersonal = nil
         app.scrollOffset = 0
         if not InCombatLockdown() then UI.Render(app) end
     end)
     UI.rows, UI.zoneHeaders = {}, {}
+    local rowHeight = UI.TRACKER_ROW_HEIGHT
     for index = 1, 20 do
         local row = CreateFrame("Button", "QuestTargetsTarget" .. index, frame, "SecureActionButtonTemplate")
-        row:SetPoint("TOPLEFT", 10, -62 - (index - 1) * 39)
-        row:SetSize(238, 36)
+        row:SetPoint("TOPLEFT", 10, -62 - (index - 1) * rowHeight)
+        row:SetSize(238, rowHeight - 2)
         row.contrastBackground = questContrastBackground(row)
         row:EnableMouseWheel(true)
         row:SetScript("OnMouseWheel", function(_, delta) UI.ScrollQuests(app, -delta) end)
@@ -685,6 +720,7 @@ function UI.Create(app)
                 return
             end
             if mouseButton == "RightButton" then
+                if self.entry and self.entry.personal then return end
                 if self.icon:IsMouseOver() then
                     UI.ToggleFocus(app, self.entry)
                 else
@@ -714,26 +750,40 @@ function UI.Create(app)
         highlight:ClearAllPoints()
         highlight:SetPoint("CENTER", row.icon, "CENTER", 0, 0)
         highlight:SetSize(28, 28)
-        row.nameText = label(row, 29, -1, 205, "GameFontNormal")
+        row.nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
+        row.nameText:SetPoint("RIGHT", row, "RIGHT", -60, 0)
         row.nameText:SetHeight(16)
-        row.detail = label(row, 29, -19, 205)
-        row.detail:SetHeight(13)
+        row.nameText:SetJustifyH("LEFT")
+        if row.nameText.SetWordWrap then row.nameText:SetWordWrap(false) end
+        row.detail = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.detail:SetPoint("RIGHT", row, "RIGHT", -3, 0)
+        row.detail:SetJustifyH("RIGHT")
+        row.removePersonal = trackerIcon(row, "myTargetsRemove", nil, nil, function()
+            if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
+        end, nil, "×")
+        row.removePersonal:SetPoint("RIGHT", -2, 0)
+        row.removePersonal:Hide()
         row:SetScript("OnEnter", function(self) UI.Tooltip(self) end)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
         row:Hide()
         UI.rows[index] = row
 
         local header = CreateFrame("Button", nil, frame)
-        header:SetPoint("TOPLEFT", 10, -62 - (index - 1) * 39)
-        header:SetSize(238, 36)
+        header:SetPoint("TOPLEFT", 10, -62 - (index - 1) * rowHeight)
+        header:SetSize(238, rowHeight - 2)
         header.contrastBackground = questContrastBackground(header)
-        header.caption = label(header, 3, -10, 235, "GameFontNormal")
+        header.caption = label(header, 3, -5, 235, "GameFontNormal")
         header:EnableMouseWheel(true)
         header:SetScript("OnMouseWheel", function(_, delta) UI.ScrollQuests(app, -delta) end)
         header:SetScript("OnClick", function(self)
-            if InCombatLockdown() or self.zoneKey == nil then return end
-            local collapsed = questZoneState(app)
-            collapsed[self.zoneKey] = not collapsed[self.zoneKey] or nil
+            if InCombatLockdown() then return end
+            if self.personalHeader then
+                setPersonalTargetsCollapsed(app, not personalTargetsCollapsed(app) or nil)
+            elseif self.zoneKey ~= nil then
+                local collapsed = questZoneState(app)
+                collapsed[self.zoneKey] = not collapsed[self.zoneKey] or nil
+            end
             UI.Render(app)
         end)
         header:Hide()
@@ -954,7 +1004,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1362 + macroSpace, 386}
+    local heights = {702, 308 + feedbackSpace, 1422 + macroSpace, 386}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1002,10 +1052,10 @@ function UI.LayoutSettings(app)
     local window = settingsBox(general, "window", -191, 267)
     local language = settingsBox(general, "language", -492, 102)
     local marking = settingsBox(markers, "targetMarkers", -32, 260 + feedbackSpace)
-    local buttonDisplay = settingsBox(master, "display", -32, 180 + macroSpace)
-    local modules = settingsBox(master, "barModulesSection", -236 - macroSpace, 300)
-    local bar = settingsBox(master, "barAppearanceSection", -560 - macroSpace, 438)
-    local trackers = settingsBox(master, "integrationSection", -1022 - macroSpace, 309)
+    local buttonDisplay = settingsBox(master, "display", -32, 210 + macroSpace)
+    local modules = settingsBox(master, "barModulesSection", -266 - macroSpace, 330)
+    local bar = settingsBox(master, "barAppearanceSection", -620 - macroSpace, 438)
+    local trackers = settingsBox(master, "integrationSection", -1082 - macroSpace, 309)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 347)
     panel.groups = {display, window, language, marking, buttonDisplay, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1015,7 +1065,7 @@ function UI.LayoutSettings(app)
         place(control, display, 18, -32 - (i-1)*30)
     end
     local displayControls = {panel.masterToggle}
-    local moduleControls = {panel.masterModulesToggle, panel.polestarToggle,
+    local moduleControls = {panel.masterModulesToggle, panel.myTargetsToggle, panel.polestarToggle,
         panel.followTheArrowToggle, panel.guidelimeToggle, panel.adventureGuideToggle}
     for _, option in ipairs(targetingOptions) do
         local controls = option.visibility and displayControls or moduleControls
@@ -1075,6 +1125,7 @@ function UI.LayoutSettings(app)
         {panel.itemTreeHotkey, panel.itemTreeHotkey2}, {panel.rareScannerHotkey, panel.rareScannerHotkey2},
         {panel.targetTrackerHotkey, panel.targetTrackerHotkey2},
         {panel.restedXPHotkey, panel.restedXPHotkey2},
+        {panel.addCurrentMobHotkey, panel.addCurrentMobHotkey2},
     }) do
         local y = -58 - (index - 1) * 38
         for _, control in ipairs(row) do
@@ -1107,6 +1158,9 @@ function UI.LayoutSettings(app)
     panel.restedXPHotkeyAction = label(bindings, 18, -253, 210, "GameFontHighlight")
     panel.restedXPHotkeyAction:SetText(L("restedXPBinding"))
     panel.restedXPHotkeyAction:SetPoint("TOPRIGHT", panel.restedXPHotkey, "TOPLEFT", -12, -5)
+    panel.addCurrentMobHotkeyAction = label(bindings, 18, -291, 210, "GameFontHighlight")
+    panel.addCurrentMobHotkeyAction:SetText(L("myTargetsAddCurrent"))
+    panel.addCurrentMobHotkeyAction:SetPoint("TOPRIGHT", panel.addCurrentMobHotkey, "TOPLEFT", -12, -5)
     place(panel.hotkeyNote, bindings, 18, -290)
     panel.hotkeyNote:SetWidth(450)
     panel.hotkeyNote:SetPoint("TOPRIGHT", bindings, "TOPRIGHT", -18, -290)
@@ -1511,6 +1565,7 @@ local function nativeSettings(app)
     bindingRow("rareScannerBinding", "rareScanner", "rareScannerBindingTip")
     bindingRow("targetTrackerBinding", "targetTracker", "showMenuTip")
     bindingRow("restedXPBinding", "restedXP", "restedXPSourceTip")
+    bindingRow("myTargetsAddCurrent", "addCurrentMob", "myTargetsInvalidCurrent")
 
     if privateList then
         activeCategory, activeLayout, buttonsPage, updateButtonsTitle = privatePage(category, "buttonsBar")
@@ -1522,7 +1577,7 @@ local function nativeSettings(app)
     end
     local function registerTargetingOption(option)
         local function available() return bindingAvailable(option.action) end
-        local toggle = checkboxSetting(option.key, not not available(),
+        local toggle = checkboxSetting(option.key, option.default ~= false and not not available(),
             function() return not not available() and targetingOptionEnabled(app, option) end,
             function(value) setTargetingOption(app, option, value) end, option.tip)
         toggle:AddModifyPredicate(available)
@@ -1551,6 +1606,9 @@ local function nativeSettings(app)
     checkboxSetting("masterAllModules", true,
         function() return app.db.masterAllModules ~= false end,
         function(value) app.db.masterAllModules = value; app:Schedule() end, "masterAllModulesTip")
+    checkboxSetting("myTargetsIntegration", false,
+        function() return app.db.myTargetsIntegration == true end,
+        function(value) app.db.myTargetsIntegration = value; app:Schedule() end, "myTargetsIntegrationTip")
     local polestarToggle = checkboxSetting("polestarIntegration", not not addonLoaded("Polestar"),
         function() return not not addonLoaded("Polestar") and app.db.polestarIntegration ~= false end,
         function(value)
@@ -1787,6 +1845,19 @@ function UI.RegisterSettings(app)
         end)
         panel.masterModulesToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+        panel.myTargetsToggle = checkbox(panel, L("myTargetsIntegration"), function()
+            app.db.myTargetsIntegration = app.db.myTargetsIntegration ~= true
+            app:Schedule()
+            UI.UpdateSettings(app)
+        end)
+        panel.myTargetsToggle:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("myTargetsIntegration"))
+            GameTooltip:AddLine(L("myTargetsIntegrationTip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        panel.myTargetsToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
         panel.menuToggle = checkbox(panel, L("showMenu"), function()
             app:Toggle(); UI.UpdateSettings(app)
         end)
@@ -1965,6 +2036,8 @@ function UI.RegisterSettings(app)
         panel.targetTrackerHotkey2 = bindingButton("targetTracker", 2)
         panel.restedXPHotkey = bindingButton("restedXP", 1)
         panel.restedXPHotkey2 = bindingButton("restedXP", 2)
+        panel.addCurrentMobHotkey = bindingButton("addCurrentMob", 1)
+        panel.addCurrentMobHotkey2 = bindingButton("addCurrentMob", 2)
         panel:SetScript("OnHide", stopBindingCapture)
         panel.hotkeyNote = label(panel, 20, -532, 520)
         panel.hotkeyNote:SetText(L("hotkeyNote"))
@@ -2094,6 +2167,7 @@ function UI.UpdateSettings(app)
     UI.settings.selection:SetText(string.format(L("marker"), UI.settings.names[app.db.markerIcon]))
     UI.settings.masterToggle:SetChecked(not app.db.hotkeysOnly and not app.db.masterHidden)
     UI.settings.masterModulesToggle:SetChecked(app.db.masterAllModules ~= false)
+    UI.settings.myTargetsToggle:SetChecked(app.db.myTargetsIntegration == true)
     local menuShown = app.pendingVisibility
     if menuShown == nil then menuShown = not app.db.hidden end
     UI.settings.menuToggle:SetChecked(menuShown)
@@ -2202,6 +2276,9 @@ function UI.UpdateSettings(app)
     first, second = GetBindingKey(TRACKER_BINDING)
     if not UI.settings.targetTrackerHotkey.listening then UI.settings.targetTrackerHotkey:SetText(bindingText(first)) end
     if not UI.settings.targetTrackerHotkey2.listening then UI.settings.targetTrackerHotkey2:SetText(bindingText(second)) end
+    first, second = GetBindingKey(ADD_MOB_BINDING)
+    if not UI.settings.addCurrentMobHotkey.listening then UI.settings.addCurrentMobHotkey:SetText(bindingText(first)) end
+    if not UI.settings.addCurrentMobHotkey2.listening then UI.settings.addCurrentMobHotkey2:SetText(bindingText(second)) end
     UIDropDownMenu_SetSelectedID(UI.settings.languageDropdown, NS.Language())
     UIDropDownMenu_SetText(UI.settings.languageDropdown, NS.LANGUAGE_NAMES[NS.Language()])
     for index, choice in ipairs(UI.settings.icons) do choice:SetEnabled(index ~= app.db.markerIcon) end
@@ -2231,6 +2308,7 @@ function UI.ApplyLanguage(app)
             panel.rareScannerHotkeyAction:SetText(L("rareScannerBinding"))
             panel.targetTrackerHotkeyAction:SetText(L("targetTrackerBinding"))
             panel.restedXPHotkeyAction:SetText(L("restedXPBinding"))
+            panel.addCurrentMobHotkeyAction:SetText(L("myTargetsAddCurrent"))
             for slot, header in ipairs(panel.bindingHeaders) do
                 header:SetText(L(slot == 1 and "bindingKey1" or "bindingKey2"))
             end
@@ -2240,6 +2318,7 @@ function UI.ApplyLanguage(app)
         panel.displayText:SetText(L("display"))
         panel.masterToggle.caption:SetText(L("showMaster"))
         panel.masterModulesToggle.caption:SetText(L("masterAllModules"))
+        panel.myTargetsToggle.caption:SetText(L("myTargetsIntegration"))
         panel.menuToggle.caption:SetText(L("showMenu"))
         panel.transparencyToggle.caption:SetText(L("transparencyMode"))
         panel.groupQuestZonesToggle.caption:SetText(L("groupQuestZones"))
@@ -2313,6 +2392,11 @@ function UI.Tooltip(row)
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:ClearLines()
     GameTooltip:SetText(entry.title or entry.name or L("tooltipUnknown"))
+    if entry.personal then
+        GameTooltip:AddLine(L("myTargetsDirect"), 1, 1, 1, true)
+        GameTooltip:Show()
+        return
+    end
     for _, ref in ipairs(entry.refs) do
         GameTooltip:AddLine(ref.text, 1, 1, 1, true)
     end
@@ -2426,16 +2510,37 @@ function UI.Render(app)
         for index, entry in ipairs(entries) do rows[index] = {entry=entry} end
         app.questListRows = rows
     end
+    local personalRows = {}
+    if not app.tutorialQuest then
+        for _, name in ipairs(app.db.myTargets) do
+            if not query or questSearchText(name):find(query, 1, true) then
+                personalRows[#personalRows + 1] = {entry={personal=true, title=name, name=name, refs={}}}
+            end
+        end
+        if #personalRows > 0 then
+            local folded = personalTargetsCollapsed(app)
+            local title = (folded and "+  " or "−  ") .. L("myTargetsTitle") .. " (" .. #personalRows .. ")"
+            local combined = {{personalHeader=true, title=title}}
+            if not folded then
+                for _, row in ipairs(personalRows) do combined[#combined + 1] = row end
+            end
+            for _, row in ipairs(app.questListRows) do combined[#combined + 1] = row end
+            app.questListRows = combined
+        end
+    end
+    UI.addCurrentMob:SetShown(not app.tutorialQuest)
+    UI.addMobByName:SetShown(not app.tutorialQuest)
     if not app.tutorialQuest and app.questPriorityZone ~= priority then
         app.questPriorityZone = priority
         app.scrollOffset = 0
     end
     app.questZoneKeys = zones
-    local hasZones = zones ~= nil and #zones > 0
-    if hasZones then
+    app.hasPersonalRows = #personalRows > 0
+    local hasGroups = app.hasPersonalRows or (zones ~= nil and #zones > 0)
+    if hasGroups then
         local collapsed = questZoneState(app)
-        local allCollapsed = true
-        for _, zone in ipairs(zones) do
+        local allCollapsed = not app.hasPersonalRows or not not personalTargetsCollapsed(app)
+        for _, zone in ipairs(zones or {}) do
             if not collapsed[zone] then
                 allCollapsed = false
                 break
@@ -2452,7 +2557,14 @@ function UI.Render(app)
             if GameTooltip:IsOwned(control) then control:GetScript("OnEnter")(control) end
         end
     end
-    UI.collapseZones:SetShown(hasZones)
+    UI.collapseZones:SetShown(hasGroups)
+    if UI.search.hasCollapseButton ~= hasGroups then
+        UI.search.hasCollapseButton = hasGroups
+        UI.search:ClearAllPoints()
+        if hasGroups then UI.search:SetPoint("LEFT", UI.collapseZones, "RIGHT", 7, 0)
+        else UI.search:SetPoint("LEFT", UI.frame, "TOPLEFT", 16, -41) end
+        UI.search:SetPoint("RIGHT", UI.addMobByName, "LEFT", -7, 0)
+    end
     local maxOffset = math.max(0, #app.questListRows - UI.PAGE_SIZE)
     app.questScrollRange = maxOffset
     app.scrollOffset = math.max(0, math.min(maxOffset, app.scrollOffset or 0))
@@ -2471,7 +2583,7 @@ function UI.Render(app)
     UI.scrollbar:SetShown(maxOffset > 0)
     UI.empty:SetText(app.error or (query and query ~= "" and L("questSearchEmpty"))
         or (app.db.watchedOnly and L("emptyTracked") or L("emptyAll")))
-    UI.empty:SetShown(not app.tutorialQuest and #entries == 0)
+    UI.empty:SetShown(not app.tutorialQuest and #entries == 0 and #personalRows == 0)
     UI.RenderRows(app)
     UI.UpdateStatus(app)
 end
@@ -2502,13 +2614,15 @@ function UI.RenderRows(app)
         local entry = item and item.entry
         local header = UI.zoneHeaders[index]
         header.zoneKey = item and item.zoneKey
-        if header.zoneKey ~= nil then
+        header.personalHeader = item and item.personalHeader
+        local showHeader = header.zoneKey ~= nil or header.personalHeader
+        if showHeader then
             header.caption:SetText(item.title)
             header.caption:SetTextColor(1, contrast and 0.9 or 0.82, contrast and 0.48 or 0)
             header.contrastBackground:SetShown(contrast)
             header.contrastBackground:SetAlpha(opacity)
         end
-        header:SetShown(header.zoneKey ~= nil)
+        header:SetShown(not not showHeader)
         row:SetAttribute("macrotext1", nil)
         local tutorial = entry and entry.tutorial or false
         local practiceTarget = tutorial and not practiceMacro
@@ -2517,9 +2631,11 @@ function UI.RenderRows(app)
             row:SetAttribute("unit", practiceTarget and "player" or nil)
             row.practiceTarget = practiceTarget
         end
+        local identity = entry and (entry.personal and entry.name or entry.questID)
+        if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
+        row.fallbackQuestID = identity
         row.entry = entry
-        if row.fallbackQuestID ~= (entry and entry.questID) then row.fallbackIndex = nil end
-        row.fallbackQuestID = entry and entry.questID
+        row.removePersonal:SetShown(not not (entry and entry.personal))
         if entry then
             if tutorial then
                 row:SetAttribute("macrotext1", practiceMacro)
@@ -2537,13 +2653,10 @@ function UI.RenderRows(app)
             row.contrastBackground:SetAlpha(opacity)
             row.icon:SetDesaturated(not entry.name)
             row.pushedIcon:SetDesaturated(not entry.name)
-            row.focusMark:SetShown(tutorial or entry.questID == app.db.focusQuestID)
-            local progress = entry.total > 0 and (entry.done .. "/" .. entry.total) or L("open")
-            local detail = "detail"
-            local outside = entry.outsideZoneNameList
-            if outside then detail = "detailOutsideZone" end
-            row.detail:SetText(tutorial and L("tutorialPracticeRow")
-                or string.format(L(detail), progress, #entry.refs, #entry.nameList, outside and #outside))
+            row.focusMark:SetShown(tutorial or (not entry.personal and entry.questID == app.db.focusQuestID))
+            local progress = not tutorial and not entry.personal and entry.total > 0
+                and (entry.done .. "/" .. entry.total) or ""
+            row.detail:SetText(progress)
             row:Show()
         else
             row.focusMark:Hide()

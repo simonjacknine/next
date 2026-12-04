@@ -2,6 +2,13 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.1 – Vista previa
+
+### Mis objetivos
+- Guarda criaturas en el **Target Tracker** con los dos iconos o el atajo para el objetivo actual. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.
+- En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.
+- La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
+
 ## 1.9.0 – 3 de diciembre de 2026
 
 ### Macros de la barra de acción

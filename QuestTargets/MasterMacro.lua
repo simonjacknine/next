@@ -199,6 +199,8 @@ function Native.ResetAll(app)
     if not masterRestored then failures[#failures + 1] = NAME end
     local itemTree = NS.ItemTree.ResetMacro(app)
     if itemTree then failures[#failures + 1] = itemTree end
+    local personal = NS.MyTargets.ResetMacro(app)
+    if personal then failures[#failures + 1] = personal end
     local rares = NS.RareScanner.ResetMacro(app)
     if rares then failures[#failures + 1] = rares end
     app:Refresh(false)

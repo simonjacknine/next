@@ -15,7 +15,7 @@ class TrackerControlsTests(unittest.TestCase):
             QuestTargetsDB={menuHeight=282, position={x=200,y=50}}
             boot()
             local ui, app=NS.UI, NS.app
-            assert(ui.PAGE_SIZE==5 and ui.rows[5]:IsShown())
+            assert(ui.PAGE_SIZE==7 and ui.rows[7]:IsShown())
             assert(ui.scrollbar:IsShown() and ui.frame:GetHeight()==282)
             ui.search:SetText('no match')
             ui.search.scripts.OnTextChanged(ui.search)
@@ -204,7 +204,7 @@ class TrackerControlsTests(unittest.TestCase):
 
             records.Item[18958].npcDrops={5462,5461,5462}
             app:Refresh()
-            assert(row.detail:GetText()==NS.L('detailOutsideZone'):format('0/10',1,0,2))
+            assert(row.detail:GetText()=='0/10')
             assert(not row:GetAttribute('macrotext1') and not master:GetAttribute('macrotext1'))
             row.scripts.PreClick(row, 'LeftButton', false)
             master.scripts.PreClick(master, 'LeftButton', false)
@@ -227,7 +227,7 @@ class TrackerControlsTests(unittest.TestCase):
             assert(tooltip()==text)
 
             zone='Feralas'; event('ZONE_CHANGED_NEW_AREA'); flush()
-            assert(row.detail:GetText()==NS.L('detail'):format('0/10',1,2))
+            assert(row.detail:GetText()=='0/10')
             assert(row:GetAttribute('macrotext1'):find('Sea Spray',1,true))
             assert(not tooltip():find(NS.L('questOutsideZoneTargets'),1,true))
             search('sPrAy')
@@ -240,7 +240,7 @@ class TrackerControlsTests(unittest.TestCase):
             local localQuestMacro, localMasterMacro = row:GetAttribute('macrotext1'), master:GetAttribute('macrotext1')
             records.Item[18958].npcDrops={5461,5462,5463}
             app:Refresh()
-            assert(row.detail:GetText()==NS.L('detailOutsideZone'):format('0/10',1,2,1))
+            assert(row.detail:GetText()=='0/10')
             assert(tooltip():find(NS.L('questOutsideZoneTargets') .. '|Remote Elemental',1,true))
             assert(row:GetAttribute('macrotext1')==localQuestMacro and master:GetAttribute('macrotext1')==localMasterMacro)
         """)

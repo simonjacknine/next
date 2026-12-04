@@ -1,0 +1,178 @@
+import unittest
+
+import test_quest_targets as addon_harness
+import test_quest_targets_master_macro as macro_harness
+
+
+class MyTargetsTests(unittest.TestCase):
+    setUp = addon_harness.QuestTargetsTests.setUp
+
+    def test_tracker_capture_manual_input_and_direct_target_without_master(self):
+        self.lua.execute("""
+            QuestTargetsDB={myTargets={'  Wolf  ', 'wolf', '  ', false, 'Bad\u005c\u005cn/say x'}}
+            boot()
+            local app, ui = NS.app, NS.UI
+            assert(#app.db.myTargets==1 and app.db.myTargets[1]=='Wolf')
+            assert(ui.addCurrentMob and ui.addMobByName)
+            ui.addCurrentMob:GetScript('OnEnter')(ui.addCurrentMob)
+            assert(GameTooltip.text==NS.L('myTargetsAddCurrent'))
+            ui.addMobByName:GetScript('OnEnter')(ui.addMobByName)
+            assert(GameTooltip.text==NS.L('myTargetsAddByName'))
+            QuestTargets_AddCurrentTarget()
+            assert(messages[#messages]:find(NS.L('myTargetsInvalidCurrent'),1,true))
+            units.target={name='Bear'}
+            QuestTargets_AddCurrentTarget()
+            assert(#app.db.myTargets==2 and app.db.myTargets[2]=='Bear')
+            assert(NS.MyTargets.Add(app, '  BEAR  ')==false)
+            assert(NS.MyTargets.Add(app, '  ') == false)
+            local dialog = CreateFrame('Frame', nil, UIParent)
+            dialog.editBox = CreateFrame('EditBox', nil, dialog)
+            dialog.editBox.SetFocus = function(box) box.focused=true end
+            dialog.editBox.GetParent = function() return dialog end
+            local popup
+            StaticPopupDialogs = {}
+            StaticPopup_Show = function(key)
+                popup = StaticPopupDialogs[key]
+                dialog:Show()
+                popup.OnShow(dialog)
+            end
+            ui.addMobByName:GetScript('OnClick')()
+            assert(dialog.editBox.focused and dialog.editBox:GetText()=='')
+            dialog.editBox:SetText('   ')
+            assert(popup.OnAccept(dialog) and #app.db.myTargets==2)
+            dialog.editBox:SetText('  Kobold  ')
+            popup.EditBoxOnEnterPressed(dialog.editBox)
+            assert(not dialog:IsShown())
+            assert(app.db.myTargets[3]=='Kobold')
+            assert(not ui.master.entry.names.Kobold)
+            assert(app.questListRows[1].title:find(NS.L('myTargetsTitle'),1,true))
+            local row=ui.rows[4]
+            assert(row.entry.personal and row.entry.name=='Kobold')
+            assert(row:GetAttribute('macrotext1'):find('/targetexact Kobold',1,true))
+            row:GetScript('PreClick')(row, 'LeftButton', false)
+            assert(row:GetAttribute('macrotext1'):find('/targetexact Kobold',1,true))
+            row.removePersonal:GetScript('OnClick')()
+            assert(#app.db.myTargets==2 and (not row.entry or not row.entry.personal))
+        """)
+
+    def test_source_follows_module_settings_and_protected_refresh(self):
+        self.lua.execute("""
+            QuestTargetsDB={myTargets={'Unseen Mob'},myTargetsIntegration=true}
+            boot()
+            local app, ui = NS.app, NS.UI
+            assert(ui.master.entry.names['Unseen Mob'] and ui.master.entry.names.Waldwolf)
+            assert(#ui.master:GetAttribute('macrotext1')<=255)
+            assert(table.concat(NS.RestedXP.MasterModules(app), ','):find(NS.L('myTargetsTitle'),1,true))
+            assert(NS.MyTargets.Add(app, 'Mountain Lion'))
+            assert(ui.master.entry.names['Mountain Lion'])
+            app.db.masterAllModules=false
+            NS.RestedXP.Sync(app)
+            assert(not ui.master.entry.names['Mountain Lion'] and ui.master.entry.names.Waldwolf)
+            assert(ui.rows[3].entry.name=='Mountain Lion')
+            app.db.masterAllModules=true
+            app.db.myTargetsIntegration=false
+            NS.RestedXP.Sync(app)
+            assert(not ui.master.entry.names['Unseen Mob'] and ui.master.entry.names.Waldwolf)
+            combat=true
+            assert(NS.MyTargets.Add(app, 'Uncommitted')==false)
+            assert(#app.db.myTargets==2)
+        """)
+
+    def test_native_macro_rotates_and_refreshes_when_personal_targets_change(self):
+        macro_harness.MasterMacroTests.mock_macros(self)
+        self.lua.execute(r"""
+            QuestTargetsDB={myTargetsIntegration=true, myTargets={'Aardvark', 'Bear', 'Cat', 'Dragon', 'Eagle'}}
+            boot()
+            local app, ui, native = NS.app, NS.UI, NS.MasterMacro
+            assert(macroBody:find('Waldwolf',1,true) and #macroBody<=255)
+            assert(macroBody:find('/cleartarget [dead][noharm]',1,true))
+            local tried = {}
+            for _=1,8 do
+                for target in macroBody:gmatch('/targetexact [^\n]+') do tried[target:match('([^ ]+)$')]=true end
+                SlashCmdList.QUESTTARGETSMASTER('c '..native.generation)
+                flush()
+                assert(#macroBody<=255)
+            end
+            for _, name in ipairs(app.db.myTargets) do assert(tried[name], name) end
+            assert(tried.Waldwolf)
+            NS.MyTargets.Remove(app, 'Aardvark')
+            assert(not ui.master.entry.names.Aardvark)
+            assert(not macroBody:find('Aardvark',1,true))
+            app.db.myTargetsIntegration=false
+            NS.RestedXP.Sync(app)
+            assert(macroBody:find('Waldwolf',1,true) and not macroBody:find('[noharm]',1,true))
+            assert(#app.db.myTargets==4)
+        """)
+
+    def test_optional_bar_button_only_searches_personal_mobs(self):
+        self.lua.execute(r"""
+            QuestTargetsDB={myTargets={'Bear'}}
+            boot()
+            local app, ui = NS.app, NS.UI
+            assert(not NS.MyTargets.button)
+            UIParent:Show()
+            ui.Settings(app)
+            ui.settings.myTargetsButtonToggle:GetScript('OnClick')()
+            local button = NS.MyTargets.button
+            assert(button.inBar and button:IsShown() and button.barAnchor==ui.master)
+            assert(not app.db.myTargetsIntegration)
+            assert(button:GetAttribute('macrotext1'):find('Bear',1,true))
+            button:GetScript('PreClick')(button, 'LeftButton', false)
+            assert(not button:GetAttribute('macrotext1'):find('Waldwolf',1,true))
+            assert(button:GetAttribute('macrotext1'):find('Bear',1,true))
+            NS.MyTargets.Remove(app, 'Bear')
+            assert(button:IsShown() and not button:GetAttribute('macrotext1'))
+            ui.settings.myTargetsButtonToggle:GetScript('OnClick')()
+            assert(not button.inBar and not button:IsShown())
+        """)
+
+    def test_tracker_collapses_personal_targets_and_shows_inline_quest_progress(self):
+        self.lua.execute(r"""
+            QuestTargetsDB={myTargets={'Bear'},groupQuestZones=false}
+            boot()
+            local app, ui = NS.app, NS.UI
+            assert(ui.collapseZones:IsShown() and ui.zoneHeaders[1].personalHeader)
+            ui.collapseZones:GetScript('OnClick')()
+            assert(app.db.myTargetsCollapsed and ui.collapseZones.allCollapsed)
+            assert(not ui.rows[2].entry.personal and ui.rows[2].detail:GetText()=='2/8')
+            ui.zoneHeaders[1]:GetScript('OnClick')(ui.zoneHeaders[1])
+            assert(not app.db.myTargetsCollapsed and ui.rows[2].entry.personal)
+            assert(ui.rows[2].detail:GetText()=='')
+        """)
+
+    def test_personal_macro_is_character_specific_and_resets_in_place(self):
+        self.lua.execute(r"""
+            MAX_ACCOUNT_MACROS=120
+            local slots, names, body = {}, {}, {}
+            GetMacroIndexByName=function(name) return slots[name] or 0 end
+            GetMacroBody=function(index) return body[index] end
+            CreateMacro=function(name, icon, text, perCharacter)
+                assert(perCharacter and not slots[name])
+                local index=121+#names
+                names[#names+1], slots[name], body[index]=name,index,text
+                return index
+            end
+            EditMacro=function(index, _, _, text) assert(#text<=255); body[index]=text end
+            boot()
+            local app=NS.app
+            local idx=slots['My Targets']
+            assert(idx and idx>120 and body[idx]=='/stopmacro')
+            NS.MyTargets.Add(app,'Bear')
+            assert(body[idx]:find('Bear',1,true) and not body[idx]:find('Waldwolf',1,true))
+            body[idx]='/say manually edited'
+            NS.MyTargets.Add(app,'Wolf')
+            assert(body[idx]=='/say manually edited')
+            NS.MasterMacro.ResetAll(app)
+            assert(slots['My Targets']==idx and body[idx]:find('Bear',1,true) and body[idx]:find('Wolf',1,true))
+            for i=1,5 do assert(NS.MyTargets.Add(app, ('Creature %d '):format(i)..('X'):rep(90))) end
+            local seen = {}
+            for _=1,10 do
+                assert(#body[idx]<=255)
+                for n in body[idx]:gmatch('Creature (%d) ') do seen[tonumber(n)]=true end
+                local command = body[idx]:match('\n/nxt (p %d+)$')
+                assert(command)
+                SlashCmdList.QUESTTARGETSMASTER(command)
+                flush()
+            end
+            for i=1,5 do assert(seen[i], 'missing macro candidate '..i) end
+        """)
