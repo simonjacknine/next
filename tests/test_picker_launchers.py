@@ -333,6 +333,28 @@ class PickerLauncherTests(unittest.TestCase):
             assert(not arrow:IsShown(), "discard the restored snapshot after a manual edit")
         ''')
 
+    def test_restored_korean_macro_and_legacy_ping_share_a_read_only_picker(self):
+        for cached, saved in (('/신호', '/ping'), ('/ping', '/신호')):
+            with self.subTest(cached=cached):
+                self.setUp()
+                self.lua.execute(r'''
+                    local cached, saved = ...
+                    C_Ping = {SendMacroPing=function() end}
+                    local function body(command, generation)
+                        SLASH_PING1 = command
+                        return NS.Core.Macro("Kobold Worker", {autoPing=true}, true) .. "\n/nxt c " .. generation
+                    end
+                    macroBody = body(cached, 141)
+                    app.db.masterMacroBody = body(saved, 92)
+                    SLASH_PING1 = "/신호"
+                    app.db.showPickerMacroArrow = true
+                    GetMacroInfo = function() return "Next!", NS.MasterMacro.Icon, macroBody end
+                    NS.MasterMacro.Initialize(app)
+                    NS.PickerLaunchers.Sync(app)
+                    assert(arrows[ActionButton1] and arrows[ActionButton1]:IsVisible())
+                    assert(not NS.MasterMacro.OwnedIndex(app))
+                ''', cached, saved)
+
     def test_foreign_or_edited_macros_do_not_gain_a_picker_at_login(self):
         for change in (
             'macroBody = macroBody:gsub("/cleartarget", "/cast Fireball", 1)',

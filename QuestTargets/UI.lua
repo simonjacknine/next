@@ -395,6 +395,7 @@ function UI.ToggleFocus(app, entry)
     if NS.EllesmereTracker then NS.EllesmereTracker.UpdateFocusMarks(app) end
     NS.FlareUITracker.UpdateFocusMarks(app)
     NS.OneMoreQuestTracker.UpdateFocusMarks(app)
+    NS.DaylightUITracker.UpdateFocusMarks(app)
     if NS.QuestieTracker and NS.QuestieTracker.UpdateFocusMarks then
         NS.QuestieTracker.UpdateFocusMarks(app)
     end
@@ -1045,7 +1046,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1620 + macroSpace, 460}
+    local heights = {702, 308 + feedbackSpace, 1650 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1098,7 +1099,7 @@ function UI.LayoutSettings(app)
     local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 138)
     local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 330)
     local bar = settingsBox(master, "barAppearanceSection", -782 - macroSpace, 474)
-    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 309)
+    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 339)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1130,6 +1131,7 @@ function UI.LayoutSettings(app)
     place(panel.ellesmereOffsetControl, trackers, 22, -180)
     place(panel.flareUIToggle, trackers, 18, -238)
     place(panel.oneMoreQuestToggle, trackers, 18, -270)
+    place(panel.daylightUIToggle, trackers, 18, -300)
     place(master.orientationLabel, bar, 22, -38)
     place(master.orientationDropdown, bar, 176, -30)
     place(master.spacingControl, bar, 22, -152)
@@ -1369,6 +1371,7 @@ local function nativeSettings(app)
         ellesmereTrackerButtons = "ellesmereTrackerButtons",
         flareUITrackerButtons = "flareUITrackerButtons",
         oneMoreQuestTrackerButtons = "oneMoreQuestTrackerButtons",
+        daylightUITrackerButtons = "daylightUITrackerButtons",
     }
     for _, option in ipairs(targetingOptions) do automaticOptions[option.key] = option.field end
     UI.nativeHeaders = {}
@@ -1800,6 +1803,16 @@ local function nativeSettings(app)
         end, "oneMoreQuestTrackerTip")
     oneMoreQuestToggle:AddModifyPredicate(oneMoreQuest.Available)
 
+    local daylightUI = NS.DaylightUITracker
+    local daylightToggle = checkboxSetting("daylightUITrackerButtons", daylightUI.Available(),
+        function() return daylightUI.Available() and app.db.daylightUITrackerButtons ~= false end,
+        function(value)
+            if InCombatLockdown() or not daylightUI.Available() then return end
+            app.db.daylightUITrackerButtons = value
+            daylightUI.Sync(app)
+        end, "daylightUITrackerTip")
+    daylightToggle:AddModifyPredicate(daylightUI.Available)
+
     Settings.RegisterAddOnCategory(category)
     UI.nativeCategory = category
     if privateList then NS.SettingsNews.Attach(category, {page, buttonsPage}, newsKeys) end
@@ -2023,6 +2036,19 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.oneMoreQuestToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        panel.daylightUIToggle = checkbox(panel, L("daylightUITrackerButtons"), function()
+            if InCombatLockdown() or not NS.DaylightUITracker.Available() then return end
+            app.db.daylightUITrackerButtons = app.db.daylightUITrackerButtons == false
+            NS.DaylightUITracker.Sync(app)
+            UI.UpdateSettings(app)
+        end)
+        panel.daylightUIToggle:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("daylightUITrackerButtons"))
+            GameTooltip:AddLine(L("daylightUITrackerTip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        panel.daylightUIToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         for _, option in ipairs(targetingOptions) do
             panel[option.control] = checkbox(panel, L(option.key), function()
                 setTargetingOption(app, option, not targetingOptionEnabled(app, option))
@@ -2294,6 +2320,11 @@ function UI.UpdateSettings(app)
     UI.settings.oneMoreQuestToggle:SetChecked(oneMoreQuestAvailable and app.db.oneMoreQuestTrackerButtons ~= false)
     local oneMoreQuestGray = oneMoreQuestAvailable and 1 or 0.5
     UI.settings.oneMoreQuestToggle.caption:SetTextColor(oneMoreQuestGray, oneMoreQuestGray, oneMoreQuestGray)
+    local daylightAvailable = NS.DaylightUITracker.Available()
+    UI.settings.daylightUIToggle:SetEnabled(daylightAvailable)
+    UI.settings.daylightUIToggle:SetChecked(daylightAvailable and app.db.daylightUITrackerButtons ~= false)
+    local daylightGray = daylightAvailable and 1 or 0.5
+    UI.settings.daylightUIToggle.caption:SetTextColor(daylightGray, daylightGray, daylightGray)
     local questieAvailable = addonLoaded("Questie")
     UI.settings.questieTrackerToggle:SetChecked(not not questieAvailable and app.db.questieTrackerButtons ~= false)
     UI.settings.questieTrackerToggle:SetEnabled(questieAvailable)
@@ -2430,6 +2461,7 @@ function UI.ApplyLanguage(app)
         panel.ellesmereToggle.caption:SetText(L("ellesmereTrackerButtons"))
         panel.flareUIToggle.caption:SetText(L("flareUITrackerButtons"))
         panel.oneMoreQuestToggle.caption:SetText(L("oneMoreQuestTrackerButtons"))
+        panel.daylightUIToggle.caption:SetText(L("daylightUITrackerButtons"))
         panel.ellesmereOffsetControl.caption:SetText(L("ellesmereTrackerOffset"))
         panel.questieTrackerToggle.caption:SetText(L("questieTrackerButtons"))
         panel.questieOffsetControl.caption:SetText(L("questieTrackerOffset"))

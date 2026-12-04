@@ -27,8 +27,16 @@ local function isGeneratedMacro(index, body)
     body = body:gsub("\n/nxt i %d+$", "")
     if original ~= body and body:sub(1, #SEARCH) ~= SEARCH then return false end
     local marker = body:match("\n/tm %[exists,harm,nodead%] ![1-8]$")
-        or body:match("\n/ping %[@target,exists,harm,nodead%]$") or ""
-    local suffix = CLEAR_INVALID .. marker
+    local suffix = CLEAR_INVALID .. (marker or "")
+    if not marker then
+        for _, command in ipairs({NS.Core.PingCommand(), "/ping"}) do
+            local pingSuffix = CLEAR_INVALID .. "\n" .. command .. " [@target,exists,harm,nodead]"
+            if body:sub(-#pingSuffix) == pingSuffix then
+                suffix = pingSuffix
+                break
+            end
+        end
+    end
     if body:sub(-#suffix) ~= suffix then return false end
 
     for _, prefix in ipairs({ SEARCH, KEEP_TARGET, "/cleartarget" }) do

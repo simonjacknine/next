@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'DaylightUITracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -63,6 +63,28 @@ class QuestTargetsTests(unittest.TestCase):
             C_Ping=nil
             assert(core.TargetFeedbackMode(app.db,'rare')==1)
             assert(not core.Macro('Wolf', app.db):find('/ping',1,true))
+        ''')
+
+    def test_localized_ping_respects_the_macro_byte_budget(self):
+        self.lua.execute(r'''
+            C_Ping={SendMacroPing=function() error('Ping must run in the secure macro') end}
+            local core = NS.Core
+            local settings={autoPing=true}
+            SLASH_PING1='/신호'
+            local marker='\n/신호 [@target,exists,harm,nodead]'
+            assert(core.MarkerMacro(settings)==marker)
+            assert(core.MarkerMacro(settings,true,true)=='\n/신호 [@target,nocombat,exists,nodead]')
+            local name=string.rep('늑대',20)
+            local full=core.Macro(name,settings)
+            assert(#full<=255 and full:sub(-#marker)==marker)
+            assert(core.Macro(name,settings,false,#full)==full)
+            assert(core.Macro(name,settings,false,#full-1)==full:sub(1,-#marker-1))
+            for _, alias in ipairs({'/ping', '', '/signal extra', '/ping\n/say extra', '/ping;extra'}) do
+                SLASH_PING1=alias
+                assert(core.MarkerMacro(settings)=='\n/ping [@target,exists,harm,nodead]')
+            end
+            SLASH_PING1=nil
+            assert(core.MarkerMacro(settings)=='\n/ping [@target,exists,harm,nodead]')
         ''')
 
     def test_quest_zones_sort_and_collapse_without_removing_targets(self):
@@ -1012,7 +1034,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
                 'masterLocked','masterMove','integrationSection',
-                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons'}
+                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons','daylightUITrackerButtons'}
             table.insert(expectedButtons, 7, 'actionBarMacros')
             verifyPage(buttonsLayout, expectedButtons)
             local feedbackMasterRow=layout.initializers[15]

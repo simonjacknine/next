@@ -106,11 +106,19 @@ local function generatedRevision(body)
         hostile[name] = cleanup == "[dead][noharm]"
     end
     if not names[1] then return end
-    local icon = tonumber(commands:match("\n/tm [^\n]+ !([1-8])$"))
-    local settings = {autoMark=icon ~= nil, markerIcon=icon, autoPing=commands:find("\n/ping ", 1, true)}
-    local friendly = commands:find("\n/ping [@target,exists,nodead]", 1, true)
-        or commands:find("\n/tm [exists,nodead]", 1, true)
     local budget = Core.MACRO_BYTES - CALLBACK_BYTES - #keep
+    local ping = "\n" .. Core.PingCommand() .. " "
+    local legacy = "\n/ping "
+    local old = commands:find(legacy .. "[@target,", 1, true)
+    if old and ping ~= legacy then
+        -- Compare pre-localization macros with today's generator at the same byte boundary.
+        commands = commands:sub(1, old - 1) .. ping .. commands:sub(old + #legacy)
+        budget = budget + #ping - #legacy
+    end
+    local icon = tonumber(commands:match("\n/tm [^\n]+ !([1-8])$"))
+    local settings = {autoMark=icon ~= nil, markerIcon=icon, autoPing=commands:find(ping, 1, true)}
+    local friendly = commands:find(ping .. "[@target,exists,nodead]", 1, true)
+        or commands:find("\n/tm [exists,nodead]", 1, true)
     local rebuilt
     if commands:find("\n/targetexact [noexists] ", 1, true) then
         rebuilt = Core.EntryMacro({name=names[1], names={}, nameList=names, hostileOnlyNames=hostile,

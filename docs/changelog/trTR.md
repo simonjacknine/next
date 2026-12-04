@@ -5,31 +5,31 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ## 1.9.1 – Önizleme
 
 ### Hedef seçimi
-- Mrrml’in iki alıştırma görevini denemek ve **hedef seçiciyi** ana düğmeden veya eylem çubuğundaki makrodan nasıl açacağını öğrenmek için **/qt intro** yaz. Yalnızca kısayol kullanıyorsan seçiciye ayrı bir tuş atayabilirsin. Bir alıştırma görevine tıklayarak kendini hedefle. Ardından bir baskın işaretini veya desteklenen istemcilerde bir pingi dene.
-- **Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.
-- **Hedef seçimi** ve **Target Tracker** pencerelerinde altın artı hedefi kaydeder, kırmızı × ise listeden kaldırır. Takip penceresinde adıyla hedef eklemek için not simgesine tıkla.
-- Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.
-- Makro oku eylem düğmesinin hemen üstünde, ortada görünür. Üstteki çubukla veya ekranın üst kenarıyla arasında yeterli yer yoksa düğmenin içine geçer.
-- Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.
-- WoW Forever’da **hedef seçiminin** yarı saydam başlığında görev günlüğünün altın ünlemi ve yüksek çözünürlüklü bir büyüteç görünür. Daha önce yalnızca seçim çizgisi görünen görev sekmesinde artık ünlem de görünür. Simgeler benzer boyuttadır. İpuçları listeler arasında geçiş yapmayı, aramayı ve hedef eklemeyi açıklar.
-- Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.
-- **Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Ana düğmenin ve standart eylem çubuğundaki **Next!** makrosunun okları varsayılan olarak açıktır. Daha önce kapattığın ok kapalı kalır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.
-- **Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.
-- Ayarlarda **Target Tracker** başlığının yanında yeni **hedef seçimi** önerilir.
-- Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.
+- **Yeni – Hedef seçici.** Seçiciyi kısayolla imlecin yanında açabilir veya ana düğmedeki ya da Blizzard eylem çubuğuna yerleştirdiğin **Next!** makrosundaki üç altın oka tıklayabilirsin.
+- Bölgendeki bir göreve tıklayarak uygun bir yaratığı hedefle. Tek bir yaratık seçmek için görevi genişlet, ada göre ara ya da **Diğer bölgeleri dahil et** seçeneğini aç.
+- Liste savaş dışında güncellenir. Geçerli bir hedef bulunduğunda kapanır. Hedef bulunamazsa veya yaratığı başka bir oyuncu sahiplendiyse açık kalır. Savaşta hazır sayfadan hedef seçebilirsin. Arama, düzenleme, sayfa değiştirme ve otomatik kapanma savaş bitince yeniden kullanılabilir.
+- **Düğmeler ve çubuk → Hedef seçimi** altında iki oku ve dışarı tıklayınca kapanmayı ayrı ayrı kapatabilirsin. Üçü de varsayılan olarak açıktır.
+- **Düzeltildi.** WoW Forever’da görev günlüğünün ünlem işareti yeniden görünüyor. WoW girişte Next! makrosunun önceki bir sürümünü yüklediğinde de makronun oku görünüyor.
 
 ### Hedeflerim
-- **Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. **Hedeflerim listesinde ara** seçeneği tüm modüllerde arama yaparken varsayılan olarak açıktır. Daha önce kapattıysan kapalı kalır. Takip penceresindeki kayıtlı bir yaratığa tıklayarak onu doğrudan hedefleyebilirsin.
-- **Hedef işaretleri → Hedeflerim** altında kayıtlı yaratıkları nasıl işaretleyeceğini seçebilirsin. Varsayılan olarak tercih ettiğin baskın işareti kullanılır.
-- **Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.
-- **My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.
+- **Yeni – Kişisel hedef listesi.** Yaratıkları adlarıyla, altın renkli + simgesiyle veya mevcut hedefini kaydeden kısayolla listeye ekle. Kırmızı × kaydı siler. **Tüm modülleri ara** varsayılan olarak bu listeyi de tarar.
+- **Yeni – Hedef düğmesi ve makrosu.** Kayıtlı yaratıkları isteğe bağlı düğmeyle veya karaktere özel **My Targets** makrosuyla hedefle. **Hedef işaretleri → Hedeflerim** varsayılan olarak tercih ettiğin baskın işaretini kullanır.
+
+### Klasik Target Tracker
+- **Yeni – Yakındaki hedefler filtresi.** Yalnızca yakındaki görev hedeflerini görmek için takip simgesine tıkla. Görev ilerlemesi her satırın sağında görünür. Tümünü daraltma veya genişletme işlemi **Hedeflerim** listesini de kapsar.
+
+### Next! tanıtımı
+- **Yeni – Hedef seçimi alıştırmaları.** **/qt intro** ile Mrrml eşliğinde bir hedef seçmeyi, ardından bir baskın işareti koymayı veya desteklenen istemcilerde ping göndermeyi dene. Etkin modüllerinin varsayılan düğmeleri yalnızca **Ana düğme** yolunu seçtiğinde görünür.
 
 ### Hedef çubuğu
-- **Next! tanıtımı** başladığında hedef çubuğu gizlidir. Çubuğu etkin modüllerinin varsayılan düğmeleriyle göstermek için **Ana düğme** seçeneğini seç. **Eylem çubuğu makrosu** veya **Yalnızca kısayol** seçildiğinde çubuk gizli kalır.
-- Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.
-- Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka plan ve bronz kenarlık varsayılan olarak açıktır. İkisini ayrı ayrı gizleyebilirsin. Kayıtlı ayarların korunur.
-- **Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.
-- Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.
+- **Yeni – Üç ayırıcı stili.** **Pusula gülü** (varsayılan), **Pirinç pim** veya **Bronz zincir** arasından seçim yap. Önceki tasarımı **Vanilla** adıyla bulabilirsin.
+- **Varsayılan ayarlar güncellendi.** Düğme aralığı **10 px** oldu. Arka plan ve bronz kenarlık varsayılan olarak açık. Ayırıcılar da varsayılan olarak görünmeye devam eder. Kayıtlı ayarların korunur.
+
+### DaylightUI
+- **Yeni – DaylightUI entegrasyonu.** WoW Forever’da DaylightUI 2.6.1 ve sonrasında desteklenen görevlerin yanında Next! pusulası görünür. Sol tık yaratığı hedefler, sağ tık göreve odaklanır. Seçenek **Düğmeler ve çubuk** bölümündedir.
+
+### WoW Forever
+- **Düzeltildi.** **Ping**, Korece WoW Forever istemcisinde yeniden oyunun hedef pingini kullanıyor.
 
 ## 1.9.0 – 3 Aralık 2026
 

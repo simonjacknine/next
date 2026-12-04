@@ -3,32 +3,32 @@ local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
         { version = "1.9.1", date = "Vorschau", sections = {
-                { title = "Zielauswahl", items = {
-                    "Mit **/qt intro** zeigt dir Mrrml an zwei Übungsquests, wie du die **Zielauswahl** über den Masterbutton oder das Aktionsleistenmakro öffnest. Spielst du nur mit Hotkey, kannst du für die Zielauswahl eine eigene Taste belegen. Klick auf eine Übungsquest, um dich selbst anzuvisieren. Danach probierst du einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus.",
-                    "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.",
-                    "Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.",
-                    "Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.",
-                    "Der Makropfeil sitzt mittig über dem Aktionsbutton. Bei einer Leiste direkt darüber oder am oberen Bildschirmrand rückt er in den eigenen Button.",
-                    "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
-                    "Die halbtransparente Kopfzeile der **Zielauswahl** zeigt in WoW Forever das goldene Questlog-Ausrufezeichen und eine hochauflösende Lupe. Der Quest-Reiter zeigt das Ausrufezeichen jetzt auch dann, wenn zuvor nur der Auswahlstrich sichtbar war. Die Symbole sind optisch gleich groß und haben Tooltips. Über sie wechselst du zwischen Quests und eigenen Zielen, öffnest die Suche und fügst Ziele hinzu.",
-                    "Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.",
-                    "Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Die Pfeile am Master-Button und am **Next!**-Makro auf der Standardaktionsleiste sind standardmäßig sichtbar. Ein gespeichertes Aus bleibt erhalten. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.",
-                    "Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.",
-                    "Neben **Target Tracker** in den Einstellungen wird die neue **Zielauswahl** empfohlen.",
-                    "Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.",
+                { title = "Zielauswahl (Target Picker)", items = {
+                    "**Neu – Zielauswahl.** Öffne sie per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Masterbutton oder am **Next!**-Makro auf einer Blizzard-Aktionsleiste.",
+                    "Klicke eine Quest deines Gebiets an, um ein passendes Ziel anzuvisieren. Klappe die Quest für einzelne Mobs auf, suche nach Namen oder aktiviere **Andere Gebiete einbeziehen**.",
+                    "Die Liste aktualisiert sich außerhalb des Kampfes. Bei einem gültigen Treffer schließt sie sich, bei keinem Treffer oder einem bereits von anderen Spielern beanspruchten Mob bleibt sie offen. Im Kampf kannst du Ziele auf der vorbereiteten Seite wählen. Suche, Bearbeitung, Seitenwechsel und automatisches Schließen warten bis nach dem Kampf.",
+                    "Unter **Buttons & Leiste → Zielauswahl** kannst du beide Pfeile und das Schließen bei Außenklick einzeln ausschalten. Alle drei Optionen sind standardmäßig aktiv.",
+                    "**Behoben.** WoW Forever zeigt das Questlog-Ausrufezeichen im Picker wieder an. Der Makropfeil erscheint auch, wenn WoW beim Einloggen eine frühere Fassung des Next!-Makros lädt.",
                 }},
                 { title = "Meine Ziele", items = {
-                    "Im **Target Tracker** erklären die Tooltips, wie du einen Mob per Namen oder dein anvisiertes Ziel zu **Meine Ziele** hinzufügst. Auch das Tastenkürzel für das anvisierte Ziel nennt jetzt die Liste. **Meine Ziele durchsuchen** ist für die Suche über alle Module standardmäßig aktiv. Eine gespeicherte Deaktivierung bleibt erhalten. Im Tracker kannst du gespeicherte Ziele direkt anklicken.",
-                    "Unter **Zielmarkierung → Meine Ziele** wählst du die Markierung für gespeicherte Mobs. Standardmäßig setzt Next! dein bevorzugtes Schlachtzugszeichen.",
-                    "Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.",
-                    "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
+                    "**Neu – Persönliche Zielliste.** Speichere Mobs per Namen, über das goldene Plus oder per Tastenkürzel für dein aktuelles Ziel. Das rote × entfernt einen Eintrag. **Alle Module durchsuchen** berücksichtigt die Liste standardmäßig.",
+                    "**Neu – Zielbutton und Makro.** Visiere gespeicherte Mobs über den optionalen Button oder das Charaktermakro **My Targets** an. Unter **Zielmarkierung → Meine Ziele** ist dein bevorzugtes Schlachtzugszeichen voreingestellt.",
+                }},
+                { title = "Klassischer Target Tracker", items = {
+                    "**Neu – Gebietsfilter.** Klicke auf das Spurensuchsymbol, um nur nahe Questziele zu sehen. Der Questfortschritt steht rechts in der Zeile. **Alle ein- und ausklappen** erfasst auch **Meine Ziele**.",
+                }},
+                { title = "Next!-Intro", items = {
+                    "**Neu – Übungsquests zur Zielauswahl.** Mit **/qt intro** übst du bei Mrrml die Zielauswahl und probierst einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus. Nur der Weg **Masterbutton** blendet die Standardbuttons deiner aktiven Module ein.",
                 }},
                 { title = "Zielleiste", items = {
-                    "Im **Next!-Intro** ist die Zielleiste anfangs ausgeblendet. Wähle **Masterbutton**, um die Leiste mit den Standardbuttons deiner aktiven Module einzublenden. Bei **Aktionsleistenmakro** oder **Nur Hotkey** bleibt sie aus.",
-                    "Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.",
-                    "Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Bronzerahmen sind standardmäßig eingeschaltet. Beide lassen sich einzeln ausblenden. Gespeicherte Einstellungen bleiben erhalten.",
-                    "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
-                    "Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.",
+                    "**Neu – Drei Trennlinien-Stile.** Wähle **Windrose** (Standard), **Messingstift** oder **Bronzekette**. Das bisherige Design heißt **Vanilla**.",
+                    "**Geänderte Standardwerte.** Der Button-Abstand beträgt **10 px**, Hintergrund und Bronzerahmen sind eingeschaltet. Trennlinien sind weiterhin standardmäßig sichtbar. Gespeicherte Einstellungen bleiben erhalten.",
+                }},
+                { title = "DaylightUI", items = {
+                    "**Neu – DaylightUI-Integration.** Der Quest-Tracker von DaylightUI ab 2.6.1 zeigt auf WoW Forever Next!-Zielbuttons für unterstützte Quests. Linksklick visiert ein Ziel an, Rechtsklick fokussiert die Quest. Die Option findest du unter **Buttons & Leiste**.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**Behoben.** Auf dem koreanischen WoW-Forever-Client verwendet **Ping** wieder den nativen Ziel-Ping.",
                 }},
             }},
         { version = "1.9.0", date = "03.12.2026", sections = {
@@ -409,32 +409,32 @@ NS.PatchNotesData = {
     },
     enUS = {
         { version = "1.9.1", date = "Preview", sections = {
-                { title = "Target picker", items = {
-                    "Type **/qt intro** to try Mrrml’s two practice quests and learn how to open the **target picker** from the master button or action bar macro. If you play with hotkeys only, you can give the picker its own key. Click a practice quest to target yourself, then try a raid marker or, on supported clients, a ping.",
-                    "Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.",
-                    "In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.",
-                    "While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.",
-                    "The macro arrow sits just above the center of its action button. It moves inside the button if another row or the top of the screen leaves too little room.",
-                    "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
-                    "On WoW Forever, the translucent **target picker** header uses the gold Quest Log exclamation mark and a high-resolution magnifying glass. The Quests tab now shows the exclamation mark when previously only its selection underline appeared. The icons have a consistent visual size. Tooltips identify the controls for switching lists, searching and adding targets.",
-                    "The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.",
-                    "Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow and the **Next!** macro arrow on the standard action bar are on by default. An arrow you previously disabled stays off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.",
-                    "When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.",
-                    "The **Target Tracker** heading in settings now recommends the new **Target Picker**.",
-                    "In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.",
+                { title = "Target Picker", items = {
+                    "**New – Target Picker.** Open it at your cursor with a keybind, or click the three gold chevrons on the master button or the **Next!** macro on a Blizzard action bar.",
+                    "Click a quest in your area to target a matching mob. Expand a quest to pick an individual mob, search by name, or turn on **Include other areas**.",
+                    "The list updates outside combat. It closes on a valid target and stays open if there is no match or another player has tagged the mob. In combat you can select targets from the prepared page. Search, editing, page changes and automatic closing resume after combat.",
+                    "Under **Buttons & Bar → Target picker**, you can turn off either arrow or outside-click dismissal independently. All three options are on by default.",
+                    "**Fixed.** The Quest Log exclamation mark is visible again on WoW Forever. The macro arrow also appears if WoW loads an earlier version of the Next! macro at login.",
                 }},
                 { title = "My Targets", items = {
-                    "In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. **Search My Targets** is on by default when searching all modules. If you turned it off, it stays off. You can click a saved mob directly in the tracker.",
-                    "Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.",
-                    "Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.",
-                    "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
+                    "**New – Personal target list.** Save mobs by name, with the gold plus, or with a keybind for your current target. Click the red × to remove an entry. **Search all modules** includes the list by default.",
+                    "**New – Target button and macro.** Use the optional button or the **My Targets** character macro to target saved mobs. **Target Markers → My Targets** uses your preferred raid marker by default.",
+                }},
+                { title = "Classic Target Tracker", items = {
+                    "**New – Nearby quest filter.** Click the tracking icon to show only nearby quest targets. Quest progress appears on the right of each row. **Collapse/expand all** also includes **My Targets**.",
+                }},
+                { title = "Next! Intro", items = {
+                    "**New – Target Picker practice quests.** Type **/qt intro** to practice picking a target with Mrrml, then try a raid marker or, on supported clients, a ping. Only the **Master button** route shows the default buttons for your active modules.",
                 }},
                 { title = "Targeting bar", items = {
-                    "The targeting bar starts hidden in the **Next! intro**. Choose **Master button** to show it with the default buttons for your active modules. **Action bar macro** and **Hotkey only** keep it hidden.",
-                    "**Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.",
-                    "The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. The backing and bronze rim are on by default. You can hide either one independently. Saved settings are preserved.",
-                    "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
-                    "Dividers are on by default. If you previously turned them off, they stay off after the update.",
+                    "**New – Three divider styles.** Choose **Compass rose** (default), **Brass pin** or **Bronze chain**. The original design is available as **Vanilla**.",
+                    "**Updated defaults.** Button spacing is **10 px**, and the background and bronze border are on. Dividers remain on by default. Your saved settings carry over.",
+                }},
+                { title = "DaylightUI", items = {
+                    "**New – DaylightUI integration.** On WoW Forever, DaylightUI 2.6.1 or later shows Next! compasses beside supported tracked quests. Left-click to target a mob or right-click to focus the quest. Find the integration under **Buttons & Bar**.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**Fixed.** **Ping** now uses the native target ping on the Korean WoW Forever client.",
                 }},
             }},
         { version = "1.9.0", date = "Dec 3, 2026", sections = {
@@ -816,31 +816,31 @@ NS.PatchNotesData = {
     esES = {
         { version = "1.9.1", date = "Vista previa", sections = {
                 { title = "Selector de objetivos", items = {
-                    "Escribe **/qt intro** para probar las dos misiones de práctica de Mrrml y aprender a abrir el **selector de objetivos** desde el botón principal o la macro de la barra de acción. Si juegas solo con atajos, puedes asignarle uno al selector. Haz clic en una misión de práctica para seleccionarte y prueba un marcador de banda o, en los clientes compatibles, una señal.",
-                    "Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.",
-                    "En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.",
-                    "Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.",
-                    "La flecha de la macro queda centrada justo encima del botón de acción. Si otra fila o el borde superior de la pantalla dejan poco espacio, se sitúa dentro del propio botón.",
-                    "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
-                    "En WoW Forever, la cabecera translúcida del **selector de objetivos** muestra la exclamación dorada del registro de misiones y una lupa de alta resolución. La pestaña de misiones ya muestra la exclamación cuando antes solo aparecía el subrayado de selección. Los iconos tienen un tamaño visual uniforme. Las ayudas indican cómo cambiar de lista, buscar y añadir objetivos.",
-                    "La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.",
-                    "En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. Las flechas del botón principal y de la macro **Next!** en la barra estándar están activadas por defecto. Si desactivaste una, seguirá desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.",
-                    "Si activas la flecha de la macro **Next!**, también aparecerá cuando WoW restaure otra versión generada de la macro al iniciar sesión.",
-                    "El encabezado **Target Tracker** de los ajustes recomienda el nuevo **selector de objetivos**.",
-                    "El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.",
+                    "**Nuevo – Selector de objetivos.** Ábrelo junto al cursor con un atajo o pulsa las tres flechas doradas del botón principal o de la macro **Next!** en una barra de acción de Blizzard.",
+                    "Haz clic en una misión de tu zona para seleccionar una criatura que cuente para ella. Despliega la misión para elegir una criatura concreta, busca por nombre o activa **Incluir otras zonas**.",
+                    "La lista se actualiza fuera de combate. Se cierra al encontrar un objetivo válido y sigue abierta si no hay coincidencias o si otro jugador ya ha reclamado la criatura. En combate puedes elegir objetivos de la página preparada. La búsqueda, la edición, los cambios de página y el cierre automático se reanudan al salir del combate.",
+                    "En **Botones y barra → Seleccionar objetivo** puedes desactivar por separado cada flecha y el cierre al hacer clic fuera. Las tres opciones están activadas por defecto.",
+                    "**Corregido.** En WoW Forever vuelve a verse la exclamación del registro de misiones. La flecha de la macro también aparece si WoW carga una versión anterior de la macro Next! al iniciar sesión.",
                 }},
                 { title = "Mis objetivos", items = {
-                    "En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. **Buscar en Mis objetivos** está activo por defecto al buscar en todos los módulos. Si lo desactivaste, seguirá desactivado. Puedes hacer clic en una criatura guardada para seleccionarla desde el rastreador.",
-                    "En **Marcadores → Mis objetivos** puedes elegir cómo marcar las criaturas guardadas. Por defecto se aplica tu marca de banda preferida.",
-                    "En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.",
-                    "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
+                    "**Nuevo – Lista personal de objetivos.** Guarda criaturas por nombre, con el signo + dorado o con un atajo para guardar tu objetivo actual. La × roja elimina una entrada. **Buscar en todos los módulos** incluye la lista por defecto.",
+                    "**Nuevo – Botón y macro de objetivos.** Selecciona criaturas guardadas con el botón opcional o la macro de personaje **My Targets**. En **Marcadores → Mis objetivos** se usa por defecto tu marcador de banda preferido.",
+                }},
+                { title = "Target Tracker clásico", items = {
+                    "**Nuevo – Filtro de proximidad.** Pulsa el icono de rastreo para ver solo objetivos de misión cercanos. El progreso de cada misión aparece a la derecha. Contraer o expandir todo también incluye **Mis objetivos**.",
+                }},
+                { title = "Introducción de Next!", items = {
+                    "**Nuevo – Misiones de práctica del selector.** Escribe **/qt intro** para practicar la selección de objetivos con Mrrml y probar un marcador de banda o, en los clientes compatibles, una señal. Solo la opción **Botón maestro** muestra los botones predeterminados de tus módulos activos.",
                 }},
                 { title = "Barra de objetivos", items = {
-                    "La barra de objetivos empieza oculta en la **introducción de Next!**. Elige **Botón maestro** para mostrarla con los botones predeterminados de tus módulos activos. Con **Macro de acción** o **Solo atajo** permanece oculta.",
-                    "La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.",
-                    "El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. El fondo y el borde de bronce están activados por defecto. Puedes ocultarlos por separado y se respetan tus ajustes guardados.",
-                    "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
-                    "Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.",
+                    "**Nuevo – Tres estilos de separador.** Elige **Rosa de los vientos** (predeterminado), **Pasador de latón** o **Cadena de bronce**. El diseño original se llama **Vanilla**.",
+                    "**Valores predeterminados actualizados.** La separación entre botones es de **10 px** y el fondo y el borde de bronce están activados. Los separadores siguen visibles por defecto. Se conservan tus ajustes guardados.",
+                }},
+                { title = "DaylightUI", items = {
+                    "**Nuevo – integración con DaylightUI.** En WoW Forever, DaylightUI 2.6.1 o posterior muestra una brújula de Next! junto a las misiones compatibles. Clic izquierdo para seleccionar una criatura y clic derecho para enfocar la misión. La opción está en **Botones y barra**.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**Corregido.** **Señal** vuelve a usar la señal nativa de objetivo en el cliente coreano de WoW Forever.",
                 }},
             }},
         { version = "1.9.0", date = "3 de diciembre de 2026", sections = {
@@ -1222,31 +1222,31 @@ NS.PatchNotesData = {
     frFR = {
         { version = "1.9.1", date = "Aperçu", sections = {
                 { title = "Sélection de cibles", items = {
-                    "Tape **/qt intro** pour essayer les deux quêtes d’entraînement de Mrrml et apprendre à ouvrir la **sélection de cibles** depuis le bouton principal ou la macro de ta barre d’action. Si tu joues uniquement au clavier, tu peux attribuer un raccourci distinct à la sélection. Clique sur une quête d’entraînement pour te cibler, puis essaie une marque de raid ou, sur les clients compatibles, un ping.",
-                    "Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.",
-                    "Dans la **sélection de cibles** et le **Target Tracker**, le plus doré enregistre une cible et la croix rouge la retire. Dans le suivi, cliquez sur l’icône de note pour ajouter une cible par son nom.",
-                    "Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.",
-                    "La flèche de la macro est centrée juste au-dessus du bouton d’action. Si une autre rangée ou le haut de l’écran laisse trop peu de place, elle se place à l’intérieur du bouton.",
-                    "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
-                    "Sur WoW Forever, l’en-tête translucide de la **sélection de cibles** affiche le point d’exclamation doré du journal des quêtes et une loupe haute résolution. L’onglet des quêtes affiche désormais le point d’exclamation là où seul le trait de sélection apparaissait. Les icônes ont une taille visuelle homogène. Leurs infobulles indiquent comment changer de liste, effectuer une recherche et ajouter des cibles.",
-                    "Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.",
-                    "Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. Les flèches du bouton principal et de la macro **Next!** sur la barre standard sont activées par défaut. Si vous avez désactivé une flèche, elle reste masquée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.",
-                    "Si vous activez la flèche de la macro **Next!**, elle apparaît aussi lorsque WoW restaure une autre version de la macro générée à la connexion.",
-                    "Dans les réglages, le titre **Target Tracker** recommande le nouveau **sélecteur de cibles**.",
-                    "Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.",
+                    "**Nouveau – Sélection de cibles.** Ouvrez-la à l’emplacement du curseur avec un raccourci, ou cliquez sur les trois chevrons dorés du bouton principal ou de la macro **Next!** sur une barre d’action Blizzard.",
+                    "Cliquez sur une quête de votre zone pour cibler une créature correspondante. Dépliez la quête pour choisir une créature précise, cherchez par nom ou activez **Inclure les autres zones**.",
+                    "La liste se met à jour hors combat. Elle se ferme si la cible est valide et reste ouverte si la recherche échoue ou si un autre joueur a déjà engagé la créature. En combat, vous pouvez cibler les créatures de la page préparée. La recherche, les modifications, les changements de page et la fermeture automatique reprennent après le combat.",
+                    "Dans **Boutons et barre → Sélection de cibles**, vous pouvez désactiver séparément chaque flèche et la fermeture par clic extérieur. Ces trois options sont activées par défaut.",
+                    "**Corrigé.** Le point d’exclamation du journal des quêtes s’affiche à nouveau sur WoW Forever. La flèche apparaît aussi si WoW charge une ancienne version de la macro Next! à la connexion.",
                 }},
                 { title = "Mes cibles", items = {
-                    "Dans le **Target Tracker**, les infobulles expliquent comment ajouter une créature par nom ou enregistrer la cible actuelle dans **Mes cibles**. Le raccourci pour enregistrer la cible actuelle précise aussi la liste. **Rechercher dans Mes cibles** est activé par défaut pour la recherche dans tous les modules. Si vous avez désactivé cette option, elle le reste. Vous pouvez cibler une créature enregistrée en cliquant dessus dans le suivi.",
-                    "Sous **Marquage → Mes cibles**, choisissez le marquage des créatures enregistrées. Votre marqueur de raid préféré est appliqué par défaut.",
-                    "Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.",
-                    "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
+                    "**Nouveau – Liste de cibles personnelle.** Enregistrez une créature par son nom, avec le + doré ou avec le raccourci qui enregistre votre cible actuelle. La croix rouge × retire une entrée. **Rechercher dans tous les modules** inclut cette liste par défaut.",
+                    "**Nouveau – Bouton et macro de ciblage.** Ciblez les créatures enregistrées avec le bouton facultatif ou la macro de personnage **My Targets**. **Marquage → Mes cibles** utilise par défaut votre marqueur de raid préféré.",
+                }},
+                { title = "Target Tracker classique", items = {
+                    "**Nouveau – Filtre de proximité.** Cliquez sur l’icône de pistage pour n’afficher que les cibles de quête proches. La progression de chaque quête apparaît à droite. Tout replier ou déplier s’applique aussi à **Mes cibles**.",
+                }},
+                { title = "Introduction de Next!", items = {
+                    "**Nouveau – Quêtes d’entraînement à la sélection de cibles.** Avec **/qt intro**, Mrrml vous fait essayer la sélection de cibles, puis un marqueur de raid ou, sur les clients compatibles, un ping. Seul le parcours **Bouton principal** affiche les boutons par défaut de vos modules actifs.",
                 }},
                 { title = "Barre de ciblage", items = {
-                    "La barre de ciblage est masquée au début de **l’introduction de Next!**. Choisis **Bouton principal** pour afficher la barre avec les boutons par défaut de tes modules actifs. Avec **Macro d’action** ou **Raccourci seul**, elle reste masquée.",
-                    "L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.",
-                    "Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré de bronze sont activés par défaut. Vous pouvez les masquer séparément. Vos réglages enregistrés sont conservés.",
-                    "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
-                    "Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.",
+                    "**Nouveau – Trois styles de séparateur.** Choisissez **Rose des vents** (par défaut), **Tige en laiton** ou **Chaîne de bronze**. Le style d’origine s’appelle **Vanilla**.",
+                    "**Réglages par défaut modifiés.** L’espacement des boutons passe à **10 px**. Le fond et la bordure de bronze sont activés. Les séparateurs restent visibles par défaut. Vos réglages enregistrés sont conservés.",
+                }},
+                { title = "DaylightUI", items = {
+                    "**Nouveau – intégration DaylightUI.** Sur WoW Forever, DaylightUI 2.6.1 ou ultérieur affiche une boussole Next! à côté des quêtes compatibles. Clic gauche pour cibler une créature, clic droit pour mettre la quête en suivi prioritaire. L’option se trouve dans **Boutons et barre**.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**Corrigé.** Le **signal** utilise de nouveau le signal de cible natif sur le client coréen de WoW Forever.",
                 }},
             }},
         { version = "1.9.0", date = "3 décembre 2026", sections = {
@@ -1628,31 +1628,31 @@ NS.PatchNotesData = {
     trTR = {
         { version = "1.9.1", date = "Önizleme", sections = {
                 { title = "Hedef seçimi", items = {
-                    "Mrrml’in iki alıştırma görevini denemek ve **hedef seçiciyi** ana düğmeden veya eylem çubuğundaki makrodan nasıl açacağını öğrenmek için **/qt intro** yaz. Yalnızca kısayol kullanıyorsan seçiciye ayrı bir tuş atayabilirsin. Bir alıştırma görevine tıklayarak kendini hedefle. Ardından bir baskın işaretini veya desteklenen istemcilerde bir pingi dene.",
-                    "**Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.",
-                    "**Hedef seçimi** ve **Target Tracker** pencerelerinde altın artı hedefi kaydeder, kırmızı × ise listeden kaldırır. Takip penceresinde adıyla hedef eklemek için not simgesine tıkla.",
-                    "Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.",
-                    "Makro oku eylem düğmesinin hemen üstünde, ortada görünür. Üstteki çubukla veya ekranın üst kenarıyla arasında yeterli yer yoksa düğmenin içine geçer.",
-                    "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
-                    "WoW Forever’da **hedef seçiminin** yarı saydam başlığında görev günlüğünün altın ünlemi ve yüksek çözünürlüklü bir büyüteç görünür. Daha önce yalnızca seçim çizgisi görünen görev sekmesinde artık ünlem de görünür. Simgeler benzer boyuttadır. İpuçları listeler arasında geçiş yapmayı, aramayı ve hedef eklemeyi açıklar.",
-                    "Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.",
-                    "**Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Ana düğmenin ve standart eylem çubuğundaki **Next!** makrosunun okları varsayılan olarak açıktır. Daha önce kapattığın ok kapalı kalır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.",
-                    "**Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.",
-                    "Ayarlarda **Target Tracker** başlığının yanında yeni **hedef seçimi** önerilir.",
-                    "Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.",
+                    "**Yeni – Hedef seçici.** Seçiciyi kısayolla imlecin yanında açabilir veya ana düğmedeki ya da Blizzard eylem çubuğuna yerleştirdiğin **Next!** makrosundaki üç altın oka tıklayabilirsin.",
+                    "Bölgendeki bir göreve tıklayarak uygun bir yaratığı hedefle. Tek bir yaratık seçmek için görevi genişlet, ada göre ara ya da **Diğer bölgeleri dahil et** seçeneğini aç.",
+                    "Liste savaş dışında güncellenir. Geçerli bir hedef bulunduğunda kapanır. Hedef bulunamazsa veya yaratığı başka bir oyuncu sahiplendiyse açık kalır. Savaşta hazır sayfadan hedef seçebilirsin. Arama, düzenleme, sayfa değiştirme ve otomatik kapanma savaş bitince yeniden kullanılabilir.",
+                    "**Düğmeler ve çubuk → Hedef seçimi** altında iki oku ve dışarı tıklayınca kapanmayı ayrı ayrı kapatabilirsin. Üçü de varsayılan olarak açıktır.",
+                    "**Düzeltildi.** WoW Forever’da görev günlüğünün ünlem işareti yeniden görünüyor. WoW girişte Next! makrosunun önceki bir sürümünü yüklediğinde de makronun oku görünüyor.",
                 }},
                 { title = "Hedeflerim", items = {
-                    "**Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. **Hedeflerim listesinde ara** seçeneği tüm modüllerde arama yaparken varsayılan olarak açıktır. Daha önce kapattıysan kapalı kalır. Takip penceresindeki kayıtlı bir yaratığa tıklayarak onu doğrudan hedefleyebilirsin.",
-                    "**Hedef işaretleri → Hedeflerim** altında kayıtlı yaratıkları nasıl işaretleyeceğini seçebilirsin. Varsayılan olarak tercih ettiğin baskın işareti kullanılır.",
-                    "**Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.",
-                    "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
+                    "**Yeni – Kişisel hedef listesi.** Yaratıkları adlarıyla, altın renkli + simgesiyle veya mevcut hedefini kaydeden kısayolla listeye ekle. Kırmızı × kaydı siler. **Tüm modülleri ara** varsayılan olarak bu listeyi de tarar.",
+                    "**Yeni – Hedef düğmesi ve makrosu.** Kayıtlı yaratıkları isteğe bağlı düğmeyle veya karaktere özel **My Targets** makrosuyla hedefle. **Hedef işaretleri → Hedeflerim** varsayılan olarak tercih ettiğin baskın işaretini kullanır.",
+                }},
+                { title = "Klasik Target Tracker", items = {
+                    "**Yeni – Yakındaki hedefler filtresi.** Yalnızca yakındaki görev hedeflerini görmek için takip simgesine tıkla. Görev ilerlemesi her satırın sağında görünür. Tümünü daraltma veya genişletme işlemi **Hedeflerim** listesini de kapsar.",
+                }},
+                { title = "Next! tanıtımı", items = {
+                    "**Yeni – Hedef seçimi alıştırmaları.** **/qt intro** ile Mrrml eşliğinde bir hedef seçmeyi, ardından bir baskın işareti koymayı veya desteklenen istemcilerde ping göndermeyi dene. Etkin modüllerinin varsayılan düğmeleri yalnızca **Ana düğme** yolunu seçtiğinde görünür.",
                 }},
                 { title = "Hedef çubuğu", items = {
-                    "**Next! tanıtımı** başladığında hedef çubuğu gizlidir. Çubuğu etkin modüllerinin varsayılan düğmeleriyle göstermek için **Ana düğme** seçeneğini seç. **Eylem çubuğu makrosu** veya **Yalnızca kısayol** seçildiğinde çubuk gizli kalır.",
-                    "Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.",
-                    "Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka plan ve bronz kenarlık varsayılan olarak açıktır. İkisini ayrı ayrı gizleyebilirsin. Kayıtlı ayarların korunur.",
-                    "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
-                    "Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.",
+                    "**Yeni – Üç ayırıcı stili.** **Pusula gülü** (varsayılan), **Pirinç pim** veya **Bronz zincir** arasından seçim yap. Önceki tasarımı **Vanilla** adıyla bulabilirsin.",
+                    "**Varsayılan ayarlar güncellendi.** Düğme aralığı **10 px** oldu. Arka plan ve bronz kenarlık varsayılan olarak açık. Ayırıcılar da varsayılan olarak görünmeye devam eder. Kayıtlı ayarların korunur.",
+                }},
+                { title = "DaylightUI", items = {
+                    "**Yeni – DaylightUI entegrasyonu.** WoW Forever’da DaylightUI 2.6.1 ve sonrasında desteklenen görevlerin yanında Next! pusulası görünür. Sol tık yaratığı hedefler, sağ tık göreve odaklanır. Seçenek **Düğmeler ve çubuk** bölümündedir.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**Düzeltildi.** **Ping**, Korece WoW Forever istemcisinde yeniden oyunun hedef pingini kullanıyor.",
                 }},
             }},
         { version = "1.9.0", date = "3 Aralık 2026", sections = {
@@ -2034,31 +2034,31 @@ NS.PatchNotesData = {
     zhCN = {
         { version = "1.9.1", date = "预览", sections = {
                 { title = "目标选择器", items = {
-                    "输入 **/qt intro** 即可体验 Mrrml 的两个练习任务，学习如何从主按钮或动作条宏打开**目标选择器**。如果只用快捷键，还可以给选择器单独设一个键。点击练习任务即可选中自己，然后试试团队标记或信号（仅限支持信号的客户端）。",
-                    "使用快捷键在光标处打开**目标选择器**，或点击主按钮或 **Next!** 宏上的三个金色箭头。点击任务或怪物后，如果没有找到有效目标，或该怪物的击杀归属已锁定给其他玩家，列表会保持打开，方便再次选择。",
-                    "在**目标选择器**和 **Target Tracker** 中，点击金色加号可保存目标，点击红色 × 可移除目标。在追踪器中点击便笺图标可按名称添加目标。",
-                    "选择器展开时，主按钮和宏上的金色箭头均朝下。点击任一箭头即可收起列表。",
-                    "宏箭头居中显示在动作按钮正上方。如果上方的动作栏或屏幕顶端没有足够空间，箭头会移到按钮内。",
-                    "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
-                    "在 WoW Forever 中，**目标选择器**的半透明标题栏采用任务日志的金色感叹号和高清放大镜。修复了任务标签有时只显示选中下划线、没有感叹号的问题。各图标的视觉大小一致。将鼠标悬停在图标上可查看切换列表、搜索和添加目标的操作提示。",
-                    "脱离战斗时，打开的列表会自动更新。如果战斗中选中的怪物在战斗结束时仍是当前目标且符合条件，列表就会收起。在**我的目标**中，点击该行最右侧的小红叉即可移除已保存的目标。",
-                    "在**按钮与栏 → 选择目标**中可分别设置两个箭头。主按钮和标准动作条上的 **Next!** 宏默认都显示箭头。之前已关闭的箭头会保持关闭。也可在此关闭点击外部自动收起。战斗中点击外部，目标选择器会在战斗结束时收起。",
-                    "启用 **Next!** 宏箭头后，即使魔兽世界在登录时恢复了该宏的另一个自动生成版本，箭头也会显示。",
-                    "设置中的 **Target Tracker** 标题旁现在会推荐使用新的**目标选择器**。",
-                    "在经典 **Target Tracker** 中可以直接添加和移除目标。点击魔兽世界的追踪图标可筛选附近的任务目标，启用时图标呈金色。",
+                    "**新增目标选择器。** 按快捷键即可在鼠标指针旁打开，也可以点击主按钮或暴雪动作条上 **Next!** 宏的金色三重箭头。",
+                    "点击当前区域的任务即可选中符合条件的怪物。展开任务可选择具体怪物，也可以按名称搜索，或开启**包括其他区域**扩大范围。",
+                    "列表会在非战斗状态下刷新。选中有效目标后会自动关闭。若未找到目标，或怪物的击杀归属已被其他玩家取得，列表会保持打开。战斗中可从已准备好的页面选择目标，搜索、编辑、翻页和自动关闭会在战斗结束后恢复。",
+                    "在**按钮与按钮栏 → 选择目标**中，可分别关闭两个箭头和点击外部自动关闭的功能。三项默认都开启。",
+                    "**修复。** WoW Forever 上的任务日志感叹号可以正常显示。即使登录时 WoW 加载了之前的 Next! 宏版本，宏上的箭头也会显示。",
                 }},
                 { title = "我的目标", items = {
-                    "经典 **Target Tracker** 的提示说明如何按名称添加怪物，或将当前选中的怪物保存到**我的目标**。保存当前目标的快捷键说明也会显示列表名称。搜索所有模块时，默认启用**搜索我的目标**。如果之前已关闭此选项，更新后会保持关闭。点击追踪器中已保存的怪物即可直接选中。",
-                    "在**目标标记 → 我的目标**中可选择已保存怪物的标记方式，默认使用你偏好的团队标记。",
-                    "你可以在**按钮与栏 → 显示**中开启一个用于选中已保存怪物的专用按钮。",
-                    "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
+                    "**新增个人目标列表。** 可按名称保存怪物、点击金色加号添加，或用快捷键保存当前目标。点击红色 × 即可移除条目。**搜索所有模块**默认也会搜索此列表。",
+                    "**新增目标按钮和宏。** 可用独立按钮或角色专用宏 **My Targets** 选中已保存的怪物。**目标标记 → 我的目标**默认使用你偏好的团队标记。",
+                }},
+                { title = "经典 Target Tracker", items = {
+                    "**新增附近任务目标筛选。** 点击追踪图标即可只显示附近的任务目标。每项任务的进度显示在行末。全部折叠或展开时也会包含**我的目标**。",
+                }},
+                { title = "Next! 入门介绍", items = {
+                    "**新增目标选择器练习任务。** 输入 **/qt intro**，跟着 Mrrml 练习选择目标，再试用团队标记。支持信号的客户端也可以试用信号。只有选择**主按钮**时才会显示已启用模块的默认按钮。",
                 }},
                 { title = "目标栏", items = {
-                    "**Next! 入门介绍**开始时会隐藏目标栏。选择**主按钮**可显示目标栏及已启用模块的默认按钮。选择**动作条宏**或**只用快捷键**时，目标栏会保持隐藏。",
-                    "**按钮间距**默认为 **10 像素**。已保存的间距会保留，包括 0 像素。",
-                    "两端呈圆弧形的半透明衬底位于罗盘和分隔线后方。罗盘在青铜边框内居中显示。即使在屏幕顶端，主按钮上方的箭头与边框之间也留有空隙。默认显示背景和青铜边框。两者可分别隐藏，已保存的设置会保留。",
-                    "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",
-                    "分隔线默认开启。如果此前已经关闭，更新后会继续保持关闭。",
+                    "**新增三种分隔线样式。** 可选**罗盘玫瑰**（默认）、**黄铜针**或**青铜链**。原有样式保留为 **Vanilla**。",
+                    "**默认设置调整。** 按钮间距改为 **10 像素**，背景和青铜边框默认开启。分隔线仍默认显示。已有设置会保留。",
+                }},
+                { title = "DaylightUI", items = {
+                    "**新增 DaylightUI 集成。** 在 WoW Forever 上，DaylightUI 2.6.1 或更新版本会在支持的任务旁显示 Next! 罗盘。左键选定怪物，右键聚焦任务。可在**按钮与按钮栏**中设置。",
+                }},
+                { title = "WoW Forever", items = {
+                    "**修复。** **标点**现可在韩语版 WoW Forever 客户端使用原生目标标点。",
                 }},
             }},
         { version = "1.9.0", date = "2026年12月3日", sections = {

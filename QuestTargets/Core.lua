@@ -170,6 +170,13 @@ function Core.PingAvailable()
     return C_Ping and type(C_Ping.SendMacroPing) == "function"
 end
 
+function Core.PingCommand()
+    local alias = SLASH_PING1
+    -- Check ASCII separators explicitly so UTF-8 continuation bytes are allowed.
+    if type(alias) == "string" and alias:match("^/[^%z\1-\32\127%[%];/|]+$") then return alias end
+    return "/ping"
+end
+
 function Core.PingEnabled(settings)
     return settings and settings.autoPing and Core.PingAvailable()
 end
@@ -192,7 +199,7 @@ end
 function Core.MarkerMacro(settings, outsideCombat, allowFriendly)
     if Core.PingEnabled(settings) then
         -- Blizzard's native slash command runs inside the player's secure click.
-        return "\n/ping [@target," .. (outsideCombat and "nocombat," or "")
+        return "\n" .. Core.PingCommand() .. " [@target," .. (outsideCombat and "nocombat," or "")
             .. "exists," .. (allowFriendly and "" or "harm,") .. "nodead]"
     end
     if not settings or not settings.autoMark then return "" end

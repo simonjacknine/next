@@ -4,32 +4,32 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ## 1.9.1 – Preview
 
-### Target picker
-- Type **/qt intro** to try Mrrml’s two practice quests and learn how to open the **target picker** from the master button or action bar macro. If you play with hotkeys only, you can give the picker its own key. Click a practice quest to target yourself, then try a raid marker or, on supported clients, a ping.
-- Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
-- In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.
-- While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.
-- The macro arrow sits just above the center of its action button. It moves inside the button if another row or the top of the screen leaves too little room.
-- Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
-- On WoW Forever, the translucent **target picker** header uses the gold Quest Log exclamation mark and a high-resolution magnifying glass. The Quests tab now shows the exclamation mark when previously only its selection underline appeared. The icons have a consistent visual size. Tooltips identify the controls for switching lists, searching and adding targets.
-- The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
-- Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow and the **Next!** macro arrow on the standard action bar are on by default. An arrow you previously disabled stays off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
-- When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.
-- The **Target Tracker** heading in settings now recommends the new **Target Picker**.
-- In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.
+### Target Picker
+- **New – Target Picker.** Open it at your cursor with a keybind, or click the three gold chevrons on the master button or the **Next!** macro on a Blizzard action bar.
+- Click a quest in your area to target a matching mob. Expand a quest to pick an individual mob, search by name, or turn on **Include other areas**.
+- The list updates outside combat. It closes on a valid target and stays open if there is no match or another player has tagged the mob. In combat you can select targets from the prepared page. Search, editing, page changes and automatic closing resume after combat.
+- Under **Buttons & Bar → Target picker**, you can turn off either arrow or outside-click dismissal independently. All three options are on by default.
+- **Fixed.** The Quest Log exclamation mark is visible again on WoW Forever. The macro arrow also appears if WoW loads an earlier version of the Next! macro at login.
 
 ### My Targets
-- In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. **Search My Targets** is on by default when searching all modules. If you turned it off, it stays off. You can click a saved mob directly in the tracker.
-- Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.
-- Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.
-- The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
+- **New – Personal target list.** Save mobs by name, with the gold plus, or with a keybind for your current target. Click the red × to remove an entry. **Search all modules** includes the list by default.
+- **New – Target button and macro.** Use the optional button or the **My Targets** character macro to target saved mobs. **Target Markers → My Targets** uses your preferred raid marker by default.
+
+### Classic Target Tracker
+- **New – Nearby quest filter.** Click the tracking icon to show only nearby quest targets. Quest progress appears on the right of each row. **Collapse/expand all** also includes **My Targets**.
+
+### Next! Intro
+- **New – Target Picker practice quests.** Type **/qt intro** to practice picking a target with Mrrml, then try a raid marker or, on supported clients, a ping. Only the **Master button** route shows the default buttons for your active modules.
 
 ### Targeting bar
-- The targeting bar starts hidden in the **Next! intro**. Choose **Master button** to show it with the default buttons for your active modules. **Action bar macro** and **Hotkey only** keep it hidden.
-- **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
-- The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. The backing and bronze rim are on by default. You can hide either one independently. Saved settings are preserved.
-- Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.
-- Dividers are on by default. If you previously turned them off, they stay off after the update.
+- **New – Three divider styles.** Choose **Compass rose** (default), **Brass pin** or **Bronze chain**. The original design is available as **Vanilla**.
+- **Updated defaults.** Button spacing is **10 px**, and the background and bronze border are on. Dividers remain on by default. Your saved settings carry over.
+
+### DaylightUI
+- **New – DaylightUI integration.** On WoW Forever, DaylightUI 2.6.1 or later shows Next! compasses beside supported tracked quests. Left-click to target a mob or right-click to focus the quest. Find the integration under **Buttons & Bar**.
+
+### WoW Forever
+- **Fixed.** **Ping** now uses the native target ping on the Korean WoW Forever client.
 
 ## 1.9.0 – Dec 3, 2026
 

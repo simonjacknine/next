@@ -6,32 +6,32 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ## 1.9.1 – Vorschau
 
-### Zielauswahl
-- Mit **/qt intro** zeigt dir Mrrml an zwei Übungsquests, wie du die **Zielauswahl** über den Masterbutton oder das Aktionsleistenmakro öffnest. Spielst du nur mit Hotkey, kannst du für die Zielauswahl eine eigene Taste belegen. Klick auf eine Übungsquest, um dich selbst anzuvisieren. Danach probierst du einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus.
-- Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.
-- Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.
-- Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.
-- Der Makropfeil sitzt mittig über dem Aktionsbutton. Bei einer Leiste direkt darüber oder am oberen Bildschirmrand rückt er in den eigenen Button.
-- Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
-- Die halbtransparente Kopfzeile der **Zielauswahl** zeigt in WoW Forever das goldene Questlog-Ausrufezeichen und eine hochauflösende Lupe. Der Quest-Reiter zeigt das Ausrufezeichen jetzt auch dann, wenn zuvor nur der Auswahlstrich sichtbar war. Die Symbole sind optisch gleich groß und haben Tooltips. Über sie wechselst du zwischen Quests und eigenen Zielen, öffnest die Suche und fügst Ziele hinzu.
-- Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.
-- Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Die Pfeile am Master-Button und am **Next!**-Makro auf der Standardaktionsleiste sind standardmäßig sichtbar. Ein gespeichertes Aus bleibt erhalten. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
-- Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.
-- Neben **Target Tracker** in den Einstellungen wird die neue **Zielauswahl** empfohlen.
-- Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.
+### Zielauswahl (Target Picker)
+- **Neu – Zielauswahl.** Öffne sie per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Masterbutton oder am **Next!**-Makro auf einer Blizzard-Aktionsleiste.
+- Klicke eine Quest deines Gebiets an, um ein passendes Ziel anzuvisieren. Klappe die Quest für einzelne Mobs auf, suche nach Namen oder aktiviere **Andere Gebiete einbeziehen**.
+- Die Liste aktualisiert sich außerhalb des Kampfes. Bei einem gültigen Treffer schließt sie sich, bei keinem Treffer oder einem bereits von anderen Spielern beanspruchten Mob bleibt sie offen. Im Kampf kannst du Ziele auf der vorbereiteten Seite wählen. Suche, Bearbeitung, Seitenwechsel und automatisches Schließen warten bis nach dem Kampf.
+- Unter **Buttons & Leiste → Zielauswahl** kannst du beide Pfeile und das Schließen bei Außenklick einzeln ausschalten. Alle drei Optionen sind standardmäßig aktiv.
+- **Behoben.** WoW Forever zeigt das Questlog-Ausrufezeichen im Picker wieder an. Der Makropfeil erscheint auch, wenn WoW beim Einloggen eine frühere Fassung des Next!-Makros lädt.
 
 ### Meine Ziele
-- Im **Target Tracker** erklären die Tooltips, wie du einen Mob per Namen oder dein anvisiertes Ziel zu **Meine Ziele** hinzufügst. Auch das Tastenkürzel für das anvisierte Ziel nennt jetzt die Liste. **Meine Ziele durchsuchen** ist für die Suche über alle Module standardmäßig aktiv. Eine gespeicherte Deaktivierung bleibt erhalten. Im Tracker kannst du gespeicherte Ziele direkt anklicken.
-- Unter **Zielmarkierung → Meine Ziele** wählst du die Markierung für gespeicherte Mobs. Standardmäßig setzt Next! dein bevorzugtes Schlachtzugszeichen.
-- Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.
-- Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.
+- **Neu – Persönliche Zielliste.** Speichere Mobs per Namen, über das goldene Plus oder per Tastenkürzel für dein aktuelles Ziel. Das rote × entfernt einen Eintrag. **Alle Module durchsuchen** berücksichtigt die Liste standardmäßig.
+- **Neu – Zielbutton und Makro.** Visiere gespeicherte Mobs über den optionalen Button oder das Charaktermakro **My Targets** an. Unter **Zielmarkierung → Meine Ziele** ist dein bevorzugtes Schlachtzugszeichen voreingestellt.
+
+### Klassischer Target Tracker
+- **Neu – Gebietsfilter.** Klicke auf das Spurensuchsymbol, um nur nahe Questziele zu sehen. Der Questfortschritt steht rechts in der Zeile. **Alle ein- und ausklappen** erfasst auch **Meine Ziele**.
+
+### Next!-Intro
+- **Neu – Übungsquests zur Zielauswahl.** Mit **/qt intro** übst du bei Mrrml die Zielauswahl und probierst einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus. Nur der Weg **Masterbutton** blendet die Standardbuttons deiner aktiven Module ein.
 
 ### Zielleiste
-- Im **Next!-Intro** ist die Zielleiste anfangs ausgeblendet. Wähle **Masterbutton**, um die Leiste mit den Standardbuttons deiner aktiven Module einzublenden. Bei **Aktionsleistenmakro** oder **Nur Hotkey** bleibt sie aus.
-- Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.
-- Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Bronzerahmen sind standardmäßig eingeschaltet. Beide lassen sich einzeln ausblenden. Gespeicherte Einstellungen bleiben erhalten.
-- Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.
-- Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.
+- **Neu – Drei Trennlinien-Stile.** Wähle **Windrose** (Standard), **Messingstift** oder **Bronzekette**. Das bisherige Design heißt **Vanilla**.
+- **Geänderte Standardwerte.** Der Button-Abstand beträgt **10 px**, Hintergrund und Bronzerahmen sind eingeschaltet. Trennlinien sind weiterhin standardmäßig sichtbar. Gespeicherte Einstellungen bleiben erhalten.
+
+### DaylightUI
+- **Neu – DaylightUI-Integration.** Der Quest-Tracker von DaylightUI ab 2.6.1 zeigt auf WoW Forever Next!-Zielbuttons für unterstützte Quests. Linksklick visiert ein Ziel an, Rechtsklick fokussiert die Quest. Die Option findest du unter **Buttons & Leiste**.
+
+### WoW Forever
+- **Behoben.** Auf dem koreanischen WoW-Forever-Client verwendet **Ping** wieder den nativen Ziel-Ping.
 
 ## 1.9.0 – 03.12.2026
 

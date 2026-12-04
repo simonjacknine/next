@@ -5,31 +5,31 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ## 1.9.1 – Vista previa
 
 ### Selector de objetivos
-- Escribe **/qt intro** para probar las dos misiones de práctica de Mrrml y aprender a abrir el **selector de objetivos** desde el botón principal o la macro de la barra de acción. Si juegas solo con atajos, puedes asignarle uno al selector. Haz clic en una misión de práctica para seleccionarte y prueba un marcador de banda o, en los clientes compatibles, una señal.
-- Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.
-- En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.
-- Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.
-- La flecha de la macro queda centrada justo encima del botón de acción. Si otra fila o el borde superior de la pantalla dejan poco espacio, se sitúa dentro del propio botón.
-- Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.
-- En WoW Forever, la cabecera translúcida del **selector de objetivos** muestra la exclamación dorada del registro de misiones y una lupa de alta resolución. La pestaña de misiones ya muestra la exclamación cuando antes solo aparecía el subrayado de selección. Los iconos tienen un tamaño visual uniforme. Las ayudas indican cómo cambiar de lista, buscar y añadir objetivos.
-- La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.
-- En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. Las flechas del botón principal y de la macro **Next!** en la barra estándar están activadas por defecto. Si desactivaste una, seguirá desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.
-- Si activas la flecha de la macro **Next!**, también aparecerá cuando WoW restaure otra versión generada de la macro al iniciar sesión.
-- El encabezado **Target Tracker** de los ajustes recomienda el nuevo **selector de objetivos**.
-- El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.
+- **Nuevo – Selector de objetivos.** Ábrelo junto al cursor con un atajo o pulsa las tres flechas doradas del botón principal o de la macro **Next!** en una barra de acción de Blizzard.
+- Haz clic en una misión de tu zona para seleccionar una criatura que cuente para ella. Despliega la misión para elegir una criatura concreta, busca por nombre o activa **Incluir otras zonas**.
+- La lista se actualiza fuera de combate. Se cierra al encontrar un objetivo válido y sigue abierta si no hay coincidencias o si otro jugador ya ha reclamado la criatura. En combate puedes elegir objetivos de la página preparada. La búsqueda, la edición, los cambios de página y el cierre automático se reanudan al salir del combate.
+- En **Botones y barra → Seleccionar objetivo** puedes desactivar por separado cada flecha y el cierre al hacer clic fuera. Las tres opciones están activadas por defecto.
+- **Corregido.** En WoW Forever vuelve a verse la exclamación del registro de misiones. La flecha de la macro también aparece si WoW carga una versión anterior de la macro Next! al iniciar sesión.
 
 ### Mis objetivos
-- En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. **Buscar en Mis objetivos** está activo por defecto al buscar en todos los módulos. Si lo desactivaste, seguirá desactivado. Puedes hacer clic en una criatura guardada para seleccionarla desde el rastreador.
-- En **Marcadores → Mis objetivos** puedes elegir cómo marcar las criaturas guardadas. Por defecto se aplica tu marca de banda preferida.
-- En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.
-- La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
+- **Nuevo – Lista personal de objetivos.** Guarda criaturas por nombre, con el signo + dorado o con un atajo para guardar tu objetivo actual. La × roja elimina una entrada. **Buscar en todos los módulos** incluye la lista por defecto.
+- **Nuevo – Botón y macro de objetivos.** Selecciona criaturas guardadas con el botón opcional o la macro de personaje **My Targets**. En **Marcadores → Mis objetivos** se usa por defecto tu marcador de banda preferido.
+
+### Target Tracker clásico
+- **Nuevo – Filtro de proximidad.** Pulsa el icono de rastreo para ver solo objetivos de misión cercanos. El progreso de cada misión aparece a la derecha. Contraer o expandir todo también incluye **Mis objetivos**.
+
+### Introducción de Next!
+- **Nuevo – Misiones de práctica del selector.** Escribe **/qt intro** para practicar la selección de objetivos con Mrrml y probar un marcador de banda o, en los clientes compatibles, una señal. Solo la opción **Botón maestro** muestra los botones predeterminados de tus módulos activos.
 
 ### Barra de objetivos
-- La barra de objetivos empieza oculta en la **introducción de Next!**. Elige **Botón maestro** para mostrarla con los botones predeterminados de tus módulos activos. Con **Macro de acción** o **Solo atajo** permanece oculta.
-- La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
-- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. El fondo y el borde de bronce están activados por defecto. Puedes ocultarlos por separado y se respetan tus ajustes guardados.
-- En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
-- Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
+- **Nuevo – Tres estilos de separador.** Elige **Rosa de los vientos** (predeterminado), **Pasador de latón** o **Cadena de bronce**. El diseño original se llama **Vanilla**.
+- **Valores predeterminados actualizados.** La separación entre botones es de **10 px** y el fondo y el borde de bronce están activados. Los separadores siguen visibles por defecto. Se conservan tus ajustes guardados.
+
+### DaylightUI
+- **Nuevo – integración con DaylightUI.** En WoW Forever, DaylightUI 2.6.1 o posterior muestra una brújula de Next! junto a las misiones compatibles. Clic izquierdo para seleccionar una criatura y clic derecho para enfocar la misión. La opción está en **Botones y barra**.
+
+### WoW Forever
+- **Corregido.** **Señal** vuelve a usar la señal nativa de objetivo en el cliente coreano de WoW Forever.
 
 ## 1.9.0 – 3 de diciembre de 2026
 

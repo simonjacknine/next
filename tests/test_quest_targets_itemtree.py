@@ -232,7 +232,19 @@ class ItemTreeTests(unittest.TestCase):
             macroIndex=121
             button.scripts.OnClick()
             assert(macro:find('New mob',1,true) and not macro:find('Kojote',1,true))
+            C_Ping={SendMacroPing=function() error('Ping must run in the secure macro') end}
+            SLASH_PING1='/신호'
+            NS.app.db.targetFeedback.itemTree=3
+            local previous='/cleartarget\\n/targetexact [noexists][dead][help] Kojote\\n/cleartarget [dead][help]'
+            for _, alias in ipairs({'/ping', '/신호'}) do
+                NS.app.db.itemTreeMacroBody=nil
+                macro=previous..'\\n'..alias..' [@target,exists,harm,nodead]'
+                button.scripts.OnClick()
+                assert(macro:find('New mob',1,true) and not macro:find('Kojote',1,true))
+                assert(#macro<=255 and macro:find('/신호 [@target,exists,harm,nodead]',1,true))
+            end
             local edited=macro..'\\n/say my own text'
+            NS.app.db.itemTreeMacroBody=nil
             macro=edited
             button.scripts.OnClick()
             NS.ItemTree.Sync(NS.app)
