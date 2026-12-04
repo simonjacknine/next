@@ -37,7 +37,7 @@ local function pickerButton(parent, app, key, click)
     control:SetSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE)
     tooltip(control, app, key)
     control:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
+        if InCombatLockdown() or app.tutorialPicker then return end
         click()
         if GameTooltip:IsOwned(control) then
             if control:IsVisible() then control:GetScript("OnEnter")(control) else GameTooltip:Hide() end
@@ -117,15 +117,18 @@ local function expanded(panel, quest)
 end
 
 local function preparedMacro(app, row)
+    if not row.entry then return nil end
+    if row.entry.tutorial then return app.tutorialMarkMacro or "/target [nocombat] player" end
     local settings = Core.TargetFeedbackSettings(app.db, row.feedback)
     settings.explicitTarget = true
     -- The model already ordered this snapshot. Keep its displayed mob list
     -- stable if another button samples a new position while the menu is open.
-    if row.entry and row.entry.nameList then row.entry.fixedOrder = true end
+    if row.entry.nameList then row.entry.fixedOrder = true end
     return (Core.EntryMacro(row.entry, settings))
 end
 
 local function filterRows(panel, app)
+    if panel.tutorial then return panel.quests end
     local rows = {}
     local query = panel.query
     local function match(value) return lower(value):find(query, 1, true) ~= nil end
@@ -195,7 +198,7 @@ local function render(panel, app)
         end
         if entry then
             row.caption:SetText(entry.title or entry.name)
-            local leftInset = entry.questID and 23 or (entry.personal and 5 or 36)
+            local leftInset = entry.questID and 23 or ((entry.personal or entry.tutorial) and 5 or 36)
             local hasAction = row.save:IsShown() or row.remove:IsShown()
             row.caption:SetPoint("LEFT", leftInset, 0)
             row.caption:SetPoint("RIGHT", hasAction and -28 or -3, 0)
@@ -207,14 +210,14 @@ local function render(panel, app)
                     if open then texture:SetTexCoord(0, 1, 0, 1)
                     else texture:SetTexCoord(1, 0, 0, 0, 1, 1, 0, 1) end
                 end
-                row.caption:SetTextColor(1, 0.86, 0.52)
-            else
-                row.caption:SetTextColor(1, 1, 1)
             end
+            if entry.questID or entry.tutorial then row.caption:SetTextColor(1, 0.86, 0.52)
+            else row.caption:SetTextColor(1, 1, 1) end
         end
     end
     panel.rowTop = listTop
     panel.title:SetText(L("pickerTitle"))
+    panel.controls:SetShown(not panel.tutorial)
     markSelected(panel.questsTab, not panel.personal)
     markSelected(panel.personalTab, panel.personal)
     markSelected(panel.optionsButton, panel.options)
@@ -274,18 +277,30 @@ local function updateQuests(panel, app, retain)
     panel.language = NS.Language()
 end
 
-local function reset(panel, app)
+local function reset(panel, app, sample)
+    panel.tutorial = app.tutorialPicker == true
+    panel.selection = nil
     panel.otherAreas, panel.options, panel.page = false, false, 1
     panel.query, panel.expanded = "", {}
     panel.search:ClearFocus()
     panel.search:SetText("")
-    updateQuests(panel, app)
-    panel.personal = #app.db.myTargets > 0 and (panel.preferPersonal == true or #panel.quests == 0)
+    if panel.tutorial then
+        panel.quests = {
+            {title=L("tutorialQuestCatch"), tutorial=true},
+            {title=L("tutorialQuestSplash"), tutorial=true},
+        }
+        panel.personal = false
+        panel.language, panel.tutorialMacro = NS.Language(), app.tutorialMarkMacro
+    else
+        if sample then NS.Proximity.Sample() end
+        updateQuests(panel, app)
+        panel.personal = #app.db.myTargets > 0 and (panel.preferPersonal == true or #panel.quests == 0)
+    end
     render(panel, app)
 end
 
 local function changePage(panel, app, delta)
-    if InCombatLockdown() then return end
+    if InCombatLockdown() or panel.tutorial then return end
     panel.page = panel.page + delta
     render(panel, app)
 end
@@ -336,7 +351,7 @@ local function addRow(panel, app)
     row.branch:SetPoint("LEFT", 24, 0)
     if row.caption.SetWordWrap then row.caption:SetWordWrap(false) end
     row:SetScript("PreClick", function(self, mouse, down)
-        if mouse ~= "LeftButton" or down or not self.entry then return end
+        if mouse ~= "LeftButton" or down or not self.entry or self.entry.tutorial then return end
         panel.selection = {row=self, entry=self.entry}
         if InCombatLockdown() then
             Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
@@ -345,8 +360,13 @@ local function addRow(panel, app)
         end
     end)
     row:SetScript("PostClick", function(self, mouse, down)
+        if mouse ~= "LeftButton" or down then return end
+        if self.entry and self.entry.tutorial then
+            if app.tutorialPicker and not InCombatLockdown() then NS.Tutorial.PracticeClicked() end
+            return
+        end
         local attempt = panel.selection
-        if mouse ~= "LeftButton" or down or not attempt or attempt.row ~= self then return end
+        if not attempt or attempt.row ~= self then return end
         if not InCombatLockdown() then
             Core.RecordClickResult()
             -- The panel may next open in combat, before another query is possible.
@@ -440,6 +460,7 @@ local function create(app)
     end)
     panel.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     panel.search:SetScript("OnTextChanged", function(self)
+        if app.tutorialPicker then return end
         local query = lower(self:GetText()):match("^%s*(.-)%s*$")
         if query == panel.query or InCombatLockdown() then return end
         panel.query, panel.page, panel.expanded = query, 1, {}
@@ -516,13 +537,17 @@ local function create(app)
     end
     panel.rows = {}
     for index = 1, ROWS do panel.rows[index] = addRow(panel, app) end
-    panel:HookScript("OnShow", function() NS.PickerLaunchers.SetExpanded(true) end)
+    panel:HookScript("OnShow", function()
+        NS.PickerLaunchers.SetExpanded(true)
+        if NS.Tutorial.PickerVisibilityChanged then NS.Tutorial.PickerVisibilityChanged(true) end
+    end)
     panel:HookScript("OnHide", function()
         NS.PickerLaunchers.SetExpanded(false)
         -- Restore the default page while protected buttons can still be changed.
         panel.selection = nil
         panel.source = nil
         if not InCombatLockdown() then reset(panel, app) end
+        if NS.Tutorial.PickerVisibilityChanged then NS.Tutorial.PickerVisibilityChanged(false) end
     end)
     panel:RegisterEvent("PLAYER_REGEN_DISABLED")
     panel:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -536,7 +561,7 @@ local function create(app)
         end
         local locked = event == "PLAYER_REGEN_DISABLED"
         if locked then panel.search:ClearFocus() end
-        controls:SetShown(not locked)
+        controls:SetShown(not locked and not panel.tutorial)
         panel.title:SetShown(not locked)
         panel.combatHint:SetShown(locked)
         if not locked then
@@ -557,12 +582,22 @@ end
 
 function Picker.QuestListVisible()
     local panel = Picker.frame
-    return panel and panel:IsVisible() and not panel.personal
+    return panel and panel:IsVisible() and not panel.personal and not panel.tutorial
+end
+
+function Picker.RefreshTutorial(app)
+    if InCombatLockdown() or not app.db then return end
+    reset(Picker.frame or create(app), app)
 end
 
 function Picker.Prepare(app)
     if InCombatLockdown() or not app.db or not NS.PickerModel then return end
     local panel = Picker.frame or create(app)
+    if panel.tutorial ~= (app.tutorialPicker == true) then reset(panel, app); return end
+    if panel.tutorial then
+        if panel.language ~= NS.Language() or panel.tutorialMacro ~= app.tutorialMarkMacro then reset(panel, app) end
+        return
+    end
     local changed = not panel.quests or panel.source ~= app.allEntries
         or panel.revision ~= NS.Proximity.revision or panel.language ~= NS.Language()
     if not changed and not panel.orderHeld then return end
@@ -589,8 +624,7 @@ function Picker.Toggle(app, anchor)
     if InCombatLockdown() or not app.db then return end
     local panel = Picker.frame or create(app)
     if panel:IsShown() then panel:Hide(); return end
-    NS.Proximity.Sample()
-    reset(panel, app)
+    reset(panel, app, true)
     panel:ClearAllPoints()
     local scale = UIParent:GetEffectiveScale()
     if anchor then
@@ -621,8 +655,7 @@ function Picker.BindLauncher(app, launcher, anchor)
         if self.isPickerSlotCurrent and not self:isPickerSlotCurrent() then return end
         if not SecureHandlerWrapScript then Picker.Toggle(app, anchor)
         elseif not panel:IsShown() then
-            NS.Proximity.Sample()
-            reset(panel, app)
+            reset(panel, app, true)
         end
     end)
     if SecureHandlerWrapScript then

@@ -354,8 +354,18 @@ class MasterMacroTests(unittest.TestCase):
             assert(intro.macro:IsShown() and intro.text:GetText()==NS.L('tutorialMacroDrag'))
             intro.macro.scripts.OnDragStart()
             assert(picked==121)
+            assert(not intro.primary.enabled, 'Place the macro before continuing')
+            GetActionInfo=function(slot) if slot==12 then return 'macro',macroIndex end end
+            ActionButton12.GetPagedID=function() return 12 end
+            event('ACTIONBAR_SLOT_CHANGED',12); flush()
+            intro:GetScript('OnUpdate')(intro,0.25)
+            assert(intro.primary.enabled)
             intro.primary.scripts.OnClick()
-            assert(not intro.macro:IsShown() and NS.UI.rows[1].entry.tutorial)
+            local arrow=intro.pointer.target
+            assert(not intro.macro:IsShown() and arrow and arrow.parent==ActionButton12)
+            assert(intro.text:GetText()==NS.L('tutorialPickerMacro') and not NS.UI.frame:IsShown())
+            arrow:GetScript('PreClick')(arrow,'LeftButton',false)
+            assert(NS.TargetPicker.frame:IsShown() and NS.TargetPicker.frame.rows[1].entry.tutorial)
             assert(not NS.app.db.hotkeysOnly and NS.app.db.masterMacroEnabled)
             NS.UI.Settings(NS.app)
             assert(NS.UI.settings.macroResetButton:GetText()==NS.L('resetMacros'))

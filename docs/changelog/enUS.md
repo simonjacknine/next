@@ -5,6 +5,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 ## 1.9.1 – Preview
 
 ### Target picker
+- Type **/qt intro** to try Mrrml’s two practice quests and learn how to open the **target picker** from the master button or action bar macro. If you play with hotkeys only, you can give the picker its own key. Click a practice quest to target yourself, then try a raid marker or, on supported clients, a ping.
 - Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
 - In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.
 - While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.

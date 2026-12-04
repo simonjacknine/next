@@ -4,6 +4,10 @@ NS.PickerLaunchers = Launchers
 
 local prefixes = {"ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton",
     "MultiBarRightButton", "MultiBarLeftButton", "MultiBar5Button", "MultiBar6Button", "MultiBar7Button"}
+local slotNames = {}
+for _, prefix in ipairs(prefixes) do
+    for number = 1, 12 do slotNames[#slotNames + 1] = prefix .. number end
+end
 local arrows = {}
 local events, pending, lastPickerIndex
 local expanded = false
@@ -26,8 +30,12 @@ function Launchers.SetExpanded(shown)
     end
 end
 
+local function macroArrowEnabled(app)
+    return app.db.showPickerMacroArrow or app.tutorialPickerRoute == "macro"
+end
+
 local function pickerIndex(app)
-    if app.db.showPickerMacroArrow and app.db.masterMacroEnabled then return NS.MasterMacro.PickerIndex(app) end
+    if macroArrowEnabled(app) and app.db.masterMacroEnabled then return NS.MasterMacro.PickerIndex(app) end
 end
 
 local function matches(owner, index)
@@ -37,6 +45,22 @@ local function matches(owner, index)
     local kind, id, subType = GetActionInfo(slot)
     return NS.Core.Readable(kind) and kind == "macro" and NS.Core.Readable(id) and id == index
         and NS.Core.Readable(subType) and subType ~= "spell" and subType ~= "item"
+end
+
+function Launchers.TutorialArrow(app, route)
+    if route == "master" then
+        local arrow = arrows[NS.UI.master]
+        if arrow and arrow:IsVisible() then return arrow end
+    elseif route == "macro" then
+        local index = pickerIndex(app)
+        if not index then return end
+        for _, name in ipairs(slotNames) do
+            local owner = _G[name]
+            local arrow = arrows[owner]
+            if arrow and not (owner.IsForbidden and owner:IsForbidden()) and arrow:IsVisible()
+                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index) then return arrow end
+        end
+    end
 end
 
 -- Blizzard's CalculateAction uses the button ID and its bar's actionpage.
@@ -164,7 +188,7 @@ local function watchBars(app)
     end
     if C_EditMode then events:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED") end
     events:SetScript("OnEvent", function(_, event)
-        if InCombatLockdown() or (not app.db.showPickerMacroArrow and not lastPickerIndex) then return end
+        if InCombatLockdown() or (not macroArrowEnabled(app) and not lastPickerIndex) then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
         -- macro identity now, even if a bar repaint is already queued.
         if event == "UPDATE_MACROS" and pickerIndex(app) ~= lastPickerIndex then
@@ -186,7 +210,7 @@ function Launchers.SyncMaster(app, visible)
     local arrow = arrows[master] or createArrow(app, master)
     local width = math.min(24, master:GetWidth() * 0.8)
     sizeArrow(arrow, width)
-    visible = visible and app.db.showPickerArrow ~= false
+    visible = visible and (app.db.showPickerArrow ~= false or app.tutorialPickerRoute == "master")
     local headroom = visible and (tabGap + arrow:GetHeight()) or 0
     if master.pickerHeadroom ~= headroom then
         master:SetClampRectInsets(0, 0, headroom, 0)
@@ -197,28 +221,26 @@ end
 
 function Launchers.Sync(app)
     if InCombatLockdown() or not app.db or not NS.UI.master then return end
-    if app.db.showPickerMacroArrow then watchBars(app) end
+    if macroArrowEnabled(app) then watchBars(app) end
     local index = GetActionInfo and pickerIndex(app)
     if not index and not lastPickerIndex then return end
     lastPickerIndex = index
     local screenHeight = UIParent:GetHeight() * UIParent:GetEffectiveScale()
     local layoutChanged = screenHeight ~= lastScreenHeight
     lastScreenHeight = index and screenHeight
-    for _, prefix in ipairs(prefixes) do
-        for number = 1, 12 do
-            local owner = _G[prefix .. number]
-            if owner and not (owner.IsForbidden and owner:IsForbidden()) and owner.GetPagedID then
-                local native = arrows[owner]
-                -- Prebuild children even on hidden pages so secure Blizzard
-                -- updates can expose a newly occupied slot during lockdown.
-                if not native and index then native = createArrow(app, owner, true) end
-                if native then
-                    sizeArrow(native, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
-                    if index and measureSlot(owner, native) then layoutChanged = true end
-                    if native:GetAttribute("qtMacroIndex") ~= index then native:SetAttribute("qtMacroIndex", index) end
-                    local shown = matches(owner, index)
-                    if native:IsShown() ~= shown then native:SetShown(shown) end
-                end
+    for _, name in ipairs(slotNames) do
+        local owner = _G[name]
+        if owner and not (owner.IsForbidden and owner:IsForbidden()) and owner.GetPagedID then
+            local native = arrows[owner]
+            -- Prebuild children even on hidden pages so secure Blizzard
+            -- updates can expose a newly occupied slot during lockdown.
+            if not native and index then native = createArrow(app, owner, true) end
+            if native then
+                sizeArrow(native, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
+                if index and measureSlot(owner, native) then layoutChanged = true end
+                if native:GetAttribute("qtMacroIndex") ~= index then native:SetAttribute("qtMacroIndex", index) end
+                local shown = matches(owner, index)
+                if native:IsShown() ~= shown then native:SetShown(shown) end
             end
         end
     end

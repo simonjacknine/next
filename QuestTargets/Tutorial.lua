@@ -7,9 +7,9 @@ local TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialMrrml
 local BUBBLE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialBubble"
 local INVITATION = "NEXT_INTRO_INVITATION"
 local WIDTH, HEIGHT = 414, 244
-local panel, app, step, steps, afterIntro, previousScroll
+local panel, app, step, steps, afterIntro
 local invitation, acceptedApp
-local markingMode
+local markingMode, pendingSelfTarget
 local initialRaidMarker, practiceRaidMarker
 local finish, finishButton, createFinishButton
 
@@ -21,7 +21,7 @@ local function playerRaidMarker()
 end
 
 local function finishMarkerMacro()
-    local previous = initialRaidMarker and initialRaidMarker ~= practiceRaidMarker and ("!" .. initialRaidMarker) or "0"
+    local previous = initialRaidMarker and ("!" .. initialRaidMarker) or "0"
     return "/tm [@player,nocombat] " .. previous
 end
 
@@ -31,7 +31,7 @@ local function movePointer(self, elapsed)
     local x, y = target:GetCenter()
     if not x or not y then return end
     self:SetAlpha(1)
-    local scale = self.targetFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local scale = target:GetEffectiveScale() / UIParent:GetEffectiveScale()
     x, y = x * scale, y * scale
     local side = x + 60 < UIParent:GetWidth() and 1 or -1
     local vertical = y > 60 and -1 or 1
@@ -64,7 +64,54 @@ local function setButton(button, label, action)
     end
 end
 
+-- Keep the speech bubble clear of the quest rows and of whichever arrow the
+-- player is about to click, including a picker opened at the mouse cursor.
+local function positionDialog(target)
+    local offset = 0
+    if target and target:IsVisible() then
+        local x, y = target:GetCenter()
+        if x and y then
+            local ratio = target:GetEffectiveScale() / UIParent:GetEffectiveScale()
+            local halfW, halfH = UIParent:GetWidth() / 2, UIParent:GetHeight() / 2
+            local scale = panel:GetScale()
+            x, y = x * ratio - halfW, y * ratio - halfH
+            local gap = (HEIGHT / 2 + 10) * scale + target:GetHeight() * ratio / 2
+            if math.abs(x) < (WIDTH / 2 + 20) * scale + target:GetWidth() * ratio / 2 and math.abs(y) < gap then
+                local limit = math.max(0, halfH - (HEIGHT / 2 + 5) * scale)
+                offset = math.max(-limit, math.min(limit, y + (y <= 0 and gap or -gap))) / scale
+            end
+        end
+    end
+    if panel.dialogOffset ~= offset then
+        panel.dialogOffset = offset
+        panel:ClearAllPoints()
+        panel:SetPoint("CENTER", UIParent, "CENTER", 0, offset)
+    end
+end
+
+local function guidance()
+    local route = app.tutorialPickerRoute
+    local picker = NS.TargetPicker.frame
+    local open = app.tutorialPicker and picker and picker:IsShown()
+    local target
+    if step == "optional" then
+        target = UI.master
+    elseif step == "openPicker" or step == "macro" or (step == "markPractice" and not open) then
+        target = NS.PickerLaunchers.TutorialArrow(app, route)
+    elseif open and (step == "practice" or step == "markPractice") then
+        target = picker.rows[1]
+    end
+    if step == "macro" then
+        panel.primary:SetEnabled(target ~= nil)
+        target = nil -- let the player drag the macro before pointing at its arrow
+    end
+    panel.pointer.target = target
+    panel.pointer:SetShown(target ~= nil)
+    positionDialog(open and picker or target)
+end
+
 local function render()
+    if not step or InCombatLockdown() then return end
     local actions = steps[step]
     local text, secondary = L(actions.text), actions.secondary
     local offerMacro = step == "choose" and NS.MasterMacro.Available() and type(PickupMacro) == "function"
@@ -73,18 +120,26 @@ local function render()
         text = L("tutorialChooseMacro")
     elseif step == "macro" and not macroIndex then
         text = L(panel.macroError or "masterMacroFailed")
+    elseif step == "openPicker" then
+        if app.tutorialPickerRoute == "key" then
+            text = L("tutorialPickerPress"):format(UI.TutorialBindingText("picker"))
+        else
+            text = L(app.tutorialPickerRoute == "macro" and "tutorialPickerMacro" or "tutorialPickerMaster")
+        end
     elseif step == "markChoice" and not NS.Core.PingAvailable() then
         text, secondary = L("tutorialMarkChoiceOnly"), nil
     elseif step == "markPractice" then
-        local _, bound = UI.MasterBindingText()
-        local controls = app.db.hotkeysOnly and "tutorialMarkWithKey"
+        local _, bound = UI.TutorialBindingText()
+        local controls = not app.tutorialPicker and "tutorialMarkKeyOnly"
+            or app.tutorialPickerRoute == "macro" and "tutorialMarkWithMacro"
+            or app.db.hotkeysOnly and "tutorialMarkWithKey"
             or (bound and "tutorialMarkWithBoth" or "tutorialMarkWithButton")
         text = text .. "\n" .. L(controls)
     end
     panel.text:SetText(text)
     panel.title:SetShown(step == "welcome")
     local secureFinish = step == "farewell" and practiceRaidMarker
-    panel.close:SetShown(step ~= "welcome" and step ~= "farewell" and not (step == "celebrate" and practiceRaidMarker))
+    panel.close:SetShown(step ~= "welcome" and step ~= "farewell")
     setButton(panel.primary, not secureFinish and actions.primary or nil, actions.advance)
     if secureFinish then
         finishButton:SetScale(panel:GetScale())
@@ -112,39 +167,41 @@ local function render()
         panel.secondary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and 0 or actions.primary and 72 or 0, buttonY)
     end
     if offerMacro then panel.primary:SetText(L("tutorialMacroMaster")) end
-    local pointer = panel.pointer
-    local row = (step == "practice" or step == "markPractice") and UI.rows and UI.rows[1]
-    if row and row.entry and row.entry.tutorial then
-        pointer.target, pointer.targetFrame = row.icon, row
-    elseif step == "optional" and UI.master and UI.master:IsShown() then
-        pointer.target, pointer.targetFrame = UI.master, UI.master
-    else
-        pointer.target, pointer.targetFrame = nil, nil
-    end
-    pointer:SetShown(pointer.target ~= nil)
-    local bindingStep = step == "optional" or step == "bind"
+    local bindingStep = step == "optional" or step == "bind" or step == "pickerBind"
     panel.key:SetShown(bindingStep)
     panel.keyGlow:SetShown(bindingStep)
     panel.keyGlow:SetBackdropBorderColor(1, 0.78, 0.24, panel.key.listening and 1 or 0.74)
     if bindingStep then
-        local text, bound = UI.MasterBindingText()
+        local text, bound = UI.TutorialBindingText(step == "pickerBind" and "picker" or nil)
         if not panel.key.listening then panel.key:SetText(text) end
         panel.primary:SetEnabled(bound and not panel.key.listening)
     else
         panel.primary:SetEnabled(true)
     end
+    guidance()
 end
 
 local function showStep(nextStep)
+    pendingSelfTarget = nil
     step = nextStep
     render()
 end
 
-local function clearPracticeQuest()
-    app.tutorialQuest = nil
-    app.tutorialMarkMacro = nil
-    app.scrollOffset = previousScroll
-    UI.Render(app)
+local function endPractice()
+    local wasDemo = app.tutorialPicker
+    local route = app.tutorialPickerRoute
+    app.tutorialPicker, app.tutorialMarkMacro, app.tutorialPickerRoute = nil, nil, nil
+    pendingSelfTarget = nil
+    if wasDemo then
+        local picker = NS.TargetPicker.frame
+        picker:Hide()
+        if picker.tutorial then NS.TargetPicker.RefreshTutorial(app) end
+    end
+    if route == "master" then
+        NS.PickerLaunchers.SyncMaster(app, not app.db.hotkeysOnly and not app.db.masterHidden)
+    elseif route == "macro" then
+        NS.PickerLaunchers.Sync(app)
+    end
 end
 
 local function continueLogin()
@@ -153,19 +210,12 @@ local function continueLogin()
     if callback then callback() end
 end
 
-finish = function(keepOpen)
+finish = function()
     if InCombatLockdown() then return end
     UI.CancelBindingAssignment()
-    if app.tutorialQuest or step == "celebrate" then
-        if app.tutorialQuest then clearPracticeQuest() end
-        if type(keepOpen) == "boolean" then app.db.hidden = not keepOpen end
-        UI.RestorePosition(app.db)
-        UI.frame:SetShown(not app.db.hidden)
-        if type(keepOpen) == "boolean" then showStep("farewell"); return end
-    end
+    endPractice()
     QuestTargetsNewsDB.onboarding = "done"
-    step = nil
-    markingMode = nil
+    step, markingMode = nil, nil
     initialRaidMarker, practiceRaidMarker = nil, nil
     if finishButton then finishButton:Hide() end
     panel.pointer:Hide()
@@ -176,51 +226,63 @@ end
 local function showMasterButton()
     if InCombatLockdown() then return end
     app.db.hotkeysOnly, app.db.masterHidden = false, false
+    app.tutorialPickerRoute = "master"
     app:Refresh(false)
     showStep("optional")
 end
 
-local function practice(hotkeysOnly)
+local function beginPicker()
     if InCombatLockdown() then return end
+    if app.tutorialPickerRoute == "macro" and not NS.PickerLaunchers.TutorialArrow(app, "macro") then return end
     UI.CancelBindingAssignment()
-    if not UI.frame then app:Refresh() end
-    if not UI.frame then return end
-    if hotkeysOnly then
-        local _, bound = UI.MasterBindingText()
-        if not bound then return end
-    end
-    if hotkeysOnly ~= nil then
-        app.db.hotkeysOnly = hotkeysOnly
-        app.db.masterHidden = hotkeysOnly
-    end
-    previousScroll = app.scrollOffset
-    app.scrollOffset = 0
-    app.tutorialQuest = true
-    UI.frame:ClearAllPoints()
-    UI.frame:SetPoint("CENTER", UIParent, "CENTER", 365, 54)
-    app:Refresh(false)
-    UI.frame:Show()
-    showStep("practice")
+    local picker = NS.TargetPicker.frame
+    if picker and picker:IsShown() then picker:Hide() end
+    app.tutorialPicker = true
+    NS.TargetPicker.RefreshTutorial(app)
+    showStep("openPicker")
 end
 
-function Tutorial.PracticeClicked()
-    if (step ~= "practice" and step ~= "markPractice") or InCombatLockdown() or not UnitIsUnit then return end
+function Tutorial.PickerVisibilityChanged(shown)
+    if not app or not app.tutorialPicker or InCombatLockdown() then return end
+    if step == "openPicker" or step == "practice" then
+        showStep(shown and "practice" or "openPicker")
+    elseif step == "markPractice" or step == "markChoice" or step == "caught" then
+        guidance()
+    end
+end
+
+local function confirmPractice()
+    if not pendingSelfTarget or InCombatLockdown() or not UnitIsUnit then return end
     local isPlayer = UnitIsUnit("target", "player")
     if not NS.Core.Readable(isPlayer) or not isPlayer then return end
     if step == "practice" then
-        showStep("markChoice")
-    else
+        showStep("caught")
+    elseif step == "markPractice" then
         if markingMode == 2 then
             practiceRaidMarker = app.db.markerIcon
             if not finishButton then finishButton = createFinishButton() end
         end
         app.db.targetFeedback.master = markingMode
         app.db.targetFeedback.questList = markingMode
-        clearPracticeQuest()
+        endPractice()
         NS.RestedXP.Sync(app)
-        showStep("celebrate")
+        showStep("farewell")
     end
 end
+
+function Tutorial.PracticeClicked()
+    if (step ~= "practice" and step ~= "markPractice") or InCombatLockdown() then return end
+    local attempt = {}
+    pendingSelfTarget = attempt
+    confirmPractice()
+    if pendingSelfTarget == attempt then
+        C_Timer.After(0.35, function()
+            if pendingSelfTarget == attempt then pendingSelfTarget = nil end
+        end)
+    end
+end
+
+Tutorial.TargetChanged = confirmPractice
 
 local function practiceMark(mode)
     if InCombatLockdown() or (mode == 3 and not NS.Core.PingAvailable()) then return end
@@ -228,19 +290,8 @@ local function practiceMark(mode)
     if mode == 2 then initialRaidMarker = playerRaidMarker() end
     local settings = {autoMark = mode == 2, autoPing = mode == 3, markerIcon = app.db.markerIcon}
     app.tutorialMarkMacro = "/target [nocombat] player" .. NS.Core.MarkerMacro(settings, true, true)
-    UI.Render(app)
+    if app.tutorialPicker then NS.TargetPicker.RefreshTutorial(app) end
     showStep("markPractice")
-end
-
-function Tutorial.SkipPractice()
-    if app and app.tutorialQuest then
-        finish()
-    elseif step == "celebrate" then
-        finish(false)
-    else
-        return false
-    end
-    return true
 end
 
 steps = {
@@ -250,20 +301,32 @@ steps = {
         macro=function()
             local result = NS.MasterMacro.Toggle(app, true)
             panel.macroError = result ~= "masterMacroEnabled" and result or nil
+            app.tutorialPickerRoute = "macro"
+            NS.PickerLaunchers.Sync(app)
             showStep("macro")
         end},
-    macro = {text="tutorialMacroDrag", primary="tutorialContinue", advance=function() practice() end,
-        secondary="tutorialBack", alternate=function() showStep("choose") end},
-    optional = {text="tutorialOptional", primary="tutorialContinue", advance=function() practice(false) end,
-        secondary="tutorialWithoutKey", alternate=function() practice(false) end},
-    bind = {text="tutorialBind", primary="tutorialContinue", advance=function() practice(true) end,
-        secondary="tutorialBack", alternate=function() showStep("choose") end},
-    practice = {text="tutorialPractice", secondary="tutorialSkip", alternate=finish},
+    macro = {text="tutorialMacroDrag", primary="tutorialContinue", advance=beginPicker,
+        secondary="tutorialBack", alternate=function() endPractice(); showStep("choose") end},
+    optional = {text="tutorialOptional", primary="tutorialContinue", advance=beginPicker,
+        secondary="tutorialWithoutKey", alternate=beginPicker},
+    bind = {text="tutorialBind", primary="tutorialContinue", advance=function()
+            local _, bound = UI.TutorialBindingText()
+            if not bound or InCombatLockdown() then return end
+            app.db.hotkeysOnly, app.db.masterHidden = true, true
+            app.tutorialPickerRoute = "key"
+            app:Refresh(false)
+            showStep("pickerOffer")
+        end, secondary="tutorialBack", alternate=function() showStep("choose") end},
+    pickerOffer = {text="tutorialPickerOffer", primary="tutorialYes", advance=function() showStep("pickerBind") end,
+        secondary="tutorialNo", alternate=function() showStep("markChoice") end},
+    pickerBind = {text="tutorialPickerBind", primary="tutorialContinue", advance=beginPicker,
+        secondary="tutorialBack", alternate=function() UI.CancelBindingAssignment(); showStep("pickerOffer") end},
+    openPicker = {text="pickerTitle", secondary="tutorialSkip", alternate=finish},
+    practice = {text="tutorialPickerPractice", secondary="tutorialSkip", alternate=finish},
+    caught = {text="tutorialCaught", primary="tutorialContinue", advance=function() showStep("markChoice") end},
     markChoice = {text="tutorialMarkChoice", primary="feedbackRaidMarker", advance=function() practiceMark(2) end,
         secondary="feedbackPing", alternate=function() practiceMark(3) end},
     markPractice = {text="tutorialMarkPractice"},
-    celebrate = {text="tutorialCelebrate", primary="tutorialKeepOpen", advance=function() finish(true) end,
-        secondary="tutorialCloseList", alternate=function() finish(false) end},
     farewell = {text="tutorialFarewell", primary="tutorialFinish", advance=finish},
 }
 
@@ -319,7 +382,7 @@ local function createPanel()
     window.key = button(window, 166)
     window.key:SetPoint("CENTER", bubble, "CENTER", 0, -13)
     window.key:SetScript("OnClick", function(self)
-        UI.BeginMasterBinding(self, app, render)
+        UI.BeginTutorialBinding(self, app, step == "pickerBind" and "picker" or nil, render)
         render()
     end)
     local glow = CreateFrame("Frame", nil, window.key, "BackdropTemplate")
@@ -345,6 +408,13 @@ local function createPanel()
     pointer:SetScript("OnUpdate", movePointer)
     pointer:Hide()
     window.pointer = pointer
+    local elapsed = 0
+    window:SetScript("OnUpdate", function(_, delta)
+        elapsed = elapsed + delta
+        if elapsed < 0.2 or InCombatLockdown() then return end
+        elapsed = 0
+        if step == "macro" or step == "openPicker" or step == "practice" or step == "markPractice" then guidance() end
+    end)
     return window
 end
 
@@ -424,6 +494,7 @@ function Tutorial.OnLogin(activeApp, callback)
 end
 
 function Tutorial.OnCombat()
+    pendingSelfTarget = nil
     if step then
         panel.pointer:Hide()
         panel:Hide()
@@ -432,6 +503,7 @@ end
 
 function Tutorial.OnRegen(activeApp)
     if step then
+        if app.tutorialPicker then Tutorial.PickerVisibilityChanged(NS.TargetPicker.frame:IsShown()) end
         render()
         panel:Show()
     elseif acceptedApp then

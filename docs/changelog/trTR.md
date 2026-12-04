@@ -5,6 +5,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ## 1.9.1 – Önizleme
 
 ### Hedef seçimi
+- Mrrml’in iki alıştırma görevini denemek ve **hedef seçiciyi** ana düğmeden veya eylem çubuğundaki makrodan nasıl açacağını öğrenmek için **/qt intro** yaz. Yalnızca kısayol kullanıyorsan seçiciye ayrı bir tuş atayabilirsin. Bir alıştırma görevine tıklayarak kendini hedefle. Ardından bir baskın işaretini veya desteklenen istemcilerde bir pingi dene.
 - **Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.
 - **Hedef seçimi** ve **Target Tracker** pencerelerinde altın artı hedefi kaydeder, kırmızı × ise listeden kaldırır. Takip penceresinde adıyla hedef eklemek için not simgesine tıkla.
 - Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.

@@ -409,6 +409,78 @@ class TargetPickerUITests(unittest.TestCase):
             assert(row:GetAttribute('macrotext1')==macro)
         """)
 
+    def test_tutorial_quests_use_only_self_targeting_and_restore_real_selection(self):
+        self.install_secure_clicks()
+        self.lua.execute("""
+            QuestTargetsDB={myTargets={'Silver Fox'}}
+            boot()
+            local app, picker=NS.app,NS.TargetPicker
+            local panel=picker.frame
+            press(QuestTargetsOpenPicker)
+            panel.personalTab:GetScript('OnClick')()
+            assert(panel.personal and panel.rows[1].entry.name=='Silver Fox')
+            press(QuestTargetsClosePicker)
+
+            local realModel, realPrepare, realRecord=NS.PickerModel.Quests,NS.Core.PrepareQuestRowClick,NS.Core.RecordClickResult
+            local function unexpected() error('practice used live target handling') end
+            NS.PickerModel.Quests,NS.Core.PrepareQuestRowClick,NS.Core.RecordClickResult=unexpected,unexpected,unexpected
+            local visible, clicks={},0
+            NS.Tutorial.PickerVisibilityChanged=function(shown)
+                assert(shown==panel:IsShown() and panel.rows[1].entry.tutorial)
+                visible[#visible+1]=tostring(shown)
+            end
+            NS.Tutorial.PracticeClicked=function() clicks=clicks+1 end
+            app.tutorialPicker=true
+            picker.RefreshTutorial(app)
+            assert(not panel:IsShown() and #visible==0)
+            press(QuestTargetsOpenPicker)
+            assert(table.concat(visible,',')=='true' and panel.bound[1]=='ESCAPE')
+            for i,key in ipairs({'tutorialQuestCatch','tutorialQuestSplash'}) do
+                local row=panel.rows[i]
+                assert(row:IsVisible() and row.entry.tutorial and not row.entry.questID)
+                assert(row.caption:GetText()==NS.L(key) and row:GetAttribute('type1')=='macro')
+                assert(row:GetAttribute('macrotext1')=='/target [nocombat] player')
+                assert(not row.arrow:IsVisible() and not row.save:IsVisible() and not row.remove:IsVisible())
+                row:GetScript('PostClick')(row,'RightButton',false)
+                row:GetScript('PostClick')(row,'LeftButton',true)
+                press(row)
+                assert(clicks==i and not panel.selection and panel:IsShown())
+            end
+            for i=3,#panel.rows do
+                assert(not panel.rows[i]:IsShown() and not panel.rows[i]:GetAttribute('macrotext1'))
+            end
+            for _,button in ipairs({panel.personalTab,panel.optionsButton,panel.byName,panel.current,panel.rows[1].save}) do
+                button:GetScript('OnClick')()
+            end
+            assert(not panel.personal and not panel.options and app.db.myTargets[1]=='Silver Fox' and #app.db.myTargets==1)
+            app.tutorialMarkMacro='/target [nocombat] player\\n/tm [@player,nocombat] !3'
+            picker.RefreshTutorial(app)
+            picker.Prepare(app)
+            picker.PersonalChanged(app)
+            assert(panel:IsShown() and table.concat(visible,',')=='true')
+            for i=1,2 do assert(panel.rows[i]:GetAttribute('macrotext1')==app.tutorialMarkMacro) end
+            combat=true
+            event('PLAYER_REGEN_DISABLED')
+            picker.RefreshTutorial(app)
+            press(panel.rows[2])
+            assert(clicks==2 and not panel.selection)
+            press(QuestTargetsClosePicker)
+            press(QuestTargetsOpenPicker)
+            assert(table.concat(visible,',')=='true,false,true')
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(panel:IsShown() and panel.rows[1].entry.tutorial)
+            NS.Tutorial.PickerVisibilityChanged=nil
+            NS.PickerModel.Quests,NS.Core.PrepareQuestRowClick,NS.Core.RecordClickResult=realModel,realPrepare,realRecord
+            app.tutorialPicker, app.tutorialMarkMacro=nil,nil
+            picker.RefreshTutorial(app)
+            assert(panel:IsShown() and panel.personal and panel.rows[1].entry.name=='Silver Fox')
+            assert(not panel.rows[1].entry.tutorial and not app.db.focusQuestID)
+            assert(panel.rows[1]:GetAttribute('macrotext1'):find('/targetexact Silver Fox',1,true))
+            panel.questsTab:GetScript('OnClick')()
+            assert(panel.rows[1].entry.questID==1)
+        """)
+
     def test_first_save_primes_empty_picker_for_hidden_combat_hotkey(self):
         self.install_secure_clicks()
         self.lua.execute("""

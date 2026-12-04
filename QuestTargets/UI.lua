@@ -270,7 +270,7 @@ local function requestBindingSlot(button, app, focused, binding, slot, refresh)
     end
 end
 
-local function beginBindingCapture(button, app, focused, slot, refresh)
+local function beginBindingCapture(button, app, focused, slot, refresh, keepMasterKeys)
     if InCombatLockdown() then return end
     stopBindingCapture()
     UI.bindingCapture = {button=button, refresh=refresh,
@@ -294,6 +294,13 @@ local function beginBindingCapture(button, app, focused, slot, refresh)
             end
         end
         stopBindingCapture()
+        if assign and binding and keepMasterKeys then
+            local first, second = GetBindingKey(MASTER_BINDING)
+            if binding == first or binding == second then
+                if UIErrorsFrame then UIErrorsFrame:AddMessage(L("tutorialPickerBind"), 1, 0.35, 0.2) end
+                return
+            end
+        end
         if assign then requestBindingSlot(self, app, focused, binding, slot, refresh) end
     end)
     -- As in Blizzard's custom binding controls, mouse input needs explicit
@@ -351,12 +358,13 @@ local function beginBindingCapture(button, app, focused, slot, refresh)
     end
 end
 
-function UI.BeginMasterBinding(button, app, refresh)
-    beginBindingCapture(button, app, false, 1, refresh)
+function UI.BeginTutorialBinding(button, app, action, refresh)
+    beginBindingCapture(button, app, action, 1, refresh, action == "picker")
 end
 
-function UI.MasterBindingText()
-    local first, second = GetBindingKey(MASTER_BINDING)
+function UI.TutorialBindingText(action)
+    local command = bindingAction(action)
+    local first, second = GetBindingKey(command)
     local binding = first or second
     return binding and bindingText(binding) or L("tutorialAssign"), binding ~= nil
 end
@@ -622,7 +630,7 @@ function UI.Create(app)
     UI.dragHint:SetColorTexture(0.9, 0.75, 0.3, 1)
     UI.dragHint:SetAlpha(0)
     drag:SetScript("OnDragStart", function()
-        if not InCombatLockdown() and not app.tutorialQuest then frame:StartMoving(); UI.moving = true end
+        if not InCombatLockdown() then frame:StartMoving(); UI.moving = true end
     end)
     drag:SetScript("OnDragStop", function()
         UI.StopMoving(app.db)
@@ -686,7 +694,7 @@ function UI.Create(app)
     UI.filter:SetPoint("TOPRIGHT", -12, -29)
     UI.filter.hintKey = "questFilterIconTip"
     UI.nearbyFilter = trackerIcon(toolbar, "trackerShowNearby", "ui-hud-minimap-tracking-up", 136460, function()
-        if InCombatLockdown() or app.tutorialQuest then return end
+        if InCombatLockdown() then return end
         app.db.trackerNearbyOnly = not app.db.trackerNearbyOnly
         if app.db.trackerNearbyOnly then NS.Proximity.Sample() end
         app.scrollOffset = 0
@@ -735,7 +743,6 @@ function UI.Create(app)
         row:SetAttribute("useOnKeyDown", false)
         row:SetAttribute("type1", "macro")
         row:SetScript("PreClick", function(self, mouseButton, down)
-            if self.entry and self.entry.tutorial then return end
             if InCombatLockdown() and mouseButton == "LeftButton" and not down then
                 NS.Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
             end
@@ -744,10 +751,6 @@ function UI.Create(app)
         end)
         row:SetScript("PostClick", function(self, mouseButton, down)
             if down then return end
-            if self.entry and self.entry.tutorial then
-                if mouseButton == "LeftButton" then NS.Tutorial.PracticeClicked() end
-                return
-            end
             if mouseButton == "RightButton" then
                 if self.entry and self.entry.personal then return end
                 if self.icon:IsMouseOver() then
@@ -2476,7 +2479,7 @@ function UI.StopMoving(db)
 end
 
 function UI.Tooltip(row)
-    if not row.entry or row.entry.tutorial or not NS.app.db.showTooltips then return end
+    if not row.entry or not NS.app.db.showTooltips then return end
     local entry = row.entry
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:ClearLines()
@@ -2574,10 +2577,10 @@ function UI.Render(app)
     assert(not InCombatLockdown(), "Next: protected update during combat")
     local scale = math.min(1, UIParent:GetHeight() / 410) * app.db.menuScale
     if UI.frame:GetScale() ~= scale then UI.frame:SetScale(scale) end
-    local nearby = app.db.trackerNearbyOnly == true and not app.tutorialQuest
+    local nearby = app.db.trackerNearbyOnly == true
     local entries = nearby and NS.PickerModel.Quests(app, false, true) or NS.Core.QuestEntriesFor(app, false)
     local query = app.questSearch
-    if not app.tutorialQuest and query and query ~= "" then
+    if query and query ~= "" then
         local matches = {}
         for _, entry in ipairs(entries) do
             if questSearchText(entry.title):find(query, 1, true)
@@ -2590,10 +2593,7 @@ function UI.Render(app)
         entries = matches
     end
     local zones, priority
-    if app.tutorialQuest then
-        app.questListRows = {{entry={tutorial=true, title="Mrrml’s Quest", name="player",
-            nameList={}, refs={}, total=0}}}
-    elseif app.db.groupQuestZones then
+    if app.db.groupQuestZones then
         app.questListRows, zones, priority = questListRows(app.quests, entries, questZoneState(app))
     else
         local rows = {}
@@ -2601,29 +2601,24 @@ function UI.Render(app)
         app.questListRows = rows
     end
     local personalRows = {}
-    if not app.tutorialQuest then
-        for _, name in ipairs(app.db.myTargets) do
-            if not query or questSearchText(name):find(query, 1, true) then
-                personalRows[#personalRows + 1] = {entry={personal=true, title=name, name=name, refs={}}}
-            end
-        end
-        if #personalRows > 0 then
-            local folded = personalTargetsCollapsed(app)
-            local title = (folded and "+  " or "−  ") .. L("myTargetsTitle") .. " (" .. #personalRows .. ")"
-            local combined = {{personalHeader=true, title=title}}
-            if not folded then
-                for _, row in ipairs(personalRows) do combined[#combined + 1] = row end
-            end
-            for _, row in ipairs(app.questListRows) do combined[#combined + 1] = row end
-            app.questListRows = combined
+    for _, name in ipairs(app.db.myTargets) do
+        if not query or questSearchText(name):find(query, 1, true) then
+            personalRows[#personalRows + 1] = {entry={personal=true, title=name, name=name, refs={}}}
         end
     end
-    UI.addCurrentMob:SetShown(not app.tutorialQuest)
-    UI.addMobByName:SetShown(not app.tutorialQuest)
-    UI.nearbyFilter:SetShown(not app.tutorialQuest)
+    if #personalRows > 0 then
+        local folded = personalTargetsCollapsed(app)
+        local title = (folded and "+  " or "−  ") .. L("myTargetsTitle") .. " (" .. #personalRows .. ")"
+        local combined = {{personalHeader=true, title=title}}
+        if not folded then
+            for _, row in ipairs(personalRows) do combined[#combined + 1] = row end
+        end
+        for _, row in ipairs(app.questListRows) do combined[#combined + 1] = row end
+        app.questListRows = combined
+    end
     UI.nearbyFilter.tooltipKey = nearby and "trackerShowAll" or "trackerShowNearby"
     UI.nearbyFilter:GetNormalTexture():SetVertexColor(1, nearby and 0.78 or 1, nearby and 0.3 or 1)
-    if not app.tutorialQuest and app.questPriorityZone ~= priority then
+    if app.questPriorityZone ~= priority then
         app.questPriorityZone = priority
         app.scrollOffset = 0
     end
@@ -2651,14 +2646,12 @@ function UI.Render(app)
         end
     end
     UI.collapseZones:SetShown(hasGroups)
-    local searchEnd = app.tutorialQuest and UI.filter or UI.addMobByName
-    if UI.search.hasCollapseButton ~= hasGroups or UI.search.endControl ~= searchEnd then
+    if UI.search.hasCollapseButton ~= hasGroups then
         UI.search.hasCollapseButton = hasGroups
-        UI.search.endControl = searchEnd
         UI.search:ClearAllPoints()
         if hasGroups then UI.search:SetPoint("LEFT", UI.collapseZones, "RIGHT", 7, 0)
         else UI.search:SetPoint("LEFT", UI.frame, "TOPLEFT", 16, -41) end
-        UI.search:SetPoint("RIGHT", searchEnd, "LEFT", -7, 0)
+        UI.search:SetPoint("RIGHT", UI.addMobByName, "LEFT", -7, 0)
     end
     local maxOffset = math.max(0, #app.questListRows - UI.PAGE_SIZE)
     app.questScrollRange = maxOffset
@@ -2679,7 +2672,7 @@ function UI.Render(app)
     UI.empty:SetText(app.error or (query and query ~= "" and L("questSearchEmpty"))
         or (nearby and L("trackerNearbyEmpty"))
         or (app.db.watchedOnly and L("emptyTracked") or L("emptyAll")))
-    UI.empty:SetShown(not app.tutorialQuest and #entries == 0 and #personalRows == 0)
+    UI.empty:SetShown(#entries == 0 and #personalRows == 0)
     UI.RenderRows(app)
     UI.UpdateStatus(app)
 end
@@ -2702,7 +2695,6 @@ end
 function UI.RenderRows(app)
     assert(not InCombatLockdown(), "Next: protected scroll during combat")
     local entries = app.questListRows or {}
-    local practiceMacro = app.tutorialMarkMacro
     local contrast = app.db.questHighContrast == true
     local opacity = app.db.questContrastIntensity / 100
     for index, row in ipairs(UI.rows) do
@@ -2720,13 +2712,6 @@ function UI.RenderRows(app)
         end
         header:SetShown(not not showHeader)
         row:SetAttribute("macrotext1", nil)
-        local tutorial = entry and entry.tutorial or false
-        local practiceTarget = tutorial and not practiceMacro
-        if row.practiceTarget ~= practiceTarget then
-            row:SetAttribute("type1", practiceTarget and "target" or "macro")
-            row:SetAttribute("unit", practiceTarget and "player" or nil)
-            row.practiceTarget = practiceTarget
-        end
         local identity = entry and (entry.personal and entry.name or entry.questID)
         if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
         row.fallbackQuestID = identity
@@ -2735,11 +2720,7 @@ function UI.RenderRows(app)
         local showRemove = entry and entry.personal or false
         row.removePersonal:SetShown(showRemove)
         if entry then
-            if tutorial then
-                row:SetAttribute("macrotext1", practiceMacro)
-            else
-                row:SetAttribute("macrotext1", (NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, row.feedback))))
-            end
+            row:SetAttribute("macrotext1", (NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, row.feedback))))
             row.nameText:SetText(entry.title)
             if entry.name then
                 row.nameText:SetTextColor(1, contrast and 0.9 or 0.82, contrast and 0.48 or 0)
@@ -2751,8 +2732,8 @@ function UI.RenderRows(app)
             row.contrastBackground:SetAlpha(opacity)
             row.icon:SetDesaturated(not entry.name)
             row.pushedIcon:SetDesaturated(not entry.name)
-            row.focusMark:SetShown(tutorial or (not entry.personal and entry.questID == app.db.focusQuestID))
-            local progress = not tutorial and not entry.personal and entry.total > 0
+            row.focusMark:SetShown(not entry.personal and entry.questID == app.db.focusQuestID)
+            local progress = not entry.personal and entry.total > 0
                 and (entry.done .. "/" .. entry.total) or ""
             row.detail:SetText(progress)
             local nameEnd = showRemove and row.removePersonal or (progress ~= "" and row.detail or row)

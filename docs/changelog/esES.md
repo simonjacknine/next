@@ -5,6 +5,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ## 1.9.1 – Vista previa
 
 ### Selector de objetivos
+- Escribe **/qt intro** para probar las dos misiones de práctica de Mrrml y aprender a abrir el **selector de objetivos** desde el botón principal o la macro de la barra de acción. Si juegas solo con atajos, puedes asignarle uno al selector. Haz clic en una misión de práctica para seleccionarte y prueba un marcador de banda o, en los clientes compatibles, una señal.
 - Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.
 - En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.
 - Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.

@@ -5,6 +5,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ## 1.9.1 – Aperçu
 
 ### Sélection de cibles
+- Tape **/qt intro** pour essayer les deux quêtes d’entraînement de Mrrml et apprendre à ouvrir la **sélection de cibles** depuis le bouton principal ou la macro de ta barre d’action. Si tu joues uniquement au clavier, tu peux attribuer un raccourci distinct à la sélection. Clique sur une quête d’entraînement pour te cibler, puis essaie une marque de raid ou, sur les clients compatibles, un ping.
 - Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.
 - Dans la **sélection de cibles** et le **Target Tracker**, le plus doré enregistre une cible et la croix rouge la retire. Dans le suivi, cliquez sur l’icône de note pour ajouter une cible par son nom.
 - Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.

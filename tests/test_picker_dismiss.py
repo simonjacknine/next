@@ -56,6 +56,18 @@ class PickerDismissTests(unittest.TestCase):
             assert(not panel:IsShown())
         """)
 
+    def test_mrrml_choices_keep_the_demo_open_and_world_clicks_still_close_it(self):
+        self.lua.execute("""
+            QuestTargetsTutorial=CreateFrame('Frame',nil,UIParent)
+            local choice=CreateFrame('Button',nil,QuestTargetsTutorial)
+            app.tutorialPicker=true
+            open()
+            mouse('LeftButton',choice)
+            assert(panel:IsShown())
+            mouse('LeftButton',UIParent)
+            assert(not panel:IsShown())
+        """)
+
     def test_launcher_binding_disable_and_hidden_ui(self):
         self.lua.execute("""
             local arrow

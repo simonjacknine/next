@@ -6,159 +6,163 @@ import test_quest_targets as addon
 class TutorialTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
-    def test_empty_log_practice_uses_secure_self_target_and_restores_list(self):
+    def open_intro(self):
         self.lua.execute("""
-            quests = {}
             prepareBindingPopups()
             boot()
-            assert(bindingPopup and bindingPopup.which == 'NEXT_INTRO_INVITATION')
-            assert(bindingPopup.text:find('Next!', 1, true))
-            assert(not QuestTargetsTutorial)
+            if not bindingPopup or bindingPopup.which~='NEXT_INTRO_INVITATION' then SlashCmdList.QUESTTARGETS('intro') end
             acceptBindingPopup()
-            local intro = QuestTargetsTutorial
-            assert(intro and intro:IsShown())
+            intro, picker = QuestTargetsTutorial, NS.TargetPicker.frame
             assert(intro.title:IsShown() and intro.title:GetText() == 'Next! Intro')
-            assert(intro.bubble:GetWidth() == 414 and intro.bubble:GetHeight() == 244)
-            assert(intro.bubble:GetTexture()=='Interface\\\\AddOns\\\\QuestTargets\\\\Textures\\\\TutorialBubble')
-            local mascotAnchor = intro.mrrml.point
-            assert(mascotAnchor[2] == intro.bubble and mascotAnchor[3] == 'BOTTOMLEFT')
-            assert(intro.primary.point[2] == intro.bubble and intro.primary.point[4] == 0)
-            assert(intro.primary:GetText() == 'Next!' and not intro.secondary:IsShown() and not intro.close:IsShown())
-            intro.primary.scripts.OnClick()
-            assert(not intro.title:IsShown())
-            assert(not intro.tertiary:IsShown())
-            intro.primary.scripts.OnClick()
-            assert(intro.pointer:IsShown() and NS.UI.master:IsShown())
-            intro.pointer.scripts.OnUpdate(intro.pointer, 0.1)
-            local firstX = intro.pointer.point[4]
-            NS.UI.master.centerX = 1000
-            intro.pointer.scripts.OnUpdate(intro.pointer, 0.1)
-            assert(intro.pointer.point[4] > firstX)
-            intro.secondary.scripts.OnClick()
-            local row = NS.UI.rows[1]
-            assert(intro.pointer:IsShown() and intro.pointer.target == row.icon)
-            assert(intro.mrrml.point == mascotAnchor and intro.bubble:GetWidth() == 414)
-            assert(intro.secondary.point[2] == intro.bubble and intro.secondary.point[4] == 0)
-            assert(NS.UI.frame:IsShown() and NS.app.db.hidden)
-            assert(row.entry.tutorial and row:IsShown() and row.focusMark:IsShown())
-            assert(row:GetAttribute('type1') == 'target' and row:GetAttribute('unit') == 'player')
-            assert(#NS.app.quests == 0 and #NS.app.entries == 0)
-            local selfTargeted = false
-            UnitIsUnit = function(a, b) return selfTargeted and a == 'target' and b == 'player' end
-            row.scripts.PostClick(row, 'LeftButton', false)
-            assert(row.entry and row.entry.tutorial)
-            selfTargeted = true
-            row.scripts.PostClick(row, 'LeftButton', false)
-            assert(intro.text:GetText() == NS.L('tutorialMarkChoiceOnly'))
-            assert(intro.primary:GetText() == NS.L('feedbackRaidMarker') and not intro.secondary:IsShown())
-            assert(NS.UI.frame:IsShown() and row.entry.tutorial and not NS.app.db.targetFeedback.questList)
-            local playerMarker, markerReadable = 8, true
-            GetRaidTargetIndex=function(unit) if unit=='player' and markerReadable then return playerMarker end end
-            local secureFinish
-            RegisterStateDriver=function(frame) secureFinish=frame end
-            intro.primary.scripts.OnClick()
-            local macro = row:GetAttribute('macrotext1')
-            assert(row:GetAttribute('type1') == 'macro')
-            assert(macro:find('/target [nocombat] player', 1, true))
-            assert(macro:find('/tm [nocombat,exists,nodead] !8', 1, true))
-            playerMarker=8
-            row.scripts.PostClick(row, 'LeftButton', false)
-            assert(NS.app.db.targetFeedback.master == 2 and NS.app.db.targetFeedback.questList == 2)
-            assert(intro.text:GetText() == NS.L('tutorialCelebrate'))
-            assert(not intro.pointer:IsShown() and intro.pointer.target == nil)
-            assert(NS.UI.frame:IsShown() and NS.app.db.hidden and row:GetAttribute('type1') == 'macro')
-            assert(row:GetAttribute('unit') == nil and not row.entry)
-            intro.primary.scripts.OnClick()
-            assert(intro:IsShown() and intro.text:GetText() == NS.L('tutorialFarewell'))
-            assert(secureFinish:IsShown() and secureFinish:GetText()=='Next!')
-            assert(not intro.primary:IsShown() and not intro.secondary:IsShown() and not intro.close:IsShown())
-            assert(NS.UI.frame:IsShown() and not NS.app.db.hidden)
-            secureFinish.scripts.PreClick(secureFinish)
-            assert(secureFinish:GetAttribute('macrotext1')=='/tm [@player,nocombat] 0')
-            markerReadable=false
-            secureFinish.scripts.PreClick(secureFinish)
-            assert(secureFinish:GetAttribute('macrotext1')=='/tm [@player,nocombat] 0')
-            markerReadable=true
-            playerMarker=3
-            secureFinish.scripts.PreClick(secureFinish)
-            assert(not secureFinish:GetAttribute('macrotext1'), 'Do not remove a marker changed outside the tutorial')
-            secureFinish.scripts.PostClick(secureFinish)
-            assert(not secureFinish:IsShown())
-            assert(not intro:IsShown() and QuestTargetsNewsDB.onboarding == 'done')
-            assert(NS.UI.frame:IsShown() and not NS.app.db.hidden)
+            -- Dispatch the native frame visibility scripts when the mock toggles the picker.
+            local setShown = picker.SetShown
+            function picker:SetShown(shown)
+                if self:IsShown()==shown then return end
+                setShown(self,shown)
+                local handler=self:GetScript(shown and 'OnShow' or 'OnHide')
+                if handler then handler(self) end
+            end
+            function click(button) button:GetScript('OnClick')(button) end
+            function launch(button) button:GetScript('PreClick')(button,'LeftButton',false) end
+            function pick(row)
+                launch(row)
+                row:GetScript('PostClick')(row,'LeftButton',false)
+            end
+            UnitIsUnit=function(a,b) return selfTargeted and a=='target' and b=='player' or false end
+            click(intro.primary)
         """)
 
-    def test_existing_player_can_replay_and_bind_before_hiding_master(self):
+    def test_master_arrow_demo_and_marker_keep_classic_tracker_hidden(self):
+        self.lua.execute("quests={}; QuestTargetsDB={hidden=true,showPickerArrow=false}")
+        self.open_intro()
         self.lua.execute("""
-            QuestTargetsDB = {masterHidden=false}
-            ItemTree = {UI={}}
-            C_Ping={SendMacroPing=function() error('must use the secure macro') end}
-            prepareBindingPopups()
-            boot()
-            assert(not QuestTargetsTutorial)
-            NS.UI.Settings(NS.app)
-            local settings = NS.UI.settings
-            assert(settings.introButton.parent == settings.pages[1].content)
-            assert(settings.introButton.point[3] < settings.patchNotesButton.point[3])
-            settings.introButton.scripts.OnClick()
-            assert(not QuestTargetsTutorial and not settings:IsShown())
-            acceptBindingPopup()
-            local intro = QuestTargetsTutorial
-            assert(intro:IsShown() and not settings:IsShown())
-            intro.primary.scripts.OnClick()
-            intro.secondary.scripts.OnClick()
-            assert(not NS.app.db.masterHidden and not intro.primary.enabled)
-            assert(intro.keyGlow:IsShown() and intro.keyGlow.borderColor[4] < 1)
-            intro.key.scripts.OnClick(intro.key)
-            assert(intro.keyGlow.borderColor[4] == 1)
-            intro.key.scripts.OnKeyDown(intro.key, 'G')
-            assert(intro.primary.enabled and GetBindingKey('CLICK QuestTargetsMaster:LeftButton') == 'G')
-            intro.primary.scripts.OnClick()
-            assert(NS.app.db.masterHidden and NS.UI.rows[1].entry.tutorial)
-            assert(NS.app.db.hotkeysOnly and NS.UI.master.barWidth == 0)
-            assert(NS.UI.master:IsShown() and NS.UI.master:GetAlpha() == 0)
-            assert(NS.ItemTree.target:IsShown() and NS.ItemTree.target:GetAlpha() == 0)
-            assert(NS.app.db.itemTreeButton ~= false)
-            assert(not intro.keyGlow:IsShown())
-            combat = true
-            event('PLAYER_REGEN_DISABLED')
-            assert(not intro:IsShown())
-            combat = false
-            event('PLAYER_REGEN_ENABLED')
-            assert(intro:IsShown() and NS.UI.rows[1].entry.tutorial)
-            local selfTargeted = true
-            UnitIsUnit = function(a, b) return selfTargeted and a == 'target' and b == 'player' end
-            local row = NS.UI.rows[1]
-            row.scripts.PostClick(row, 'LeftButton', false)
-            assert(intro.text:GetText() == NS.L('tutorialMarkChoice'))
-            assert(intro.secondary:GetText() == NS.L('feedbackPing'))
-            intro.secondary.scripts.OnClick()
-            assert(intro.text:GetText():find(NS.L('tutorialMarkWithKey'), 1, true))
+            click(intro.primary)
+            assert(intro.pointer.target==NS.UI.master)
+            click(intro.secondary)
+            assert(intro.text:GetText()==NS.L('tutorialPickerMaster'))
+            local arrow=intro.pointer.target
+            assert(arrow and arrow.parent==NS.UI.master and arrow:IsVisible())
+            local pointer=intro.pointer
+            pointer:GetScript('OnUpdate')(pointer,0.1)
+            local firstY=pointer.point[5]
+            pointer:GetScript('OnUpdate')(pointer,0.1)
+            assert(pointer:IsVisible() and pointer.point[5]~=firstY)
+            assert(not picker:IsShown() and not NS.UI.frame:IsShown())
+            launch(arrow)
+            local row=picker.rows[2]
+            assert(picker:IsShown() and row.entry.tutorial and picker.rows[1].entry.tutorial)
+            assert(picker.rows[1].caption:GetText()~=row.caption:GetText())
+            assert(intro.text:GetText()==NS.L('tutorialPickerPractice'))
+            assert(#NS.app.quests==0 and #NS.app.entries==0)
+            picker:Hide()
+            assert(intro.pointer.target==arrow and intro.text:GetText()==NS.L('tutorialPickerMaster'))
+            launch(arrow)
+            pick(row)
+            assert(intro.text:GetText()==NS.L('tutorialPickerPractice'))
+            selfTargeted=true
+            event('PLAYER_TARGET_CHANGED')
+            assert(intro.text:GetText()==NS.L('tutorialCaught'))
+            click(intro.primary)
+            assert(intro.text:GetText()==NS.L('tutorialMarkChoiceOnly'))
+            assert(not intro.secondary:IsShown())
+            local secureFinish
+            RegisterStateDriver=function(frame) secureFinish=frame end
+            GetRaidTargetIndex=function() return testMarker end
+            testMarker=3
+            click(intro.primary)
+            if not picker:IsShown() then launch(arrow) end
+            assert(row:GetAttribute('macrotext1'):find('/tm [nocombat,exists,nodead] !8',1,true))
+            testMarker=8
+            pick(row)
+            assert(intro.text:GetText()==NS.L('tutorialFarewell') and secureFinish:IsShown())
+            assert(NS.app.db.targetFeedback.master==2 and NS.app.db.targetFeedback.questList==2)
+            assert(not picker:IsShown() and not row.entry and not arrow:IsShown())
+            assert(NS.app.db.showPickerArrow==false and not NS.UI.frame:IsShown())
+            secureFinish:GetScript('PreClick')(secureFinish)
+            assert(secureFinish:GetAttribute('macrotext1')=='/tm [@player,nocombat] !3')
+            testMarker=2
+            secureFinish:GetScript('PreClick')(secureFinish)
+            assert(not secureFinish:GetAttribute('macrotext1'))
+            secureFinish:GetScript('PostClick')(secureFinish)
+            assert(not intro:IsShown() and QuestTargetsNewsDB.onboarding=='done')
+        """)
+
+    def test_hotkey_only_opens_picker_and_marks_via_master_hotkey(self):
+        self.lua.execute("QuestTargetsDB={hidden=false}; C_Ping={SendMacroPing=function() end}")
+        self.open_intro()
+        self.lua.execute("""
+            click(intro.secondary)
+            assert(not intro.primary.enabled)
+            click(intro.key)
+            intro.key:GetScript('OnKeyDown')(intro.key,'G')
+            click(intro.primary)
+            assert(NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha()==0)
+            assert(intro.text:GetText()==NS.L('tutorialPickerOffer'))
+            click(intro.primary)
+            assert(not intro.primary.enabled)
+            click(intro.key)
+            intro.key:GetScript('OnKeyDown')(intro.key,'G')
+            assert(not NS.UI.bindingConfirmation and not intro.primary.enabled)
+            assert(GetBindingKey('CLICK QuestTargetsMaster:LeftButton')=='G')
+            click(intro.key)
+            intro.key:GetScript('OnKeyDown')(intro.key,'H')
+            click(intro.primary)
+            assert(GetBindingKey('CLICK QuestTargetsMaster:LeftButton')=='G')
+            assert(GetBindingKey('CLICK QuestTargetsOpenPicker:LeftButton')=='H')
+            assert(intro.text:GetText():find('H',1,true) and not picker:IsShown())
+            launch(QuestTargetsOpenPicker)
+            assert(intro.text:GetText()==NS.L('tutorialPickerPractice'))
+            combat=true; event('PLAYER_REGEN_DISABLED'); assert(not intro:IsShown())
+            combat=false; event('PLAYER_REGEN_ENABLED'); assert(intro:IsShown())
+            selfTargeted=true
+            pick(picker.rows[1])
+            assert(intro.text:GetText()==NS.L('tutorialCaught'))
+            click(intro.primary)
+            assert(intro.text:GetText()==NS.L('tutorialMarkChoice'))
+            click(intro.secondary)
             local master=NS.UI.master
-            local practiceMacro=row:GetAttribute('macrotext1')
-            assert(practiceMacro:find('/ping [@target,nocombat,exists,nodead]', 1, true))
-            selfTargeted = false
-            master.scripts.PreClick(master, 'LeftButton', false)
-            assert(master:GetAttribute('macrotext1') == practiceMacro)
-            master.scripts.PostClick(master, 'LeftButton', false)
-            assert(row.entry.tutorial and not NS.app.db.targetFeedback.master)
-            assert(master:GetAttribute('macrotext1') ~= practiceMacro)
-            selfTargeted = true
-            master.scripts.PreClick(master, 'LeftButton', false)
-            master.scripts.PostClick(master, 'LeftButton', false)
-            assert(NS.app.db.targetFeedback.master == 3 and NS.app.db.targetFeedback.questList == 3)
-            assert(NS.UI.frame:IsShown() and (not row.entry or not row.entry.tutorial))
-            intro.secondary.scripts.OnClick()
-            assert(NS.app.db.hidden and not NS.UI.frame:IsShown())
-            assert(intro:IsShown() and intro.text:GetText() == NS.L('tutorialFarewell'))
-            intro.primary.scripts.OnClick()
+            launch(master)
+            assert(master:GetAttribute('macrotext1'):find('/ping [@target,nocombat,exists,nodead]',1,true))
+            master:GetScript('PostClick')(master,'LeftButton',false)
+            assert(intro.text:GetText()==NS.L('tutorialFarewell'))
+            assert(NS.app.db.targetFeedback.master==3 and not NS.app.tutorialPicker)
+            assert(NS.UI.frame:IsShown() and not NS.app.db.hidden)
+            click(intro.primary)
             assert(not intro:IsShown())
-            assert(NS.UI.master.entry.names.Waldwolf)
-            NS.UI.Settings(NS.app)
-            NS.UI.settings.masterToggle.scripts.OnClick()
-            flush()
-            assert(not NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha() == 1)
-            assert(not NS.ItemTree.target.inBar and NS.ItemTree.Enabled(NS.app))
+        """)
+
+    def test_hotkey_only_can_skip_picker_without_assigning_a_key(self):
+        self.lua.execute("C_Ping={SendMacroPing=function() end}")
+        self.open_intro()
+        self.lua.execute("""
+            click(intro.secondary)
+            click(intro.key)
+            intro.key:GetScript('OnKeyDown')(intro.key,'G')
+            click(intro.primary)
+            click(intro.secondary)
+            assert(intro.text:GetText()==NS.L('tutorialMarkChoice') and not picker:IsShown())
+            assert(not GetBindingKey('CLICK QuestTargetsOpenPicker:LeftButton'))
+            click(intro.secondary)
+            assert(intro.text:GetText():find(NS.L('tutorialMarkKeyOnly'),1,true))
+            selfTargeted=true
+            pick(NS.UI.master)
+            assert(intro.text:GetText()==NS.L('tutorialFarewell') and not NS.app.tutorialMarkMacro)
+        """)
+
+    def test_skip_preserves_the_prepared_master_and_tracker(self):
+        self.lua.execute("QuestTargetsDB={hidden=false,showPickerArrow=false}")
+        self.open_intro()
+        self.lua.execute("""
+            click(intro.primary)
+            click(intro.secondary)
+            local master=NS.UI.master
+            local entry=master.entry
+            master:SetAttribute('macrotext1','/targetexact Test module target')
+            launch(intro.pointer.target)
+            click(intro.secondary)
+            assert(master.entry==entry and master:GetAttribute('macrotext1')=='/targetexact Test module target')
+            assert(NS.UI.frame:IsShown() and not NS.app.db.hidden and not picker:IsShown())
+            assert(not NS.app.tutorialPicker and not NS.app.tutorialPickerRoute)
         """)
 
     def test_native_intro_can_be_declined_and_reopened_by_slash_command(self):

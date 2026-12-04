@@ -4,6 +4,7 @@ NS.PatchNotesData = {
     deDE = {
         { version = "1.9.1", date = "Vorschau", sections = {
                 { title = "Zielauswahl", items = {
+                    "Mit **/qt intro** zeigt dir Mrrml an zwei Übungsquests, wie du die **Zielauswahl** über den Masterbutton oder das Aktionsleistenmakro öffnest. Spielst du nur mit Hotkey, kannst du für die Zielauswahl eine eigene Taste belegen. Klick auf eine Übungsquest, um dich selbst anzuvisieren. Danach probierst du einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus.",
                     "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.",
                     "Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.",
                     "Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.",
@@ -408,6 +409,7 @@ NS.PatchNotesData = {
     enUS = {
         { version = "1.9.1", date = "Preview", sections = {
                 { title = "Target picker", items = {
+                    "Type **/qt intro** to try Mrrml’s two practice quests and learn how to open the **target picker** from the master button or action bar macro. If you play with hotkeys only, you can give the picker its own key. Click a practice quest to target yourself, then try a raid marker or, on supported clients, a ping.",
                     "Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.",
                     "In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.",
                     "While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.",
@@ -812,6 +814,7 @@ NS.PatchNotesData = {
     esES = {
         { version = "1.9.1", date = "Vista previa", sections = {
                 { title = "Selector de objetivos", items = {
+                    "Escribe **/qt intro** para probar las dos misiones de práctica de Mrrml y aprender a abrir el **selector de objetivos** desde el botón principal o la macro de la barra de acción. Si juegas solo con atajos, puedes asignarle uno al selector. Haz clic en una misión de práctica para seleccionarte y prueba un marcador de banda o, en los clientes compatibles, una señal.",
                     "Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.",
                     "En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.",
                     "Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.",
@@ -1216,6 +1219,7 @@ NS.PatchNotesData = {
     frFR = {
         { version = "1.9.1", date = "Aperçu", sections = {
                 { title = "Sélection de cibles", items = {
+                    "Tape **/qt intro** pour essayer les deux quêtes d’entraînement de Mrrml et apprendre à ouvrir la **sélection de cibles** depuis le bouton principal ou la macro de ta barre d’action. Si tu joues uniquement au clavier, tu peux attribuer un raccourci distinct à la sélection. Clique sur une quête d’entraînement pour te cibler, puis essaie une marque de raid ou, sur les clients compatibles, un ping.",
                     "Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.",
                     "Dans la **sélection de cibles** et le **Target Tracker**, le plus doré enregistre une cible et la croix rouge la retire. Dans le suivi, cliquez sur l’icône de note pour ajouter une cible par son nom.",
                     "Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.",
@@ -1620,6 +1624,7 @@ NS.PatchNotesData = {
     trTR = {
         { version = "1.9.1", date = "Önizleme", sections = {
                 { title = "Hedef seçimi", items = {
+                    "Mrrml’in iki alıştırma görevini denemek ve **hedef seçiciyi** ana düğmeden veya eylem çubuğundaki makrodan nasıl açacağını öğrenmek için **/qt intro** yaz. Yalnızca kısayol kullanıyorsan seçiciye ayrı bir tuş atayabilirsin. Bir alıştırma görevine tıklayarak kendini hedefle. Ardından bir baskın işaretini veya desteklenen istemcilerde bir pingi dene.",
                     "**Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.",
                     "**Hedef seçimi** ve **Target Tracker** pencerelerinde altın artı hedefi kaydeder, kırmızı × ise listeden kaldırır. Takip penceresinde adıyla hedef eklemek için not simgesine tıkla.",
                     "Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.",
@@ -2024,6 +2029,7 @@ NS.PatchNotesData = {
     zhCN = {
         { version = "1.9.1", date = "预览", sections = {
                 { title = "目标选择器", items = {
+                    "输入 **/qt intro** 即可体验 Mrrml 的两个练习任务，学习如何从主按钮或动作条宏打开**目标选择器**。如果只用快捷键，还可以给选择器单独设一个键。点击练习任务即可选中自己，然后试试团队标记或信号（仅限支持信号的客户端）。",
                     "使用快捷键在光标处打开**目标选择器**，或点击主按钮或 **Next!** 宏上的三个金色箭头。点击任务或怪物后，如果没有找到有效目标，或该怪物的击杀归属已锁定给其他玩家，列表会保持打开，方便再次选择。",
                     "在**目标选择器**和 **Target Tracker** 中，点击金色加号可保存目标，点击红色 × 可移除目标。在追踪器中点击便笺图标可按名称添加目标。",
                     "选择器展开时，主按钮和宏上的金色箭头均朝下。点击任一箭头即可收起列表。",

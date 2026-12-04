@@ -90,7 +90,7 @@ class PickerModelTests(unittest.TestCase):
             assert(app.db.trackerNearbyOnly and #app.questListRows==1 and ui.rows[1].entry.questID==1)
             assert(filter:GetNormalTexture().vertexColor[3]<1 and GameTooltip:GetText()==NS.L('trackerShowAll'))
             assert(ui.frame.point[4]==173 and ui.frame.point[5]==22)
-            assert(ui.search.endControl==ui.addMobByName and ui.addCurrentMob:IsShown())
+            assert(ui.search.point[1]==\'RIGHT\' and ui.search.point[2]==ui.addMobByName and ui.addCurrentMob:IsShown())
             combat=true
             ui.nearbyFilter.scripts.OnClick()
             assert(app.db.trackerNearbyOnly)

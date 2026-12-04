@@ -7,6 +7,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ## 1.9.1 – Vorschau
 
 ### Zielauswahl
+- Mit **/qt intro** zeigt dir Mrrml an zwei Übungsquests, wie du die **Zielauswahl** über den Masterbutton oder das Aktionsleistenmakro öffnest. Spielst du nur mit Hotkey, kannst du für die Zielauswahl eine eigene Taste belegen. Klick auf eine Übungsquest, um dich selbst anzuvisieren. Danach probierst du einen Schlachtzugsmarker oder auf unterstützten Clients einen Ping aus.
 - Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.
 - Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.
 - Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.

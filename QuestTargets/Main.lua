@@ -60,7 +60,7 @@ end
 
 local function sampleVisibleQuestLists(app)
     if NS.TargetPicker.QuestListVisible()
-        or (app.db.trackerNearbyOnly and UI.frame:IsVisible() and not app.tutorialQuest) then
+        or (app.db.trackerNearbyOnly and UI.frame:IsVisible()) then
         NS.Proximity.Sample()
     end
 end
@@ -163,7 +163,6 @@ end
 
 function app:Toggle()
     if not self.db then return end
-    if NS.Tutorial.SkipPractice() then return end
     if InCombatLockdown() or not UI.frame then
         local currentlyShown = self.pendingVisibility
         if currentlyShown == nil then currentlyShown = not self.db.hidden end
@@ -182,7 +181,6 @@ end
 
 function app:ToggleFilter()
     if InCombatLockdown() then message(NS.L("filterCombat")); return end
-    if self.tutorialQuest then return end
     self.db.watchedOnly = not self.db.watchedOnly
     self.scrollOffset = 0
     self:Refresh()
@@ -357,6 +355,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         -- Observe delayed secure target results without rescanning quests or
         -- writing any protected attributes from the event handler.
         Core.ConfirmSearchResult()
+        NS.Tutorial.TargetChanged()
         NS.MasterMacro.TargetChanged(app)
         NS.ItemTree.TargetChanged(app)
         NS.MyTargets.TargetChanged(app)

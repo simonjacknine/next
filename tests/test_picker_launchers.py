@@ -53,6 +53,69 @@ class PickerLauncherTests(unittest.TestCase):
             end}
         ''')
 
+    def test_tutorial_master_arrow_respects_visibility_and_restores_settings(self):
+        self.lua.execute('''
+            local launchers = NS.PickerLaunchers
+            app.db.showPickerArrow, app.db.showPickerMacroArrow = false, false
+            app.tutorialPickerRoute = "master"
+            launchers.SyncMaster(app, true)
+            launchers.Sync(app)
+            local master = arrows[NS.UI.master]
+            assert(master:IsVisible(), "show the real master arrow during its lesson")
+            assert(launchers.TutorialArrow(app, "master") == master)
+            assert(not launchers.TutorialArrow(app, "macro"))
+            NS.UI.master:Hide()
+            assert(not launchers.TutorialArrow(app, "master"))
+            NS.UI.master:Show()
+            launchers.SyncMaster(app, false)
+            assert(not launchers.TutorialArrow(app, "master"))
+            app.tutorialPickerRoute = nil
+            launchers.SyncMaster(app, true)
+            assert(not master:IsShown() and NS.UI.master.clampTop == 0)
+            assert(app.db.showPickerArrow == false and app.db.showPickerMacroArrow == false)
+        ''')
+
+    def test_tutorial_macro_follows_the_visible_owned_slot_with_its_option_off(self):
+        self.lua.execute('''
+            local launchers = NS.PickerLaunchers
+            app.db.showPickerArrow, app.db.showPickerMacroArrow = false, false
+            app.tutorialPickerRoute = "macro"
+            macroBody = "/say edited"
+            launchers.SyncMaster(app, true)
+            launchers.Sync(app)
+            assert(not arrows[ActionButton1], "respect ownership even during the lesson")
+            macroBody = "/stopmacro"
+            event("UPDATE_MACROS"); flush()
+            local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
+            assert(first and first:IsVisible(), "watch for the owned macro while its arrow option is off")
+            assert(not launchers.TutorialArrow(app, "master"))
+            assert(launchers.TutorialArrow(app, "macro") == first, "prefer the main bar for duplicates")
+            bar:Hide()
+            assert(launchers.TutorialArrow(app, "macro") == third)
+            otherBar:Hide()
+            assert(not launchers.TutorialArrow(app, "macro"))
+            bar:Show()
+            slots[1] = {"macro",121,"spell"}
+            assert(not launchers.TutorialArrow(app, "macro"), "ignore a replaced slot before repaint")
+            otherBar:Show()
+            slots[25], slots[26] = {"macro",121}, nil
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            assert(launchers.TutorialArrow(app, "macro") == second)
+            otherBar:SetAttribute("actionpage", 4)
+            assert(not launchers.TutorialArrow(app, "macro"), "reject the previous page before repaint")
+            slots[37] = {"macro",121}
+            event("ACTIONBAR_PAGE_CHANGED"); flush()
+            assert(launchers.TutorialArrow(app, "macro") == second)
+            macroBody = "/say edited again"
+            assert(not launchers.TutorialArrow(app, "macro"))
+            macroBody = "/stopmacro"
+            app.tutorialPickerRoute = nil
+            launchers.Sync(app)
+            assert(not second:IsShown() and not second:GetAttribute("qtMacroIndex"))
+            assert(not launchers.TutorialArrow(app, "macro"))
+            assert(app.db.showPickerArrow == false and app.db.showPickerMacroArrow == false)
+        ''')
+
     def test_ownership_moves_hidden_bars_and_preserved_button_controls(self):
         self.lua.execute(r'''
             app.db.showPickerMacroArrow=false
