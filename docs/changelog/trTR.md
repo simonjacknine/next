@@ -10,7 +10,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.
 - Makro oku eylem düğmesinin hemen üstünde, ortada görünür. Üstteki çubukla veya ekranın üst kenarıyla arasında yeterli yer yoksa düğmenin içine geçer.
 - Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.
-- **Hedef seçimi** yarı saydam bir başlık kullanır. Açıklamalı simgelerle arama yapabilir, görevler ile kayıtlı hedefler arasında geçiş yapabilir ve hedef ekleyebilirsin.
+- WoW Forever’da **hedef seçiminin** yarı saydam başlığında görev günlüğünün altın ünlemi ve yüksek çözünürlüklü bir büyüteç görünür. Simgeler benzer boyuttadır. İpuçları listeler arasında geçiş yapmayı, aramayı ve hedef eklemeyi açıklar.
 - Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.
 - **Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Varsayılan olarak ana düğmenin oku açık, standart eylem çubuğundaki **Next!** makrosunun oku kapalıdır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.
 - **Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.

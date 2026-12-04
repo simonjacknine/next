@@ -171,14 +171,16 @@ function methods:SetAtlas(atlas)
     assert(atlas == "UI-QuestPoi-QuestNumber-SuperTracked" or atlas == "UI-QuestPoi-QuestNumber"
         or atlas == "UI-QuestPoi-InnerGlow" or atlas == "UI-QuestPoiImportant-QuestBang"
         or atlas == "QuestSharing-Padlock" or atlas == "questlog-icon-setting"
+        or atlas:match("^ui%-hud%-micromenu%-questlog%-") or atlas == "common-icon-search"
+        or atlas == "common-search-magnifyingglass"
         or atlas == "ui-hud-minimap-tracking-up" or atlas == "ui-hud-minimap-tracking-down"
         or atlas:match("^questcollapse%-") or atlas:match("^ui%-questtrackerbutton%-filter")
         or atlas:match("^ui%-questtrackerbutton%-[a-z]+%-all"), atlas)
     self.atlas = atlas
 end
 function methods:SetHighlightAtlas(atlas)
-    assert(atlas == "UI-QuestPoi-InnerGlow")
     self.highlight = create(self)
+    self.highlight:SetAtlas(atlas)
 end
 function methods:GetHighlightTexture() return self.highlight end
 function methods:RegisterForClicks(...) self.clicks = {...} end

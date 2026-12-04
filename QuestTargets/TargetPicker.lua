@@ -5,6 +5,7 @@ NS.TargetPicker = Picker
 
 local WIDTH, ROWS, ROW_HEIGHT = 268, 8, 23
 local HEADER_HEIGHT = 31
+local ICON_BUTTON_SIZE, HEADER_GAP = 23, 4
 local BUTTONS = "Interface\\Buttons\\"
 
 local function lower(text)
@@ -31,9 +32,22 @@ local function tooltip(control, app, key)
     control:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local function iconButton(parent, app, key, asset, click)
+local function pickerButton(parent, app, key, click)
     local control = CreateFrame("Button", nil, parent)
-    control:SetSize(23, 23)
+    control:SetSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE)
+    tooltip(control, app, key)
+    control:SetScript("OnClick", function()
+        if InCombatLockdown() then return end
+        click()
+        if GameTooltip:IsOwned(control) then
+            if control:IsVisible() then control:GetScript("OnEnter")(control) else GameTooltip:Hide() end
+        end
+    end)
+    return control
+end
+
+local function iconButton(parent, app, key, asset, click)
+    local control = pickerButton(parent, app, key, click)
     if not NS.MyTargets.StyleActionGlyph(control, asset) then
         control:SetNormalTexture(asset)
         control:SetPushedTexture(asset)
@@ -44,15 +58,26 @@ local function iconButton(parent, app, key, asset, click)
         pressed:SetVertexColor(0.82, 0.82, 0.82)
         control:SetHighlightTexture(BUTTONS .. "UI-Common-MouseHilight", "ADD")
     end
-    tooltip(control, app, key)
-    control:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
-        click()
-        if GameTooltip:IsOwned(control) then
-            if control:IsVisible() then control:GetScript("OnEnter")(control) else GameTooltip:Hide() end
-        end
-    end)
     return control
+end
+
+local function setHeaderArt(button, normal, width, height, atlas, pushed)
+    if atlas then
+        button:SetNormalAtlas(normal)
+        button:SetPushedAtlas(pushed or normal)
+        button:SetHighlightAtlas(normal, "ADD")
+    else
+        button:SetNormalTexture(normal)
+        button:SetPushedTexture(pushed or normal)
+        button:SetHighlightTexture(normal, "ADD")
+    end
+    for _, region in ipairs({button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture()}) do
+        region:ClearAllPoints()
+        region:SetSize(width, height)
+        region:SetPoint("CENTER", button, "CENTER", 0, 0)
+    end
+    if not pushed then button:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72) end
+    button:GetHighlightTexture():SetAlpha(0.30)
 end
 
 local function markSelected(control, active)
@@ -378,12 +403,8 @@ local function create(app)
         end
         render(panel, app)
     end
-    panel.questsTab = iconButton(controls, app, "pickerQuests", "Interface\\QuestFrame\\UI-QuestLog-BookIcon",
-        function() tab(false) end)
-    panel.questsTab:SetPoint("RIGHT", header, "RIGHT", -89, 0)
-    panel.personalTab = iconButton(controls, app, "myTargetsTitle", "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1",
-        function() tab(true) end)
-    panel.personalTab:SetPoint("LEFT", panel.questsTab, "RIGHT", 4, 0)
+    panel.questsTab = pickerButton(controls, app, "pickerQuests", function() tab(false) end)
+    panel.personalTab = pickerButton(controls, app, "myTargetsTitle", function() tab(true) end)
     panel.search = CreateFrame("EditBox", nil, controls, "InputBoxTemplate")
     panel.search:SetSize(WIDTH - 52, 21)
     panel.search:SetPoint("TOPLEFT", 13, -HEADER_HEIGHT - 4)
@@ -405,7 +426,7 @@ local function create(app)
         panel.query, panel.page, panel.expanded = query, 1, {}
         render(panel, app)
     end)
-    panel.optionsButton = iconButton(controls, app, "pickerSearch", "Interface\\Common\\UI-Searchbox-Icon", function()
+    panel.optionsButton = pickerButton(controls, app, "pickerSearch", function()
         panel.options = not panel.options
         if not panel.options then
             panel.search:ClearFocus()
@@ -420,7 +441,6 @@ local function create(app)
         render(panel, app)
         if panel.options then panel.search:SetFocus() end
     end)
-    panel.optionsButton:SetPoint("LEFT", panel.personalTab, "RIGHT", 5, 0)
     panel.area = iconButton(controls, app, "pickerOtherAreas", "Interface\\WorldMap\\UI-World-Icon", function()
         panel.otherAreas, panel.page = not panel.otherAreas, 1
         updateQuests(panel, app)
@@ -450,14 +470,26 @@ local function create(app)
     panel.combatHint:SetPoint("RIGHT", -32, 0)
     panel.combatHint:Hide()
     local close = CreateFrame("Button", "QuestTargetsClosePicker", panel, "SecureActionButtonTemplate")
-    close:SetSize(22, 22)
-    close:SetPoint("RIGHT", header, "RIGHT", -4, 0)
+    close:SetSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE)
     close:SetFrameLevel(controls:GetFrameLevel() + 1)
     close:RegisterForClicks("LeftButtonUp")
     close:SetAttribute("useOnKeyDown", false)
-    close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-    close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-    close:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
+    local getAtlas = C_Texture and C_Texture.GetAtlasInfo or GetAtlasInfo
+    local questPrefix = "ui-hud-micromenu-questlog-"
+    local foreverQuest = getAtlas and getAtlas(questPrefix .. "up-c60-2x")
+    local suffix = foreverQuest and "-c60-2x" or "-2x"
+    local searchArt = getAtlas and getAtlas("common-icon-search") and "common-icon-search" or "common-search-magnifyingglass"
+    -- The source images have different transparent margins. Their visible marks are about 18 UI units high.
+    setHeaderArt(panel.questsTab, questPrefix .. "up" .. suffix, foreverQuest and 21 or 23, foreverQuest and 27 or 30,
+        true, questPrefix .. "down" .. suffix)
+    setHeaderArt(panel.personalTab, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", 18, 18)
+    setHeaderArt(panel.optionsButton, searchArt, 19, 19, true)
+    setHeaderArt(close, BUTTONS .. "UI-Panel-MinimizeButton-Up", 30, 30, false, BUTTONS .. "UI-Panel-MinimizeButton-Down")
+    local headerButtons = {panel.questsTab, panel.personalTab, panel.optionsButton, close}
+    for index, button in ipairs(headerButtons) do
+        local inset = HEADER_GAP + (#headerButtons - index) * (ICON_BUTTON_SIZE + HEADER_GAP)
+        button:SetPoint("RIGHT", header, "RIGHT", -inset, 0)
+    end
     tooltip(close, app, "pickerClose")
     if SecureHandlerWrapScript then
         SecureHandlerWrapScript(close, "OnClick", panel, [[if not down then control:Hide() end]])

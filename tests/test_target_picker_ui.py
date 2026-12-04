@@ -22,7 +22,8 @@ class TargetPickerUITests(unittest.TestCase):
             local textures={}
             local function icon(control, key, hint)
                 assert(not control:GetText() and control.template~='UIPanelButtonTemplate')
-                local asset=control:GetNormalTexture():GetTexture()
+                local normal=control:GetNormalTexture()
+                local asset=normal:GetAtlas() or normal:GetTexture()
                 assert(asset and not textures[asset], key)
                 textures[asset]=true
                 control:GetScript('OnEnter')(control)
@@ -82,6 +83,35 @@ class TargetPickerUITests(unittest.TestCase):
             panel.search:GetScript('OnEscapePressed')(panel.search)
             assert(not panel.search:HasFocus() and not panel:IsShown())
         """)
+
+    def test_header_uses_native_quest_and_search_art_with_consistent_hit_boxes(self):
+        for forever in (True, False):
+            with self.subTest(forever=forever):
+                self.setUp()
+                self.lua.globals().foreverArt = forever
+                self.lua.execute("""
+                    C_Texture={GetAtlasInfo=function(name)
+                        if foreverArt and (name=='ui-hud-micromenu-questlog-up-c60-2x' or name=='common-icon-search') then return {} end
+                    end}
+                    boot()
+                    local panel=NS.TargetPicker.frame
+                    local quest,search=panel.questsTab,panel.optionsButton
+                    assert(quest:GetNormalTexture():GetAtlas()==(foreverArt and 'ui-hud-micromenu-questlog-up-c60-2x' or 'ui-hud-micromenu-questlog-up-2x'))
+                    assert(search:GetNormalTexture():GetAtlas()==(foreverArt and 'common-icon-search' or 'common-search-magnifyingglass'))
+                    assert(quest:GetPushedTexture():GetAtlas()==quest:GetNormalTexture():GetAtlas():gsub('%-up','-down'))
+                    local slots={quest,panel.personalTab,search,QuestTargetsClosePicker}
+                    local heights={foreverArt and 27 or 30,18,19,30}
+                    for i,button in ipairs(slots) do
+                        assert(button:GetWidth()==23 and button:GetHeight()==23)
+                        local point,relative,edge,x,y=button:GetPoint()
+                        assert(point=='RIGHT' and relative==panel.title.parent and edge=='RIGHT' and x==-4-(4-i)*27 and y==0)
+                        for _,region in ipairs({button:GetNormalTexture(),button:GetPushedTexture(),button:GetHighlightTexture()}) do
+                            assert(region:GetPoint()=='CENTER' and region:GetHeight()==heights[i])
+                        end
+                        local normal,hover=button:GetNormalTexture(),button:GetHighlightTexture()
+                        assert((normal:GetAtlas() or normal:GetTexture())==(hover:GetAtlas() or hover:GetTexture()))
+                    end
+                """)
 
     def test_local_snapshot_search_expand_save_and_select(self):
         self.lua.execute("""
