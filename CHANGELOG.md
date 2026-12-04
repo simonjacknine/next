@@ -8,6 +8,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ### Zielauswahl
 - Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.
+- Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.
 - Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.
 - Der Makropfeil sitzt mittig über dem Aktionsbutton. Bei einer Leiste direkt darüber oder am oberen Bildschirmrand rückt er in den eigenen Button.
 - Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
@@ -26,7 +27,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ### Zielleiste
 - Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.
-- Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.
+- Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Rand lassen sich einzeln einschalten.
 - Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.
 - Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.
 

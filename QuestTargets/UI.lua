@@ -484,17 +484,14 @@ local function setTrackerIconTextures(control, atlas, pressedAtlas, fallback, pr
     end
 end
 
-local function trackerIcon(parent, key, atlas, fallback, callback, pressedAtlas, glyph)
-    local control = CreateFrame("Button", nil, parent, glyph and "UIPanelButtonTemplate" or nil)
+local function trackerIcon(parent, key, atlas, fallback, callback, pressedAtlas)
+    local control = CreateFrame("Button", nil, parent)
     control:SetSize(24, 24)
     control.tooltipKey = key
-    if glyph then
-        control:SetText(glyph)
-        control:SetNormalFontObject("GameFontNormalSmall")
-    else
+    if not NS.MyTargets.StyleActionGlyph(control, fallback) then
         setTrackerIconTextures(control, atlas, pressedAtlas, fallback)
+        control:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
     end
-    control:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
     control:SetScript("OnClick", callback)
     control:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -705,12 +702,11 @@ function UI.Create(app)
     UI.search:SetAutoFocus(false)
     UI.search:SetHeight(20)
     UI.search:SetMaxLetters(120)
-    UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, nil,
-        QuestTargets_AddCurrentTarget, nil, "+")
+    UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, NS.MyTargets.addIcon, QuestTargets_AddCurrentTarget)
     UI.addCurrentMob:SetPoint("RIGHT", UI.nearbyFilter, "LEFT", -3, 0)
     UI.addCurrentMob.hintKey = "myTargetsAddCurrentTip"
-    UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, nil,
-        function() NS.MyTargets.Prompt(app) end, nil, "A+")
+    UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, "Interface\\Buttons\\UI-GuildButton-PublicNote-Up",
+        function() NS.MyTargets.Prompt(app) end)
     UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -3, 0)
     UI.addMobByName.hintKey = "myTargetsNamePrompt"
     if not searchTemplate then
@@ -791,9 +787,9 @@ function UI.Create(app)
         row.detail = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row.detail:SetPoint("RIGHT", row, "RIGHT", -3, 0)
         row.detail:SetJustifyH("RIGHT")
-        row.removePersonal = trackerIcon(row, "myTargetsRemove", nil, nil, function()
+        row.removePersonal = trackerIcon(row, "myTargetsRemove", nil, NS.MyTargets.removeIcon, function()
             if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
-        end, nil, "×")
+        end)
         row.removePersonal:SetSize(20, 20)
         row.removePersonal:SetPoint("RIGHT", -2, 0)
         row.removePersonal:Hide()

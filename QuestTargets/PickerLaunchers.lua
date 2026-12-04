@@ -7,7 +7,7 @@ local prefixes = {"ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRig
 local arrows = {}
 local events, pending, lastPickerIndex
 local expanded = false
-local macroTabGap = 3
+local tabGap = 3
 local lastScreenHeight
 
 local function orientArrow(arrow)
@@ -75,9 +75,9 @@ local function createArrow(app, owner, native)
     end
     if native then
         -- A slot without screen coordinates starts with the tab inside its own rim.
-        arrow:SetPoint("TOP", owner, "TOP", 0, -macroTabGap)
+        arrow:SetPoint("TOP", owner, "TOP", 0, -tabGap)
     else
-        arrow:SetPoint("BOTTOM", owner, "TOP", 0, 1)
+        arrow:SetPoint("BOTTOM", owner, "TOP", 0, tabGap)
         arrow:SetClampedToScreen(true)
     end
     arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
@@ -143,7 +143,7 @@ end
 
 local function fitsAbove(arrow, screenHeight)
     if not arrow.slotTop then return false end
-    local bottom = arrow.slotTop + macroTabGap * arrow.slotScale
+    local bottom = arrow.slotTop + tabGap * arrow.slotScale
     local top = bottom + arrow:GetHeight() * arrow.slotScale
     if top > screenHeight then return false end
     local center = (arrow.slotLeft + arrow.slotRight) / 2
@@ -187,6 +187,11 @@ function Launchers.SyncMaster(app, visible)
     local width = math.min(24, master:GetWidth() * 0.8)
     sizeArrow(arrow, width)
     visible = visible and app.db.showPickerArrow ~= false
+    local headroom = visible and (tabGap + arrow:GetHeight()) or 0
+    if master.pickerHeadroom ~= headroom then
+        master:SetClampRectInsets(0, 0, headroom, 0)
+        master.pickerHeadroom = headroom
+    end
     if arrow:IsShown() ~= visible then arrow:SetShown(visible) end
 end
 
@@ -223,7 +228,7 @@ function Launchers.Sync(app)
                 local above = fitsAbove(arrow, screenHeight)
                 if arrow.aboveSlot ~= above then
                     arrow:ClearAllPoints()
-                    arrow:SetPoint(above and "BOTTOM" or "TOP", owner, "TOP", 0, above and macroTabGap or -macroTabGap)
+                    arrow:SetPoint(above and "BOTTOM" or "TOP", owner, "TOP", 0, above and tabGap or -tabGap)
                     arrow.aboveSlot = above
                 end
             end

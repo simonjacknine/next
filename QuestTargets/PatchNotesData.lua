@@ -5,6 +5,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Vorschau", sections = {
                 { title = "Zielauswahl", items = {
                     "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.",
+                    "Im **Target Picker** und im **Target Tracker** steht das goldene Plus für Speichern und das rote × für Entfernen. Im Tracker öffnet das Notizsymbol die Eingabe eines Namens.",
                     "Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.",
                     "Der Makropfeil sitzt mittig über dem Aktionsbutton. Bei einer Leiste direkt darüber oder am oberen Bildschirmrand rückt er in den eigenen Button.",
                     "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
@@ -23,7 +24,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Zielleiste", items = {
                     "Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.",
-                    "Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.",
+                    "Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Rand lassen sich einzeln einschalten.",
                     "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
                     "Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.",
                 }},
@@ -408,6 +409,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Preview", sections = {
                 { title = "Target picker", items = {
                     "Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.",
+                    "In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.",
                     "While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.",
                     "The macro arrow sits just above the center of its action button. It moves inside the button if another row or the top of the screen leaves too little room.",
                     "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
@@ -426,7 +428,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Targeting bar", items = {
                     "**Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.",
-                    "The rounded, translucent backing sits behind the compasses and dividers. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.",
+                    "The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. You can enable the backing and rim separately.",
                     "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
                     "Dividers are on by default. If you previously turned them off, they stay off after the update.",
                 }},
@@ -811,6 +813,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Vista previa", sections = {
                 { title = "Selector de objetivos", items = {
                     "Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.",
+                    "En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.",
                     "Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.",
                     "La flecha de la macro queda centrada justo encima del botón de acción. Si otra fila o el borde superior de la pantalla dejan poco espacio, se sitúa dentro del propio botón.",
                     "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
@@ -829,7 +832,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Barra de objetivos", items = {
                     "La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.",
-                    "El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.",
+                    "El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. Puedes activar el fondo y el borde por separado.",
                     "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
                     "Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.",
                 }},
@@ -1214,6 +1217,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Aperçu", sections = {
                 { title = "Sélection de cibles", items = {
                     "Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.",
+                    "Dans la **sélection de cibles** et le **Target Tracker**, le plus doré enregistre une cible et la croix rouge la retire. Dans le suivi, cliquez sur l’icône de note pour ajouter une cible par son nom.",
                     "Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.",
                     "La flèche de la macro est centrée juste au-dessus du bouton d’action. Si une autre rangée ou le haut de l’écran laisse trop peu de place, elle se place à l’intérieur du bouton.",
                     "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
@@ -1232,7 +1236,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Barre de ciblage", items = {
                     "L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.",
-                    "Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.",
+                    "Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré s’activent séparément.",
                     "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
                     "Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.",
                 }},
@@ -1617,6 +1621,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Önizleme", sections = {
                 { title = "Hedef seçimi", items = {
                     "**Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.",
+                    "**Hedef seçimi** ve **Target Tracker** pencerelerinde altın artı hedefi kaydeder, kırmızı × ise listeden kaldırır. Takip penceresinde adıyla hedef eklemek için not simgesine tıkla.",
                     "Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.",
                     "Makro oku eylem düğmesinin hemen üstünde, ortada görünür. Üstteki çubukla veya ekranın üst kenarıyla arasında yeterli yer yoksa düğmenin içine geçer.",
                     "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
@@ -1635,7 +1640,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Hedef çubuğu", items = {
                     "Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.",
-                    "Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.",
+                    "Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.",
                     "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
                     "Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.",
                 }},
@@ -2020,6 +2025,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "预览", sections = {
                 { title = "目标选择器", items = {
                     "使用快捷键在光标处打开**目标选择器**，或点击主按钮或 **Next!** 宏上的三个金色箭头。点击任务或怪物后，如果没有找到有效目标，或该怪物的击杀归属已锁定给其他玩家，列表会保持打开，方便再次选择。",
+                    "在**目标选择器**和 **Target Tracker** 中，点击金色加号可保存目标，点击红色 × 可移除目标。在追踪器中点击便笺图标可按名称添加目标。",
                     "选择器展开时，主按钮和宏上的金色箭头均朝下。点击任一箭头即可收起列表。",
                     "宏箭头居中显示在动作按钮正上方。如果上方的动作栏或屏幕顶端没有足够空间，箭头会移到按钮内。",
                     "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
@@ -2038,7 +2044,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "目标栏", items = {
                     "**按钮间距**默认为 **10 像素**。已保存的间距会保留，包括 0 像素。",
-                    "两端呈圆弧形的半透明衬底位于罗盘和分隔线后方。细青铜边框避开了目标选择器箭头。背景和边框可分别开启。",
+                    "两端呈圆弧形的半透明衬底位于罗盘和分隔线后方。罗盘在青铜边框内居中显示。即使在屏幕顶端，主按钮上方的箭头与边框之间也留有空隙。背景和边框可分别开启。",
                     "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",
                     "分隔线默认开启。如果此前已经关闭，更新后会继续保持关闭。",
                 }},

@@ -1775,6 +1775,15 @@ class QuestTargetsTests(unittest.TestCase):
             local normal, pushed = master:GetNormalTexture(), master:GetPushedTexture()
             assert(normal.texture:find('QuestCompassUp', 1, true))
             assert(pushed.texture:find('QuestCompassDown', 1, true))
+            local moduleButton=CreateFrame('Button', nil, UIParent, 'SecureActionButtonTemplate')
+            NS.UI.StyleTargetButton(moduleButton, 1, 0.8, 0.2)
+            -- Both source images have their opaque silhouette centered at (127.5, 121.5).
+            for _, button in ipairs({master,moduleButton}) do
+                for _, region in ipairs({button:GetNormalTexture(),button:GetPushedTexture()}) do
+                    local l,r,t,b=region:GetTexCoord()
+                    assert(r-l==1 and b-t==1 and (l+r)*128==127.5 and (t+b)*128==121.5)
+                end
+            end
             assert(master.width==60 and master.height==60 and not master.text)
             assert(not master.Left and not master.Middle and not master.Right)
             assert(not controls.classicButton and not controls.modernButton and not controls.textEdit)

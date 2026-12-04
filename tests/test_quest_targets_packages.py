@@ -138,7 +138,7 @@ class PackageTests(unittest.TestCase):
                     self.assertTrue(all(n.startswith('QuestTargets/') for n in names))
                     self.assertEqual(len(names), len(set(names)))
                     self.assertIn('QuestTargets/Bindings.xml', names)
-                    for asset in ('PickerMasterChevron.tga', 'PickerRemove.tga', 'DividerWindrose.tga',
+                    for asset in ('PickerMasterChevron.tga', 'PickerAdd.tga', 'PickerRemove.tga', 'DividerWindrose.tga',
                                   'DividerBrassPin.tga', 'DividerBronzeChain.tga', 'TargetBarDivider.tga', 'TargetBarPlate.tga'):
                         texture = f'QuestTargets/Textures/{asset}'
                         self.assertEqual(package.read(texture), (ROOT / texture).read_bytes())

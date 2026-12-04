@@ -3,18 +3,25 @@ local UI, Core = NS.UI, NS.Core
 local L = NS.L
 local COMPASS_UP = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassUp"
 local COMPASS_DOWN = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassDown"
--- Center the opaque compass silhouette in the minimap texture crop.
-local MINIMAP_ICON_COORDS = {-0.5 / 256, 255.5 / 256, -6.5 / 256, 249.5 / 256}
+-- Both 256px textures have their visible compass centered at (127.5, 121.5).
+local CENTERED_COMPASS_COORDS = {-0.5 / 256, 255.5 / 256, -6.5 / 256, 249.5 / 256}
 
 function UI.SetTargetButtonTextures(button)
     button:SetNormalTexture(COMPASS_UP)
     button:SetPushedTexture(COMPASS_DOWN)
 end
 
-function UI.StyleTargetButton(button, red, green, blue)
+local function setBarCompassTextures(button)
     UI.SetTargetButtonTextures(button)
     for _, texture in ipairs({button:GetNormalTexture(), button:GetPushedTexture()}) do
         texture:SetAllPoints(button)
+        texture:SetTexCoord(unpack(CENTERED_COMPASS_COORDS))
+    end
+end
+
+function UI.StyleTargetButton(button, red, green, blue)
+    setBarCompassTextures(button)
+    for _, texture in ipairs({button:GetNormalTexture(), button:GetPushedTexture()}) do
         texture:SetDesaturated(true)
         texture:SetVertexColor(red, green, blue)
     end
@@ -348,9 +355,7 @@ function UI.RenderMaster(app)
         frame:RegisterForClicks("AnyUp")
         frame:SetAttribute("useOnKeyDown", false)
         frame:SetAttribute("type1", "macro")
-        UI.SetTargetButtonTextures(frame)
-        frame:GetNormalTexture():SetAllPoints(frame)
-        frame:GetPushedTexture():SetAllPoints(frame)
+        setBarCompassTextures(frame)
         local pos = app.db.masterPosition
         if validMasterPosition(pos) then placeMaster(pos) end
         frame:SetScript("OnDragStart", function(self)
@@ -491,7 +496,7 @@ function UI.CreateMinimap(app)
     if UI.minimap or not Minimap then return end
     local icon = LibStub("LibDBIcon-1.0")
     local broker = LibStub("LibDataBroker-1.1"):NewDataObject("QuestTargets", {
-        type = "launcher", label = L("title"), icon = COMPASS_UP, iconCoords = MINIMAP_ICON_COORDS,
+        type = "launcher", label = L("title"), icon = COMPASS_UP, iconCoords = CENTERED_COMPASS_COORDS,
         OnClick = function(_, mouseButton)
             if mouseButton == "RightButton" then UI.Settings(app) else app:Toggle() end
         end,

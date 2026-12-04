@@ -2,6 +2,21 @@ local _, NS = ...
 local Core = NS.Core
 local MyTargets = {}
 NS.MyTargets = MyTargets
+MyTargets.addIcon = "Interface\\AddOns\\QuestTargets\\Textures\\PickerAdd"
+MyTargets.removeIcon = "Interface\\AddOns\\QuestTargets\\Textures\\PickerRemove"
+
+function MyTargets.StyleActionGlyph(button, asset)
+    if asset ~= MyTargets.addIcon and asset ~= MyTargets.removeIcon then return false end
+    button:SetNormalTexture(asset)
+    button:SetPushedTexture(asset)
+    button:SetHighlightTexture(asset, "ADD")
+    for _, region in ipairs({button:GetNormalTexture(), button:GetPushedTexture(), button:GetHighlightTexture()}) do
+        region:SetAllPoints(button)
+    end
+    button:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
+    button:GetHighlightTexture():SetAlpha(0.38)
+    return true
+end
 
 local MACRO_NAME, MACRO_ICON, MACRO_FIELD = "My Targets", 132212, "myTargetsMacroBody"
 local IDLE_MACRO, CALLBACK = "/stopmacro", "\n/nxt p "

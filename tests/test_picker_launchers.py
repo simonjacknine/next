@@ -62,6 +62,7 @@ class PickerLauncherTests(unittest.TestCase):
             assert(master:IsVisible() and master.point[1] == "BOTTOM" and master.point[2] == NS.UI.master
                 and master.point[3] == "TOP" and master.anchor == master)
             assert(master.clampedToScreen, "launcher must remain reachable at the top edge of the screen")
+            assert(master.point[5]>=3 and NS.UI.master.clampTop==master:GetHeight()+master.point[5])
             assert(master:GetWidth() <= NS.UI.master:GetWidth() and master:GetWidth() == master:GetHeight()*2)
             for _, texture in ipairs({master:GetNormalTexture(), master:GetHighlightTexture(), master:GetPushedTexture()}) do
                 assert(texture.texture == [[Interface\AddOns\QuestTargets\Textures\PickerMasterChevron]])
@@ -85,6 +86,7 @@ class PickerLauncherTests(unittest.TestCase):
             NS.PickerLaunchers.SyncMaster(app, true)
             NS.PickerLaunchers.Sync(app)
             assert(not master:IsShown() and first:IsVisible() and third:IsVisible())
+            assert(NS.UI.master.clampTop==0)
             app.db.showPickerArrow=true
             NS.PickerLaunchers.SyncMaster(app, true)
             assert(master:IsVisible())

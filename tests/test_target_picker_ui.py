@@ -40,6 +40,16 @@ class TargetPickerUITests(unittest.TestCase):
             panel.rows[1].arrow:GetScript('OnEnter')(panel.rows[1].arrow)
             assert(GameTooltip:GetText()==NS.L('pickerCollapseQuest'))
             icon(panel.rows[2].save,'pickerSaveTarget')
+            local ui = NS.UI
+            for _,pair in ipairs({{panel.rows[2].save,'PickerAdd'},{ui.addCurrentMob,'PickerAdd'},
+                {panel.rows[2].remove,'PickerRemove'},{ui.rows[2].removePersonal,'PickerRemove'}}) do
+                local control,asset = unpack(pair)
+                assert(control.template~='UIPanelButtonTemplate' and control:GetWidth()>=20)
+                for _,region in ipairs({control:GetNormalTexture(),control:GetPushedTexture(),control:GetHighlightTexture()}) do
+                    assert(region:GetTexture():match(asset..'$'), 'use the list glyph for every button state')
+                end
+            end
+            assert(ui.addMobByName:GetNormalTexture():GetTexture()==panel.byName:GetNormalTexture():GetTexture())
             click(panel.optionsButton)
             assert(panel.search:IsShown() and panel.optionsButton.selection:IsShown())
             assert(panel.search:HasFocus() and not panel.hint:IsShown())

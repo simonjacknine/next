@@ -187,6 +187,7 @@ function methods:GetFrameStrata() return self.frameStrata or (self.parent and se
 function methods:SetFrameLevel(value) guard(self); self.frameLevel=value end
 function methods:GetFrameLevel() return self.frameLevel or (self.parent and self.parent.GetFrameLevel and self.parent:GetFrameLevel()) or 0 end
 function methods:SetClampedToScreen(value) guard(self); self.clampedToScreen = value end
+function methods:SetClampRectInsets(_, _, top) guard(self); self.clampTop=top end
 function methods:SetMovable() guard(self) end
 function methods:EnableMouse() guard(self) end
 function methods:RegisterForDrag() guard(self) end

@@ -6,6 +6,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ### Target picker
 - Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
+- In the **Target picker** and **Target Tracker**, the gold plus saves a target and the red × removes it. In the tracker, click the note icon to add a target by name.
 - While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.
 - The macro arrow sits just above the center of its action button. It moves inside the button if another row or the top of the screen leaves too little room.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
@@ -24,7 +25,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ### Targeting bar
 - **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
-- The rounded, translucent backing sits behind the compasses and dividers. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.
+- The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. You can enable the backing and rim separately.
 - Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.
 - Dividers are on by default. If you previously turned them off, they stay off after the update.
 

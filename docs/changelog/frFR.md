@@ -6,6 +6,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ### Sélection de cibles
 - Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.
+- Dans la **sélection de cibles** et le **Target Tracker**, le plus doré enregistre une cible et la croix rouge la retire. Dans le suivi, cliquez sur l’icône de note pour ajouter une cible par son nom.
 - Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.
 - La flèche de la macro est centrée juste au-dessus du bouton d’action. Si une autre rangée ou le haut de l’écran laisse trop peu de place, elle se place à l’intérieur du bouton.
 - Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
@@ -24,7 +25,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ### Barre de ciblage
 - L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.
-- Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.
+- Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré s’activent séparément.
 - Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.
 - Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.
 

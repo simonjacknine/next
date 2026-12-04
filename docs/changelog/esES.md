@@ -6,6 +6,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 
 ### Selector de objetivos
 - Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.
+- En el **selector de objetivos** y en el **Target Tracker**, el signo + dorado guarda un objetivo y la × roja lo elimina. En el rastreador, el icono de nota permite añadir un objetivo por nombre.
 - Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.
 - La flecha de la macro queda centrada justo encima del botón de acción. Si otra fila o el borde superior de la pantalla dejan poco espacio, se sitúa dentro del propio botón.
 - Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.
@@ -24,7 +25,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 
 ### Barra de objetivos
 - La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
-- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.
+- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. Puedes activar el fondo y el borde por separado.
 - En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
 - Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
 
