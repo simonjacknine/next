@@ -419,6 +419,7 @@ function UI.RenderMaster(app)
     local visible = not app.db.hotkeysOnly and not app.db.masterHidden
     UI.master:SetAlpha(visible and 1 or 0)
     UI.master:EnableMouse(visible)
+    NS.PickerLaunchers.SyncMaster(app, visible)
     UI.LayoutTargetButtons(app)
     UI.RenderFocus(app)
 end

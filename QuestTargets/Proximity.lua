@@ -73,6 +73,31 @@ local function maps()
     return P.maps
 end
 
+-- The resolver already registers objective NPC IDs and caches their raw spawns.
+-- A zone match can be established even when world-coordinate projection fails.
+function P.SpawnLocality(db, name, currentMap, zones)
+    if not db or db ~= P.provider or not P.names[name] then return end
+    local mapping = currentMap and maps()
+    local localAreas, knownOther
+    for npcID in pairs(P.names[name]) do
+        for areaID, coords in pairs(P.Spawns(db, npcID) or {}) do
+            if number(areaID) and type(coords) == "table" and next(coords) then
+                local mapID = mapping and mapping[areaID]
+                local area = NS.Core.Clean(C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID))
+                if (number(mapID) and mapID > 0 and mapID == currentMap)
+                    or zones[(strlower or string.lower)(area)] then
+                    localAreas = localAreas or {}
+                    localAreas[areaID] = true
+                elseif (area ~= "" and next(zones)) or (number(mapID) and mapID > 0) then
+                    knownOther = true
+                end
+            end
+        end
+    end
+    if localAreas then return localAreas end
+    if knownOther then return false end
+end
+
 local function world(mapID, position)
     if not C_Map or type(C_Map.GetWorldPosFromMapPos) ~= "function" then return end
     local continent, point = C_Map.GetWorldPosFromMapPos(mapID, position)
@@ -160,7 +185,10 @@ local function npcPoints(npcID)
                             return world(mapID, CreateVector2D(x / 100, y / 100))
                         end
                     end)
-                    if ok and point then result[#result + 1] = point end
+                    if ok and point then
+                        point.areaID = areaID
+                        result[#result + 1] = point
+                    end
                 end
             end
         end
@@ -170,19 +198,19 @@ local function npcPoints(npcID)
 end
 
 -- Squared world-yard distance; no sqrt and no assumed universal targeting radius.
-function P.Distance(name)
+function P.Distance(name, areas)
     if not P.position or not P.names or not P.names[name] then return end
-    if P.distances[name] ~= nil then return P.distances[name] or nil end
+    if not areas and P.distances[name] ~= nil then return P.distances[name] or nil end
     local best, pos = nil, P.position
     for npcID in pairs(P.names[name]) do
         for _, point in ipairs(npcPoints(npcID)) do
-            if point.continent == pos.continent then
+            if point.continent == pos.continent and (not areas or areas[point.areaID]) then
                 local distance = (point.x - pos.x)^2 + (point.y - pos.y)^2
                 if not best or distance < best then best = distance end
             end
         end
     end
-    P.distances[name] = best or false
+    if not areas then P.distances[name] = best or false end
     return best
 end
 
@@ -233,11 +261,12 @@ function P.RegisterName(db, name)
 end
 
 function P.EntryDistance(entry, name)
-    return distanceToPoints(entry.mapPoints and entry.mapPoints[name]) or P.Distance(name)
+    return distanceToPoints(entry.mapPoints and entry.mapPoints[name])
+        or P.Distance(name, entry.spawnAreas and entry.spawnAreas[name])
 end
 
 function P.Order(entry, force)
-    if not entry or not entry.nameList or (not force and entry.proximityRevision == P.revision) then return end
+    if not entry or entry.fixedOrder or not entry.nameList or (not force and entry.proximityRevision == P.revision) then return end
     local distances, guideOrder = {}, {}
     for index, name in ipairs(entry.nameList) do
         guideOrder[name] = index

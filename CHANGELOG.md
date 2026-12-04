@@ -6,6 +6,11 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ## 1.9.1 – Vorschau
 
+### Zielauswahl
+- Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den Pfeil am Master-Button bzw. am **Next!**-Makro auf der Standardaktionsleiste. Ein Klick auf eine Quest sucht einmalig nach ihren Zielen und schließt die Liste.
+- Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
+- Im bisherigen Tracker kannst du nach nahen Questzielen filtern. Unter **Eigene Ziele bearbeiten** erscheinen die Werkzeuge zum Hinzufügen und Entfernen.
+
 ### Meine Ziele
 - Speichere Mobs im **Target Tracker** über die beiden Icons oder den Hotkey für dein aktuelles Ziel. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.
 - Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.

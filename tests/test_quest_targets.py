@@ -10,9 +10,22 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
+
+    def test_manual_picker_can_switch_away_from_living_hostile_in_combat(self):
+        self.lua.execute('''
+            local core = NS.Core
+            local selected = {explicitTarget=true}
+            local quest = {name='Wolf', names={Wolf=true}, nameList={'Wolf'}}
+            for _,macro in ipairs({core.Macro('Wolf',selected), core.EntryMacro(quest,selected),
+                core.Macro('Wolf',selected,false,32)}) do
+                assert(not macro:find('/stopmacro',1,true))
+                assert(macro:find('/targetexact',1,true))
+            end
+            assert(core.EntryMacro(quest,{}):find('/stopmacro [combat',1,true))
+        ''')
 
     def test_target_ping_uses_a_guarded_native_macro_and_excludes_raid_markers(self):
         self.lua.execute('''
@@ -285,8 +298,8 @@ class QuestTargetsTests(unittest.TestCase):
             for _,row in ipairs(NS.UI.rows) do
                 assert(row.icon==row:GetNormalTexture())
                 assert(row.pushedIcon==row:GetPushedTexture())
-                assert(row.icon.width==22 and row.icon.height==22)
-                assert(row.pushedIcon.width==20 and row.pushedIcon.height==20)
+                assert(row.icon.width==18 and row.icon.height==18)
+                assert(row.pushedIcon.width==17 and row.pushedIcon.height==17)
                 assert(not row.icon.allPoints and not row.pushedIcon.allPoints)
                 assert(row.pushedIcon.point[3]==-1)
                 assert(not row.fontString and not row.number)
@@ -310,7 +323,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.closeButton.width==20 and ui.closeButton.height==20)
             assert(ui.closeButton.point[1]=='TOPRIGHT')
             assert(ui.closeButton.point[2]==-6 and ui.closeButton.point[3]==-1)
-            assert(ui.scrollbar.point[3]==-82 and ui.scrollbar.height==224)
+            assert(ui.scrollbar.point[3]==-82 and ui.scrollbar.height==236)
             assert(ui.transparencyButton.normalTexture.texture:find('TransparencyEye',1,true))
             assert(ui.transparencyButton.pushedTexture.texture:find('TransparencyEye',1,true))
             assert(type(ui.frame.scripts.OnUpdate)=='function')
@@ -875,7 +888,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'questWindowSection','showMenu','transparencyMode','groupQuestZones','questHighContrast','questContrastIntensity','windowSize','targetMarkers',
                 'feedbackMaster','feedbackRestedXP','feedbackItemTree','feedbackRareScanner','feedbackFocus',
                 'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
-                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','myTargetsAddCurrent'})
+                'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
@@ -1077,9 +1090,10 @@ class QuestTargetsTests(unittest.TestCase):
             hotkeyButton.data.callback(capture)
             capture.scripts.OnKeyDown(capture,'DELETE')
             assert(GetBindingKey('CLICK QuestTargetsMaster:LeftButton')==nil)
-            local focusButton
+            local focusButton, pickerButton
             for _,item in ipairs(allOptions) do
                 if item.data.kind=='button' and item.data.name==NS.L('focusHotkey') then focusButton=item end
+                if item.data.name==NS.L('pickerBinding') then pickerButton=item end
             end
             assert(focusButton)
             assert(focusButton.data.tooltip==NS.L('focusHotkeyTip'))
@@ -1089,6 +1103,7 @@ class QuestTargetsTests(unittest.TestCase):
             capture.EnableGamePadButton=function(self,enabled) self.gamepadEnabled=enabled end
             for _,action in ipairs({
                 {hotkeyButton, 'PAD1', 'CLICK QuestTargetsMaster:LeftButton'},
+                {pickerButton, 'PAD5', 'CLICK QuestTargetsOpenPicker:LeftButton'},
                 {focusButton, 'PAD2', 'CLICK QuestTargetsFocused:LeftButton'},
             }) do
                 local initializer,key,command=unpack(action)
@@ -1562,7 +1577,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.resizing and ui.frame.sizing=='BOTTOMRIGHT')
             ui.frame:SetSize(400,510)
             ui.frame.scripts.OnSizeChanged(ui.frame,400,510)
-            assert(ui.PAGE_SIZE==15 and ui.rows[1].width==356)
+            assert(ui.PAGE_SIZE==17 and ui.rows[1].width==356)
             ui.resizeGrip.scripts.OnMouseUp(ui.resizeGrip,'LeftButton')
             assert(not ui.resizing and app.db.menuWidth==400 and app.db.menuHeight==510)
             combat=true
@@ -1580,7 +1595,7 @@ class QuestTargetsTests(unittest.TestCase):
         self.lua.execute("""
             QuestTargetsDB={menuWidth=430,menuHeight=510}; boot()
             assert(NS.UI.frame.width==430 and NS.UI.frame.height==510)
-            assert(NS.UI.PAGE_SIZE==15)
+            assert(NS.UI.PAGE_SIZE==17)
         """)
         self.setUp()
         self.lua.execute("""
@@ -2266,8 +2281,8 @@ class QuestTargetsTests(unittest.TestCase):
             NS.UI.frame.scripts.OnMouseWheel(NS.UI.frame, -1)
             assert(NS.app.scrollOffset == 1 and QuestTargetsTarget1.entry.name == 'Mob 2')
             NS.UI.scrollbar:SetValue(99)
-            assert(NS.app.scrollOffset == 6 and QuestTargetsTarget1.entry.name == 'Mob 7')
-            assert(QuestTargetsTarget9.entry.name == 'Mob 15')
+            assert(NS.app.scrollOffset == 4 and QuestTargetsTarget1.entry.name == 'Mob 5')
+            assert(QuestTargetsTarget11.entry.name == 'Mob 15')
             for i=15,2,-1 do quests[i]=nil end
             event('QUEST_LOG_UPDATE'); flush()
             assert(NS.app.scrollOffset == 0 and QuestTargetsTarget1.entry.name == 'Mob 1')

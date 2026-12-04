@@ -73,6 +73,7 @@ local function syncIntegrations(app, idle)
     NS.MyTargets.SyncMacro(app)
     local rareEntry = NS.RareScanner.SyncMark(app)
     NS.RestedXP.Sync(app, rareEntry)
+    NS.TargetPicker.Prepare(app)
 end
 
 local function syncNativeQuestFocus(app, active)
@@ -129,6 +130,7 @@ function app:Refresh(forceResolution)
     renderEntries(self)
     UI.SyncFocusBinding(self)
     syncIntegrations(self)
+    NS.PickerLaunchers.Sync(self)
     if self.pendingVisibility ~= nil then
         UI.frame:SetShown(self.pendingVisibility)
         self.db.hidden = not self.pendingVisibility
@@ -194,6 +196,7 @@ end
 function app:Poll()
     if not self.db or not UI.frame or InCombatLockdown() then return end
     UI.UpdateDefaultMasterPosition(self)
+    if self.db.trackerNearbyOnly and UI.frame:IsShown() and not self.tutorialQuest then NS.Proximity.Sample() end
     if self.dirty or self.pendingData then self:Refresh(false); return end
     local rendered = self:Scan()
     if rendered ~= nil then syncIntegrations(self, not rendered) end

@@ -92,9 +92,11 @@ class RealQuestieDBTests(unittest.TestCase):
             local quests=NS.Core.QuestEntries(entries)
             assert(#quests == 1 and #quests[1].nameList == 2)
             assert(quests[1].total == 5 and quests[1].done == 0)
-            assert(next(NS.Resolvers.Resolve({id=746,title='Andere Quest',objectives=q.objectives})) == nil)
+            local otherQuest = NS.Resolvers.Resolve({id=746,title='Andere Quest',objectives=q.objectives})
+            assert(next(otherQuest) == nil)
             q.objectives={}
-            assert(next(NS.Resolvers.Resolve(q)) == nil)
+            local emptyQuest = NS.Resolvers.Resolve(q)
+            assert(next(emptyQuest) == nil)
         ''')
 
 

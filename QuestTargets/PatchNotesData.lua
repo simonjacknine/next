@@ -3,6 +3,11 @@ local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
         { version = "1.9.1", date = "Vorschau", sections = {
+                { title = "Zielauswahl", items = {
+                    "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den Pfeil am Master-Button bzw. am **Next!**-Makro auf der Standardaktionsleiste. Ein Klick auf eine Quest sucht einmalig nach ihren Zielen und schließt die Liste.",
+                    "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
+                    "Im bisherigen Tracker kannst du nach nahen Questzielen filtern. Unter **Eigene Ziele bearbeiten** erscheinen die Werkzeuge zum Hinzufügen und Entfernen.",
+                }},
                 { title = "Meine Ziele", items = {
                     "Speichere Mobs im **Target Tracker** über die beiden Icons oder den Hotkey für dein aktuelles Ziel. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.",
                     "Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.",
@@ -387,6 +392,11 @@ NS.PatchNotesData = {
     },
     enUS = {
         { version = "1.9.1", date = "Preview", sections = {
+                { title = "Target picker", items = {
+                    "Open the **target picker** at your cursor with a keybind, or use the arrow on the master button or the **Next!** macro on a standard action bar. Click a quest to search its targets once and close the list.",
+                    "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
+                    "The tracker can filter for nearby quest targets. Choose **Edit personal targets** to show the add and remove controls.",
+                }},
                 { title = "My Targets", items = {
                     "Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.",
                     "Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.",
@@ -771,6 +781,11 @@ NS.PatchNotesData = {
     },
     esES = {
         { version = "1.9.1", date = "Vista previa", sections = {
+                { title = "Selector de objetivos", items = {
+                    "Abre el **selector de objetivos** en el cursor con un atajo o con la flecha del botón principal o de la macro **Next!** en la barra estándar. Haz clic en una misión para buscar sus objetivos una vez y cerrar la lista.",
+                    "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
+                    "El rastreador permite filtrar objetivos cercanos. Selecciona **Editar objetivos personales** para añadir o quitar objetivos.",
+                }},
                 { title = "Mis objetivos", items = {
                     "Guarda criaturas en el **Target Tracker** con los dos iconos o el atajo para el objetivo actual. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.",
                     "En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.",
@@ -1155,6 +1170,11 @@ NS.PatchNotesData = {
     },
     frFR = {
         { version = "1.9.1", date = "Aperçu", sections = {
+                { title = "Sélection de cibles", items = {
+                    "Ouvrez la **sélection de cibles** au curseur avec un raccourci, ou via la flèche du bouton principal ou de la macro **Next!** sur une barre standard. Cliquez sur une quête pour chercher ses cibles une fois et fermer la liste.",
+                    "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
+                    "Le suivi permet de filtrer les cibles proches. Choisissez **Modifier les cibles personnelles** pour ajouter ou supprimer une cible.",
+                }},
                 { title = "Mes cibles", items = {
                     "Enregistrez des créatures dans le **Target Tracker** avec les deux icônes ou le raccourci de la cible actuelle. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.",
                     "Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.",
@@ -1539,6 +1559,11 @@ NS.PatchNotesData = {
     },
     trTR = {
         { version = "1.9.1", date = "Önizleme", sections = {
+                { title = "Hedef seçimi", items = {
+                    "**Hedef seçimini** kısayolla imleçte veya ana düğmenin ya da standart eylem çubuğundaki **Next!** makrosunun okuyla aç. Bir göreve tıklandığında hedefleri bir kez aranır ve liste kapanır.",
+                    "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
+                    "Takip penceresinde yakındaki görev hedeflerini filtreleyebilirsin. Hedef ekleyip kaldırmak için **Kişisel hedefleri düzenle** seçeneğini kullan.",
+                }},
                 { title = "Hedeflerim", items = {
                     "İki simgeyle veya mevcut hedef kısayoluyla **Target Tracker** listesine yaratık kaydet. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.",
                     "**Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.",
@@ -1923,6 +1948,11 @@ NS.PatchNotesData = {
     },
     zhCN = {
         { version = "1.9.1", date = "预览", sections = {
+                { title = "目标选择器", items = {
+                    "使用快捷键在光标处打开**目标选择器**，也可点击主按钮或默认动作条上 **Next!** 宏的箭头。点击任务即可搜索一次该任务的目标并关闭列表。",
+                    "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
+                    "追踪器可筛选附近的任务目标。点击**编辑个人目标**可显示添加和删除按钮。",
+                }},
                 { title = "我的目标", items = {
                     "通过两个添加图标或当前目标快捷键将怪物保存到 **Target Tracker**。点击已保存的怪物可直接选中，也可以开启**搜索我的目标**，将其纳入主搜索。",
                     "你可以在**按钮与栏 → 显示**中开启一个用于选中已保存怪物的专用按钮。",

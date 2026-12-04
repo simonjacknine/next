@@ -4,6 +4,7 @@
     <Binding name="CLICK QuestTargetsItemTree:LeftButton" category="Next" />
     <Binding name="CLICK QuestTargetsRareScannerMark:LeftButton" category="Next" />
     <Binding name="CLICK QuestTargetsRestedXPTarget:LeftButton" category="Next" />
+    <Binding name="CLICK QuestTargetsOpenPicker:LeftButton" category="Next" />
     <Binding name="QUESTTARGETS_TOGGLE_TRACKER" category="Next">
         QuestTargets_ToggleTargetTracker();
     </Binding>

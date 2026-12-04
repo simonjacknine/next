@@ -160,6 +160,7 @@ function Native.Toggle(app, enable, deferRefresh)
         Native.ready, Native.pending, Native.key = nil, nil, nil
         reportProblem(nil)
         if keyFrame then keyFrame:Hide() end
+        NS.PickerLaunchers.Sync(app)
         return "masterMacroDisabled"
     end
     if index > 0 and not ownsMacro(app, index) then return ownershipProblem(app, index) end

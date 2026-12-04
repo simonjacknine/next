@@ -12,6 +12,7 @@ class NativeBindingsTests(unittest.TestCase):
                          ['CLICK QuestTargetsMaster:LeftButton', 'CLICK QuestTargetsFocused:LeftButton',
                           'CLICK QuestTargetsItemTree:LeftButton', 'CLICK QuestTargetsRareScannerMark:LeftButton',
                           'CLICK QuestTargetsRestedXPTarget:LeftButton',
+                          'CLICK QuestTargetsOpenPicker:LeftButton',
                           'QUESTTARGETS_TOGGLE_TRACKER', 'QUESTTARGETS_ADD_CURRENT_TARGET'])
         self.assertEqual(actions[-2].text.strip(), 'QuestTargets_ToggleTargetTracker();')
         self.assertEqual(actions[-1].text.strip(), 'QuestTargets_AddCurrentTarget();')
@@ -19,6 +20,7 @@ class NativeBindingsTests(unittest.TestCase):
         self.assertIn('Bindings.xml', (addon.ROOT/'tools/package_quest_targets.ps1').read_text())
         self.lua.execute('''boot()
             assert(BINDING_HEADER_QUESTTARGETS=='Next')
+            assert(_G['BINDING_NAME_CLICK QuestTargetsOpenPicker:LeftButton']==NS.L('pickerBinding'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsMaster:LeftButton']==NS.L('masterDefault'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsFocused:LeftButton']==NS.L('focusHotkey'))
             assert(_G['BINDING_NAME_CLICK QuestTargetsRareScannerMark:LeftButton']==NS.L('rareScannerBinding'))

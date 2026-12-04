@@ -1,0 +1,159 @@
+import unittest
+
+from lupa.lua51 import LuaRuntime
+from test_quest_targets import ROOT
+
+
+class PickerLauncherTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = LuaRuntime(unpack_returned_tuples=True)
+        self.lua.execute((ROOT / "tests/quest_targets_mock.lua").read_text(encoding="utf-8"))
+        for name in ("Core", "MasterMacro", "PickerLaunchers"):
+            self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
+                             (ROOT / "QuestTargets" / (name + ".lua")).read_text(encoding="utf-8"))
+        self.lua.execute('''
+            local master = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
+            NS.UI = {master=master}
+            master:SetSize(18,18)
+            app = {db={masterMacroEnabled=true, masterMacroBody="/stopmacro"}}
+            MAX_ACCOUNT_MACROS=120
+            macroIndex, macroBody = 121, "/stopmacro"
+            GetMacroIndexByName = function(name) return name == "Next!" and macroIndex or 0 end
+            GetMacroBody = function(index) if index == macroIndex then return macroBody end end
+            EditMacro = function() error("must not edit a macro") end
+            CreateMacro = function() error("must not create a macro") end
+            slots = {[1]={"macro",121}, [25]={"macro",122}, [26]={"macro",121}}
+            function GetActionInfo(slot) return unpack(slots[slot] or {}) end
+            function newSlot(name, bar, number)
+                local owner = CreateFrame("Button", name, bar, "SecureActionButtonTemplate")
+                owner.bar = bar
+                owner.GetID = function() return number end
+                owner.GetPagedID = function()
+                    return 12 * (bar:GetAttribute("actionpage") - 1) + number
+                end
+                owner:SetSize(36,36)
+                owner:SetAttribute("type","action")
+                return owner
+            end
+            bar = CreateFrame("Frame", nil, UIParent)
+            bar:SetAttribute("actionpage", 1)
+            otherBar = CreateFrame("Frame", nil, UIParent)
+            otherBar:SetAttribute("actionpage", 3)
+            newSlot("ActionButton1", bar, 1)
+            newSlot("MultiBarLeftButton1", otherBar, 1)
+            newSlot("MultiBarLeftButton2", otherBar, 2)
+            arrows = {}
+            NS.TargetPicker = {BindLauncher=function(_, arrow, owner)
+                assert(not arrows[owner], "duplicate launcher")
+                arrows[owner] = arrow
+            end}
+        ''')
+
+    def test_ownership_moves_hidden_bars_and_preserved_button_controls(self):
+        self.lua.execute('''
+            NS.PickerLaunchers.SyncMaster(app, true)
+            NS.PickerLaunchers.Sync(app)
+            local master = arrows[NS.UI.master]
+            local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
+            assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
+            assert(master:GetHeight() < NS.UI.master:GetHeight()/2 and master.point[1] == "TOP")
+            assert(#first.clicks == 1 and first.clicks[1]=="LeftButtonUp" and first.passThrough[1]=="RightButton")
+            assert(not ActionButton1.clicks and not ActionButton1.passThrough and ActionButton1:GetAttribute("type")=="action")
+            app.db.hotkeysOnly=true
+            NS.PickerLaunchers.SyncMaster(app, false)
+            assert(not master:IsShown() and first:IsVisible())
+            otherBar:Hide()
+            assert(not third:IsVisible())
+            slots[1], slots[25], slots[26] = {"spell",121}, {"macro",121}, nil
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            assert(not first:IsVisible() and not second:IsVisible() and not third:IsVisible())
+            otherBar:Show()
+            assert(second:IsVisible() and not third:IsVisible())
+            macroBody="/say manually edited"
+            assert(not second:isPickerSlotCurrent() and not second:GetAttribute("qtMacroIndex"))
+            event("UPDATE_MACROS")
+            combat=true
+            assert(not second:IsShown() and not third:GetAttribute("qtMacroIndex"))
+            flush()
+            combat=false
+            event("PLAYER_REGEN_ENABLED"); flush()
+            macroIndex, macroBody = 122, "/stopmacro"
+            slots[25]={"macro",122}
+            event("UPDATE_MACROS"); flush()
+            assert(second:IsShown() and second:GetAttribute("qtMacroIndex")==122)
+            assert(NS.MasterMacro.Toggle(app,false)=="masterMacroDisabled")
+            assert(not second:IsShown())
+            app.db.hotkeysOnly=false
+            app.db.masterHidden=true
+            NS.PickerLaunchers.Sync(app)
+            assert(not second:IsShown() and not master:IsShown())
+            app.db.masterHidden=false
+            NS.PickerLaunchers.SyncMaster(app, true)
+            assert(master:IsVisible() and not second:IsShown())
+        ''')
+
+    def test_secure_updates_during_combat_follow_pages_and_slot_replacements(self):
+        self.lua.execute('''
+            -- Execute the addon's restricted snippets with frame handles. Only
+            -- the handles may change visibility during the mock's lockdown.
+            local function restricted(body, arguments, environment)
+                local chunk = assert(loadstring("return function(" .. arguments .. ") " .. body .. " end"))
+                setfenv(chunk, environment)
+                return chunk()
+            end
+            local handle
+            handle = function(frame)
+                return {
+                    GetParent = function() return handle(frame.parent) end,
+                    GetID = function() return frame:GetID() end,
+                    GetAttribute = function(_, key) return frame:GetAttribute(key) end,
+                    GetFrameRef = function(_, key) return handle(frame.refs[key]) end,
+                    Show = function() frame.shown=true end,
+                    Hide = function() frame.shown=false end,
+                    RunAttribute = function(self, key)
+                        return restricted(frame:GetAttribute(key), "self", {GetActionInfo=GetActionInfo})(self)
+                    end
+                }
+            end
+            SecureHandlerSetFrameRef = function(frame, name, ref)
+                assert(not combat)
+                frame.refs = frame.refs or {}
+                frame.refs[name] = ref
+            end
+            SecureHandlerWrapScript = function(owner, script, header, body, post)
+                assert(not combat)
+                owner.secureHooks=owner.secureHooks or {}
+                owner.secureHooks[script]=function(name)
+                    local env = {control=handle(header)}
+                    local allow, message = restricted(body, "self,name", env)(handle(owner),name)
+                    if allow == false then return false end
+                    if script == "OnAttributeChanged" then owner.originalCalled=true end
+                    if post and message then
+                        return restricted(post, "self,message,name", env)(handle(owner),message,name)
+                    end
+                end
+            end
+            NS.PickerLaunchers.Sync(app)
+            local first, second = arrows[ActionButton1], arrows[MultiBarLeftButton1]
+            assert(first:IsVisible() and not second:IsVisible())
+            combat = true
+            bar.attributes.actionpage=2
+            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+            assert(ActionButton1.originalCalled and not first:IsVisible() and first.secureHooks.OnClick()==false)
+            slots[13]={"macro",121}
+            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+            assert(first:IsVisible() and first.secureHooks.OnClick()==nil)
+            slots[13], slots[25]={"macro",122}, {"macro",121}
+            -- A click in the interval before Blizzard repaints must fail closed.
+            assert(first.secureHooks.OnClick()==false)
+            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+            MultiBarLeftButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+            assert(not first:IsVisible() and second:IsVisible() and second.secureHooks.OnClick()==nil)
+            local count=#frames
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            NS.PickerLaunchers.Sync(app)
+            assert(count==#frames)
+            combat=false
+            event("PLAYER_REGEN_ENABLED"); flush()
+            assert(not first:IsVisible() and second:IsVisible())
+        ''')

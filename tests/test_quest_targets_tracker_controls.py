@@ -9,13 +9,13 @@ class TrackerControlsTests(unittest.TestCase):
 
     def test_tracker_uses_lower_space_for_rows_without_resizing(self):
         self.lua.execute(r'''
-            for id=3,8 do
+            for id=3,9 do
                 quests[id]={questID=id,title='Quest '..id,objectives=quests[1].objectives}
             end
             QuestTargetsDB={menuHeight=282, position={x=200,y=50}}
             boot()
             local ui, app=NS.UI, NS.app
-            assert(ui.PAGE_SIZE==7 and ui.rows[7]:IsShown())
+            assert(ui.PAGE_SIZE==8 and ui.rows[8]:IsShown())
             assert(ui.scrollbar:IsShown() and ui.frame:GetHeight()==282)
             ui.search:SetText('no match')
             ui.search.scripts.OnTextChanged(ui.search)

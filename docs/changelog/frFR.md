@@ -4,6 +4,11 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ## 1.9.1 – Aperçu
 
+### Sélection de cibles
+- Ouvrez la **sélection de cibles** au curseur avec un raccourci, ou via la flèche du bouton principal ou de la macro **Next!** sur une barre standard. Cliquez sur une quête pour chercher ses cibles une fois et fermer la liste.
+- Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
+- Le suivi permet de filtrer les cibles proches. Choisissez **Modifier les cibles personnelles** pour ajouter ou supprimer une cible.
+
 ### Mes cibles
 - Enregistrez des créatures dans le **Target Tracker** avec les deux icônes ou le raccourci de la cible actuelle. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.
 - Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.

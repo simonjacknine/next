@@ -33,6 +33,9 @@ GazetteProvider.lua
 PatchNotes.lua
 Database.lua
 Proximity.lua
+PickerModel.lua
+TargetPicker.lua
+PickerLaunchers.lua
 Resolvers.lua
 Scanner.lua
 SettingsNews.lua

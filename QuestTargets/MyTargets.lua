@@ -40,6 +40,7 @@ local function refresh(app)
     MyTargets.SyncButton(app)
     MyTargets.SyncMacro(app)
     NS.RestedXP.Sync(app)
+    NS.TargetPicker.PersonalChanged(app)
 end
 
 local function message(key, name)

@@ -137,19 +137,27 @@ function Core.ObjectiveLabel(text)
     return (Core.Clean(text):gsub("%s+", " "))
 end
 
+-- Master searches keep a living hostile in combat. An explicit picker selection
+-- spends the player's click on switching to the chosen quest or mob.
+local function combatTargetGuard(settings, compact)
+    if settings and settings.explicitTarget then return "" end
+    if compact then return "/stopmacro [combat,harm,nodead]\n" end
+    return "/stopmacro [combat,exists,harm,nodead]\n"
+end
+
 function Core.Macro(name, settings, allowFriendly, budget, hostileOnly)
     name = Core.SafeName(name)
     if not name then return end
     -- Let the client's targeting rules choose the match. No scan, attack, or cast.
     -- Discard a dead match; this cannot search past a corpse or cycle same-name mobs.
     local cleanup = hostileOnly and "\n/cleartarget [dead][noharm]" or "\n/cleartarget [dead]"
-    local text = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget\n/targetexact " .. name .. cleanup
+    local text = combatTargetGuard(settings) .. "/cleartarget\n/targetexact " .. name .. cleanup
     budget = budget or Core.MACRO_BYTES
     local clearsBeforeSearch = #text <= budget
     if not clearsBeforeSearch then
         -- An unusually long name gets a complete command of its own. Preserve
         -- the previous target on a miss instead of clearing it beforehand.
-        text = "/stopmacro [combat,harm,nodead]\n/targetexact " .. name .. cleanup
+        text = combatTargetGuard(settings, true) .. "/targetexact " .. name .. cleanup
     end
     local ping = Core.PingEnabled(settings)
     local marker = (clearsBeforeSearch or (not ping and not allowFriendly))
@@ -357,11 +365,11 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     return #macro <= Core.MACRO_BYTES and macro or search
 end
 
-function Core.PrepareQuestRowClick(button, app, feedback)
+function Core.PrepareQuestRowClick(button, app, feedback, positionSampled)
     -- A quest row selects a target once. Repeating /targetexact can drop
     -- the current unit when the next nameplate shares its name or disappears.
     local settings = Core.TargetFeedbackSettings(app.db, feedback)
-    Core.SetClickMacro(button, Core.ClickMacro(button.entry, {}, settings, button, nil, false, true), app.db)
+    Core.SetClickMacro(button, Core.ClickMacro(button.entry, {}, settings, button, nil, positionSampled, true), app.db)
 end
 
 function Core.ValidCurrentTarget(entry, allowFriendly)
@@ -424,7 +432,7 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     budget = budget or Core.MACRO_BYTES
     -- Combat does not permit validating arbitrary current target names. Preserve
     -- any living hostile target rather than risk losing an already valid one.
-    local commands = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
+    local commands = combatTargetGuard(settings) .. "/cleartarget"
     local allowFriendly = entry.finisherNames and next(entry.finisherNames) ~= nil
     local tail = Core.MarkerMacro(settings, false, allowFriendly)
     -- Leave no dead match blocking subsequent alternatives. Keep within the

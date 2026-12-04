@@ -4,7 +4,7 @@ NS.UI = UI
 local L = NS.L
 local FEEDBACK_URL = "https://feedback.jacknine.org/"
 UI.PAGE_SIZE = 6
-UI.TRACKER_ROW_HEIGHT = 28
+UI.TRACKER_ROW_HEIGHT = 24
 
 function UI.OptionsTitle()
     local get = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
@@ -25,12 +25,14 @@ local RESTEDXP_BINDING = "CLICK QuestTargetsRestedXPTarget:LeftButton"
 local ITEMTREE_BINDING = "CLICK QuestTargetsItemTree:LeftButton"
 local RARESCANNER_BINDING = "CLICK QuestTargetsRareScannerMark:LeftButton"
 local TRACKER_BINDING = "QUESTTARGETS_TOGGLE_TRACKER"
+local PICKER_BINDING = "CLICK QuestTargetsOpenPicker:LeftButton"
 local ADD_MOB_BINDING = "QUESTTARGETS_ADD_CURRENT_TARGET"
 local function bindingAction(focused)
     if focused == "restedXP" then return RESTEDXP_BINDING, "QuestTargetsRestedXPTarget" end
     if focused == "itemTree" then return ITEMTREE_BINDING, "QuestTargetsItemTree" end
     if focused == "rareScanner" then return RARESCANNER_BINDING, "QuestTargetsRareScannerMark" end
     if focused == "targetTracker" then return TRACKER_BINDING end
+    if focused == "picker" then return PICKER_BINDING, "QuestTargetsOpenPicker" end
     if focused == "addCurrentMob" then return ADD_MOB_BINDING end
     if focused then return FOCUS_BINDING, "QuestTargetsFocused" end
     return MASTER_BINDING, "QuestTargetsMaster"
@@ -199,6 +201,7 @@ local function bindingActionName(command)
     if command == RESTEDXP_BINDING then return L("restedXPBinding") end
     if command == ITEMTREE_BINDING then return L("itemTreeBinding") end
     if command == RARESCANNER_BINDING then return L("rareScannerBinding") end
+    if command == PICKER_BINDING then return L("pickerBinding") end
     if command == TRACKER_BINDING then return L("targetTrackerBinding") end
     return GetBindingName and GetBindingName(command) or command
 end
@@ -388,6 +391,8 @@ local function setTransparencyControlsShown(shown)
     UI.transparencyControlsShown = shown
     UI.trackerToolbar:SetAlpha(shown and 1 or 0)
     UI.search:EnableMouse(shown)
+    UI.nearbyFilter:EnableMouse(shown)
+    UI.editTargets:EnableMouse(shown)
     UI.addCurrentMob:EnableMouse(shown)
     UI.addMobByName:EnableMouse(shown)
     UI.transparencyButton:SetAlpha(shown and 1 or 0)
@@ -665,6 +670,20 @@ function UI.Create(app)
         "Interface\\Icons\\INV_Misc_Spyglass_03", function() app:ToggleFilter() end, "ui-questtrackerbutton-filter-pressed")
     UI.filter:SetPoint("TOPRIGHT", -12, -29)
     UI.filter.hintKey = "questFilterIconTip"
+    UI.nearbyFilter = trackerIcon(toolbar, "trackerShowNearby", nil, "Interface\\Icons\\Ability_Hunter_EagleEye", function()
+        if InCombatLockdown() or app.tutorialQuest then return end
+        app.db.trackerNearbyOnly = not app.db.trackerNearbyOnly
+        if app.db.trackerNearbyOnly then NS.Proximity.Sample() end
+        app.scrollOffset = 0
+        UI.Render(app)
+    end)
+    UI.nearbyFilter:SetPoint("RIGHT", UI.filter, "LEFT", -3, 0)
+    UI.editTargets = trackerIcon(toolbar, "trackerEditTargets", nil, "Interface\\Icons\\INV_Inscription_TradeSkill01", function()
+        if InCombatLockdown() or app.tutorialQuest then return end
+        app.editTrackerTargets = not app.editTrackerTargets
+        UI.Render(app)
+    end)
+    UI.editTargets:SetPoint("RIGHT", UI.nearbyFilter, "LEFT", -3, 0)
     UI.collapseZones:Hide()
     local getTemplate = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     local searchTemplate = not getTemplate or getTemplate("SearchBoxTemplate") ~= nil
@@ -675,11 +694,10 @@ function UI.Create(app)
     UI.search:SetMaxLetters(120)
     UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, nil,
         QuestTargets_AddCurrentTarget, nil, "+")
-    UI.addCurrentMob:SetPoint("RIGHT", UI.filter, "LEFT", -4, 0)
+    UI.addCurrentMob:SetPoint("RIGHT", UI.editTargets, "LEFT", -3, 0)
     UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, nil,
         function() NS.MyTargets.Prompt(app) end, nil, "A+")
-    UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -4, 0)
-    UI.search:SetPoint("RIGHT", UI.addMobByName, "LEFT", -7, 0)
+    UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -3, 0)
     if not searchTemplate then
         UI.search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
         UI.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -738,21 +756,20 @@ function UI.Create(app)
         UI.SetTargetButtonTextures(row)
         row.icon = row:GetNormalTexture()
         row.icon:ClearAllPoints()
-        row.icon:SetSize(22, 22)
+        row.icon:SetSize(18, 18)
         row.icon:SetPoint("LEFT", 1, 0)
         row.pushedIcon = row:GetPushedTexture()
         row.pushedIcon:ClearAllPoints()
-        row.pushedIcon:SetSize(20, 20)
+        row.pushedIcon:SetSize(17, 17)
         row.pushedIcon:SetPoint("LEFT", 2, -1)
-        row.focusMark = UI.CreateFocusMark(row, row.icon, 28)
+        row.focusMark = UI.CreateFocusMark(row, row.icon, 23)
         row:SetHighlightAtlas("UI-QuestPoi-InnerGlow")
         local highlight = row:GetHighlightTexture()
         highlight:ClearAllPoints()
         highlight:SetPoint("CENTER", row.icon, "CENTER", 0, 0)
-        highlight:SetSize(28, 28)
+        highlight:SetSize(23, 23)
         row.nameText = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
-        row.nameText:SetPoint("RIGHT", row, "RIGHT", -60, 0)
         row.nameText:SetHeight(16)
         row.nameText:SetJustifyH("LEFT")
         if row.nameText.SetWordWrap then row.nameText:SetWordWrap(false) end
@@ -760,8 +777,9 @@ function UI.Create(app)
         row.detail:SetPoint("RIGHT", row, "RIGHT", -3, 0)
         row.detail:SetJustifyH("RIGHT")
         row.removePersonal = trackerIcon(row, "myTargetsRemove", nil, nil, function()
-            if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
+            if app.editTrackerTargets and row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
         end, nil, "×")
+        row.removePersonal:SetSize(20, 20)
         row.removePersonal:SetPoint("RIGHT", -2, 0)
         row.removePersonal:Hide()
         row:SetScript("OnEnter", function(self) UI.Tooltip(self) end)
@@ -773,7 +791,7 @@ function UI.Create(app)
         header:SetPoint("TOPLEFT", 10, -62 - (index - 1) * rowHeight)
         header:SetSize(238, rowHeight - 2)
         header.contrastBackground = questContrastBackground(header)
-        header.caption = label(header, 3, -5, 235, "GameFontNormal")
+        header.caption = label(header, 3, -4, 235, "GameFontNormal")
         header:EnableMouseWheel(true)
         header:SetScript("OnMouseWheel", function(_, delta) UI.ScrollQuests(app, -delta) end)
         header:SetScript("OnClick", function(self)
@@ -1004,7 +1022,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1422 + macroSpace, 386}
+    local heights = {702, 308 + feedbackSpace, 1422 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1056,7 +1074,7 @@ function UI.LayoutSettings(app)
     local modules = settingsBox(master, "barModulesSection", -266 - macroSpace, 330)
     local bar = settingsBox(master, "barAppearanceSection", -620 - macroSpace, 438)
     local trackers = settingsBox(master, "integrationSection", -1082 - macroSpace, 309)
-    local bindings = settingsBox(hotkeys, "hotkeys", -32, 347)
+    local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, modules, bar, trackers, bindings}
     panel.displayText:Hide()
     panel.languageText:Hide()
@@ -1126,6 +1144,7 @@ function UI.LayoutSettings(app)
         {panel.targetTrackerHotkey, panel.targetTrackerHotkey2},
         {panel.restedXPHotkey, panel.restedXPHotkey2},
         {panel.addCurrentMobHotkey, panel.addCurrentMobHotkey2},
+        {panel.pickerHotkey, panel.pickerHotkey2},
     }) do
         local y = -58 - (index - 1) * 38
         for _, control in ipairs(row) do
@@ -1161,9 +1180,12 @@ function UI.LayoutSettings(app)
     panel.addCurrentMobHotkeyAction = label(bindings, 18, -291, 210, "GameFontHighlight")
     panel.addCurrentMobHotkeyAction:SetText(L("myTargetsAddCurrent"))
     panel.addCurrentMobHotkeyAction:SetPoint("TOPRIGHT", panel.addCurrentMobHotkey, "TOPLEFT", -12, -5)
-    place(panel.hotkeyNote, bindings, 18, -290)
+    panel.pickerHotkeyAction = label(bindings, 18, -329, 210, "GameFontHighlight")
+    panel.pickerHotkeyAction:SetText(L("pickerBinding"))
+    panel.pickerHotkeyAction:SetPoint("TOPRIGHT", panel.pickerHotkey, "TOPLEFT", -12, -5)
+    place(panel.hotkeyNote, bindings, 18, -365)
     panel.hotkeyNote:SetWidth(450)
-    panel.hotkeyNote:SetPoint("TOPRIGHT", bindings, "TOPRIGHT", -18, -290)
+    panel.hotkeyNote:SetPoint("TOPRIGHT", bindings, "TOPRIGHT", -18, -365)
     panel.pages[4].scroll:SetScript("OnHide", function()
         stopBindingCapture()
         UI.UpdateSettings(app)
@@ -1565,6 +1587,7 @@ local function nativeSettings(app)
     bindingRow("rareScannerBinding", "rareScanner", "rareScannerBindingTip")
     bindingRow("targetTrackerBinding", "targetTracker", "showMenuTip")
     bindingRow("restedXPBinding", "restedXP", "restedXPSourceTip")
+    bindingRow("pickerBinding", "picker", "pickerBindingTip")
     bindingRow("myTargetsAddCurrent", "addCurrentMob", "myTargetsInvalidCurrent")
 
     if privateList then
@@ -2036,6 +2059,8 @@ function UI.RegisterSettings(app)
         panel.targetTrackerHotkey2 = bindingButton("targetTracker", 2)
         panel.restedXPHotkey = bindingButton("restedXP", 1)
         panel.restedXPHotkey2 = bindingButton("restedXP", 2)
+        panel.pickerHotkey = bindingButton("picker", 1)
+        panel.pickerHotkey2 = bindingButton("picker", 2)
         panel.addCurrentMobHotkey = bindingButton("addCurrentMob", 1)
         panel.addCurrentMobHotkey2 = bindingButton("addCurrentMob", 2)
         panel:SetScript("OnHide", stopBindingCapture)
@@ -2276,6 +2301,9 @@ function UI.UpdateSettings(app)
     first, second = GetBindingKey(TRACKER_BINDING)
     if not UI.settings.targetTrackerHotkey.listening then UI.settings.targetTrackerHotkey:SetText(bindingText(first)) end
     if not UI.settings.targetTrackerHotkey2.listening then UI.settings.targetTrackerHotkey2:SetText(bindingText(second)) end
+    first, second = GetBindingKey(PICKER_BINDING)
+    if not UI.settings.pickerHotkey.listening then UI.settings.pickerHotkey:SetText(bindingText(first)) end
+    if not UI.settings.pickerHotkey2.listening then UI.settings.pickerHotkey2:SetText(bindingText(second)) end
     first, second = GetBindingKey(ADD_MOB_BINDING)
     if not UI.settings.addCurrentMobHotkey.listening then UI.settings.addCurrentMobHotkey:SetText(bindingText(first)) end
     if not UI.settings.addCurrentMobHotkey2.listening then UI.settings.addCurrentMobHotkey2:SetText(bindingText(second)) end
@@ -2308,6 +2336,7 @@ function UI.ApplyLanguage(app)
             panel.rareScannerHotkeyAction:SetText(L("rareScannerBinding"))
             panel.targetTrackerHotkeyAction:SetText(L("targetTrackerBinding"))
             panel.restedXPHotkeyAction:SetText(L("restedXPBinding"))
+            panel.pickerHotkeyAction:SetText(L("pickerBinding"))
             panel.addCurrentMobHotkeyAction:SetText(L("myTargetsAddCurrent"))
             for slot, header in ipairs(panel.bindingHeaders) do
                 header:SetText(L(slot == 1 and "bindingKey1" or "bindingKey2"))
@@ -2485,7 +2514,8 @@ function UI.Render(app)
     assert(not InCombatLockdown(), "Next: protected update during combat")
     local scale = math.min(1, UIParent:GetHeight() / 410) * app.db.menuScale
     if UI.frame:GetScale() ~= scale then UI.frame:SetScale(scale) end
-    local entries = NS.Core.QuestEntriesFor(app, false)
+    local nearby = app.db.trackerNearbyOnly == true and not app.tutorialQuest
+    local entries = nearby and NS.PickerModel.Quests(app, false, true) or NS.Core.QuestEntriesFor(app, false)
     local query = app.questSearch
     if not app.tutorialQuest and query and query ~= "" then
         local matches = {}
@@ -2528,8 +2558,15 @@ function UI.Render(app)
             app.questListRows = combined
         end
     end
-    UI.addCurrentMob:SetShown(not app.tutorialQuest)
-    UI.addMobByName:SetShown(not app.tutorialQuest)
+    local editing = app.editTrackerTargets == true and not app.tutorialQuest
+    UI.addCurrentMob:SetShown(editing)
+    UI.addMobByName:SetShown(editing)
+    UI.editTargets:SetShown(not app.tutorialQuest)
+    UI.nearbyFilter:SetShown(not app.tutorialQuest)
+    UI.editTargets.tooltipKey = editing and "trackerFinishEditing" or "trackerEditTargets"
+    UI.nearbyFilter.tooltipKey = nearby and "trackerShowAll" or "trackerShowNearby"
+    UI.editTargets:GetNormalTexture():SetDesaturated(not editing)
+    UI.nearbyFilter:GetNormalTexture():SetDesaturated(not nearby)
     if not app.tutorialQuest and app.questPriorityZone ~= priority then
         app.questPriorityZone = priority
         app.scrollOffset = 0
@@ -2558,12 +2595,14 @@ function UI.Render(app)
         end
     end
     UI.collapseZones:SetShown(hasGroups)
-    if UI.search.hasCollapseButton ~= hasGroups then
+    local searchEnd = app.tutorialQuest and UI.filter or (editing and UI.addMobByName or UI.editTargets)
+    if UI.search.hasCollapseButton ~= hasGroups or UI.search.endControl ~= searchEnd then
         UI.search.hasCollapseButton = hasGroups
+        UI.search.endControl = searchEnd
         UI.search:ClearAllPoints()
         if hasGroups then UI.search:SetPoint("LEFT", UI.collapseZones, "RIGHT", 7, 0)
         else UI.search:SetPoint("LEFT", UI.frame, "TOPLEFT", 16, -41) end
-        UI.search:SetPoint("RIGHT", UI.addMobByName, "LEFT", -7, 0)
+        UI.search:SetPoint("RIGHT", searchEnd, "LEFT", -7, 0)
     end
     local maxOffset = math.max(0, #app.questListRows - UI.PAGE_SIZE)
     app.questScrollRange = maxOffset
@@ -2582,6 +2621,7 @@ function UI.Render(app)
     end
     UI.scrollbar:SetShown(maxOffset > 0)
     UI.empty:SetText(app.error or (query and query ~= "" and L("questSearchEmpty"))
+        or (nearby and L("trackerNearbyEmpty"))
         or (app.db.watchedOnly and L("emptyTracked") or L("emptyAll")))
     UI.empty:SetShown(not app.tutorialQuest and #entries == 0 and #personalRows == 0)
     UI.RenderRows(app)
@@ -2635,7 +2675,8 @@ function UI.RenderRows(app)
         if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
         row.fallbackQuestID = identity
         row.entry = entry
-        row.removePersonal:SetShown(not not (entry and entry.personal))
+        local showRemove = entry and entry.personal and app.editTrackerTargets == true or false
+        row.removePersonal:SetShown(showRemove)
         if entry then
             if tutorial then
                 row:SetAttribute("macrotext1", practiceMacro)
@@ -2657,6 +2698,13 @@ function UI.RenderRows(app)
             local progress = not tutorial and not entry.personal and entry.total > 0
                 and (entry.done .. "/" .. entry.total) or ""
             row.detail:SetText(progress)
+            local nameEnd = showRemove and row.removePersonal or (progress ~= "" and row.detail or row)
+            if row.nameEnd ~= nameEnd then
+                row.nameEnd = nameEnd
+                row.nameText:ClearAllPoints()
+                row.nameText:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
+                row.nameText:SetPoint("RIGHT", nameEnd, nameEnd == row and "RIGHT" or "LEFT", -4, 0)
+            end
             row:Show()
         else
             row.focusMark:Hide()

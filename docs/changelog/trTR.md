@@ -4,6 +4,11 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 
 ## 1.9.1 – Önizleme
 
+### Hedef seçimi
+- **Hedef seçimini** kısayolla imleçte veya ana düğmenin ya da standart eylem çubuğundaki **Next!** makrosunun okuyla aç. Bir göreve tıklandığında hedefleri bir kez aranır ve liste kapanır.
+- Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.
+- Takip penceresinde yakındaki görev hedeflerini filtreleyebilirsin. Hedef ekleyip kaldırmak için **Kişisel hedefleri düzenle** seçeneğini kullan.
+
 ### Hedeflerim
 - İki simgeyle veya mevcut hedef kısayoluyla **Target Tracker** listesine yaratık kaydet. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.
 - **Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.

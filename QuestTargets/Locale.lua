@@ -6,6 +6,20 @@ NS.LANGUAGE_NAMES = {"English", "Deutsch", "Español", "Français", "Türkçe", 
 
 -- English, German, Spanish, French, Turkish, Simplified Chinese.
 local phrases = {
+    pickerBinding = {"Open target picker", "Zielauswahl öffnen", "Abrir selector de objetivos", "Ouvrir la sélection de cibles", "Hedef seçiciyi aç", "打开目标选择器"},
+    pickerBindingTip = {"Open the list at the cursor and select a quest or a saved target.", "Öffnet die Liste am Mauszeiger. Wähle eine Quest oder ein gespeichertes Ziel.", "Abre la lista junto al cursor para elegir una misión o un objetivo guardado.", "Ouvre la liste au curseur pour choisir une quête ou une cible enregistrée.", "İmleçteki listeden bir görev veya kayıtlı hedef seç.", "在光标处打开列表，选择任务或已保存的目标。"},
+    pickerSaveTarget = {"Save to My Targets", "In Meine Ziele speichern", "Guardar en Mis objetivos", "Enregistrer dans Mes cibles", "Hedeflerime kaydet", "保存到我的目标"},
+    pickerTitle = {"Target picker", "Zielauswahl", "Seleccionar objetivo", "Sélection de cibles", "Hedef seçimi", "选择目标"},
+    pickerSearch = {"Search targets", "Ziele suchen", "Buscar objetivos", "Chercher une cible", "Hedef ara", "搜索目标"},
+    pickerOtherAreas = {"Include other areas", "Andere Gebiete einbeziehen", "Incluir otras zonas", "Inclure les autres zones", "Diğer bölgeleri dahil et", "包括其他区域"},
+    pickerEmpty = {"No matching targets", "Keine passenden Ziele", "Sin objetivos coincidentes", "Aucune cible correspondante", "Eşleşen hedef yok", "没有匹配目标"},
+    pickerCombat = {"Choose a prepared target", "Vorbereitetes Ziel wählen", "Elige un objetivo preparado", "Choisissez une cible préparée", "Hazır bir hedef seç", "选择已准备的目标"},
+    pickerQuests = {"Quests", "Quests", "Misiones", "Quêtes", "Görevler", "任务"},
+    trackerEditTargets = {"Edit personal targets", "Eigene Ziele bearbeiten", "Editar objetivos personales", "Modifier les cibles personnelles", "Kişisel hedefleri düzenle", "编辑个人目标"},
+    trackerFinishEditing = {"Finish editing personal targets", "Bearbeiten beenden", "Terminar edición", "Terminer la modification", "Düzenlemeyi bitir", "完成编辑"},
+    trackerShowNearby = {"Show nearby quest targets", "Questziele in der Nähe anzeigen", "Mostrar objetivos cercanos", "Afficher les cibles de quête à proximité", "Yakındaki görev hedeflerini göster", "显示附近的任务目标"},
+    trackerShowAll = {"Show all quest areas", "Alle Questgebiete anzeigen", "Mostrar todas las zonas de misión", "Afficher toutes les zones de quête", "Tüm görev bölgelerini göster", "显示所有任务区域"},
+    trackerNearbyEmpty = {"No nearby quest targets", "Keine Questziele in der Nähe", "Sin objetivos de misión cercanos", "Aucune cible de quête à proximité", "Yakında görev hedefi yok", "附近没有任务目标"},
     tutorialChooseMacro = {"Next! scans your active quests and targets the next matching mob in range. Mrrgl-tastic! Which way do you want to try? You can use all three anytime.", "Next! durchsucht deine aktiven Quests und visiert den nächsten passenden Mob in Reichweite an. Mrrgl-tastisch! Was möchtest du ausprobieren? Du kannst jederzeit alle drei Varianten nutzen.", "Next! busca en tus misiones activas y selecciona al siguiente enemigo válido a tu alcance. ¡Mrrgl-tástico! ¿Qué opción quieres probar? Puedes usar las tres cuando quieras.", "Next! parcourt tes quêtes actives et cible le prochain ennemi à portée. Mrrgl-tastique ! Quelle méthode veux-tu essayer ? Les trois restent disponibles à tout moment.", "Next! etkin görevlerini tarar ve menzildeki sıradaki uygun yaratığı hedefler. Mrrgl-tastik! Hangisini denemek istersin? Üç yöntemi de istediğin zaman kullanabilirsin.", "Next! 会搜索进行中的任务，并选中范围内下一个符合条件的怪物。呣噜，太棒了！想先试哪一种？三种方式随时都能用。"},
     tutorialMacroMaster = {"Master button", "Masterbutton", "Botón maestro", "Bouton principal", "Ana düğme", "主按钮"},
     tutorialMacroChoice = {"Action bar macro", "Aktionsleistenmakro", "Macro de acción", "Macro d’action", "Eylem çubuğu makrosu", "动作条宏"},
@@ -365,6 +379,7 @@ function NS.UpdateBindingLabels()
     BINDING_HEADER_QUESTTARGETS = NS.L("title")
     _G["BINDING_NAME_CLICK QuestTargetsMaster:LeftButton"] = NS.L("masterDefault")
     _G["BINDING_NAME_CLICK QuestTargetsFocused:LeftButton"] = NS.L("focusHotkey")
+    _G["BINDING_NAME_CLICK QuestTargetsOpenPicker:LeftButton"] = NS.L("pickerBinding")
     BINDING_NAME_QUESTTARGETS_ADD_CURRENT_TARGET = NS.L("myTargetsAddCurrent")
     BINDING_NAME_QUESTTARGETS_TOGGLE_TRACKER = NS.L("targetTrackerBinding")
 end
