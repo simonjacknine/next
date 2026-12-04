@@ -8,6 +8,7 @@ local changes = {
         pickerBinding = true, showPickerArrow = true, showPickerMacroArrow = true, pickerCloseOutside = true,
         myTargetsIntegration = true, showMyTargetsButton = true, myTargetsAddCurrent = true,
         myTargetsTitle = true, masterDividerStyle = true,
+        masterSpacing = true, masterBackground = true, masterBorder = true,
     },
     ["1.9.0"] = {
         actionBarMacros = true,

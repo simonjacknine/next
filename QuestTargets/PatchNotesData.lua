@@ -20,6 +20,8 @@ NS.PatchNotesData = {
                     "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
                 }},
                 { title = "Zielleiste", items = {
+                    "Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.",
+                    "Der halbtransparente Hintergrund folgt mit runden Enden der Kompassleiste. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.",
                     "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
                     "Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.",
                 }},
@@ -419,6 +421,8 @@ NS.PatchNotesData = {
                     "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
                 }},
                 { title = "Targeting bar", items = {
+                    "**Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.",
+                    "The translucent backing follows the compass bar with rounded ends. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.",
                     "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
                     "Dividers are on by default. If you previously turned them off, they stay off after the update.",
                 }},
@@ -818,6 +822,8 @@ NS.PatchNotesData = {
                     "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
                 }},
                 { title = "Barra de objetivos", items = {
+                    "La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.",
+                    "El fondo translúcido sigue la barra de brújulas y tiene extremos redondeados. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.",
                     "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
                     "Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.",
                 }},
@@ -1217,6 +1223,8 @@ NS.PatchNotesData = {
                     "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
                 }},
                 { title = "Barre de ciblage", items = {
+                    "L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.",
+                    "Le fond translucide épouse la barre de boussoles avec des extrémités arrondies. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.",
                     "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
                     "Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.",
                 }},
@@ -1616,6 +1624,8 @@ NS.PatchNotesData = {
                     "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
                 }},
                 { title = "Hedef çubuğu", items = {
+                    "Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.",
+                    "Yarı saydam arka plan, yuvarlatılmış uçlarıyla pusula çubuğunu takip eder. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.",
                     "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
                     "Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.",
                 }},
@@ -2015,6 +2025,8 @@ NS.PatchNotesData = {
                     "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
                 }},
                 { title = "目标栏", items = {
+                    "**按钮间距**默认为 **10 像素**。已保存的间距会保留，包括 0 像素。",
+                    "半透明衬底沿罗盘按钮排列，两端呈圆弧形。细青铜边框避开了目标选择器箭头。背景和边框可分别开启。",
                     "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",
                     "分隔线默认开启。如果此前已经关闭，更新后会继续保持关闭。",
                 }},

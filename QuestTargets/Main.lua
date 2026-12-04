@@ -4,6 +4,7 @@ local app = {scrollOffset = 0, entries = {}, metadata = {unresolved = 0, objecti
     zoneDirty = true}
 NS.app = app
 NS.DEFAULT_QUEST_CONTRAST_INTENSITY = 91
+NS.DEFAULT_MASTER_SPACING = 10
 
 local function message(text)
     print("|cffffd100" .. NS.L("title") .. ":|r " .. text)
@@ -280,7 +281,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app.db.masterOrientation = app.db.masterOrientation == "vertical" and "vertical" or "horizontal"
         local spacing = app.db.masterSpacing
         app.db.masterSpacing = type(spacing) == "number" and spacing == spacing
-            and math.max(0, math.min(32, math.floor(spacing + 0.5))) or 0
+            and math.max(0, math.min(32, math.floor(spacing + 0.5))) or NS.DEFAULT_MASTER_SPACING
         app.db.masterBackground = app.db.masterBackground == true
         app.db.masterBorder = app.db.masterBorder == true
         app.db.masterLocked = app.db.masterLocked == true

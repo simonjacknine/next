@@ -65,7 +65,7 @@ keyboard/controller key requires confirmation before replacing its old action.
 - In the classic tracker, use the toolbar to add a mob by name or save your current target to **My Targets**. The tracking icon turns gold when the nearby quest filter is active. Under **Target Markers → My Targets**, choose how to mark saved mobs. The default uses your preferred raid marker.
 - Use **Show/Hide Target Tracker** to toggle the window. In transparency mode, hovering over the title and search area reveals the controls, which hide two seconds after you leave that area.
 - The compact quest window has adjacent Settings and Feedback buttons; quest data also refreshes automatically or with `/qt refresh`.
-- Under **Buttons & Bar**, choose the visible compasses in **Display**. Adjust orientation, scale, spacing and the bronze border in **Targeting Bar: Appearance & Position**. Its **Divider style** menu offers Compass rose (default), Brass pin, Bronze chain and the original Vanilla design. **Show dividers** controls visibility independently.
+- Under **Buttons & Bar**, choose the visible compasses in **Display**. In **Targeting Bar: Appearance & Position**, the default button spacing is 10 px. You can show the translucent, round-ended backing and its fine bronze rim independently. Its **Divider style** menu offers Compass rose (default), Brass pin, Bronze chain and the original Vanilla design. **Show dividers** controls visibility independently.
 - English, German, Spanish, French, Turkish, and Simplified Chinese.
 - In-game feedback button with a copyable link and a QR code for
   [the public feedback form](https://feedback.jacknine.org/). Scan the code with

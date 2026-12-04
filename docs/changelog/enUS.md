@@ -21,6 +21,8 @@ Player-facing changes, newest version first. Historical installation notes apply
 - The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
 
 ### Targeting bar
+- **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
+- The translucent backing follows the compass bar with rounded ends. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.
 - Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.
 - Dividers are on by default. If you previously turned them off, they stay off after the update.
 

@@ -21,6 +21,8 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.
 
 ### Barre de ciblage
+- L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.
+- Le fond translucide épouse la barre de boussoles avec des extrémités arrondies. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.
 - Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.
 - Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.
 

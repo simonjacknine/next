@@ -23,6 +23,8 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.
 
 ### Zielleiste
+- Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.
+- Der halbtransparente Hintergrund folgt mit runden Enden der Kompassleiste. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.
 - Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.
 - Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.
 

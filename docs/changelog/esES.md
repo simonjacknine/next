@@ -21,6 +21,8 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
 
 ### Barra de objetivos
+- La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
+- El fondo translúcido sigue la barra de brújulas y tiene extremos redondeados. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.
 - En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
 - Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
 

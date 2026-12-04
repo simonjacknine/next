@@ -82,44 +82,59 @@ local function layoutBarDividers(border, count, vertical, spacing, size, style)
     for index = count, #border.dividers do border.dividers[index]:Hide() end
 end
 
+-- The three atlas bands contain the complete plate, the fill, and the rim.
+-- Stretch only the middle strip so the two ends stay round at every bar length.
+local plateEdges = {0, 0.25, 0.75, 1}
+local function layoutBarPlate(bar, vertical, diameter, span, band)
+    if bar.plateBand == band and bar.plateVertical == vertical
+        and bar.plateDiameter == diameter and bar.plateSpan == span then return end
+    bar.plateBand, bar.plateVertical, bar.plateDiameter, bar.plateSpan = band, vertical, diameter, span
+    if band == nil then
+        for _, part in ipairs(bar.plate) do part:Hide() end
+        return
+    end
+    local top, bottom = band / 4, (band + 1) / 4
+    for index = 1, 3 do
+        local part = bar.plate[index]
+        if not part then
+            part = bar:CreateTexture(nil, "BACKGROUND")
+            part:SetTexture("Interface\\AddOns\\QuestTargets\\Textures\\TargetBarPlate")
+            if part.SetSnapToPixelGrid then part:SetSnapToPixelGrid(false) end
+            if part.SetTexelSnappingBias then part:SetTexelSnappingBias(0) end
+            bar.plate[index] = part
+        end
+        local left, right = plateEdges[index], plateEdges[index + 1]
+        local length = index == 2 and span or diameter / 2
+        local offset = (index - 2) * (span / 2 + diameter / 4)
+        if length > 0 then
+            if vertical then
+                part:SetTexCoord(left, bottom, right, bottom, left, top, right, top)
+                part:SetSize(diameter, length)
+                part:SetPoint("CENTER", bar, "CENTER", 0, -offset)
+            else
+                part:SetTexCoord(left, right, top, bottom)
+                part:SetSize(length, diameter)
+                part:SetPoint("CENTER", bar, "CENTER", offset, 0)
+            end
+        end
+        part:SetShown(length > 0)
+    end
+end
+
 local function updateBarDecoration(app, master, first, count, vertical, spacing)
     local border = master.barBorder
     local showBorder, showDividers = app.db.masterBorder, app.db.masterDividers and count > 1
-    local showBackground = app.db.masterBackground == true
+    local showBackground = app.db.masterBackground
     if not first or not (showBorder or showDividers or showBackground) then
         if border and border:IsShown() then border:Hide() end
         return
     end
     if not border then
-        border = CreateFrame("Frame", nil, first, "BackdropTemplate")
+        border = CreateFrame("Frame", nil, first)
+        border:SetFrameStrata("LOW")
         border:EnableMouse(false)
-        border:SetBackdrop({
-            edgeFile = "Interface\\AddOns\\QuestTargets\\Textures\\TargetBarBorder",
-            edgeSize = 7,
-        })
-        border.dividers = {}
+        border.plate, border.dividers = {}, {}
         master.barBorder = border
-    end
-    if showBackground and not border.background then
-        local background = CreateFrame("Frame", nil, border, "BackdropTemplate")
-        background:SetFrameStrata("LOW")
-        background:EnableMouse(false)
-        background:SetAllPoints(border)
-        background:SetBackdrop({
-            bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
-            tile = true,
-            tileSize = 32,
-            insets = {left = 4, right = 4, top = 4, bottom = 4},
-        })
-        background:SetBackdropColor(1, 1, 1, 0.85)
-        border.background = background
-    end
-    if border.background and border.background:IsShown() ~= showBackground then
-        border.background:SetShown(showBackground)
-    end
-    if border.borderVisible ~= showBorder then
-        border:SetBackdropBorderColor(1, 1, 1, showBorder and 1 or 0)
-        border.borderVisible = showBorder
     end
     local x, y = master.barOffsetX, master.barOffsetY
     if border.barAnchor ~= first or border.barOffsetX ~= x or border.barOffsetY ~= y then
@@ -128,13 +143,14 @@ local function updateBarDecoration(app, master, first, count, vertical, spacing)
         border:SetPoint("CENTER", first, "CENTER", x, y)
         border.barAnchor, border.barOffsetX, border.barOffsetY = first, x, y
     end
-    local padding = showBorder and 12 or 6
-    local width = master.barWidth + padding
-    local height = master.barHeight + padding
-    if showBorder or showBackground then
-        width, height = width + 5, height + 4
-    end
+    local width, height = master.barWidth, master.barHeight
     if border:GetWidth() ~= width or border:GetHeight() ~= height then border:SetSize(width, height) end
+    local size = master:GetHeight()
+    local span = (count - 1) * (size + spacing)
+    local band
+    if showBackground then band = showBorder and 0 or 1
+    elseif showBorder then band = 2 end
+    layoutBarPlate(border, vertical, size, span, band)
     layoutBarDividers(border, showDividers and count or 1, vertical, spacing, master:GetHeight(),
         UI.dividerStyles[app.db.masterDividerStyle])
     if not border:IsShown() then border:Show() end

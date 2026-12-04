@@ -1065,7 +1065,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(NS.app.db.polestarIntegration==false)
             local defaults = {showMenu=false, feedbackRareScanner=supportsPing and 3 or 1,
                 muteDeadTargetSound=true, masterAllModules=true, masterDividers=true, masterDividerStyle=1, showMyTargetsButton=false,
-                showTooltips=true, ellesmereTrackerButtons=false, masterSpacing=0}
+                showTooltips=true, ellesmereTrackerButtons=false, masterSpacing=10}
             for key, expected in pairs(defaults) do
                 assert(nativeSettings['QUESTTARGETS_'..key].default==expected, key)
             end
@@ -1103,7 +1103,7 @@ class QuestTargetsTests(unittest.TestCase):
                     assert(app.db.masterSpacing==19)
                     combat=false
                     StaticPopupDialogs[shownPopup].OnAccept()
-                    assert(app.db.showTooltips and app.db.masterSpacing==0 and app.db.masterDividerStyle==1)
+                    assert(app.db.showTooltips and app.db.masterSpacing==10 and app.db.masterDividerStyle==1)
                     assert(app.db.showPickerArrow and app.db.pickerCloseOutside)
                     assert(app.db.showPickerMacroArrow==false)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
@@ -1663,9 +1663,12 @@ class QuestTargetsTests(unittest.TestCase):
             QuestTargetsDB={}; boot()
             assert(NS.app.db.masterModernScale==1 and NS.UI.master.width==60)
             assert(NS.app.db.questieTrackerOffset==35)
+            assert(NS.app.db.masterSpacing==10)
+            NS.app.db.masterSpacing=0
             NS.app.db.questieTrackerOffset=0
             event('ADDON_LOADED','QuestTargets')
             assert(NS.app.db.questieTrackerOffset==0)
+            assert(NS.app.db.masterSpacing==0)
         """)
 
     def test_quest_window_resize_saves_dimensions_and_changes_list_capacity(self):
@@ -1737,16 +1740,15 @@ class QuestTargetsTests(unittest.TestCase):
             NS.RareScanner.SyncMark = function() end
             NS.ItemTree.Sync = function() end
             ui.LayoutTargetButtons(app)
-            assert(item.point[1]=='LEFT' and item.point[2]==master and item.point[4]==0)
+            assert(item.point[1]=='LEFT' and item.point[2]==master and item.point[4]==10)
             assert(rare.point[2]==item and not master.barBorder)
             options.backgroundToggle.scripts.OnClick()
             flush()
-            local background=master.barBorder.background
-            assert(background:IsShown() and master.barBorder:IsShown())
-            assert(not master.barBorder.borderVisible and not app.db.masterDividers)
-            assert(background.backdrop.bgFile:find('UI-DialogBox-Background',1,true))
-            local insets=background.backdrop.insets
-            assert(insets.left==4 and insets.right==4 and insets.top==4 and insets.bottom==4)
+            local plate=master.barBorder.plate
+            assert(master.barBorder:IsShown() and master.barBorder.frameStrata=='LOW')
+            assert(#plate==3 and plate[2]:IsShown() and plate[2]:GetTexture():match('TargetBarPlate$'))
+            assert(plate[2].texCoords[3]==0.25 and plate[2].width==140)
+            assert(plate[1].height<=master.height and plate[1].width==plate[1].height/2)
             options.backgroundToggle.scripts.OnClick()
             flush()
             assert(not master.barBorder:IsShown())
@@ -1763,14 +1765,11 @@ class QuestTargetsTests(unittest.TestCase):
             assert(master.barWidth==60 and master.barHeight==204)
             local border=master.barBorder
             assert(border:IsShown() and border.parent==master and border.point[5]==-72)
-            assert(border.backdrop.edgeSize==7 and border.backdrop.edgeFile:find('TargetBarBorder',1,true))
-            assert(border.width==77 and border.height==220)
+            assert(plate[2].texCoords[6]==0.5 and plate[2].height==144)
+            assert(border.width==60 and border.height==204)
             options.backgroundToggle.scripts.OnClick()
             flush()
-            local framedInsets=border.background.backdrop.insets
-            assert(framedInsets.left==4 and framedInsets.right==4 and framedInsets.top==4 and framedInsets.bottom==4)
-
-            assert(not app.db.masterDividers and #border.dividers==0 and border.borderColor[4]==1)
+            assert(not app.db.masterDividers and #border.dividers==0 and plate[2].texCoords[6]==0)
             assert(options.borderToggle.parent==options.dividersToggle.parent
                 and options.borderToggle.parent.localeKey=='barAppearanceSection')
             dropdownChoices = {}
@@ -1792,7 +1791,11 @@ class QuestTargetsTests(unittest.TestCase):
             assert(#border.dividers==2 and divider:IsShown() and border.dividers[2]:IsShown())
             assert(divider.point[3]=='CENTER' and divider.point[5]==36 and divider.width==52 and divider.height==6)
             options.borderToggle.scripts.OnClick(); flush()
-            assert(border:IsShown() and divider:IsShown() and border.borderColor[4]==0)
+            assert(border:IsShown() and divider:IsShown() and plate[2].texCoords[6]==0.25)
+            options.backgroundToggle.scripts.OnClick(); flush()
+            assert(border:IsShown() and divider:IsShown())
+            for _, part in ipairs(plate) do assert(not part:IsShown()) end
+            options.backgroundToggle.scripts.OnClick(); flush()
             options.borderToggle.scripts.OnClick(); flush()
             assert(ui.BeginMasterMove(app))
             assert(ui.masterMove.outline.height==212 and ui.masterMove.outline.point[5]==-72)
@@ -1800,21 +1803,21 @@ class QuestTargetsTests(unittest.TestCase):
             app.db.masterHidden=true
             app:Refresh()
             assert(item.point[1]=='CENTER' and item.point[2]==master and rare.point[2]==item)
-            assert(border.parent==item and border.width==77 and border.height==148)
+            assert(border.parent==item and border.width==60 and border.height==132)
             assert(divider:IsShown() and not border.dividers[2]:IsShown())
             options.spacingControl.slider:SetValue(0); flush()
-            assert(rare.point[5]==0 and border.height==136)
+            assert(rare.point[5]==0 and border.height==120)
             app.db.masterOrientation='horizontal'; app:Refresh()
-            assert(border.width==137 and border.height==76 and border.point[4]==30)
+            assert(border.width==120 and border.height==60 and border.point[4]==30)
             assert(divider.point[3]=='CENTER' and divider.point[4]==0 and divider.width==3 and divider.height==52)
             item.inBar=false; rare.inBar=false; ui.LayoutTargetButtons(app)
             assert(not border:IsShown())
             rare.inBar=true; ui.LayoutTargetButtons(app)
-            assert(border:IsShown() and border.parent==rare and border.width==77)
+            assert(border:IsShown() and border.parent==rare and border.width==60)
             assert(not divider:IsShown())
             options.borderToggle.scripts.OnClick(); flush()
-            assert(border.background:IsShown() and not border.borderVisible)
-            assert(border.background.backdrop.insets.left==4)
+            assert(plate[1]:IsShown() and not plate[2]:IsShown() and plate[3]:IsShown())
+            assert(plate[1].texCoords[3]==0.25)
             options.backgroundToggle.scripts.OnClick(); flush()
             assert(not border:IsShown())
         ''')

@@ -1724,7 +1724,7 @@ local function nativeSettings(app)
         end,
         function() return {L("masterHorizontal"), L("masterVertical")} end, "masterOrientationTip")
     sliderSetting("buttonSize", "masterModernScale", 0.3, 2, 0.01, false, 1, "buttonSizeTip")
-    sliderSetting("masterSpacing", "masterSpacing", 0, 32, 1, true, 0, "masterSpacingTip")
+    sliderSetting("masterSpacing", "masterSpacing", 0, 32, 1, true, NS.DEFAULT_MASTER_SPACING, "masterSpacingTip")
     checkboxSetting("masterBackground", false, function() return app.db.masterBackground end,
         function(value) app.db.masterBackground = value; app:Schedule() end, "masterBackgroundTip")
     checkboxSetting("masterBorder", false, function() return app.db.masterBorder end,
