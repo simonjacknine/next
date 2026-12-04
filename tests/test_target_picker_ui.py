@@ -7,6 +7,62 @@ import test_quest_targets as addon
 class TargetPickerUITests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    def test_compact_header_icons_and_stateful_tooltips(self):
+        self.lua.execute("""
+            boot()
+            local app, picker=NS.app,NS.TargetPicker
+            picker.Toggle(app)
+            local panel=picker.frame
+            local header=panel.title.parent
+            assert(header.parent==panel and header:GetHeight()<panel:GetHeight())
+            assert(not panel.backdrop and not header.backdrop and not header.allPoints)
+            assert(header.textures[1].color[4]>0 and header.textures[1].color[4]<1)
+            assert(panel.rows[1].caption.shadowColor[4]==1 and panel.rows[1].caption.shadowOffset[2]<0)
+            local function click(control) control:GetScript('OnClick')(control,'LeftButton') end
+            local textures={}
+            local function icon(control, key)
+                assert(not control:GetText() and control.template~='UIPanelButtonTemplate')
+                local asset=control:GetNormalTexture():GetTexture()
+                assert(asset and not textures[asset], key)
+                textures[asset]=true
+                control:GetScript('OnEnter')(control)
+                assert(GameTooltip:IsOwned(control) and GameTooltip:GetText()==NS.L(key), key)
+                control:GetScript('OnLeave')(control)
+            end
+            icon(panel.questsTab,'pickerQuests')
+            icon(panel.personalTab,'myTargetsTitle')
+            icon(panel.optionsButton,'pickerSearch')
+            icon(QuestTargetsClosePicker,'pickerClose')
+            assert(panel.questsTab.selection:IsShown() and not panel.personalTab.selection:IsShown())
+            icon(panel.rows[1].arrow,'pickerExpandQuest')
+            click(panel.rows[1].arrow)
+            panel.rows[1].arrow:GetScript('OnEnter')(panel.rows[1].arrow)
+            assert(GameTooltip:GetText()==NS.L('pickerCollapseQuest'))
+            icon(panel.rows[2].save,'pickerSaveTarget')
+            click(panel.optionsButton)
+            assert(panel.search:IsShown() and panel.optionsButton.selection:IsShown())
+            assert(panel.search:HasFocus() and not panel.hint:IsShown())
+            icon(panel.area,'pickerOtherAreas')
+            click(panel.area)
+            assert(panel.area.selection:IsShown())
+            panel.area:GetScript('OnEnter')(panel.area)
+            assert(GameTooltip:GetText()==NS.L('pickerLocalArea'))
+            for i=1,10 do app.db.myTargets[i]='Saved mob '..i end
+            click(panel.personalTab)
+            assert(panel.personalTab.selection:IsShown() and not panel.questsTab.selection:IsShown())
+            assert(not panel.area:IsShown())
+            icon(panel.byName,'myTargetsAddByName')
+            icon(panel.current,'myTargetsAddCurrent')
+            icon(panel.next,'pickerNextPage')
+            click(panel.next)
+            icon(panel.prev,'pickerPreviousPage')
+            app.db.showTooltips=false
+            panel.byName:GetScript('OnEnter')(panel.byName)
+            assert(not GameTooltip:IsShown())
+            panel.search:GetScript('OnEscapePressed')(panel.search)
+            assert(not panel.search:HasFocus() and not panel:IsShown())
+        """)
+
     def test_local_snapshot_search_expand_save_and_select(self):
         self.lua.execute("""
             boot()
@@ -66,7 +122,10 @@ class TargetPickerUITests(unittest.TestCase):
             assert(panel.empty:IsShown())
             click(panel.area)
             assert(panel.rows[1].entry.questID==3)
-            search('')
+            click(panel.optionsButton)
+            assert(not panel.search:IsShown() and not panel.search:HasFocus())
+            assert(not panel.otherAreas and panel.query=='' and panel.page==1)
+            assert(panel.rows[1].entry.questID==2 and not panel.rows[3]:IsShown())
             click(panel.personalTab)
             local row=panel.rows[1]
             assert(row.entry.personal and row.entry.name=='Wolf')
@@ -172,6 +231,7 @@ class TargetPickerUITests(unittest.TestCase):
             press(arrow)
             assert(panel:IsShown() and panel.point[1]=='BOTTOMLEFT')
             assert(not panel.controls:IsShown() and panel.combatHint:IsShown())
+            assert(not panel.title:IsShown())
             assert(panel.bound[1]=='ESCAPE' and panel.bound[2]=='QuestTargetsClosePicker')
             press(QuestTargetsClosePicker)
             assert(not panel:IsShown() and not panel.bound)

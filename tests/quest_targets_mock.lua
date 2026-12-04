@@ -84,7 +84,16 @@ function methods:GetText() return self.text end
 function methods:SetAutoFocus() end
 function methods:SetMaxLetters(value) self.maxLetters = value end
 function methods:HasFocus() return self.focused == true end
-function methods:ClearFocus() self.focused = false end
+function methods:SetFocus()
+    if self.focused then return end
+    self.focused = true
+    if self.scripts.OnEditFocusGained then self.scripts.OnEditFocusGained(self) end
+end
+function methods:ClearFocus()
+    if not self.focused then return end
+    self.focused = false
+    if self.scripts.OnEditFocusLost then self.scripts.OnEditFocusLost(self) end
+end
 function methods:SetChecked(value) self.checked = value end
 function methods:GetChecked() return self.checked end
 function methods:CreateFontString() return create(self) end
@@ -178,6 +187,7 @@ function methods:SetPassThroughButtons(...) guard(self); self.passThrough = {...
 function methods:SetJustifyH() end
 function methods:SetTextColor(...) self.textColor = {...} end
 function methods:SetShadowColor(...) self.shadowColor = {...} end
+function methods:SetShadowOffset(x, y) self.shadowOffset = {x, y} end
 function methods:SetOwner(owner) self.owner = owner end
 function methods:IsOwned(owner) return self:IsShown() and self.owner == owner end
 function methods:ClearLines() self.lines = {}; self.lineColors = {}; self.text = nil end

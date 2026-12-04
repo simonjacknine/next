@@ -6,7 +6,9 @@ NS.PatchNotesData = {
                 { title = "Zielauswahl", items = {
                     "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den Pfeil am Master-Button bzw. am **Next!**-Makro auf der Standardaktionsleiste. Ein Klick auf eine Quest sucht einmalig nach ihren Zielen und schließt die Liste.",
                     "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
-                    "Im bisherigen Tracker kannst du nach nahen Questzielen filtern. Unter **Eigene Ziele bearbeiten** erscheinen die Werkzeuge zum Hinzufügen und Entfernen.",
+                    "Die **Zielauswahl** hat eine halbtransparente Kopfzeile. Symbole mit Tooltips öffnen die Suche, wechseln zwischen Quests und eigenen Zielen und fügen Ziele hinzu.",
+                    "Unter **Buttons & Leiste → Zielauswahl** kannst du den Pfeil am Master-Button ausblenden und das automatische Schließen bei einem Klick außerhalb ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.",
+                    "Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Der Gebietsfilter zeigt auf Wunsch nur nahe Questziele.",
                 }},
                 { title = "Meine Ziele", items = {
                     "Speichere Mobs im **Target Tracker** über die beiden Icons oder den Hotkey für dein aktuelles Ziel. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.",
@@ -395,7 +397,9 @@ NS.PatchNotesData = {
                 { title = "Target picker", items = {
                     "Open the **target picker** at your cursor with a keybind, or use the arrow on the master button or the **Next!** macro on a standard action bar. Click a quest to search its targets once and close the list.",
                     "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
-                    "The tracker can filter for nearby quest targets. Choose **Edit personal targets** to show the add and remove controls.",
+                    "The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.",
+                    "Under **Buttons & Bar → Target picker**, you can hide the master button arrow and turn off closing the picker when clicking outside. An outside click during combat closes the picker when combat ends.",
+                    "In the classic **Target Tracker**, add and remove controls are directly available. Use the area filter to show nearby quest targets.",
                 }},
                 { title = "My Targets", items = {
                     "Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.",
@@ -784,7 +788,9 @@ NS.PatchNotesData = {
                 { title = "Selector de objetivos", items = {
                     "Abre el **selector de objetivos** en el cursor con un atajo o con la flecha del botón principal o de la macro **Next!** en la barra estándar. Haz clic en una misión para buscar sus objetivos una vez y cerrar la lista.",
                     "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
-                    "El rastreador permite filtrar objetivos cercanos. Selecciona **Editar objetivos personales** para añadir o quitar objetivos.",
+                    "El **selector de objetivos** tiene una cabecera translúcida. Los iconos con ayuda permiten buscar, alternar entre misiones y objetivos guardados y añadir objetivos.",
+                    "En **Botones y barra → Selector de objetivos** puedes ocultar la flecha del botón principal y desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.",
+                    "El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El filtro de zona muestra los objetivos cercanos.",
                 }},
                 { title = "Mis objetivos", items = {
                     "Guarda criaturas en el **Target Tracker** con los dos iconos o el atajo para el objetivo actual. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.",
@@ -1173,7 +1179,9 @@ NS.PatchNotesData = {
                 { title = "Sélection de cibles", items = {
                     "Ouvrez la **sélection de cibles** au curseur avec un raccourci, ou via la flèche du bouton principal ou de la macro **Next!** sur une barre standard. Cliquez sur une quête pour chercher ses cibles une fois et fermer la liste.",
                     "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
-                    "Le suivi permet de filtrer les cibles proches. Choisissez **Modifier les cibles personnelles** pour ajouter ou supprimer une cible.",
+                    "La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.",
+                    "Dans **Boutons et barre → Sélection de cibles**, vous pouvez masquer la flèche du bouton principal et désactiver la fermeture lors d’un clic à l’extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.",
+                    "Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. Le filtre de zone affiche les cibles proches.",
                 }},
                 { title = "Mes cibles", items = {
                     "Enregistrez des créatures dans le **Target Tracker** avec les deux icônes ou le raccourci de la cible actuelle. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.",
@@ -1562,7 +1570,9 @@ NS.PatchNotesData = {
                 { title = "Hedef seçimi", items = {
                     "**Hedef seçimini** kısayolla imleçte veya ana düğmenin ya da standart eylem çubuğundaki **Next!** makrosunun okuyla aç. Bir göreve tıklandığında hedefleri bir kez aranır ve liste kapanır.",
                     "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
-                    "Takip penceresinde yakındaki görev hedeflerini filtreleyebilirsin. Hedef ekleyip kaldırmak için **Kişisel hedefleri düzenle** seçeneğini kullan.",
+                    "**Hedef seçimi** yarı saydam bir başlık kullanır. Açıklamalı simgelerle arama yapabilir, görevler ile kayıtlı hedefler arasında geçiş yapabilir ve hedef ekleyebilirsin.",
+                    "**Düğmeler ve çubuk → Hedef seçimi** altında ana düğmenin okunu gizleyebilir ve dışarı tıklayınca kapanmayı kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.",
+                    "Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. Bölge filtresi yakındaki görev hedeflerini gösterir.",
                 }},
                 { title = "Hedeflerim", items = {
                     "İki simgeyle veya mevcut hedef kısayoluyla **Target Tracker** listesine yaratık kaydet. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.",
@@ -1951,7 +1961,9 @@ NS.PatchNotesData = {
                 { title = "目标选择器", items = {
                     "使用快捷键在光标处打开**目标选择器**，也可点击主按钮或默认动作条上 **Next!** 宏的箭头。点击任务即可搜索一次该任务的目标并关闭列表。",
                     "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
-                    "追踪器可筛选附近的任务目标。点击**编辑个人目标**可显示添加和删除按钮。",
+                    "**目标选择器**现使用半透明标题栏。带提示的图标可用于搜索、切换任务和已保存的目标，以及添加目标。",
+                    "在**按钮与栏 → 选择目标**中，可以隐藏主按钮箭头，也可以关闭点击外部自动收起的功能。战斗中点击外部，目标选择器会在战斗结束时收起。",
+                    "在经典 **Target Tracker** 中可以直接添加和移除目标。区域筛选可只显示附近的任务目标。",
                 }},
                 { title = "我的目标", items = {
                     "通过两个添加图标或当前目标快捷键将怪物保存到 **Target Tracker**。点击已保存的怪物可直接选中，也可以开启**搜索我的目标**，将其纳入主搜索。",

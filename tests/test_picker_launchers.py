@@ -57,6 +57,13 @@ class PickerLauncherTests(unittest.TestCase):
             local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
             assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
             assert(master:GetHeight() < NS.UI.master:GetHeight()/2 and master.point[1] == "TOP")
+            app.db.showPickerArrow=false
+            NS.PickerLaunchers.SyncMaster(app, true)
+            NS.PickerLaunchers.Sync(app)
+            assert(not master:IsShown() and first:IsVisible() and third:IsVisible())
+            app.db.showPickerArrow=true
+            NS.PickerLaunchers.SyncMaster(app, true)
+            assert(master:IsVisible())
             assert(#first.clicks == 1 and first.clicks[1]=="LeftButtonUp" and first.passThrough[1]=="RightButton")
             assert(not ActionButton1.clicks and not ActionButton1.passThrough and ActionButton1:GetAttribute("type")=="action")
             app.db.hotkeysOnly=true

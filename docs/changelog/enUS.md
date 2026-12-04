@@ -7,7 +7,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 ### Target picker
 - Open the **target picker** at your cursor with a keybind, or use the arrow on the master button or the **Next!** macro on a standard action bar. Click a quest to search its targets once and close the list.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
-- The tracker can filter for nearby quest targets. Choose **Edit personal targets** to show the add and remove controls.
+- The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.
+- Under **Buttons & Bar → Target picker**, you can hide the master button arrow and turn off closing the picker when clicking outside. An outside click during combat closes the picker when combat ends.
+- In the classic **Target Tracker**, add and remove controls are directly available. Use the area filter to show nearby quest targets.
 
 ### My Targets
 - Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.

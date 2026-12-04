@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -359,6 +359,53 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.chromeAlpha == 1 and not app.db.transparencyMode)
             assert(ui.frame.NineSlice:GetAlpha() == 1)
             assert(ui.transparencyButton:GetNormalTexture().desaturated)
+        ''')
+
+    def test_picker_settings_restore_saved_values_and_update_master_arrow_immediately(self):
+        self.lua.execute('''QuestTargetsDB={showPickerArrow=false, pickerCloseOutside=false}
+            boot()
+            local app, panel = NS.app, NS.UI.settings
+            local arrow
+            for _, frame in ipairs(frames) do
+                if frame.parent==NS.UI.master and frame.pickerBound then arrow=frame end
+            end
+            assert(arrow and not arrow:IsShown())
+            local opener=QuestTargetsOpenPicker
+            opener.scripts.PreClick(opener, 'LeftButton', false)
+            assert(NS.TargetPicker.frame:IsShown())
+            opener.scripts.PreClick(opener, 'LeftButton', false)
+            assert(not NS.TargetPicker.frame:IsShown())
+            local arrowToggle, outsideToggle = panel.showPickerArrow, panel.pickerCloseOutside
+            assert(not arrowToggle:GetChecked() and not outsideToggle:GetChecked())
+            local group=arrowToggle.parent
+            assert(group==outsideToggle.parent and group.parent==panel.pages[3].content)
+            assert(group.heading.text==NS.L('pickerTitle'))
+            assert(-arrowToggle.point[3]+arrowToggle.height<=-outsideToggle.point[3])
+            assert(-outsideToggle.point[3]+outsideToggle.height<=group.height)
+            arrowToggle.scripts.OnClick()
+            assert(arrow:IsShown() and arrowToggle:GetChecked() and app.db.showPickerArrow)
+            assert(not app.db.pickerCloseOutside)
+            outsideToggle.scripts.OnClick()
+            assert(outsideToggle:GetChecked() and app.db.pickerCloseOutside)
+            arrowToggle.scripts.OnClick()
+            assert(not arrow:IsShown() and not app.db.showPickerArrow)
+            combat=true
+            arrowToggle.scripts.OnClick()
+            assert(app.db.showPickerArrow and not arrow:IsShown())
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(arrow:IsShown())
+            for _,language in ipairs(NS.LANGUAGES) do
+                app.db.language=language
+                NS.UI.ApplyLanguage(app)
+                for _,key in ipairs({'showPickerArrow', 'pickerCloseOutside'}) do
+                    local toggle=panel[key]
+                    assert(toggle.caption.text==NS.L(key) and toggle.caption.text~=key)
+                    GameTooltip:ClearLines()
+                    toggle.scripts.OnEnter(toggle)
+                    assert(GameTooltip.lines[1]==NS.L(key..'Tip') and GameTooltip.lines[1]~=key..'Tip')
+                end
+            end
         ''')
 
     def test_settings_tabs_keep_language_inside_scroll_content_and_cancel_capture(self):
@@ -890,6 +937,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
+                'pickerTitle','showPickerArrow','pickerCloseOutside',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers',
@@ -914,6 +962,13 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
             assert(moduleSetting.GetValue()==true)
+            for _,key in ipairs({'showPickerArrow','pickerCloseOutside'}) do
+                local option=nativeSettings['QUESTTARGETS_'..key]
+                assert(option.GetValue()==true and option.default==true, key)
+                option.SetValue(false)
+                assert(NS.app.db[key]==false and option.GetValue()==false, key)
+                option.SetValue(true)
+            end
             nativeSettings.QUESTTARGETS_showMaster.SetValue(false)
             moduleSetting.SetValue(false)
             assert(NS.app.db.masterAllModules==false and moduleSetting.GetValue()==false)
@@ -988,6 +1043,8 @@ class QuestTargetsTests(unittest.TestCase):
                 end
                 for _,category in ipairs({nativeCategory,NS.UI.nativeButtonsCategory}) do
                     app.db.showTooltips=false
+                    app.db.showPickerArrow=false
+                    app.db.pickerCloseOutside=false
                     app.db.masterSpacing=19
                     app.db.muteDeadTargetSound=false
                     app.db.ellesmereTrackerButtons=true
@@ -1008,6 +1065,7 @@ class QuestTargetsTests(unittest.TestCase):
                     combat=false
                     StaticPopupDialogs[shownPopup].OnAccept()
                     assert(app.db.showTooltips and app.db.masterSpacing==0)
+                    assert(app.db.showPickerArrow and app.db.pickerCloseOutside)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
                     assert(app.db.rareScannerButton==nil)
                     assert(visible.visibleValues[variable]==true, 'Defaults did not update displayed values')

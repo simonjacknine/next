@@ -4,7 +4,9 @@ local Picker = {}
 NS.TargetPicker = Picker
 
 local WIDTH, ROWS, ROW_HEIGHT = 268, 8, 23
-local TAB_WIDTH = (WIDTH - 28) / 2
+local HEADER_HEIGHT = 31
+local BUTTONS = "Interface\\Buttons\\"
+
 local function lower(text)
     return (strlower or string.lower)(text or "")
 end
@@ -12,17 +14,53 @@ end
 local function label(parent, font)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
     text:SetJustifyH("LEFT")
+    text:SetShadowColor(0, 0, 0, 1)
+    text:SetShadowOffset(1, -1)
     return text
 end
 
-local function button(parent, width, caption, click)
-    local control = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    control:SetSize(width, 21)
-    control:SetText(caption)
+local function tooltip(control, app, key)
+    control.tipKey = key
+    control:SetScript("OnEnter", function(self)
+        if not app.db.showTooltips then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L(self.tipKey))
+        GameTooltip:Show()
+    end)
+    control:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local function iconButton(parent, app, key, asset, click)
+    local control = CreateFrame("Button", nil, parent)
+    control:SetSize(23, 23)
+    control:SetNormalTexture(asset)
+    control:SetPushedTexture(asset)
+    local pressed = control:GetPushedTexture()
+    pressed:ClearAllPoints()
+    pressed:SetPoint("TOPLEFT", 1, -1)
+    pressed:SetPoint("BOTTOMRIGHT", 1, -1)
+    pressed:SetVertexColor(0.82, 0.82, 0.82)
+    control:SetHighlightTexture(BUTTONS .. "UI-Common-MouseHilight", "ADD")
+    tooltip(control, app, key)
     control:SetScript("OnClick", function()
-        if not InCombatLockdown() then click() end
+        if InCombatLockdown() then return end
+        click()
+        if GameTooltip:IsOwned(control) then
+            if control:IsVisible() then GameTooltip:SetText(L(control.tipKey)) else GameTooltip:Hide() end
+        end
     end)
     return control
+end
+
+local function markSelected(control, active)
+    if not control.selection then
+        local mark = control:CreateTexture(nil, "OVERLAY")
+        mark:SetColorTexture(1, 0.79, 0.34, 1)
+        mark:SetSize(17, 2)
+        mark:SetPoint("BOTTOM", 0, -1)
+        control.selection = mark
+    end
+    control.selection:SetShown(active)
 end
 
 local function expanded(panel, quest)
@@ -76,14 +114,14 @@ local function render(panel, app)
     panel.page = math.max(1, math.min(pages, panel.page))
     local offset = (panel.page - 1) * ROWS
     local saved = {}
-    local listTop = 56 + (panel.options and 27 or 0) + ((panel.options or panel.personal) and 26 or 0)
+    local listTop = HEADER_HEIGHT + 3 + (panel.options and 27 or 0)
     for _, name in ipairs(app.db.myTargets) do saved[lower(name)] = true end
     for i, row in ipairs(panel.rows) do
         if panel.rowTop ~= listTop then
             local y = -listTop - (i - 1) * ROW_HEIGHT
-            row:SetPoint("TOPLEFT", 33, y)
-            row.arrow:SetPoint("TOPLEFT", 10, y - 1)
-            row.save:SetPoint("TOPRIGHT", -10, y - 1)
+            row:SetPoint("TOPLEFT", 6, y)
+            row.arrow:SetPoint("TOPLEFT", 6, y)
+            row.save:SetPoint("TOPRIGHT", -6, y)
         end
         local entry = entries[offset + i]
         if row.entry ~= entry then
@@ -97,13 +135,17 @@ local function render(panel, app)
         row.save:SetShown(entry ~= nil and entry.personal == false and not saved[lower(entry.name)])
         if entry then
             row.caption:SetText(entry.title or entry.name)
-            row.caption:SetPoint("LEFT", entry.personal == false and 13 or 2, 0)
+            row.caption:SetPoint("LEFT", entry.questID and 23 or entry.personal and 5 or 36, 0)
+            row.caption:SetPoint("RIGHT", row.save:IsShown() and -24 or -3, 0)
+            row.branch:SetShown(entry.personal == false)
             if entry.questID then
+                local open = expanded(panel, entry)
+                row.arrow.tipKey = open and "pickerCollapseQuest" or "pickerExpandQuest"
                 for _, texture in ipairs({row.arrow:GetNormalTexture(), row.arrow:GetPushedTexture()}) do
-                    if expanded(panel, entry) then texture:SetTexCoord(0, 1, 0, 1)
+                    if open then texture:SetTexCoord(0, 1, 0, 1)
                     else texture:SetTexCoord(1, 0, 0, 0, 1, 1, 0, 1) end
                 end
-                row.caption:SetTextColor(1, 0.82, 0)
+                row.caption:SetTextColor(1, 0.86, 0.52)
             else
                 row.caption:SetTextColor(1, 1, 1)
             end
@@ -111,20 +153,16 @@ local function render(panel, app)
     end
     panel.rowTop = listTop
     panel.title:SetText(L("pickerTitle"))
-    panel.questsTab:SetText(L("pickerQuests"))
-    panel.personalTab:SetText(L("myTargetsTitle"))
-    panel.questsTab:SetEnabled(panel.personal)
-    panel.personalTab:SetEnabled(not panel.personal)
+    markSelected(panel.questsTab, not panel.personal)
+    markSelected(panel.personalTab, panel.personal)
+    markSelected(panel.optionsButton, panel.options)
     panel.hint:SetText(L("pickerSearch"))
     panel.search:SetShown(panel.options)
     panel.hint:SetShown(panel.query == "" and not panel.search:HasFocus())
-    panel.area:SetChecked(panel.otherAreas)
-    panel.area.caption:SetText(L("pickerOtherAreas"))
+    markSelected(panel.area, panel.otherAreas)
+    panel.area.tipKey = panel.otherAreas and "pickerLocalArea" or "pickerOtherAreas"
     panel.area:SetShown(panel.options and not panel.personal)
-    panel.byName:SetText(L("myTargetsAddByName"))
     panel.byName:SetShown(panel.personal)
-    panel.byName:SetPoint("TOPLEFT", 12, panel.options and -83 or -55)
-    panel.current:SetText(L("myTargetsAddCurrent"))
     panel.current:SetShown(panel.personal)
     panel.empty:SetText(L("pickerEmpty"))
     panel.empty:SetPoint("TOPLEFT", 15, -listTop - 5)
@@ -136,8 +174,10 @@ local function render(panel, app)
     panel.next:SetShown(pages > 1)
     panel.prev:SetEnabled(panel.page > 1)
     panel.next:SetEnabled(panel.page < pages)
+    panel.prev:SetAlpha(panel.page > 1 and 1 or 0.4)
+    panel.next:SetAlpha(panel.page < pages and 1 or 0.4)
     local count = math.max(1, math.min(ROWS, #entries - offset))
-    panel:SetHeight(listTop + count * ROW_HEIGHT + (pages > 1 and 34 or 10))
+    panel:SetHeight(listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3))
 end
 
 local function reset(panel, app)
@@ -160,15 +200,17 @@ end
 
 local function addRow(panel, app)
     local row = CreateFrame("Button", nil, panel, "SecureActionButtonTemplate")
-    row:SetSize(WIDTH - 47, ROW_HEIGHT)
+    row:SetSize(WIDTH - 12, ROW_HEIGHT)
     row:RegisterForClicks("LeftButtonUp")
     row:SetAttribute("useOnKeyDown", false)
     row:SetAttribute("type1", "macro")
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.caption = label(row, "GameFontHighlight")
-    row.caption:SetPoint("LEFT", 3, 0)
-    row.caption:SetPoint("RIGHT", -23, 0)
     row.caption:SetHeight(ROW_HEIGHT)
+    row.branch = row:CreateTexture(nil, "ARTWORK")
+    row.branch:SetColorTexture(0.95, 0.75, 0.4, 0.85)
+    row.branch:SetSize(6, 1)
+    row.branch:SetPoint("LEFT", 24, 0)
     if row.caption.SetWordWrap then row.caption:SetWordWrap(false) end
     row:SetScript("PreClick", function(self, mouse, down)
         if mouse ~= "LeftButton" or down or not self.entry then return end
@@ -199,23 +241,13 @@ local function addRow(panel, app)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    row.arrow = CreateFrame("Button", nil, panel.controls)
-    row.arrow:SetSize(22, 22)
-    row.arrow:SetNormalTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
-    row.arrow:SetPushedTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down")
-    row.arrow:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
+    row.arrow = iconButton(panel.controls, app, "pickerExpandQuest", BUTTONS .. "UI-ScrollBar-ScrollDownButton-Up", function()
         panel.expanded[row.entry.questID] = not expanded(panel, row.entry)
         render(panel, app)
     end)
-    row.save = button(panel.controls, 21, "+", function() NS.MyTargets.Add(app, row.entry.name) end)
-    row.save:SetScript("OnEnter", function(self)
-        if not app.db.showTooltips then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L("pickerSaveTarget"))
-        GameTooltip:Show()
+    row.save = iconButton(panel.controls, app, "pickerSaveTarget", BUTTONS .. "UI-PlusButton-Up", function()
+        NS.MyTargets.Add(app, row.entry.name)
     end)
-    row.save:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return row
 end
 
@@ -227,36 +259,47 @@ local function create(app)
     panel:SetFrameStrata("DIALOG")
     panel:SetClampedToScreen(true)
     panel:EnableMouse(true)
-    local background = CreateFrame("Frame", nil, panel, "BackdropTemplate")
-    background:SetAllPoints(panel)
-    background:SetBackdrop({bgFile="Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=14,
-        insets={left=3,right=3,top=3,bottom=3}})
-    background:SetBackdropColor(0.04, 0.04, 0.06, 0.97)
-    background:SetBackdropBorderColor(0.66, 0.55, 0.35, 1)
-    panel.title = label(background, "GameFontNormal")
-    panel.title:SetPoint("TOPLEFT", 12, -10)
+    local header = CreateFrame("Frame", nil, panel)
+    header:SetPoint("TOPLEFT")
+    header:SetSize(WIDTH, HEADER_HEIGHT)
+    local wash = header:CreateTexture(nil, "BACKGROUND")
+    wash:SetAllPoints(header)
+    wash:SetColorTexture(0.045, 0.036, 0.026, 0.65)
+    for _, edge in ipairs({"TOP", "BOTTOM"}) do
+        local rule = header:CreateTexture(nil, "BORDER")
+        rule:SetSize(WIDTH, 1)
+        rule:SetPoint(edge)
+        rule:SetColorTexture(0.85, 0.67, 0.35, edge == "TOP" and 0.35 or 0.75)
+    end
+    panel.title = label(header, "GameFontNormal")
+    panel.title:SetTextColor(1, 0.88, 0.62)
+    panel.title:SetPoint("LEFT", 10, 0)
+    panel.title:SetPoint("RIGHT", -120, 0)
     local controls = CreateFrame("Frame", nil, panel)
     panel.controls = controls
     controls:SetAllPoints(panel)
     controls:SetFrameLevel(panel:GetFrameLevel() + 3)
     local function tab(personal)
+        if panel.personal == personal then return end
         panel.preferPersonal = personal
         panel.personal, panel.page = personal, 1
         panel.query, panel.expanded = "", {}
         panel.search:SetText("")
         render(panel, app)
     end
-    panel.questsTab = button(controls, TAB_WIDTH, "", function() tab(false) end)
-    panel.questsTab:SetPoint("TOPLEFT", 12, -29)
-    panel.personalTab = button(controls, TAB_WIDTH, "", function() tab(true) end)
+    panel.questsTab = iconButton(controls, app, "pickerQuests", "Interface\\QuestFrame\\UI-QuestLog-BookIcon",
+        function() tab(false) end)
+    panel.questsTab:SetPoint("RIGHT", header, "RIGHT", -89, 0)
+    panel.personalTab = iconButton(controls, app, "myTargetsTitle", "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1",
+        function() tab(true) end)
     panel.personalTab:SetPoint("LEFT", panel.questsTab, "RIGHT", 4, 0)
     panel.search = CreateFrame("EditBox", nil, controls, "InputBoxTemplate")
-    panel.search:SetSize(WIDTH - 36, 21)
-    panel.search:SetPoint("TOPLEFT", 18, -56)
+    panel.search:SetSize(WIDTH - 52, 21)
+    panel.search:SetPoint("TOPLEFT", 13, -HEADER_HEIGHT - 4)
     panel.search:SetAutoFocus(false)
     panel.search:SetMaxLetters(120)
-    panel.hint = label(panel.search, "GameFontDisableSmall")
+    panel.hint = label(panel.search, "GameFontHighlightSmall")
+    panel.hint:SetTextColor(0.85, 0.84, 0.79)
     panel.hint:SetPoint("LEFT", 2, 0)
     panel.search:SetScript("OnEditFocusGained", function() panel.hint:Hide() end)
     panel.search:SetScript("OnEditFocusLost", function() panel.hint:SetShown(panel.query == "") end)
@@ -271,64 +314,58 @@ local function create(app)
         panel.query, panel.page, panel.expanded = query, 1, {}
         render(panel, app)
     end)
-    local options = CreateFrame("Button", nil, controls)
-    panel.optionsButton = options
-    options:SetSize(21, 21)
-    options:SetPoint("TOPRIGHT", -33, -5)
-    options:SetNormalTexture("Interface\\Common\\UI-Searchbox-Icon")
-    options:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-    options:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
+    panel.optionsButton = iconButton(controls, app, "pickerSearch", "Interface\\Common\\UI-Searchbox-Icon", function()
         panel.options = not panel.options
         if not panel.options then
             panel.search:ClearFocus()
+            if panel.query ~= "" or panel.otherAreas then panel.page, panel.expanded = 1, {} end
+            if panel.otherAreas then
+                panel.otherAreas = false
+                panel.quests = NS.PickerModel.Quests(app, false)
+            end
             panel.query = ""
             panel.search:SetText("")
         end
         render(panel, app)
+        if panel.options then panel.search:SetFocus() end
     end)
-    options:SetScript("OnEnter", function(self)
-        if not app.db.showTooltips then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L("pickerSearch"))
-        GameTooltip:AddLine(L("pickerOtherAreas"), 1, 1, 1)
-        GameTooltip:Show()
-    end)
-    options:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    panel.area = CreateFrame("CheckButton", nil, controls, "UICheckButtonTemplate")
-    panel.area:SetSize(22, 22)
-    panel.area:SetPoint("TOPLEFT", 10, -83)
-    panel.area.caption = label(panel.area, "GameFontHighlightSmall")
-    panel.area.caption:SetPoint("LEFT", panel.area, "RIGHT", 3, 0)
-    panel.area:SetScript("OnClick", function()
-        if InCombatLockdown() then return end
+    panel.optionsButton:SetPoint("LEFT", panel.personalTab, "RIGHT", 5, 0)
+    panel.area = iconButton(controls, app, "pickerOtherAreas", "Interface\\WorldMap\\UI-World-Icon", function()
         panel.otherAreas, panel.page = not panel.otherAreas, 1
         panel.quests = NS.PickerModel.Quests(app, panel.otherAreas)
         render(panel, app)
     end)
-    panel.byName = button(controls, TAB_WIDTH, "", function() NS.MyTargets.Prompt(app) end)
-    panel.current = button(controls, TAB_WIDTH, "", QuestTargets_AddCurrentTarget)
-    panel.current:SetPoint("LEFT", panel.byName, "RIGHT", 4, 0)
-    panel.prev = button(controls, 32, "<", function() changePage(panel, app, -1) end)
-    panel.prev:SetPoint("BOTTOM", -50, 8)
-    panel.next = button(controls, 32, ">", function() changePage(panel, app, 1) end)
-    panel.next:SetPoint("BOTTOM", 50, 8)
+    panel.area:SetPoint("TOPRIGHT", -7, -HEADER_HEIGHT - 3)
+    panel.byName = iconButton(controls, app, "myTargetsAddByName", BUTTONS .. "UI-GuildButton-PublicNote-Up",
+        function() NS.MyTargets.Prompt(app) end)
+    panel.byName:SetPoint("BOTTOMRIGHT", -35, 2)
+    panel.current = iconButton(controls, app, "myTargetsAddCurrent", "Interface\\Cursor\\Crosshairs",
+        QuestTargets_AddCurrentTarget)
+    panel.current:SetPoint("LEFT", panel.byName, "RIGHT", 5, 0)
+    panel.prev = iconButton(controls, app, "pickerPreviousPage", BUTTONS .. "UI-SpellbookIcon-PrevPage-Up",
+        function() changePage(panel, app, -1) end)
+    panel.prev:SetPoint("BOTTOM", -34, 2)
+    panel.next = iconButton(controls, app, "pickerNextPage", BUTTONS .. "UI-SpellbookIcon-NextPage-Up",
+        function() changePage(panel, app, 1) end)
+    panel.next:SetPoint("BOTTOM", 34, 2)
     panel.pageText = label(controls, "GameFontHighlightSmall")
-    panel.pageText:SetPoint("BOTTOM", 0, 13)
-    panel.empty = label(background, "GameFontDisable")
-    panel.combatHint = label(background, "GameFontHighlightSmall")
-    panel.combatHint:SetPoint("TOPLEFT", 13, -27)
-    panel.combatHint:SetWidth(WIDTH - 26)
+    panel.pageText:SetPoint("BOTTOM", 0, 8)
+    panel.empty = label(panel, "GameFontHighlight")
+    panel.empty:SetTextColor(0.95, 0.92, 0.83)
+    panel.combatHint = label(header, "GameFontHighlightSmall")
+    panel.combatHint:SetPoint("LEFT", 10, 0)
+    panel.combatHint:SetPoint("RIGHT", -32, 0)
     panel.combatHint:Hide()
     local close = CreateFrame("Button", "QuestTargetsClosePicker", panel, "SecureActionButtonTemplate")
     close:SetSize(22, 22)
-    close:SetPoint("TOPRIGHT", -7, -4)
+    close:SetPoint("RIGHT", header, "RIGHT", -4, 0)
     close:SetFrameLevel(controls:GetFrameLevel() + 1)
     close:RegisterForClicks("LeftButtonUp")
     close:SetAttribute("useOnKeyDown", false)
     close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
     close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
     close:SetHighlightTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight", "ADD")
+    tooltip(close, app, "pickerClose")
     if SecureHandlerWrapScript then
         SecureHandlerWrapScript(close, "OnClick", panel, [[if not down then control:Hide() end]])
         SecureHandlerWrapScript(panel, "OnShow", panel,
@@ -350,6 +387,7 @@ local function create(app)
         local locked = event == "PLAYER_REGEN_DISABLED"
         if locked then panel.search:ClearFocus() end
         controls:SetShown(not locked)
+        panel.title:SetShown(not locked)
         panel.combatHint:SetShown(locked)
         if not locked and not panel:IsShown() then reset(panel, app) end
     end)
@@ -360,6 +398,7 @@ local function create(app)
     opener:SetAttribute("useOnKeyDown", false)
     if SecureHandlerSetFrameRef then SecureHandlerSetFrameRef(panel, "screen", opener) end
     Picker.BindLauncher(app, opener)
+    NS.PickerDismiss.Attach(app, panel)
     return panel
 end
 

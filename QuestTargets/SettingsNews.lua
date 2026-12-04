@@ -4,7 +4,10 @@ NS.SettingsNews = SettingsNews
 
 -- List the changed setting keys for each release that introduces them.
 local changes = {
-    ["1.9.1"] = {pickerBinding = true, myTargetsIntegration = true, showMyTargetsButton = true, myTargetsAddCurrent = true},
+    ["1.9.1"] = {
+        pickerBinding = true, showPickerArrow = true, pickerCloseOutside = true,
+        myTargetsIntegration = true, showMyTargetsButton = true, myTargetsAddCurrent = true,
+    },
     ["1.9.0"] = {
         actionBarMacros = true,
         adventureGuideIntegration = true,

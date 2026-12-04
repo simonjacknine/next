@@ -84,11 +84,10 @@ class PickerModelTests(unittest.TestCase):
             assert(samples==1, 'turning on the local tracker needs a current position')
             assert(app.db.trackerNearbyOnly and #app.questListRows==1 and ui.rows[1].entry.questID==1)
             assert(ui.frame.point[4]==173 and ui.frame.point[5]==22)
-            assert(ui.search.endControl==ui.editTargets and not ui.addCurrentMob:IsShown())
+            assert(ui.search.endControl==ui.addMobByName and ui.addCurrentMob:IsShown())
             combat=true
             ui.nearbyFilter.scripts.OnClick()
-            ui.editTargets.scripts.OnClick()
-            assert(app.db.trackerNearbyOnly and not app.editTrackerTargets)
+            assert(app.db.trackerNearbyOnly)
             combat=false
             ui.filter.scripts.OnClick()
             assert(app.db.watchedOnly and #app.questListRows==1)

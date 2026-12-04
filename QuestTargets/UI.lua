@@ -55,6 +55,15 @@ local targetingOptions = {
     {key="showRareScannerButton", field="rareScannerButton", control="rareScannerToggle", action="rareScanner", tip="targetButtonVisibilityTip", visibility=true},
 }
 
+local pickerOptions = {"showPickerArrow", "pickerCloseOutside"}
+
+local function setPickerOption(app, key, value)
+    app.db[key] = value
+    if key == "showPickerArrow" then
+        NS.PickerLaunchers.SyncMaster(app, not app.db.hotkeysOnly and not app.db.masterHidden)
+    end
+end
+
 local function useIndividualButtonVisibility(db)
     if not db.hotkeysOnly then return end
     db.hotkeysOnly, db.masterHidden = nil, true
@@ -392,7 +401,6 @@ local function setTransparencyControlsShown(shown)
     UI.trackerToolbar:SetAlpha(shown and 1 or 0)
     UI.search:EnableMouse(shown)
     UI.nearbyFilter:EnableMouse(shown)
-    UI.editTargets:EnableMouse(shown)
     UI.addCurrentMob:EnableMouse(shown)
     UI.addMobByName:EnableMouse(shown)
     UI.transparencyButton:SetAlpha(shown and 1 or 0)
@@ -678,12 +686,6 @@ function UI.Create(app)
         UI.Render(app)
     end)
     UI.nearbyFilter:SetPoint("RIGHT", UI.filter, "LEFT", -3, 0)
-    UI.editTargets = trackerIcon(toolbar, "trackerEditTargets", nil, "Interface\\Icons\\INV_Inscription_TradeSkill01", function()
-        if InCombatLockdown() or app.tutorialQuest then return end
-        app.editTrackerTargets = not app.editTrackerTargets
-        UI.Render(app)
-    end)
-    UI.editTargets:SetPoint("RIGHT", UI.nearbyFilter, "LEFT", -3, 0)
     UI.collapseZones:Hide()
     local getTemplate = C_XMLUtil and C_XMLUtil.GetTemplateInfo
     local searchTemplate = not getTemplate or getTemplate("SearchBoxTemplate") ~= nil
@@ -694,7 +696,7 @@ function UI.Create(app)
     UI.search:SetMaxLetters(120)
     UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, nil,
         QuestTargets_AddCurrentTarget, nil, "+")
-    UI.addCurrentMob:SetPoint("RIGHT", UI.editTargets, "LEFT", -3, 0)
+    UI.addCurrentMob:SetPoint("RIGHT", UI.nearbyFilter, "LEFT", -3, 0)
     UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, nil,
         function() NS.MyTargets.Prompt(app) end, nil, "A+")
     UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -3, 0)
@@ -777,7 +779,7 @@ function UI.Create(app)
         row.detail:SetPoint("RIGHT", row, "RIGHT", -3, 0)
         row.detail:SetJustifyH("RIGHT")
         row.removePersonal = trackerIcon(row, "myTargetsRemove", nil, nil, function()
-            if app.editTrackerTargets and row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
+            if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
         end, nil, "×")
         row.removePersonal:SetSize(20, 20)
         row.removePersonal:SetPoint("RIGHT", -2, 0)
@@ -1022,7 +1024,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1422 + macroSpace, 460}
+    local heights = {702, 308 + feedbackSpace, 1554 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1071,11 +1073,12 @@ function UI.LayoutSettings(app)
     local language = settingsBox(general, "language", -492, 102)
     local marking = settingsBox(markers, "targetMarkers", -32, 260 + feedbackSpace)
     local buttonDisplay = settingsBox(master, "display", -32, 210 + macroSpace)
-    local modules = settingsBox(master, "barModulesSection", -266 - macroSpace, 330)
-    local bar = settingsBox(master, "barAppearanceSection", -620 - macroSpace, 438)
-    local trackers = settingsBox(master, "integrationSection", -1082 - macroSpace, 309)
+    local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 108)
+    local modules = settingsBox(master, "barModulesSection", -398 - macroSpace, 330)
+    local bar = settingsBox(master, "barAppearanceSection", -752 - macroSpace, 438)
+    local trackers = settingsBox(master, "integrationSection", -1214 - macroSpace, 309)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
-    panel.groups = {display, window, language, marking, buttonDisplay, modules, bar, trackers, bindings}
+    panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
     panel.languageText:Hide()
     panel.hotkeysText:Hide()
@@ -1097,6 +1100,7 @@ function UI.LayoutSettings(app)
     end
     moduleControls[#moduleControls + 1] = panel.rareScannerZoneToggle
     for i, control in ipairs(displayControls) do place(control, buttonDisplay, 18, -32 - (i-1)*30) end
+    for i, key in ipairs(pickerOptions) do place(panel[key], picker, 18, -32 - (i-1)*30) end
     for i, control in ipairs(moduleControls) do place(control, modules, 18, -32 - (i-1)*30) end
     place(panel.questieTrackerToggle, trackers, 18, -32)
     place(panel.questieOffsetControl, trackers, 22, -62)
@@ -1625,6 +1629,12 @@ local function nativeSettings(app)
         end, "resetMacrosTip")
     end
 
+    section("pickerTitle")
+    for _, key in ipairs(pickerOptions) do
+        checkboxSetting(key, true, function() return app.db[key] end,
+            function(value) setPickerOption(app, key, value) end, key .. "Tip")
+    end
+
     section("barModulesSection")
     checkboxSetting("masterAllModules", true,
         function() return app.db.masterAllModules ~= false end,
@@ -1855,6 +1865,20 @@ function UI.RegisterSettings(app)
         end)
         panel.masterToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         panel.masterToggle:SetPoint("TOPLEFT", 20, -248)
+        for _, key in ipairs(pickerOptions) do
+            local toggle = checkbox(panel, L(key), function()
+                setPickerOption(app, key, not app.db[key])
+                UI.UpdateSettings(app)
+            end)
+            toggle:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(L(key))
+                GameTooltip:AddLine(L(key .. "Tip"), 1, 1, 1, true)
+                GameTooltip:Show()
+            end)
+            toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            panel[key] = toggle
+        end
         panel.masterModulesToggle = checkbox(panel, L("masterAllModules"), function()
             app.db.masterAllModules = app.db.masterAllModules == false
             app:Schedule()
@@ -2191,6 +2215,7 @@ function UI.UpdateSettings(app)
     UI.settings.soundToggle:SetChecked(app.db.muteDeadTargetSound)
     UI.settings.selection:SetText(string.format(L("marker"), UI.settings.names[app.db.markerIcon]))
     UI.settings.masterToggle:SetChecked(not app.db.hotkeysOnly and not app.db.masterHidden)
+    for _, key in ipairs(pickerOptions) do UI.settings[key]:SetChecked(app.db[key]) end
     UI.settings.masterModulesToggle:SetChecked(app.db.masterAllModules ~= false)
     UI.settings.myTargetsToggle:SetChecked(app.db.myTargetsIntegration == true)
     local menuShown = app.pendingVisibility
@@ -2346,6 +2371,7 @@ function UI.ApplyLanguage(app)
         panel.soundToggle.caption:SetText(L("muteDeadTargetSound"))
         panel.displayText:SetText(L("display"))
         panel.masterToggle.caption:SetText(L("showMaster"))
+        for _, key in ipairs(pickerOptions) do panel[key].caption:SetText(L(key)) end
         panel.masterModulesToggle.caption:SetText(L("masterAllModules"))
         panel.myTargetsToggle.caption:SetText(L("myTargetsIntegration"))
         panel.menuToggle.caption:SetText(L("showMenu"))
@@ -2558,14 +2584,10 @@ function UI.Render(app)
             app.questListRows = combined
         end
     end
-    local editing = app.editTrackerTargets == true and not app.tutorialQuest
-    UI.addCurrentMob:SetShown(editing)
-    UI.addMobByName:SetShown(editing)
-    UI.editTargets:SetShown(not app.tutorialQuest)
+    UI.addCurrentMob:SetShown(not app.tutorialQuest)
+    UI.addMobByName:SetShown(not app.tutorialQuest)
     UI.nearbyFilter:SetShown(not app.tutorialQuest)
-    UI.editTargets.tooltipKey = editing and "trackerFinishEditing" or "trackerEditTargets"
     UI.nearbyFilter.tooltipKey = nearby and "trackerShowAll" or "trackerShowNearby"
-    UI.editTargets:GetNormalTexture():SetDesaturated(not editing)
     UI.nearbyFilter:GetNormalTexture():SetDesaturated(not nearby)
     if not app.tutorialQuest and app.questPriorityZone ~= priority then
         app.questPriorityZone = priority
@@ -2595,7 +2617,7 @@ function UI.Render(app)
         end
     end
     UI.collapseZones:SetShown(hasGroups)
-    local searchEnd = app.tutorialQuest and UI.filter or (editing and UI.addMobByName or UI.editTargets)
+    local searchEnd = app.tutorialQuest and UI.filter or UI.addMobByName
     if UI.search.hasCollapseButton ~= hasGroups or UI.search.endControl ~= searchEnd then
         UI.search.hasCollapseButton = hasGroups
         UI.search.endControl = searchEnd
@@ -2675,7 +2697,7 @@ function UI.RenderRows(app)
         if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
         row.fallbackQuestID = identity
         row.entry = entry
-        local showRemove = entry and entry.personal and app.editTrackerTargets == true or false
+        local showRemove = entry and entry.personal or false
         row.removePersonal:SetShown(showRemove)
         if entry then
             if tutorial then

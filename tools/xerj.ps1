@@ -25,7 +25,7 @@ catch {
 switch ($Action) {
     'Start' { Write-Output $env:XERJ_URL }
     'Index' {
-        & $taskExe autoindex $taskRoot --prefix qtproject --no-graph --workers 2
+        & $taskExe autoindex $taskRoot --url $env:XERJ_URL --prefix qtproject --no-graph --workers 2
         if ($LASTEXITCODE -notin @(0,3)) { throw 'Project indexing failed; inspect XERJ output' }
         & $taskExe corpus index qtrefs
         if ($LASTEXITCODE -notin @(0,3)) { throw 'Reference indexing failed; inspect XERJ output' }

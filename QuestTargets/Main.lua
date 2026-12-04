@@ -306,6 +306,8 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             and math.max(-240, math.min(240, math.floor(offset + 0.5))) or 35
         app.db.minimapStyle = nil -- remove the premature design-selection setting
         app.db.showTooltips = app.db.showTooltips ~= false
+        app.db.showPickerArrow = app.db.showPickerArrow ~= false
+        app.db.pickerCloseOutside = app.db.pickerCloseOutside ~= false
         app.db.muteDeadTargetSound = app.db.muteDeadTargetSound ~= false
         app.db.focusMarkEnabled = nil -- focused quests are always highlighted
         app.db.focusHotkeyEnabled = nil -- removed setting; an assigned key always works

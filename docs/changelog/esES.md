@@ -7,7 +7,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ### Selector de objetivos
 - Abre el **selector de objetivos** en el cursor con un atajo o con la flecha del botón principal o de la macro **Next!** en la barra estándar. Haz clic en una misión para buscar sus objetivos una vez y cerrar la lista.
 - Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.
-- El rastreador permite filtrar objetivos cercanos. Selecciona **Editar objetivos personales** para añadir o quitar objetivos.
+- El **selector de objetivos** tiene una cabecera translúcida. Los iconos con ayuda permiten buscar, alternar entre misiones y objetivos guardados y añadir objetivos.
+- En **Botones y barra → Selector de objetivos** puedes ocultar la flecha del botón principal y desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.
+- El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El filtro de zona muestra los objetivos cercanos.
 
 ### Mis objetivos
 - Guarda criaturas en el **Target Tracker** con los dos iconos o el atajo para el objetivo actual. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.

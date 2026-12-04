@@ -13,9 +13,7 @@ class MyTargetsTests(unittest.TestCase):
             boot()
             local app, ui = NS.app, NS.UI
             assert(#app.db.myTargets==1 and app.db.myTargets[1]=='Wolf')
-            assert(not ui.addCurrentMob:IsShown() and not ui.addMobByName:IsShown())
-            assert(not ui.rows[2].removePersonal:IsShown())
-            ui.editTargets:GetScript('OnClick')()
+            assert(ui.editTargets==nil and ui.rows[2].removePersonal:IsShown())
             assert(ui.addCurrentMob:IsShown() and ui.addMobByName:IsShown())
             ui.addCurrentMob:GetScript('OnEnter')(ui.addCurrentMob)
             assert(GameTooltip.text==NS.L('myTargetsAddCurrent'))
@@ -57,8 +55,7 @@ class MyTargetsTests(unittest.TestCase):
             assert(row.removePersonal:IsShown())
             row.removePersonal:GetScript('OnClick')()
             assert(#app.db.myTargets==2 and (not row.entry or not row.entry.personal))
-            ui.editTargets:GetScript('OnClick')()
-            assert(not ui.rows[2].removePersonal:IsShown())
+            assert(ui.rows[2].removePersonal:IsShown() and not row.removePersonal:IsShown())
         """)
 
     def test_source_follows_module_settings_and_protected_refresh(self):

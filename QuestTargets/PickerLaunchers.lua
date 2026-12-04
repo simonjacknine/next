@@ -123,8 +123,10 @@ end
 function Launchers.SyncMaster(app, visible)
     if InCombatLockdown() then return end
     local master = NS.UI.master
+    if not master then return end
     local arrow = arrows[master] or createArrow(app, master)
     sizeArrow(arrow, master)
+    visible = visible and app.db.showPickerArrow ~= false
     if arrow:IsShown() ~= visible then arrow:SetShown(visible) end
 end
 

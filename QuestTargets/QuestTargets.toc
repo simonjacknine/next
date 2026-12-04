@@ -34,6 +34,7 @@ PatchNotes.lua
 Database.lua
 Proximity.lua
 PickerModel.lua
+PickerDismiss.lua
 TargetPicker.lua
 PickerLaunchers.lua
 Resolvers.lua
