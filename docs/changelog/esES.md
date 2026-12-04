@@ -11,6 +11,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.
 - En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. La flecha principal está activa por defecto y la de la macro **Next!** en la barra estándar está desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.
 - Si activas la flecha de la macro **Next!**, también aparecerá cuando WoW restaure otra versión generada de la macro al iniciar sesión.
+- El encabezado **Target Tracker** de los ajustes recomienda el nuevo **selector de objetivos**.
 - El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.
 
 ### Mis objetivos

@@ -1348,6 +1348,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(focusButton.data.tooltip==NS.L('focusHotkeyTip'))
             assert(moveRow.data.name==NS.L('masterMove') and moveRow.data.tooltip==NS.L('masterMoveHelp'))
             assert(layout.initializers[1].data.name==NS.L('general'))
+            assert(layout.initializers[7].data.name:find('Neue Zielauswahl besonders empfohlen',1,true))
             assert(NS.UI.nativeButtonsCategory.name==NS.L('buttonsBar'))
             assert(NS.UI.nativeFeedback.data.name==NS.L('feedback'))
             assert(feedbackMasterRow.data.tooltip:find(NS.L('targetFeedbackLimitTip'),1,true))
@@ -1862,6 +1863,8 @@ class QuestTargetsTests(unittest.TestCase):
             assert(GameTooltip.text==NS.L('all'))
             dropdownChoices[1].func()
             assert(NS.app.db.language=='enUS' and not reloaded)
+            local trackerSection=NS.UI.settings.questHighContrastToggle.parent
+            assert(trackerSection.heading:GetText():find('New Target Picker highly recommended',1,true))
             assert(NS.UI.settings.feedbackControls[1].caption.text=='Master button')
             assert(NS.UI.settings.feedbackButton:GetText()=='Feedback')
             dropdownChoices[4].func()

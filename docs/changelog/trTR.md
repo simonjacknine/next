@@ -11,6 +11,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.
 - **Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Varsayılan olarak ana düğmenin oku açık, standart eylem çubuğundaki **Next!** makrosunun oku kapalıdır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.
 - **Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.
+- Ayarlarda **Target Tracker** başlığının yanında yeni **hedef seçimi** önerilir.
 - Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.
 
 ### Hedeflerim

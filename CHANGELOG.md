@@ -13,6 +13,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.
 - Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
 - Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.
+- Neben **Target Tracker** in den Einstellungen wird die neue **Zielauswahl** empfohlen.
 - Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.
 
 ### Meine Ziele

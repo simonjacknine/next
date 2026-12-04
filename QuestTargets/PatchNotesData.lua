@@ -10,6 +10,7 @@ NS.PatchNotesData = {
                     "Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.",
                     "Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.",
                     "Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.",
+                    "Neben **Target Tracker** in den Einstellungen wird die neue **Zielauswahl** empfohlen.",
                     "Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.",
                 }},
                 { title = "Meine Ziele", items = {
@@ -408,6 +409,7 @@ NS.PatchNotesData = {
                     "The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.",
                     "Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.",
                     "When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.",
+                    "The **Target Tracker** heading in settings now recommends the new **Target Picker**.",
                     "In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.",
                 }},
                 { title = "My Targets", items = {
@@ -806,6 +808,7 @@ NS.PatchNotesData = {
                     "La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.",
                     "En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. La flecha principal está activa por defecto y la de la macro **Next!** en la barra estándar está desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.",
                     "Si activas la flecha de la macro **Next!**, también aparecerá cuando WoW restaure otra versión generada de la macro al iniciar sesión.",
+                    "El encabezado **Target Tracker** de los ajustes recomienda el nuevo **selector de objetivos**.",
                     "El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.",
                 }},
                 { title = "Mis objetivos", items = {
@@ -1204,6 +1207,7 @@ NS.PatchNotesData = {
                     "Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.",
                     "Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. La flèche principale est activée par défaut et celle de la macro **Next!** sur la barre standard est désactivée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.",
                     "Si vous activez la flèche de la macro **Next!**, elle apparaît aussi lorsque WoW restaure une autre version de la macro générée à la connexion.",
+                    "Dans les réglages, le titre **Target Tracker** recommande le nouveau **sélecteur de cibles**.",
                     "Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.",
                 }},
                 { title = "Mes cibles", items = {
@@ -1602,6 +1606,7 @@ NS.PatchNotesData = {
                     "Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.",
                     "**Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Varsayılan olarak ana düğmenin oku açık, standart eylem çubuğundaki **Next!** makrosunun oku kapalıdır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.",
                     "**Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.",
+                    "Ayarlarda **Target Tracker** başlığının yanında yeni **hedef seçimi** önerilir.",
                     "Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.",
                 }},
                 { title = "Hedeflerim", items = {
@@ -2000,6 +2005,7 @@ NS.PatchNotesData = {
                     "脱离战斗时，打开的列表会自动更新。如果战斗中选中的怪物在战斗结束时仍是当前目标且符合条件，列表就会收起。在**我的目标**中，点击该行最右侧的小红叉即可移除已保存的目标。",
                     "在**按钮与栏 → 选择目标**中可分别设置两个箭头。主按钮箭头默认开启，标准动作条上的 **Next!** 宏箭头默认关闭。也可在此关闭点击外部自动收起。战斗中点击外部，目标选择器会在战斗结束时收起。",
                     "启用 **Next!** 宏箭头后，即使魔兽世界在登录时恢复了该宏的另一个自动生成版本，箭头也会显示。",
+                    "设置中的 **Target Tracker** 标题旁现在会推荐使用新的**目标选择器**。",
                     "在经典 **Target Tracker** 中可以直接添加和移除目标。点击魔兽世界的追踪图标可筛选附近的任务目标，启用时图标呈金色。",
                 }},
                 { title = "我的目标", items = {

@@ -11,6 +11,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.
 - Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. La flèche principale est activée par défaut et celle de la macro **Next!** sur la barre standard est désactivée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.
 - Si vous activez la flèche de la macro **Next!**, elle apparaît aussi lorsque WoW restaure une autre version de la macro générée à la connexion.
+- Dans les réglages, le titre **Target Tracker** recommande le nouveau **sélecteur de cibles**.
 - Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.
 
 ### Mes cibles

@@ -11,6 +11,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 - The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
 - Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
 - When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.
+- The **Target Tracker** heading in settings now recommends the new **Target Picker**.
 - In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.
 
 ### My Targets
