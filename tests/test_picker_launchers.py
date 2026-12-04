@@ -63,7 +63,7 @@ class PickerLauncherTests(unittest.TestCase):
             assert(master:GetWidth() <= NS.UI.master:GetWidth() and master:GetWidth() == master:GetHeight()*2)
             for _, texture in ipairs({master:GetNormalTexture(), master:GetHighlightTexture(), master:GetPushedTexture()}) do
                 assert(texture.texture == [[Interface\AddOns\QuestTargets\Textures\PickerMasterChevron]])
-                assert(texture.allPoints and not texture.texCoords, "show the complete texture")
+                assert(texture.allPoints and table.concat(texture.texCoords, ',') == '0,1,0,1', "show the complete texture")
             end
             app.db.showPickerMacroArrow=true
             NS.PickerLaunchers.Sync(app)
@@ -74,7 +74,7 @@ class PickerLauncherTests(unittest.TestCase):
                 for _, getter in ipairs({"GetNormalTexture", "GetPushedTexture", "GetHighlightTexture"}) do
                     local region = launcher[getter](launcher)
                     assert(region.texture == master[getter](master).texture, "macro must use the master chevron")
-                    assert(region.allPoints and not region.texCoords, "show all three chevrons")
+                    assert(region.allPoints and table.concat(region.texCoords, ',') == '0,1,0,1', "show all three chevrons")
                 end
                 assert(launcher:GetWidth() == launcher:GetHeight()*2, "preserve the chevron proportions")
             end

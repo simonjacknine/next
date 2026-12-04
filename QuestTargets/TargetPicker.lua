@@ -467,7 +467,9 @@ local function create(app)
     end
     panel.rows = {}
     for index = 1, ROWS do panel.rows[index] = addRow(panel, app) end
+    panel:HookScript("OnShow", function() NS.PickerLaunchers.SetExpanded(true) end)
     panel:HookScript("OnHide", function()
+        NS.PickerLaunchers.SetExpanded(false)
         -- Restore the default page while protected buttons can still be changed.
         panel.selection = nil
         panel.source = nil

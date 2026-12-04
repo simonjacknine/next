@@ -130,15 +130,15 @@ local function updateBarDecoration(app, master, first, count, vertical, spacing)
         return
     end
     if not border then
-        border = CreateFrame("Frame", nil, first)
-        border:SetFrameStrata("LOW")
+        -- Anchor to the visible compass, but keep the artwork outside its frame hierarchy.
+        border = CreateFrame("Frame", nil, UIParent)
+        border:SetFrameStrata("BACKGROUND")
         border:EnableMouse(false)
         border.plate, border.dividers = {}, {}
         master.barBorder = border
     end
     local x, y = master.barOffsetX, master.barOffsetY
     if border.barAnchor ~= first or border.barOffsetX ~= x or border.barOffsetY ~= y then
-        if border.barAnchor ~= first then border:SetParent(first) end
         border:ClearAllPoints()
         border:SetPoint("CENTER", first, "CENTER", x, y)
         border.barAnchor, border.barOffsetX, border.barOffsetY = first, x, y

@@ -365,6 +365,59 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.transparencyButton:GetNormalTexture().desaturated)
         ''')
 
+    def test_picker_chevrons_follow_panel_visibility_across_launchers_and_combat(self):
+        self.lua.execute("""
+            QuestTargetsDB={masterMacroEnabled=true}
+            GetActionInfo=function() return 'macro',121 end
+            ActionButton12.GetPagedID=function() return 12 end
+            NS.MasterMacro.OwnedIndex=function() return 121 end
+            boot()
+            local app, picker = NS.app, NS.TargetPicker.frame
+            -- Deliver the frame visibility notifications that WoW sends on Show/Hide.
+            local setShown=picker.SetShown
+            function picker:SetShown(shown)
+                if self:IsShown()==shown then return end
+                setShown(self,shown)
+                local handler=self:GetScript(shown and 'OnShow' or 'OnHide')
+                if handler then handler(self) end
+            end
+            local function launcher(owner)
+                for _, frame in ipairs(frames) do
+                    if frame.pickerBound and frame.parent==owner then return frame end
+                end
+            end
+            local function direction(arrow, expanded)
+                for _, region in ipairs({arrow:GetNormalTexture(),arrow:GetPushedTexture(),arrow:GetHighlightTexture()}) do
+                    assert(region.texCoords and table.concat(region.texCoords, ',')==(expanded and '0,1,1,0' or '0,1,0,1'),
+                        'all three button states must point toward the current action')
+                end
+            end
+            local master=launcher(NS.UI.master)
+            direction(master,false)
+            master:GetScript('OnEnter')(master)
+            assert(GameTooltip.text==NS.L('pickerBinding'))
+            QuestTargetsOpenPicker:GetScript('PreClick')(QuestTargetsOpenPicker,'LeftButton',false)
+            direction(master,true)
+            assert(GameTooltip.text==NS.L('pickerClose'))
+            app.db.showPickerMacroArrow=true
+            NS.PickerLaunchers.Sync(app)
+            local macro=launcher(ActionButton12)
+            direction(macro,true)
+            macro:GetScript('OnEnter')(macro)
+            assert(GameTooltip.text==NS.L('pickerClose'))
+            GetMouseFoci=function() return {} end
+            event('GLOBAL_MOUSE_DOWN','LeftButton')
+            direction(master,false); direction(macro,false)
+            assert(GameTooltip.text==NS.L('pickerBinding'))
+            combat=true
+            for _,shown in ipairs({true,false}) do
+                -- The secure launcher changes visibility during combat.
+                picker.shown=shown
+                picker:GetScript(shown and 'OnShow' or 'OnHide')(picker)
+                direction(master,shown); direction(macro,shown)
+            end
+        """)
+
     def test_picker_settings_restore_saved_values_and_update_both_arrows_independently(self):
         self.lua.execute('''QuestTargetsDB={showPickerArrow=false, showPickerMacroArrow=true,
                 pickerCloseOutside=false, masterMacroEnabled=true}
@@ -616,6 +669,7 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_master_tooltip_shows_target_mode_and_current_drag_instruction(self):
         self.lua.execute('''
+            QuestTargetsDB={myTargetsIntegration=false}
             boot()
             local app, button = NS.app, NS.UI.master
             app.db.showTooltips=true
@@ -666,10 +720,11 @@ class QuestTargetsTests(unittest.TestCase):
                 return GameTooltip.lines[2]
             end
             assert(tooltip()==NS.L('masterModulesTooltip'):format(
-                'RestedXP, Polestar, Follow The Arrow, Guidelime, Adventure Guide Forever, ItemTree, SilverDragon'))
+                'RestedXP, Polestar, Follow The Arrow, Guidelime, Adventure Guide Forever, ItemTree, My Targets, SilverDragon'))
             RSOverlayMixin={OnAcquired=ready}
             app.db.polestarIntegration=false
             app.db.itemTreeIntegration=false
+            app.db.myTargetsIntegration=false
             assert(tooltip()==NS.L('masterModulesTooltip'):format(
                 'RestedXP, Follow The Arrow, Guidelime, Adventure Guide Forever, RareScanner'))
             app.db.masterAllModules=false
@@ -977,7 +1032,7 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
             assert(moduleSetting.GetValue()==true)
-            for _,key in ipairs({'showPickerArrow','pickerCloseOutside'}) do
+            for _,key in ipairs({'showPickerArrow','pickerCloseOutside','myTargetsIntegration'}) do
                 local option=nativeSettings['QUESTTARGETS_'..key]
                 assert(option.GetValue()==true and option.default==true, key)
                 option.SetValue(false)
@@ -1745,7 +1800,9 @@ class QuestTargetsTests(unittest.TestCase):
             options.backgroundToggle.scripts.OnClick()
             flush()
             local plate=master.barBorder.plate
-            assert(master.barBorder:IsShown() and master.barBorder.frameStrata=='LOW')
+            assert(master.barBorder:IsShown() and master.barBorder.parent==UIParent)
+            assert(master.barBorder:GetFrameStrata()=='BACKGROUND' and master:GetFrameStrata()=='MEDIUM')
+            assert(plate[2].drawLayer=='BACKGROUND')
             assert(#plate==3 and plate[2]:IsShown() and plate[2]:GetTexture():match('TargetBarPlate$'))
             assert(plate[2].texCoords[3]==0.25 and plate[2].width==140)
             assert(plate[1].height<=master.height and plate[1].width==plate[1].height/2)
@@ -1764,7 +1821,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(rare.point[2]==item and rare.point[5]==-12)
             assert(master.barWidth==60 and master.barHeight==204)
             local border=master.barBorder
-            assert(border:IsShown() and border.parent==master and border.point[5]==-72)
+            assert(border:IsShown() and border.point[2]==master and border.point[5]==-72)
             assert(plate[2].texCoords[6]==0.5 and plate[2].height==144)
             assert(border.width==60 and border.height==204)
             options.backgroundToggle.scripts.OnClick()
@@ -1781,6 +1838,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not app.db.masterDividers and #border.dividers==0)
             options.dividersToggle.scripts.OnClick(); flush()
             local divider=border.dividers[1]
+            assert(divider.parent==plate[2].parent and divider.drawLayer=='OVERLAY')
             assert(divider:GetTexture():match('TargetBarDivider$'))
             local names={'DividerWindrose','DividerBrassPin','DividerBronzeChain','TargetBarDivider'}
             for index,name in ipairs(names) do
@@ -1803,7 +1861,7 @@ class QuestTargetsTests(unittest.TestCase):
             app.db.masterHidden=true
             app:Refresh()
             assert(item.point[1]=='CENTER' and item.point[2]==master and rare.point[2]==item)
-            assert(border.parent==item and border.width==60 and border.height==132)
+            assert(border.parent==UIParent and border.point[2]==item and border.width==60 and border.height==132)
             assert(divider:IsShown() and not border.dividers[2]:IsShown())
             options.spacingControl.slider:SetValue(0); flush()
             assert(rare.point[5]==0 and border.height==120)
@@ -1813,7 +1871,7 @@ class QuestTargetsTests(unittest.TestCase):
             item.inBar=false; rare.inBar=false; ui.LayoutTargetButtons(app)
             assert(not border:IsShown())
             rare.inBar=true; ui.LayoutTargetButtons(app)
-            assert(border:IsShown() and border.parent==rare and border.width==60)
+            assert(border:IsShown() and border.parent==UIParent and border.point[2]==rare and border.width==60)
             assert(not divider:IsShown())
             options.borderToggle.scripts.OnClick(); flush()
             assert(plate[1]:IsShown() and not plate[2]:IsShown() and plate[3]:IsShown())

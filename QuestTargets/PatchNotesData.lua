@@ -5,6 +5,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Vorschau", sections = {
                 { title = "Zielauswahl", items = {
                     "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button oder am **Next!**-Makro. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.",
+                    "Der goldene Dreifachpfeil am Master-Button und am Makro zeigt bei geöffneter Zielauswahl nach unten. Ein Klick klappt die Liste ein.",
                     "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
                     "Die **Zielauswahl** hat eine halbtransparente Kopfzeile. Symbole mit Tooltips öffnen die Suche, wechseln zwischen Quests und eigenen Zielen und fügen Ziele hinzu.",
                     "Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.",
@@ -14,14 +15,14 @@ NS.PatchNotesData = {
                     "Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.",
                 }},
                 { title = "Meine Ziele", items = {
-                    "Im **Target Tracker** erklären die Tooltips, wie du einen Mob per Namen oder dein anvisiertes Ziel zu **Meine Ziele** hinzufügst. Auch das Tastenkürzel für das anvisierte Ziel nennt jetzt die Liste. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.",
+                    "Im **Target Tracker** erklären die Tooltips, wie du einen Mob per Namen oder dein anvisiertes Ziel zu **Meine Ziele** hinzufügst. Auch das Tastenkürzel für das anvisierte Ziel nennt jetzt die Liste. **Meine Ziele durchsuchen** ist für die Suche über alle Module standardmäßig aktiv. Eine gespeicherte Deaktivierung bleibt erhalten. Im Tracker kannst du gespeicherte Ziele direkt anklicken.",
                     "Unter **Zielmarkierung → Meine Ziele** wählst du die Markierung für gespeicherte Mobs. Standardmäßig setzt Next! dein bevorzugtes Schlachtzugszeichen.",
                     "Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.",
                     "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
                 }},
                 { title = "Zielleiste", items = {
                     "Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.",
-                    "Der halbtransparente Hintergrund folgt mit runden Enden der Kompassleiste. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.",
+                    "Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Der feine Bronzerand lässt den Picker-Pfeil frei. Hintergrund und Rand lassen sich einzeln einschalten.",
                     "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
                     "Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.",
                 }},
@@ -406,6 +407,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Preview", sections = {
                 { title = "Target picker", items = {
                     "Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.",
+                    "While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.",
                     "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
                     "The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.",
                     "The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.",
@@ -415,14 +417,14 @@ NS.PatchNotesData = {
                     "In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.",
                 }},
                 { title = "My Targets", items = {
-                    "In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.",
+                    "In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. **Search My Targets** is on by default when searching all modules. If you turned it off, it stays off. You can click a saved mob directly in the tracker.",
                     "Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.",
                     "Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.",
                     "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
                 }},
                 { title = "Targeting bar", items = {
                     "**Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.",
-                    "The translucent backing follows the compass bar with rounded ends. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.",
+                    "The rounded, translucent backing sits behind the compasses and dividers. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.",
                     "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
                     "Dividers are on by default. If you previously turned them off, they stay off after the update.",
                 }},
@@ -807,6 +809,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Vista previa", sections = {
                 { title = "Selector de objetivos", items = {
                     "Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.",
+                    "Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.",
                     "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
                     "El **selector de objetivos** tiene una cabecera translúcida. Los iconos con ayuda permiten buscar, alternar entre misiones y objetivos guardados y añadir objetivos.",
                     "La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.",
@@ -816,14 +819,14 @@ NS.PatchNotesData = {
                     "El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.",
                 }},
                 { title = "Mis objetivos", items = {
-                    "En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.",
+                    "En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. **Buscar en Mis objetivos** está activo por defecto al buscar en todos los módulos. Si lo desactivaste, seguirá desactivado. Puedes hacer clic en una criatura guardada para seleccionarla desde el rastreador.",
                     "En **Marcadores → Mis objetivos** puedes elegir cómo marcar las criaturas guardadas. Por defecto se aplica tu marca de banda preferida.",
                     "En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.",
                     "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
                 }},
                 { title = "Barra de objetivos", items = {
                     "La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.",
-                    "El fondo translúcido sigue la barra de brújulas y tiene extremos redondeados. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.",
+                    "El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.",
                     "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
                     "Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.",
                 }},
@@ -1208,6 +1211,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Aperçu", sections = {
                 { title = "Sélection de cibles", items = {
                     "Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.",
+                    "Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.",
                     "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
                     "La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.",
                     "Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.",
@@ -1217,14 +1221,14 @@ NS.PatchNotesData = {
                     "Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.",
                 }},
                 { title = "Mes cibles", items = {
-                    "Dans le **Target Tracker**, les infobulles expliquent comment ajouter une créature par nom ou enregistrer la cible actuelle dans **Mes cibles**. Le raccourci pour enregistrer la cible actuelle précise aussi la liste. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.",
+                    "Dans le **Target Tracker**, les infobulles expliquent comment ajouter une créature par nom ou enregistrer la cible actuelle dans **Mes cibles**. Le raccourci pour enregistrer la cible actuelle précise aussi la liste. **Rechercher dans Mes cibles** est activé par défaut pour la recherche dans tous les modules. Si vous avez désactivé cette option, elle le reste. Vous pouvez cibler une créature enregistrée en cliquant dessus dans le suivi.",
                     "Sous **Marquage → Mes cibles**, choisissez le marquage des créatures enregistrées. Votre marqueur de raid préféré est appliqué par défaut.",
                     "Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.",
                     "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
                 }},
                 { title = "Barre de ciblage", items = {
                     "L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.",
-                    "Le fond translucide épouse la barre de boussoles avec des extrémités arrondies. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.",
+                    "Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.",
                     "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
                     "Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.",
                 }},
@@ -1609,6 +1613,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "Önizleme", sections = {
                 { title = "Hedef seçimi", items = {
                     "**Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.",
+                    "Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.",
                     "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
                     "**Hedef seçimi** yarı saydam bir başlık kullanır. Açıklamalı simgelerle arama yapabilir, görevler ile kayıtlı hedefler arasında geçiş yapabilir ve hedef ekleyebilirsin.",
                     "Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.",
@@ -1618,14 +1623,14 @@ NS.PatchNotesData = {
                     "Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.",
                 }},
                 { title = "Hedeflerim", items = {
-                    "**Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.",
+                    "**Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. **Hedeflerim listesinde ara** seçeneği tüm modüllerde arama yaparken varsayılan olarak açıktır. Daha önce kapattıysan kapalı kalır. Takip penceresindeki kayıtlı bir yaratığa tıklayarak onu doğrudan hedefleyebilirsin.",
                     "**Hedef işaretleri → Hedeflerim** altında kayıtlı yaratıkları nasıl işaretleyeceğini seçebilirsin. Varsayılan olarak tercih ettiğin baskın işareti kullanılır.",
                     "**Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.",
                     "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
                 }},
                 { title = "Hedef çubuğu", items = {
                     "Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.",
-                    "Yarı saydam arka plan, yuvarlatılmış uçlarıyla pusula çubuğunu takip eder. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.",
+                    "Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.",
                     "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
                     "Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.",
                 }},
@@ -2010,6 +2015,7 @@ NS.PatchNotesData = {
         { version = "1.9.1", date = "预览", sections = {
                 { title = "目标选择器", items = {
                     "使用快捷键在光标处打开**目标选择器**，或点击主按钮或 **Next!** 宏上的三个金色箭头。点击任务或怪物后，如果没有找到有效目标，或该怪物的击杀归属已锁定给其他玩家，列表会保持打开，方便再次选择。",
+                    "选择器展开时，主按钮和宏上的金色箭头均朝下。点击任一箭头即可收起列表。",
                     "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
                     "**目标选择器**现使用半透明标题栏。带提示的图标可用于搜索、切换任务和已保存的目标，以及添加目标。",
                     "脱离战斗时，打开的列表会自动更新。如果战斗中选中的怪物在战斗结束时仍是当前目标且符合条件，列表就会收起。在**我的目标**中，点击该行最右侧的小红叉即可移除已保存的目标。",
@@ -2019,14 +2025,14 @@ NS.PatchNotesData = {
                     "在经典 **Target Tracker** 中可以直接添加和移除目标。点击魔兽世界的追踪图标可筛选附近的任务目标，启用时图标呈金色。",
                 }},
                 { title = "我的目标", items = {
-                    "经典 **Target Tracker** 的提示说明如何按名称添加怪物，或将当前选中的怪物保存到**我的目标**。保存当前目标的快捷键说明也会显示列表名称。点击已保存的怪物可直接选中，也可以开启**搜索我的目标**，将其纳入主搜索。",
+                    "经典 **Target Tracker** 的提示说明如何按名称添加怪物，或将当前选中的怪物保存到**我的目标**。保存当前目标的快捷键说明也会显示列表名称。搜索所有模块时，默认启用**搜索我的目标**。如果之前已关闭此选项，更新后会保持关闭。点击追踪器中已保存的怪物即可直接选中。",
                     "在**目标标记 → 我的目标**中可选择已保存怪物的标记方式，默认使用你偏好的团队标记。",
                     "你可以在**按钮与栏 → 显示**中开启一个用于选中已保存怪物的专用按钮。",
                     "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
                 }},
                 { title = "目标栏", items = {
                     "**按钮间距**默认为 **10 像素**。已保存的间距会保留，包括 0 像素。",
-                    "半透明衬底沿罗盘按钮排列，两端呈圆弧形。细青铜边框避开了目标选择器箭头。背景和边框可分别开启。",
+                    "两端呈圆弧形的半透明衬底位于罗盘和分隔线后方。细青铜边框避开了目标选择器箭头。背景和边框可分别开启。",
                     "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",
                     "分隔线默认开启。如果此前已经关闭，更新后会继续保持关闭。",
                 }},

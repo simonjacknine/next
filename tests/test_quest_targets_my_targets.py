@@ -50,7 +50,7 @@ class MyTargetsTests(unittest.TestCase):
 
     def test_tracker_capture_manual_input_and_direct_target_without_master(self):
         self.lua.execute("""
-            QuestTargetsDB={myTargets={'  Wolf  ', 'wolf', '  ', false, 'Bad\u005c\u005cn/say x'}}
+            QuestTargetsDB={myTargetsIntegration=false,myTargets={'  Wolf  ', 'wolf', '  ', false, 'Bad\u005c\u005cn/say x'}}
             boot()
             local app, ui = NS.app, NS.UI
             assert(#app.db.myTargets==1 and app.db.myTargets[1]=='Wolf')
@@ -103,9 +103,10 @@ class MyTargetsTests(unittest.TestCase):
 
     def test_source_follows_module_settings_and_protected_refresh(self):
         self.lua.execute("""
-            QuestTargetsDB={myTargets={'Unseen Mob'},myTargetsIntegration=true}
+            QuestTargetsDB={myTargets={'Unseen Mob'}}
             boot()
             local app, ui = NS.app, NS.UI
+            assert(app.db.myTargetsIntegration and ui.settings.myTargetsToggle:GetChecked())
             assert(ui.master.entry.names['Unseen Mob'] and ui.master.entry.names.Waldwolf)
             assert(#ui.master:GetAttribute('macrotext1')<=255)
             assert(table.concat(NS.RestedXP.MasterModules(app), ','):find(NS.L('myTargetsTitle'),1,true))
@@ -152,7 +153,7 @@ class MyTargetsTests(unittest.TestCase):
 
     def test_optional_bar_button_only_searches_personal_mobs(self):
         self.lua.execute(r"""
-            QuestTargetsDB={myTargets={'Bear'}}
+            QuestTargetsDB={myTargets={'Bear'}, myTargetsIntegration=false}
             boot()
             local app, ui = NS.app, NS.UI
             assert(not NS.MyTargets.button)

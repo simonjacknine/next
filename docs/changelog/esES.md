@@ -6,6 +6,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 
 ### Selector de objetivos
 - Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal o de la macro **Next!**. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.
+- Cuando el selector está abierto, las flechas doradas del botón principal y de la macro apuntan hacia abajo. Haz clic en cualquiera de ellas para cerrar la lista.
 - Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.
 - El **selector de objetivos** tiene una cabecera translúcida. Los iconos con ayuda permiten buscar, alternar entre misiones y objetivos guardados y añadir objetivos.
 - La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.
@@ -15,14 +16,14 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.
 
 ### Mis objetivos
-- En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. Haz clic en una criatura guardada para seleccionarla directamente o activa **Buscar en Mis objetivos** para incluirla en la búsqueda principal.
+- En el **Target Tracker**, las ayudas explican cómo añadir una criatura por nombre o guardar tu objetivo actual en **Mis objetivos**. El atajo para guardar el objetivo actual también indica la lista. **Buscar en Mis objetivos** está activo por defecto al buscar en todos los módulos. Si lo desactivaste, seguirá desactivado. Puedes hacer clic en una criatura guardada para seleccionarla desde el rastreador.
 - En **Marcadores → Mis objetivos** puedes elegir cómo marcar las criaturas guardadas. Por defecto se aplica tu marca de banda preferida.
 - En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.
 - La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
 
 ### Barra de objetivos
 - La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
-- El fondo translúcido sigue la barra de brújulas y tiene extremos redondeados. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.
+- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. El fino borde de bronce deja libre la flecha del selector. Puedes activar el fondo y el borde por separado.
 - En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
 - Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
 

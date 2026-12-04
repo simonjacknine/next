@@ -6,6 +6,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 
 ### Hedef seçimi
 - **Hedef seçimini** imleçte kısayolla veya ana düğmedeki ya da **Next!** makrosundaki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.
+- Hedef seçimi açıkken ana düğmedeki ve makrodaki altın oklar aşağıyı gösterir. Listeyi kapatmak için oklardan birine tıkla.
 - Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.
 - **Hedef seçimi** yarı saydam bir başlık kullanır. Açıklamalı simgelerle arama yapabilir, görevler ile kayıtlı hedefler arasında geçiş yapabilir ve hedef ekleyebilirsin.
 - Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.
@@ -15,14 +16,14 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.
 
 ### Hedeflerim
-- **Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. Doğrudan hedeflemek için kayıtlı yaratığa tıkla veya ana aramaya dahil etmek için **Hedeflerim listesinde ara** seçeneğini aç.
+- **Target Tracker** araç ipuçları, bir yaratığı adıyla veya mevcut hedefini **Hedeflerim** listesine nasıl ekleyebileceğini açıklar. Mevcut hedefi kaydetme kısayolu da listenin adını gösterir. **Hedeflerim listesinde ara** seçeneği tüm modüllerde arama yaparken varsayılan olarak açıktır. Daha önce kapattıysan kapalı kalır. Takip penceresindeki kayıtlı bir yaratığa tıklayarak onu doğrudan hedefleyebilirsin.
 - **Hedef işaretleri → Hedeflerim** altında kayıtlı yaratıkları nasıl işaretleyeceğini seçebilirsin. Varsayılan olarak tercih ettiğin baskın işareti kullanılır.
 - **Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.
 - **My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.
 
 ### Hedef çubuğu
 - Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.
-- Yarı saydam arka plan, yuvarlatılmış uçlarıyla pusula çubuğunu takip eder. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.
+- Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. İnce bronz kenarlık hedef seçimi okunu açıkta bırakır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.
 - **Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.
 - Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.
 

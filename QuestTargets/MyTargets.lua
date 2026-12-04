@@ -17,6 +17,7 @@ local function safeName(input)
 end
 
 function MyTargets.Load(db)
+    db.myTargetsIntegration = db.myTargetsIntegration ~= false
     local names, seen = {}, {}
     if type(db.myTargets) == "table" then
         for _, input in ipairs(db.myTargets) do

@@ -6,6 +6,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ### Target picker
 - Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
+- While the picker is open, the gold chevrons on the master button and macro point down. Click either arrow to close the list.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
 - The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.
 - The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
@@ -15,14 +16,14 @@ Player-facing changes, newest version first. Historical installation notes apply
 - In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.
 
 ### My Targets
-- In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.
+- In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. **Search My Targets** is on by default when searching all modules. If you turned it off, it stays off. You can click a saved mob directly in the tracker.
 - Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.
 - Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.
 - The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
 
 ### Targeting bar
 - **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
-- The translucent backing follows the compass bar with rounded ends. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.
+- The rounded, translucent backing sits behind the compasses and dividers. The fine bronze rim leaves the picker arrow clear. You can enable the backing and rim separately.
 - Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.
 - Dividers are on by default. If you previously turned them off, they stay off after the update.
 

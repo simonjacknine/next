@@ -6,6 +6,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ### Sélection de cibles
 - Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.
+- Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.
 - Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
 - La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.
 - Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.
@@ -15,14 +16,14 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.
 
 ### Mes cibles
-- Dans le **Target Tracker**, les infobulles expliquent comment ajouter une créature par nom ou enregistrer la cible actuelle dans **Mes cibles**. Le raccourci pour enregistrer la cible actuelle précise aussi la liste. Cliquez sur une créature enregistrée pour la cibler directement ou activez **Rechercher dans Mes cibles** pour l’inclure dans la recherche principale.
+- Dans le **Target Tracker**, les infobulles expliquent comment ajouter une créature par nom ou enregistrer la cible actuelle dans **Mes cibles**. Le raccourci pour enregistrer la cible actuelle précise aussi la liste. **Rechercher dans Mes cibles** est activé par défaut pour la recherche dans tous les modules. Si vous avez désactivé cette option, elle le reste. Vous pouvez cibler une créature enregistrée en cliquant dessus dans le suivi.
 - Sous **Marquage → Mes cibles**, choisissez le marquage des créatures enregistrées. Votre marqueur de raid préféré est appliqué par défaut.
 - Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.
 - La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.
 
 ### Barre de ciblage
 - L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.
-- Le fond translucide épouse la barre de boussoles avec des extrémités arrondies. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.
+- Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Le fin liseré de bronze laisse la flèche de sélection dégagée. Le fond et le liseré s’activent séparément.
 - Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.
 - Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.
 

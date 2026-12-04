@@ -6,6 +6,23 @@ local prefixes = {"ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRig
     "MultiBarRightButton", "MultiBarLeftButton", "MultiBar5Button", "MultiBar6Button", "MultiBar7Button"}
 local arrows = {}
 local events, pending, lastPickerIndex
+local expanded = false
+
+local function orientArrow(arrow)
+    local top, bottom = 0, 1
+    if expanded then top, bottom = 1, 0 end
+    arrow:GetNormalTexture():SetTexCoord(0, 1, top, bottom)
+    arrow:GetPushedTexture():SetTexCoord(0, 1, top, bottom)
+    arrow:GetHighlightTexture():SetTexCoord(0, 1, top, bottom)
+end
+
+function Launchers.SetExpanded(shown)
+    expanded = shown
+    for _, arrow in pairs(arrows) do
+        orientArrow(arrow)
+        if GameTooltip:IsOwned(arrow) then GameTooltip:SetText(NS.L(shown and "pickerClose" or "pickerBinding")) end
+    end
+end
 
 local function pickerIndex(app)
     if app.db.showPickerMacroArrow and app.db.masterMacroEnabled then return NS.MasterMacro.PickerIndex(app) end
@@ -71,10 +88,11 @@ local function createArrow(app, owner, native)
     end
     arrow:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
     arrow:GetHighlightTexture():SetAlpha(0.3)
+    orientArrow(arrow)
     arrow:SetScript("OnEnter", function(self)
         if not app.db.showTooltips then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(NS.L("pickerBinding"))
+        GameTooltip:SetText(NS.L(expanded and "pickerClose" or "pickerBinding"))
         GameTooltip:Show()
     end)
     arrow:SetScript("OnLeave", function(self)

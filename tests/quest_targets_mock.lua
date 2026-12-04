@@ -97,9 +97,10 @@ end
 function methods:SetChecked(value) self.checked = value end
 function methods:GetChecked() return self.checked end
 function methods:CreateFontString() return create(self) end
-function methods:CreateTexture()
+function methods:CreateTexture(_, drawLayer)
     self.textures = self.textures or {}
     local texture = create(self)
+    texture.drawLayer = drawLayer
     self.textures[#self.textures + 1] = texture
     return texture
 end

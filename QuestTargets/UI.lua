@@ -1655,7 +1655,7 @@ local function nativeSettings(app)
     checkboxSetting("masterAllModules", true,
         function() return app.db.masterAllModules ~= false end,
         function(value) app.db.masterAllModules = value; app:Schedule() end, "masterAllModulesTip")
-    checkboxSetting("myTargetsIntegration", false,
+    checkboxSetting("myTargetsIntegration", true,
         function() return app.db.myTargetsIntegration == true end,
         function(value) app.db.myTargetsIntegration = value; app:Schedule() end, "myTargetsIntegrationTip")
     local polestarToggle = checkboxSetting("polestarIntegration", not not addonLoaded("Polestar"),
