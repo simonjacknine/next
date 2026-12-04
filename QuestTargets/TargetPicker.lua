@@ -80,6 +80,25 @@ local function setHeaderArt(button, normal, width, height, atlas, pushed)
     button:GetHighlightTexture():SetAlpha(0.30)
 end
 
+local function setQuestHeaderArt(button, getAtlas)
+    local interface = GetBuildInfo and select(4, GetBuildInfo())
+    if type(interface) == "number" and interface >= 16000 and interface < 17000 then
+        -- The up/down sprites occupy 64 x 82 texels on Forever's 1024 x 512 micro-menu sheet.
+        local sheet = 8200846
+        setHeaderArt(button, sheet, 21, 27, false, sheet)
+        button:GetNormalTexture():SetTexCoord(397/1024, 461/1024, 169/512, 251/512)
+        button:GetHighlightTexture():SetTexCoord(397/1024, 461/1024, 169/512, 251/512)
+        button:GetPushedTexture():SetTexCoord(397/1024, 461/1024, 1/512, 83/512)
+        return
+    end
+    local up, down = "UI-HUD-MicroMenu-Questlog-Up", "UI-HUD-MicroMenu-Questlog-Down"
+    if getAtlas and getAtlas(up) and getAtlas(down) then
+        setHeaderArt(button, up, 23, 30, true, down)
+    else
+        setHeaderArt(button, 132049, 20, 20) -- Interface/GossipFrame/AvailableQuestIcon
+    end
+end
+
 local function markSelected(control, active)
     if not control.selection then
         local mark = control:CreateTexture(nil, "OVERLAY")
@@ -475,13 +494,9 @@ local function create(app)
     close:RegisterForClicks("LeftButtonUp")
     close:SetAttribute("useOnKeyDown", false)
     local getAtlas = C_Texture and C_Texture.GetAtlasInfo or GetAtlasInfo
-    local questPrefix = "ui-hud-micromenu-questlog-"
-    local foreverQuest = getAtlas and getAtlas(questPrefix .. "up-c60-2x")
-    local suffix = foreverQuest and "-c60-2x" or "-2x"
     local searchArt = getAtlas and getAtlas("common-icon-search") and "common-icon-search" or "common-search-magnifyingglass"
     -- The source images have different transparent margins. Their visible marks are about 18 UI units high.
-    setHeaderArt(panel.questsTab, questPrefix .. "up" .. suffix, foreverQuest and 21 or 23, foreverQuest and 27 or 30,
-        true, questPrefix .. "down" .. suffix)
+    setQuestHeaderArt(panel.questsTab, getAtlas)
     setHeaderArt(panel.personalTab, "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", 18, 18)
     setHeaderArt(panel.optionsButton, searchArt, 19, 19, true)
     setHeaderArt(close, BUTTONS .. "UI-Panel-MinimizeButton-Up", 30, 30, false, BUTTONS .. "UI-Panel-MinimizeButton-Down")

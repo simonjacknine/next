@@ -85,22 +85,38 @@ class TargetPickerUITests(unittest.TestCase):
         """)
 
     def test_header_uses_native_quest_and_search_art_with_consistent_hit_boxes(self):
-        for forever in (True, False):
-            with self.subTest(forever=forever):
+        for interface, atlas_pair in ((16001, False), (120107, True), (11509, False)):
+            with self.subTest(interface=interface, atlas_pair=atlas_pair):
                 self.setUp()
-                self.lua.globals().foreverArt = forever
+                self.lua.globals().testInterface = interface
+                self.lua.globals().hasQuestAtlas = atlas_pair
                 self.lua.execute("""
+                    GetBuildInfo=function() return '', '', '', testInterface end
+                    local foreverArt=testInterface==16001
                     C_Texture={GetAtlasInfo=function(name)
-                        if foreverArt and (name=='ui-hud-micromenu-questlog-up-c60-2x' or name=='common-icon-search') then return {} end
+                        if foreverArt and name=='common-icon-search' then return {} end
+                        if name=='UI-HUD-MicroMenu-Questlog-Up' or name=='UI-HUD-MicroMenu-Questlog-Down' then
+                            return hasQuestAtlas and {} or nil
+                        end
                     end}
                     boot()
                     local panel=NS.TargetPicker.frame
                     local quest,search=panel.questsTab,panel.optionsButton
-                    assert(quest:GetNormalTexture():GetAtlas()==(foreverArt and 'ui-hud-micromenu-questlog-up-c60-2x' or 'ui-hud-micromenu-questlog-up-2x'))
+                    for _,region in ipairs({quest:GetNormalTexture(),quest:GetPushedTexture(),quest:GetHighlightTexture()}) do
+                        local pushed=region==quest:GetPushedTexture()
+                        if foreverArt then
+                            assert(region:GetTexture()==8200846, 'display the native Forever quest sheet even without atlas aliases')
+                            local l,r,t,b=region:GetTexCoord()
+                            assert(l*1024==397 and r*1024==461 and t*512==(pushed and 1 or 169) and b*512==(pushed and 83 or 251))
+                        elseif hasQuestAtlas then
+                            assert(region:GetAtlas()==(pushed and 'UI-HUD-MicroMenu-Questlog-Down' or 'UI-HUD-MicroMenu-Questlog-Up'))
+                        else
+                            assert(region:GetTexture()==132049, 'show the standalone quest mark without the micro menu atlas')
+                        end
+                    end
                     assert(search:GetNormalTexture():GetAtlas()==(foreverArt and 'common-icon-search' or 'common-search-magnifyingglass'))
-                    assert(quest:GetPushedTexture():GetAtlas()==quest:GetNormalTexture():GetAtlas():gsub('%-up','-down'))
                     local slots={quest,panel.personalTab,search,QuestTargetsClosePicker}
-                    local heights={foreverArt and 27 or 30,18,19,30}
+                    local heights={foreverArt and 27 or hasQuestAtlas and 30 or 20,18,19,30}
                     for i,button in ipairs(slots) do
                         assert(button:GetWidth()==23 and button:GetHeight()==23)
                         local point,relative,edge,x,y=button:GetPoint()
