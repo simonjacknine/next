@@ -55,10 +55,11 @@ class PickerLauncherTests(unittest.TestCase):
 
     def test_ownership_moves_hidden_bars_and_preserved_button_controls(self):
         self.lua.execute(r'''
+            app.db.showPickerMacroArrow=false
             NS.PickerLaunchers.SyncMaster(app, true)
             NS.PickerLaunchers.Sync(app)
             local master = arrows[NS.UI.master]
-            assert(not arrows[ActionButton1], "macro arrow must be opt-in")
+            assert(not arrows[ActionButton1], "a disabled macro arrow must stay hidden")
             assert(master:IsVisible() and master.point[1] == "BOTTOM" and master.point[2] == NS.UI.master
                 and master.point[3] == "TOP" and master.anchor == master)
             assert(master.clampedToScreen, "launcher must remain reachable at the top edge of the screen")

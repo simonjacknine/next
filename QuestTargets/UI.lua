@@ -1643,7 +1643,7 @@ local function nativeSettings(app)
 
     section("pickerTitle")
     for _, key in ipairs(pickerOptions) do
-        checkboxSetting(key, key ~= "showPickerMacroArrow", function() return app.db[key] end,
+        checkboxSetting(key, true, function() return app.db[key] end,
             function(value) setPickerOption(app, key, value) end, key .. "Tip")
     end
 
@@ -1721,9 +1721,9 @@ local function nativeSettings(app)
         function() return {L("masterHorizontal"), L("masterVertical")} end, "masterOrientationTip")
     sliderSetting("buttonSize", "masterModernScale", 0.3, 2, 0.01, false, 1, "buttonSizeTip")
     sliderSetting("masterSpacing", "masterSpacing", 0, 32, 1, true, NS.DEFAULT_MASTER_SPACING, "masterSpacingTip")
-    checkboxSetting("masterBackground", false, function() return app.db.masterBackground end,
+    checkboxSetting("masterBackground", true, function() return app.db.masterBackground end,
         function(value) app.db.masterBackground = value; app:Schedule() end, "masterBackgroundTip")
-    checkboxSetting("masterBorder", false, function() return app.db.masterBorder end,
+    checkboxSetting("masterBorder", true, function() return app.db.masterBorder end,
         function(value) app.db.masterBorder = value; app:Schedule() end, "masterBorderTip")
     checkboxSetting("masterDividers", true, function() return app.db.masterDividers end,
         function(value) app.db.masterDividers = value; app:Schedule() end, "masterDividersTip")

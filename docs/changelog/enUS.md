@@ -12,7 +12,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
 - On WoW Forever, the translucent **target picker** header uses the gold Quest Log exclamation mark and a high-resolution magnifying glass. The Quests tab now shows the exclamation mark when previously only its selection underline appeared. The icons have a consistent visual size. Tooltips identify the controls for switching lists, searching and adding targets.
 - The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
-- Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
+- Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow and the **Next!** macro arrow on the standard action bar are on by default. An arrow you previously disabled stays off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
 - When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.
 - The **Target Tracker** heading in settings now recommends the new **Target Picker**.
 - In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.
@@ -25,7 +25,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ### Targeting bar
 - **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
-- The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. You can enable the backing and rim separately.
+- The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. The backing and bronze rim are on by default. You can hide either one independently. Saved settings are preserved.
 - Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.
 - Dividers are on by default. If you previously turned them off, they stay off after the update.
 

@@ -367,7 +367,7 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_picker_chevrons_follow_panel_visibility_across_launchers_and_combat(self):
         self.lua.execute("""
-            QuestTargetsDB={masterMacroEnabled=true}
+            QuestTargetsDB={masterMacroEnabled=true,showPickerMacroArrow=false}
             GetActionInfo=function() return 'macro',121 end
             ActionButton12.GetPagedID=function() return 12 end
             NS.MasterMacro.OwnedIndex=function() return 121 end
@@ -1032,17 +1032,14 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
             assert(moduleSetting.GetValue()==true)
-            for _,key in ipairs({'showPickerArrow','pickerCloseOutside','myTargetsIntegration'}) do
+            for _,key in ipairs({'showPickerArrow','showPickerMacroArrow','pickerCloseOutside','myTargetsIntegration',
+                    'masterBackground','masterBorder'}) do
                 local option=nativeSettings['QUESTTARGETS_'..key]
                 assert(option.GetValue()==true and option.default==true, key)
                 option.SetValue(false)
                 assert(NS.app.db[key]==false and option.GetValue()==false, key)
                 option.SetValue(true)
             end
-            local macroArrowSetting=nativeSettings.QUESTTARGETS_showPickerMacroArrow
-            assert(macroArrowSetting.GetValue()==false and macroArrowSetting.default==false)
-            macroArrowSetting.SetValue(true)
-            assert(NS.app.db.showPickerMacroArrow and macroArrowSetting.GetValue()==true)
             nativeSettings.QUESTTARGETS_showMaster.SetValue(false)
             moduleSetting.SetValue(false)
             assert(NS.app.db.masterAllModules==false and moduleSetting.GetValue()==false)
@@ -1136,7 +1133,9 @@ class QuestTargetsTests(unittest.TestCase):
                 for _,category in ipairs({nativeCategory,NS.UI.nativeButtonsCategory}) do
                     app.db.showTooltips=false
                     app.db.showPickerArrow=false
-                    app.db.showPickerMacroArrow=true
+                    app.db.showPickerMacroArrow=false
+                    app.db.masterBackground=false
+                    app.db.masterBorder=false
                     app.db.pickerCloseOutside=false
                     app.db.masterSpacing=19
                     app.db.masterDividerStyle=4
@@ -1160,7 +1159,7 @@ class QuestTargetsTests(unittest.TestCase):
                     StaticPopupDialogs[shownPopup].OnAccept()
                     assert(app.db.showTooltips and app.db.masterSpacing==10 and app.db.masterDividerStyle==1)
                     assert(app.db.showPickerArrow and app.db.pickerCloseOutside)
-                    assert(app.db.showPickerMacroArrow==false)
+                    assert(app.db.showPickerMacroArrow and app.db.masterBackground and app.db.masterBorder)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
                     assert(app.db.rareScannerButton==nil)
                     assert(visible.visibleValues[variable]==true, 'Defaults did not update displayed values')
@@ -1715,15 +1714,29 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_new_defaults_modern_master_and_35_pixel_spacing(self):
         self.lua.execute("""
-            QuestTargetsDB={}; boot()
+            GetActionInfo=function() return 'macro',121 end
+            ActionButton12.GetPagedID=function() return 12 end
+            NS.MasterMacro.OwnedIndex=function() return 121 end
+            QuestTargetsDB={masterMacroEnabled=true}; boot()
             assert(NS.app.db.masterModernScale==1 and NS.UI.master.width==60)
             assert(NS.app.db.questieTrackerOffset==35)
             assert(NS.app.db.masterSpacing==10)
+            assert(NS.app.db.showPickerMacroArrow and NS.app.db.masterBackground and NS.app.db.masterBorder)
+            assert(NS.UI.master.barBorder:IsShown() and NS.UI.master.barBorder.plateBand==0)
+            local macroArrow
+            for _,frame in ipairs(frames) do
+                if frame.parent==ActionButton12 and frame.pickerBound then macroArrow=frame end
+            end
+            assert(macroArrow and macroArrow:IsShown())
+            NS.app.db.showPickerMacroArrow=false
+            NS.app.db.masterBackground=false
+            NS.app.db.masterBorder=false
             NS.app.db.masterSpacing=0
             NS.app.db.questieTrackerOffset=0
             event('ADDON_LOADED','QuestTargets')
             assert(NS.app.db.questieTrackerOffset==0)
             assert(NS.app.db.masterSpacing==0)
+            assert(NS.app.db.showPickerMacroArrow==false and NS.app.db.masterBackground==false and NS.app.db.masterBorder==false)
         """)
 
     def test_quest_window_resize_saves_dimensions_and_changes_list_capacity(self):
@@ -1794,7 +1807,7 @@ class QuestTargetsTests(unittest.TestCase):
         ''')
 
     def test_button_bar_options_reflow_secure_buttons_and_edit_outline(self):
-        self.lua.execute('''QuestTargetsDB={masterDividers=false}; boot()
+        self.lua.execute('''QuestTargetsDB={masterDividers=false,masterBackground=false,masterBorder=false}; boot()
             local app, ui = NS.app, NS.UI
             local master, options = ui.master, ui.masterSettings
             local rare = CreateFrame('Button', nil, UIParent, 'SecureActionButtonTemplate')

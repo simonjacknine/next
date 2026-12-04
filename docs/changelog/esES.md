@@ -12,7 +12,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.
 - En WoW Forever, la cabecera translúcida del **selector de objetivos** muestra la exclamación dorada del registro de misiones y una lupa de alta resolución. La pestaña de misiones ya muestra la exclamación cuando antes solo aparecía el subrayado de selección. Los iconos tienen un tamaño visual uniforme. Las ayudas indican cómo cambiar de lista, buscar y añadir objetivos.
 - La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja en el extremo derecho de la fila para eliminarlo.
-- En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. La flecha principal está activa por defecto y la de la macro **Next!** en la barra estándar está desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.
+- En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. Las flechas del botón principal y de la macro **Next!** en la barra estándar están activadas por defecto. Si desactivaste una, seguirá desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.
 - Si activas la flecha de la macro **Next!**, también aparecerá cuando WoW restaure otra versión generada de la macro al iniciar sesión.
 - El encabezado **Target Tracker** de los ajustes recomienda el nuevo **selector de objetivos**.
 - El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El icono de rastreo de WoW alterna los objetivos de misión cercanos y se vuelve dorado cuando el filtro está activo.
@@ -25,7 +25,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 
 ### Barra de objetivos
 - La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
-- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. Puedes activar el fondo y el borde por separado.
+- El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. El fondo y el borde de bronce están activados por defecto. Puedes ocultarlos por separado y se respetan tus ajustes guardados.
 - En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
 - Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
 

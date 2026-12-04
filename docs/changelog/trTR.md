@@ -12,7 +12,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.
 - WoW Forever’da **hedef seçiminin** yarı saydam başlığında görev günlüğünün altın ünlemi ve yüksek çözünürlüklü bir büyüteç görünür. Daha önce yalnızca seçim çizgisi görünen görev sekmesinde artık ünlem de görünür. Simgeler benzer boyuttadır. İpuçları listeler arasında geçiş yapmayı, aramayı ve hedef eklemeyi açıklar.
 - Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için satırın sağ ucundaki küçük kırmızı × simgesine tıkla.
-- **Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Varsayılan olarak ana düğmenin oku açık, standart eylem çubuğundaki **Next!** makrosunun oku kapalıdır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.
+- **Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Ana düğmenin ve standart eylem çubuğundaki **Next!** makrosunun okları varsayılan olarak açıktır. Daha önce kapattığın ok kapalı kalır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.
 - **Next!** makrosunun okunu açtıysan WoW girişte otomatik oluşturulan makronun farklı bir sürümünü geri yüklediğinde de ok görünür.
 - Ayarlarda **Target Tracker** başlığının yanında yeni **hedef seçimi** önerilir.
 - Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. WoW takip simgesi yakındaki görev hedeflerini filtreler ve filtre etkinken altın rengini alır.
@@ -25,7 +25,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 
 ### Hedef çubuğu
 - Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.
-- Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka planı ve kenarlığı ayrı ayrı açabilirsin.
+- Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka plan ve bronz kenarlık varsayılan olarak açıktır. İkisini ayrı ayrı gizleyebilirsin. Kayıtlı ayarların korunur.
 - **Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.
 - Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.
 

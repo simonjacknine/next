@@ -14,7 +14,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
 - Die halbtransparente Kopfzeile der **Zielauswahl** zeigt in WoW Forever das goldene Questlog-Ausrufezeichen und eine hochauflösende Lupe. Der Quest-Reiter zeigt das Ausrufezeichen jetzt auch dann, wenn zuvor nur der Auswahlstrich sichtbar war. Die Symbole sind optisch gleich groß und haben Tooltips. Über sie wechselst du zwischen Quests und eigenen Zielen, öffnest die Suche und fügst Ziele hinzu.
 - Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.
-- Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
+- Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Die Pfeile am Master-Button und am **Next!**-Makro auf der Standardaktionsleiste sind standardmäßig sichtbar. Ein gespeichertes Aus bleibt erhalten. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
 - Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.
 - Neben **Target Tracker** in den Einstellungen wird die neue **Zielauswahl** empfohlen.
 - Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.
@@ -27,7 +27,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ### Zielleiste
 - Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.
-- Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Rand lassen sich einzeln einschalten.
+- Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Bronzerahmen sind standardmäßig eingeschaltet. Beide lassen sich einzeln ausblenden. Gespeicherte Einstellungen bleiben erhalten.
 - Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.
 - Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.
 

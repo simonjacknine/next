@@ -282,8 +282,8 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         local spacing = app.db.masterSpacing
         app.db.masterSpacing = type(spacing) == "number" and spacing == spacing
             and math.max(0, math.min(32, math.floor(spacing + 0.5))) or NS.DEFAULT_MASTER_SPACING
-        app.db.masterBackground = app.db.masterBackground == true
-        app.db.masterBorder = app.db.masterBorder == true
+        app.db.masterBackground = app.db.masterBackground ~= false
+        app.db.masterBorder = app.db.masterBorder ~= false
         app.db.masterLocked = app.db.masterLocked == true
         if type(app.db.collapsedQuestZones) ~= "table" then app.db.collapsedQuestZones = {} end
         app.db.masterDividers = app.db.masterDividers ~= false
@@ -317,7 +317,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app.db.minimapStyle = nil -- remove the premature design-selection setting
         app.db.showTooltips = app.db.showTooltips ~= false
         app.db.showPickerArrow = app.db.showPickerArrow ~= false
-        app.db.showPickerMacroArrow = app.db.showPickerMacroArrow == true
+        app.db.showPickerMacroArrow = app.db.showPickerMacroArrow ~= false
         app.db.pickerCloseOutside = app.db.pickerCloseOutside ~= false
         app.db.muteDeadTargetSound = app.db.muteDeadTargetSound ~= false
         app.db.focusMarkEnabled = nil -- focused quests are always highlighted

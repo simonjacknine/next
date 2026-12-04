@@ -12,7 +12,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
 - Sur WoW Forever, l’en-tête translucide de la **sélection de cibles** affiche le point d’exclamation doré du journal des quêtes et une loupe haute résolution. L’onglet des quêtes affiche désormais le point d’exclamation là où seul le trait de sélection apparaissait. Les icônes ont une taille visuelle homogène. Leurs infobulles indiquent comment changer de liste, effectuer une recherche et ajouter des cibles.
 - Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.
-- Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. La flèche principale est activée par défaut et celle de la macro **Next!** sur la barre standard est désactivée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.
+- Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. Les flèches du bouton principal et de la macro **Next!** sur la barre standard sont activées par défaut. Si vous avez désactivé une flèche, elle reste masquée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.
 - Si vous activez la flèche de la macro **Next!**, elle apparaît aussi lorsque WoW restaure une autre version de la macro générée à la connexion.
 - Dans les réglages, le titre **Target Tracker** recommande le nouveau **sélecteur de cibles**.
 - Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. L’icône de pistage de WoW filtre les cibles de quête proches et devient dorée quand le filtre est actif.
@@ -25,7 +25,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ### Barre de ciblage
 - L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.
-- Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré s’activent séparément.
+- Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré de bronze sont activés par défaut. Vous pouvez les masquer séparément. Vos réglages enregistrés sont conservés.
 - Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.
 - Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.
 
