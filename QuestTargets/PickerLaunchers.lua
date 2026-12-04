@@ -5,18 +5,19 @@ NS.PickerLaunchers = Launchers
 local prefixes = {"ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRightButton",
     "MultiBarRightButton", "MultiBarLeftButton", "MultiBar5Button", "MultiBar6Button", "MultiBar7Button"}
 local arrows = {}
-local events, pending, lastOwnedIndex
+local events, pending, lastPickerIndex
 
-local function ownedIndex(app)
-    if app.db.showPickerMacroArrow and app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
+local function pickerIndex(app)
+    if app.db.showPickerMacroArrow and app.db.masterMacroEnabled then return NS.MasterMacro.PickerIndex(app) end
 end
 
 local function matches(owner, index)
     if not index then return false end
     local slot = owner:GetPagedID()
     if not NS.Core.Readable(slot) or type(slot) ~= "number" or slot < 1 then return false end
-    local kind, id = GetActionInfo(slot)
+    local kind, id, subType = GetActionInfo(slot)
     return NS.Core.Readable(kind) and kind == "macro" and NS.Core.Readable(id) and id == index
+        and NS.Core.Readable(subType) and subType ~= "spell" and subType ~= "item"
 end
 
 -- Blizzard's CalculateAction uses the button ID and its bar's actionpage.
@@ -33,8 +34,8 @@ local secureMatch = [[
     else
         slot = owner:GetAttribute("action") or 1
     end
-    local kind, id = GetActionInfo(slot)
-    return kind == "macro" and id == index
+    local kind, id, subType = GetActionInfo(slot)
+    return kind == "macro" and id == index and subType ~= "spell" and subType ~= "item"
 ]]
 
 -- All supported clients set pressAndHoldAction in ActionButton:Update(), also
@@ -88,7 +89,7 @@ local function createArrow(app, owner, native)
     end)
     if native then
         arrow.isPickerSlotCurrent = function(self)
-            local current = ownedIndex(app)
+            local current = pickerIndex(app)
             -- UPDATE_MACROS can still be queued when the player clicks.
             if self:GetAttribute("qtMacroIndex") ~= current then self:SetAttribute("qtMacroIndex", current) end
             return matches(owner, current)
@@ -118,10 +119,10 @@ local function watchBars(app)
         events:RegisterEvent(event)
     end
     events:SetScript("OnEvent", function(_, event)
-        if InCombatLockdown() or (not app.db.showPickerMacroArrow and not lastOwnedIndex) then return end
+        if InCombatLockdown() or (not app.db.showPickerMacroArrow and not lastPickerIndex) then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
         -- macro identity now, even if a bar repaint is already queued.
-        if event == "UPDATE_MACROS" and ownedIndex(app) ~= lastOwnedIndex then
+        if event == "UPDATE_MACROS" and pickerIndex(app) ~= lastPickerIndex then
             Launchers.Sync(app)
         end
         if pending then return end
@@ -147,9 +148,9 @@ end
 function Launchers.Sync(app)
     if InCombatLockdown() or not app.db or not NS.UI.master then return end
     if app.db.showPickerMacroArrow then watchBars(app) end
-    local index = GetActionInfo and ownedIndex(app)
-    if not index and not lastOwnedIndex then return end
-    lastOwnedIndex = index
+    local index = GetActionInfo and pickerIndex(app)
+    if not index and not lastPickerIndex then return end
+    lastPickerIndex = index
     for _, prefix in ipairs(prefixes) do
         for number = 1, 12 do
             local owner = _G[prefix .. number]

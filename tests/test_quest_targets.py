@@ -938,13 +938,14 @@ class QuestTargetsTests(unittest.TestCase):
                     else
                         assert(data.name==NS.L(key), key)
                         if data.kind~='section' then assert(data.tooltip or data.help, key) end
+                        if key=='myTargetsAddCurrent' then assert(data.tooltip==NS.L('myTargetsAddCurrentTip')) end
                     end
                 end
             end
             verifyPage(layout, {'general','language','showMinimap','patchNotes','introSettings','feedback',
                 'questWindowSection','showMenu','transparencyMode','groupQuestZones','questHighContrast','questContrastIntensity','windowSize','targetMarkers',
                 'feedbackMaster','feedbackRestedXP','feedbackItemTree','feedbackRareScanner','feedbackFocus',
-                'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
+                'window','myTargetsTitle','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
                 'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
@@ -1020,6 +1021,10 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local masterFeedback=nativeSettings.QUESTTARGETS_feedbackMaster
             local itemTreeFeedback=nativeSettings.QUESTTARGETS_feedbackItemTree
+            local personalFeedback=nativeSettings.QUESTTARGETS_myTargetsTitle
+            assert(personalFeedback.default==2 and personalFeedback.GetValue()==2)
+            personalFeedback.SetValue(1)
+            assert(NS.app.db.targetFeedback.myTargets==1 and masterFeedback.GetValue()==2)
             assert(masterFeedback.GetValue()==2 and itemTreeFeedback.GetValue()==2)
             masterFeedback.SetValue(1)
             assert(masterFeedback.GetValue()==1 and itemTreeFeedback.GetValue()==2)

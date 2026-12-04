@@ -25,6 +25,7 @@ local function tooltip(control, app, key)
         if not app.db.showTooltips then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L(self.tipKey))
+        if self.hintKey then GameTooltip:AddLine(L(self.hintKey), 1, 1, 1, true) end
         GameTooltip:Show()
     end)
     control:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -46,7 +47,7 @@ local function iconButton(parent, app, key, asset, click)
         if InCombatLockdown() then return end
         click()
         if GameTooltip:IsOwned(control) then
-            if control:IsVisible() then GameTooltip:SetText(L(control.tipKey)) else GameTooltip:Hide() end
+            if control:IsVisible() then control:GetScript("OnEnter")(control) else GameTooltip:Hide() end
         end
     end)
     return control
@@ -127,7 +128,7 @@ local function render(panel, app)
             local y = -listTop - (i - 1) * ROW_HEIGHT
             row:SetPoint("TOPLEFT", 6, y)
             row.arrow:SetPoint("TOPLEFT", 6, y)
-            row.remove:SetPoint("TOPLEFT", 6, y)
+            row.remove:SetPoint("TOPRIGHT", -6, y)
             row.save:SetPoint("TOPRIGHT", -6, y)
         end
         local entry = entries[offset + i]
@@ -148,8 +149,10 @@ local function render(panel, app)
         end
         if entry then
             row.caption:SetText(entry.title or entry.name)
-            row.caption:SetPoint("LEFT", entry.personal == false and 36 or 23, 0)
-            row.caption:SetPoint("RIGHT", row.save:IsShown() and -24 or -3, 0)
+            local leftInset = entry.questID and 23 or (entry.personal and 5 or 36)
+            local hasAction = row.save:IsShown() or row.remove:IsShown()
+            row.caption:SetPoint("LEFT", leftInset, 0)
+            row.caption:SetPoint("RIGHT", hasAction and -28 or -3, 0)
             row.branch:SetShown(entry.personal == false)
             if entry.questID then
                 local open = expanded(panel, entry)
@@ -425,9 +428,11 @@ local function create(app)
     panel.byName = iconButton(controls, app, "myTargetsAddByName", BUTTONS .. "UI-GuildButton-PublicNote-Up",
         function() NS.MyTargets.Prompt(app) end)
     panel.byName:SetPoint("BOTTOMRIGHT", -35, 2)
+    panel.byName.hintKey = "myTargetsNamePrompt"
     panel.current = iconButton(controls, app, "myTargetsAddCurrent", "Interface\\Cursor\\Crosshairs",
         QuestTargets_AddCurrentTarget)
     panel.current:SetPoint("LEFT", panel.byName, "RIGHT", 5, 0)
+    panel.current.hintKey = "myTargetsAddCurrentTip"
     panel.prev = iconButton(controls, app, "pickerPreviousPage", BUTTONS .. "UI-SpellbookIcon-PrevPage-Up",
         function() changePage(panel, app, -1) end)
     panel.prev:SetPoint("BOTTOM", -34, 2)

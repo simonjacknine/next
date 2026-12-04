@@ -123,6 +123,8 @@ class TrackerControlsTests(unittest.TestCase):
             local ui, app = NS.UI, NS.app
             assert(ui.search.template=='SearchBoxTemplate')
             assert(ui.filter:GetNormalTexture():GetAtlas()=='ui-questtrackerbutton-filter')
+            assert(ui.nearbyFilter:GetNormalTexture():GetAtlas()=='ui-hud-minimap-tracking-up')
+            assert(ui.nearbyFilter:GetPushedTexture():GetAtlas()=='ui-hud-minimap-tracking-down')
             assert(not ui.help and not ui.database and not ui.feedbackButton)
             local function typeQuery(value)
                 ui.search:SetText(value)

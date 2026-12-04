@@ -56,4 +56,18 @@ class NativeBindingsTests(unittest.TestCase):
             QuestTargetsDB={language='deDE'}; boot()
             assert(_G['BINDING_NAME_CLICK QuestTargetsMaster:LeftButton']=='Next!-Ziel anvisieren')
             assert(_G['BINDING_NAME_CLICK QuestTargetsFocused:LeftButton']==NS.L('focusHotkey'))
+            NS.UI.Settings(NS.app)
+            local panel=NS.UI.settings
+            for _,locale in ipairs(NS.LANGUAGES) do
+                NS.app.db.language=locale
+                NS.UI.ApplyLanguage(NS.app)
+                local list, action=NS.L('myTargetsTitle'), NS.L('myTargetsAddCurrent')
+                assert(action:find(list,1,true) and NS.L('myTargetsAddByName'):find(list,1,true), locale)
+                assert(BINDING_NAME_QUESTTARGETS_ADD_CURRENT_TARGET==action and panel.addCurrentMobHotkeyAction:GetText()==action)
+                for _,button in ipairs({panel.addCurrentMobHotkey,panel.addCurrentMobHotkey2}) do
+                    button:GetScript('OnEnter')(button)
+                    assert(GameTooltip:GetText()==action and GameTooltip.lines[#GameTooltip.lines]==NS.L('myTargetsAddCurrentTip'))
+                    button:GetScript('OnLeave')(button)
+                end
+            end
         ''')

@@ -181,11 +181,78 @@ class PickerLauncherTests(unittest.TestCase):
             ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
             MultiBarLeftButton1.secureHooks.OnAttributeChanged("pressandholdaction")
             assert(not first:IsVisible() and second:IsVisible() and second.secureHooks.OnClick()==nil)
+            for _, subtype in ipairs({"spell", "item"}) do
+                -- An unrelated macro can report the displayed spell/item's ID
+                -- in the same numeric range as our character macro index.
+                slots[25]={"macro",121,subtype}
+                assert(second.secureHooks.OnClick()==false)
+                MultiBarLeftButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+                assert(not second:IsVisible())
+            end
             local count=#frames
             event("ACTIONBAR_SLOT_CHANGED"); flush()
             NS.PickerLaunchers.Sync(app)
             assert(count==#frames)
             combat=false
             event("PLAYER_REGEN_ENABLED"); flush()
+            assert(not second:IsShown())
+            slots[25]={"macro",121}
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
             assert(not first:IsVisible() and second:IsVisible())
         ''')
+
+    def test_forever_restored_macro_opens_picker_without_granting_write_ownership(self):
+        self.lua.execute(r'''
+            local function generated(first, second, generation)
+                return "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
+                    .. "\n/targetexact [noexists] " .. first .. "\n/cleartarget [dead]"
+                    .. "\n/targetexact [noexists] " .. second .. "\n/cleartarget [dead]"
+                    .. "\n/ping [@target,exists,nodead]\n/nxt c " .. generation
+            end
+            local saved = generated("Kobold Miner", "Kobold Tunneler", 92)
+            local restored = generated("Sam Sarsaparilla", "Young Wolf", 141)
+            app.db.masterMacroBody, macroBody = saved, restored .. "\r\n"
+            app.db.showPickerMacroArrow = true
+            C_Ping = {SendMacroPing=function() end}
+            GetMacroInfo = function() return "Next!", NS.MasterMacro.Icon, macroBody end
+            NS.MasterMacro.Initialize(app)
+            NS.PickerLaunchers.Sync(app)
+            local arrow = arrows[ActionButton1]
+            assert(arrow and arrow:IsVisible() and arrow:isPickerSlotCurrent())
+            assert(not NS.MasterMacro.OwnedIndex(app) and app.db.masterMacroBody == saved)
+            macroBody = generated("Changed by player", "Young Wolf", 142)
+            event("UPDATE_MACROS"); flush()
+            assert(not arrow:IsShown() and not arrow:isPickerSlotCurrent())
+            macroBody = restored
+            event("UPDATE_MACROS"); flush()
+            assert(not arrow:IsShown(), "discard the restored snapshot after a manual edit")
+        ''')
+
+    def test_foreign_or_edited_macros_do_not_gain_a_picker_at_login(self):
+        for change in (
+            'macroBody = macroBody:gsub("/cleartarget", "/cast Fireball", 1)',
+            'macroBody = macroBody:gsub("Wolf", "Wolf; /say hello")',
+            'macroBody = macroBody:gsub("141$", "92")',
+            'macroBody = macroBody .. "\\n/say hello"',
+            'icon = 1',
+            'app.db.masterMacroBody = nil',
+            'app.db.masterMacroEnabled = false',
+            'macroIndex = 1; slots[1] = {"macro",1}',
+        ):
+            with self.subTest(change=change):
+                self.setUp()
+                self.lua.execute(r'''
+                    local start = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget\n/targetexact "
+                    local tail = "\n/cleartarget [dead]\n/nxt c "
+                    app.db.masterMacroBody = start .. "Bear" .. tail .. "92"
+                    macroBody = start .. "Wolf" .. tail .. "141"
+                    app.db.showPickerMacroArrow = true
+                    icon = NS.MasterMacro.Icon
+                    GetMacroInfo = function() return "Next!", icon, macroBody end
+                ''')
+                self.lua.execute(change)
+                self.lua.execute('''
+                    NS.MasterMacro.Initialize(app)
+                    NS.PickerLaunchers.Sync(app)
+                    assert(not arrows[ActionButton1] and not NS.MasterMacro.OwnedIndex(app))
+                ''')

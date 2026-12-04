@@ -9,6 +9,7 @@ local CALLBACK = "\n/nxt c "
 local CALLBACK_BYTES = #CALLBACK + 4
 Native.Icon = 135274 -- INV_Sword_04
 local keyFrame
+local restoredPickerBody
 local nativeBars = {
     ACTIONBUTTON="ActionButton", MULTIACTIONBAR1BUTTON="MultiBarBottomLeftButton",
     MULTIACTIONBAR2BUTTON="MultiBarBottomRightButton", MULTIACTIONBAR3BUTTON="MultiBarRightButton",
@@ -86,6 +87,49 @@ function Native.OwnedIndex(app)
     if not Native.Available() then return end
     local index = GetMacroIndexByName(NAME)
     if ownsMacro(app, index) then return index end
+end
+
+-- The macro cache and SavedVariables can be restored from different sessions.
+-- Rebuild the candidate with our normal generator so every command, condition
+-- and target name must match before using it as a read-only picker launcher.
+local function generatedRevision(body)
+    if type(body) ~= "string" or #body > Core.MACRO_BYTES then return end
+    local commands, revision = body:match("^(.-)\n/nxt c ([1-9]%d?%d?%d?)$")
+    if not commands then return end
+    local keep = commands:match("^(/stopmacro %[[^\n]+%]\n)")
+    if keep ~= "/stopmacro [exists,harm,nodead]\n" and keep ~= "/stopmacro [exists,noharm,nodead]\n" then keep = "" end
+    local names, hostile = {}, {}
+    for target, cleanup in commands:gmatch("\n/targetexact ([^\n]+)\n/cleartarget ([^\n]+)") do
+        local name = target:gsub("^%[noexists%] ", "")
+        if Core.SafeName(name) ~= name then return end
+        names[#names + 1] = name
+        hostile[name] = cleanup == "[dead][noharm]"
+    end
+    if not names[1] then return end
+    local icon = tonumber(commands:match("\n/tm [^\n]+ !([1-8])$"))
+    local settings = {autoMark=icon ~= nil, markerIcon=icon, autoPing=commands:find("\n/ping ", 1, true)}
+    local friendly = commands:find("\n/ping [@target,exists,nodead]", 1, true)
+        or commands:find("\n/tm [exists,nodead]", 1, true)
+    local budget = Core.MACRO_BYTES - CALLBACK_BYTES - #keep
+    local rebuilt
+    if commands:find("\n/targetexact [noexists] ", 1, true) then
+        rebuilt = Core.EntryMacro({name=names[1], names={}, nameList=names, hostileOnlyNames=hostile,
+            finisherNames=friendly and {[names[1]]=true}, fixedOrder=true, distanceOrder=true}, settings, nil, nil, budget)
+    else
+        rebuilt = Core.Macro(names[1], settings, friendly, budget, hostile[names[1]])
+    end
+    if rebuilt and keep .. rebuilt == commands then return revision end
+end
+
+function Native.PickerIndex(app)
+    if not restoredPickerBody then return Native.OwnedIndex(app) end
+    local index = GetMacroIndexByName(NAME)
+    if isCharacterMacro(index) and bodyAt(index) == restoredPickerBody then
+        local name, icon = GetMacroInfo(index)
+        if name == NAME and icon == Native.Icon then return index end
+    end
+    restoredPickerBody = nil
+    return Native.OwnedIndex(app)
 end
 
 local function edit(app, index, body, force)
@@ -216,6 +260,20 @@ function Native.Initialize(app)
         if status ~= "masterMacroEnabled" then reportProblem(status) end
     end
     local index = Native.OwnedIndex(app)
+    if not index and app.db.masterMacroEnabled and GetMacroInfo then
+        local cached = GetMacroIndexByName(NAME)
+        if isCharacterMacro(cached) then
+            local name, icon = GetMacroInfo(cached)
+            local saved = app.db.masterMacroBody
+            if name == NAME and icon == Native.Icon and type(saved) == "string" then
+                local current = bodyAt(cached)
+                local revision, previous = generatedRevision(current), generatedRevision(saved)
+                if revision and (previous or saved == IDLE) and revision ~= previous then
+                    restoredPickerBody = current
+                end
+            end
+        end
+    end
     if index and GetMacroInfo and not app.db.masterMacroIconUpdated then
         local _, icon = GetMacroInfo(index)
         if icon == 134400 then

@@ -7,6 +7,47 @@ import test_quest_targets_master_macro as macro_harness
 class MyTargetsTests(unittest.TestCase):
     setUp = addon_harness.QuestTargetsTests.setUp
 
+    def test_personal_feedback_applies_to_saved_rows_and_button_independently(self):
+        self.lua.execute("""
+            C_Ping={SendMacroPing=function() end}
+            QuestTargetsDB={myTargets={'Bear'}, myTargetsButton=true, myTargetsIntegration=true,
+                markerIcon=3, autoPing=true, groupQuestZones=false, targetFeedback={questList=1, master=1}}
+            boot()
+            local app, ui, picker = NS.app, NS.UI, NS.TargetPicker
+            ui.Settings(app)
+            picker.Toggle(app)
+            picker.frame.personalTab:GetScript('OnClick')()
+            local selector
+            for _, control in ipairs(ui.settings.feedbackControls) do
+                if control.caption:GetText()==NS.L('myTargetsTitle') then selector=control.selector end
+            end
+            assert(selector and selector:GetText()==NS.L('feedbackRaidMarker'))
+            local function check(mode)
+                for _, button in ipairs({ui.rows[2], picker.frame.rows[1], NS.MyTargets.button}) do
+                    local function matches()
+                        local macro=button:GetAttribute('macrotext1')
+                        assert(macro:find('Bear',1,true))
+                        assert((macro:find('!3',1,true)~=nil)==(mode==2))
+                        assert((macro:find('/ping',1,true)~=nil)==(mode==3))
+                    end
+                    matches()
+                    button:GetScript('PreClick')(button, 'LeftButton', false)
+                    matches()
+                    button:GetScript('PostClick')(button, 'LeftButton', false)
+                    matches()
+                end
+                assert(not ui.master:GetAttribute('macrotext1'):find('/tm',1,true))
+                assert(not ui.rows[3]:GetAttribute('macrotext1'):find('/tm',1,true))
+            end
+            check(2)
+            selector:GetScript('OnClick')(); flush()
+            check(3)
+            selector:GetScript('OnClick')(); flush()
+            event('ADDON_LOADED','QuestTargets')
+            assert(app.db.targetFeedback.myTargets==1 and app.db.targetFeedback.questList==1)
+            check(1)
+        """)
+
     def test_tracker_capture_manual_input_and_direct_target_without_master(self):
         self.lua.execute("""
             QuestTargetsDB={myTargets={'  Wolf  ', 'wolf', '  ', false, 'Bad\u005c\u005cn/say x'}}
@@ -17,8 +58,10 @@ class MyTargetsTests(unittest.TestCase):
             assert(ui.addCurrentMob:IsShown() and ui.addMobByName:IsShown())
             ui.addCurrentMob:GetScript('OnEnter')(ui.addCurrentMob)
             assert(GameTooltip.text==NS.L('myTargetsAddCurrent'))
+            assert(GameTooltip.lines[#GameTooltip.lines]==NS.L('myTargetsAddCurrentTip'))
             ui.addMobByName:GetScript('OnEnter')(ui.addMobByName)
             assert(GameTooltip.text==NS.L('myTargetsAddByName'))
+            assert(GameTooltip.lines[#GameTooltip.lines]==NS.L('myTargetsNamePrompt'))
             QuestTargets_AddCurrentTarget()
             assert(messages[#messages]:find(NS.L('myTargetsInvalidCurrent'),1,true))
             units.target={name='Bear'}
@@ -162,6 +205,10 @@ class MyTargetsTests(unittest.TestCase):
             assert(idx and idx>120 and body[idx]=='/stopmacro')
             NS.MyTargets.Add(app,'Bear')
             assert(body[idx]:find('Bear',1,true) and not body[idx]:find('Waldwolf',1,true))
+            assert(body[idx]:find('/tm ',1,true))
+            app.db.targetFeedback.myTargets=1
+            app:Refresh()
+            assert(not body[idx]:find('/tm ',1,true))
             body[idx]='/say manually edited'
             NS.MyTargets.Add(app,'Wolf')
             assert(body[idx]=='/say manually edited')

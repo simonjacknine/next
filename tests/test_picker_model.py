@@ -78,11 +78,17 @@ class PickerModelTests(unittest.TestCase):
             boot()
             local ui,app=NS.UI,NS.app
             assert(#app.questListRows==3 and ui.frame:IsShown() and not app.db.trackerNearbyOnly)
+            local filter=ui.nearbyFilter
+            assert(filter:GetNormalTexture():GetTexture()==136460 and filter:GetPushedTexture():GetTexture()==136460)
+            assert(not filter:GetNormalTexture().desaturated and filter:GetNormalTexture().vertexColor[3]==1)
+            filter:GetScript('OnEnter')(filter)
+            assert(GameTooltip:GetText()==NS.L('trackerShowNearby'))
             local samples, sample = 0, NS.Proximity.Sample
             NS.Proximity.Sample=function() samples=samples+1; return sample() end
             ui.nearbyFilter.scripts.OnClick()
             assert(samples==1, 'turning on the local tracker needs a current position')
             assert(app.db.trackerNearbyOnly and #app.questListRows==1 and ui.rows[1].entry.questID==1)
+            assert(filter:GetNormalTexture().vertexColor[3]<1 and GameTooltip:GetText()==NS.L('trackerShowAll'))
             assert(ui.frame.point[4]==173 and ui.frame.point[5]==22)
             assert(ui.search.endControl==ui.addMobByName and ui.addCurrentMob:IsShown())
             combat=true

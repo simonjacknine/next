@@ -10,12 +10,14 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.
 - Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
 - Die **Zielauswahl** hat eine halbtransparente Kopfzeile. Symbole mit Tooltips öffnen die Suche, wechseln zwischen Quests und eigenen Zielen und fügen Ziele hinzu.
-- Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × links am Namen den gespeicherten Eintrag.
+- Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × am rechten Fensterrand den gespeicherten Eintrag.
 - Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
-- Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Der Gebietsfilter zeigt auf Wunsch nur nahe Questziele.
+- Ein aktivierter Pfeil am **Next!**-Makro erscheint nach dem Laden auch dann, wenn WoW eine andere automatisch erzeugte Makrofassung wiederhergestellt hat.
+- Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Das WoW-Spurensuchsymbol schaltet die Ansicht für nahe Questziele um und leuchtet bei aktivem Filter goldfarben.
 
 ### Meine Ziele
-- Speichere Mobs im **Target Tracker** über die beiden Icons oder den Hotkey für dein aktuelles Ziel. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.
+- Im **Target Tracker** erklären die Tooltips, wie du einen Mob per Namen oder dein anvisiertes Ziel zu **Meine Ziele** hinzufügst. Auch das Tastenkürzel für das anvisierte Ziel nennt jetzt die Liste. Klicke ein gespeichertes Ziel direkt an oder aktiviere **Meine Ziele durchsuchen**, damit die Master-Suche es berücksichtigt.
+- Unter **Zielmarkierung → Meine Ziele** wählst du die Markierung für gespeicherte Mobs. Standardmäßig setzt Next! dein bevorzugtes Schlachtzugszeichen.
 - Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.
 - Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.
 

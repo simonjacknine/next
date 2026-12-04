@@ -8,12 +8,14 @@ Player-facing changes, newest version first. Historical installation notes apply
 - Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
 - The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.
-- The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × to the left of a name to remove it.
+- The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
 - Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
-- In the classic **Target Tracker**, add and remove controls are directly available. Use the area filter to show nearby quest targets.
+- When enabled, the **Next!** macro arrow also appears if WoW restores a different version of the generated macro at login.
+- In the classic **Target Tracker**, add and remove controls are directly available. The WoW tracking icon toggles nearby quest targets and turns gold while the filter is active.
 
 ### My Targets
-- Save mobs in the **Target Tracker** using the two add icons or the keybind for your current target. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.
+- In the **Target Tracker**, tooltips explain how to add a mob by name or save your current target to **My Targets**. The keybind for saving your current target also names the list. Click a saved mob to target it directly, or enable **Search My Targets** to include it in the master search.
+- Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.
 - Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.
 - The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
 

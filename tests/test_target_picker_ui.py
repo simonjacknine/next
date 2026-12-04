@@ -20,13 +20,14 @@ class TargetPickerUITests(unittest.TestCase):
             assert(panel.rows[1].caption.shadowColor[4]==1 and panel.rows[1].caption.shadowOffset[2]<0)
             local function click(control) control:GetScript('OnClick')(control,'LeftButton') end
             local textures={}
-            local function icon(control, key)
+            local function icon(control, key, hint)
                 assert(not control:GetText() and control.template~='UIPanelButtonTemplate')
                 local asset=control:GetNormalTexture():GetTexture()
                 assert(asset and not textures[asset], key)
                 textures[asset]=true
                 control:GetScript('OnEnter')(control)
                 assert(GameTooltip:IsOwned(control) and GameTooltip:GetText()==NS.L(key), key)
+                if hint then assert(GameTooltip.lines[#GameTooltip.lines]==NS.L(hint), hint) end
                 control:GetScript('OnLeave')(control)
             end
             icon(panel.questsTab,'pickerQuests')
@@ -51,14 +52,17 @@ class TargetPickerUITests(unittest.TestCase):
             click(panel.personalTab)
             assert(panel.personalTab.selection:IsShown() and not panel.questsTab.selection:IsShown())
             assert(not panel.area:IsShown())
-            icon(panel.byName,'myTargetsAddByName')
-            icon(panel.current,'myTargetsAddCurrent')
+            icon(panel.byName,'myTargetsAddByName','myTargetsNamePrompt')
+            icon(panel.current,'myTargetsAddCurrent','myTargetsAddCurrentTip')
             icon(panel.next,'pickerNextPage')
             click(panel.next)
             icon(panel.prev,'pickerPreviousPage')
             local remove=panel.rows[1].remove
             icon(remove,'myTargetsRemove')
             assert(remove:IsShown() and remove:GetWidth()>=20)
+            assert(remove:GetPoint()=='TOPRIGHT', 'place deletion away from the mob name')
+            local edge, inset=panel.rows[1].caption:GetPoint()
+            assert(edge=='RIGHT' and -inset>remove:GetWidth(), 'reserve the delete hit area')
             click(remove)
             assert(panel:IsShown() and #app.db.myTargets==9)
             assert(panel.rows[1].entry.name=='Saved mob 10' and not app.db.focusQuestID)

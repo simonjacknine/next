@@ -165,6 +165,7 @@ function methods:SetAtlas(atlas)
     assert(atlas == "UI-QuestPoi-QuestNumber-SuperTracked" or atlas == "UI-QuestPoi-QuestNumber"
         or atlas == "UI-QuestPoi-InnerGlow" or atlas == "UI-QuestPoiImportant-QuestBang"
         or atlas == "QuestSharing-Padlock" or atlas == "questlog-icon-setting"
+        or atlas == "ui-hud-minimap-tracking-up" or atlas == "ui-hud-minimap-tracking-down"
         or atlas:match("^questcollapse%-") or atlas:match("^ui%-questtrackerbutton%-filter")
         or atlas:match("^ui%-questtrackerbutton%-[a-z]+%-all"), atlas)
     self.atlas = atlas

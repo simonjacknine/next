@@ -7,6 +7,7 @@ local changes = {
     ["1.9.1"] = {
         pickerBinding = true, showPickerArrow = true, showPickerMacroArrow = true, pickerCloseOutside = true,
         myTargetsIntegration = true, showMyTargetsButton = true, myTargetsAddCurrent = true,
+        myTargetsTitle = true,
     },
     ["1.9.0"] = {
         actionBarMacros = true,

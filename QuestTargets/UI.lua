@@ -214,6 +214,7 @@ local function bindingActionName(command)
     if command == RARESCANNER_BINDING then return L("rareScannerBinding") end
     if command == PICKER_BINDING then return L("pickerBinding") end
     if command == TRACKER_BINDING then return L("targetTrackerBinding") end
+    if command == ADD_MOB_BINDING then return L("myTargetsAddCurrent") end
     return GetBindingName and GetBindingName(command) or command
 end
 
@@ -569,6 +570,7 @@ local feedbackButtons = {
     {"master", "feedbackMaster"}, {"restedXP", "feedbackRestedXP"},
     {"itemTree", "feedbackItemTree"}, {"rare", "feedbackRareScanner"},
     {"focus", "feedbackFocus"}, {"questList", "window"},
+    {"myTargets", "myTargetsTitle"},
     {"questie", "feedbackQuestie"}, {"ellesmere", "feedbackEllesmere"},
 }
 
@@ -680,13 +682,14 @@ function UI.Create(app)
         "Interface\\Icons\\INV_Misc_Spyglass_03", function() app:ToggleFilter() end, "ui-questtrackerbutton-filter-pressed")
     UI.filter:SetPoint("TOPRIGHT", -12, -29)
     UI.filter.hintKey = "questFilterIconTip"
-    UI.nearbyFilter = trackerIcon(toolbar, "trackerShowNearby", nil, "Interface\\Icons\\Ability_Hunter_EagleEye", function()
+    UI.nearbyFilter = trackerIcon(toolbar, "trackerShowNearby", "ui-hud-minimap-tracking-up", 136460, function()
         if InCombatLockdown() or app.tutorialQuest then return end
         app.db.trackerNearbyOnly = not app.db.trackerNearbyOnly
         if app.db.trackerNearbyOnly then NS.Proximity.Sample() end
         app.scrollOffset = 0
         UI.Render(app)
-    end)
+        if GameTooltip:IsOwned(UI.nearbyFilter) then UI.nearbyFilter:GetScript("OnEnter")(UI.nearbyFilter) end
+    end, "ui-hud-minimap-tracking-down")
     UI.nearbyFilter:SetPoint("RIGHT", UI.filter, "LEFT", -3, 0)
     UI.collapseZones:Hide()
     local getTemplate = C_XMLUtil and C_XMLUtil.GetTemplateInfo
@@ -699,9 +702,11 @@ function UI.Create(app)
     UI.addCurrentMob = trackerIcon(toolbar, "myTargetsAddCurrent", nil, nil,
         QuestTargets_AddCurrentTarget, nil, "+")
     UI.addCurrentMob:SetPoint("RIGHT", UI.nearbyFilter, "LEFT", -3, 0)
+    UI.addCurrentMob.hintKey = "myTargetsAddCurrentTip"
     UI.addMobByName = trackerIcon(toolbar, "myTargetsAddByName", nil, nil,
         function() NS.MyTargets.Prompt(app) end, nil, "A+")
     UI.addMobByName:SetPoint("RIGHT", UI.addCurrentMob, "LEFT", -3, 0)
+    UI.addMobByName.hintKey = "myTargetsNamePrompt"
     if not searchTemplate then
         UI.search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
         UI.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -733,7 +738,7 @@ function UI.Create(app)
                 NS.Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
             end
             if mouseButton ~= "LeftButton" or down or InCombatLockdown() then return end
-            NS.Core.PrepareQuestRowClick(self, app, "questList")
+            NS.Core.PrepareQuestRowClick(self, app, self.feedback)
         end)
         row:SetScript("PostClick", function(self, mouseButton, down)
             if down then return end
@@ -753,7 +758,7 @@ function UI.Create(app)
             if mouseButton and mouseButton ~= "LeftButton" then return end
             if InCombatLockdown() then return end
             NS.Core.RecordClickResult()
-            self:SetAttribute("macrotext1", (NS.Core.EntryMacro(self.entry, NS.Core.TargetFeedbackSettings(app.db, "questList"))))
+            self:SetAttribute("macrotext1", (NS.Core.EntryMacro(self.entry, NS.Core.TargetFeedbackSettings(app.db, self.feedback))))
         end)
         -- The button owns both compass textures, so
         -- its pushed state also works for a secure click during combat.
@@ -1594,7 +1599,7 @@ local function nativeSettings(app)
     bindingRow("targetTrackerBinding", "targetTracker", "showMenuTip")
     bindingRow("restedXPBinding", "restedXP", "restedXPSourceTip")
     bindingRow("pickerBinding", "picker", "pickerBindingTip")
-    bindingRow("myTargetsAddCurrent", "addCurrentMob", "myTargetsInvalidCurrent")
+    bindingRow("myTargetsAddCurrent", "addCurrentMob", "myTargetsAddCurrentTip")
 
     if privateList then
         activeCategory, activeLayout, buttonsPage, updateButtonsTitle = privatePage(category, "buttonsBar")
@@ -2053,7 +2058,7 @@ function UI.RegisterSettings(app)
         end)
         panel.hotkeysText = label(panel, 20, -472, 330, "GameFontNormal")
         panel.hotkeysText:SetText(L("hotkeys"))
-        local function bindingButton(focused, slot)
+        local function bindingButton(focused, slot, titleKey, tipKey)
             local control = CreateFrame("Button", nil, panel, "UIMenuButtonStretchTemplate")
             control:SetSize(160, 22)
             control:SetNormalFontObject("GameFontHighlightSmall")
@@ -2062,21 +2067,21 @@ function UI.RegisterSettings(app)
                 if not bindingAvailable(focused) then return end
                 beginBindingCapture(self, app, focused, slot, function() UI.UpdateSettings(app) end)
             end)
-            if type(focused) == "boolean" then
+            if tipKey then
                 control:HookScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:SetText(L(focused and "focusHotkey" or "masterDefault"))
-                    GameTooltip:AddLine(L(focused and "focusHotkeyTip" or "masterTip3"), 1, 1, 1, true)
+                    GameTooltip:SetText(L(titleKey))
+                    GameTooltip:AddLine(L(tipKey), 1, 1, 1, true)
                     GameTooltip:Show()
                 end)
                 control:HookScript("OnLeave", function() GameTooltip:Hide() end)
             end
             return control
         end
-        panel.hotkey = bindingButton(false, 1)
-        panel.hotkey2 = bindingButton(false, 2)
-        panel.focusHotkey = bindingButton(true, 1)
-        panel.focusHotkey2 = bindingButton(true, 2)
+        panel.hotkey = bindingButton(false, 1, "masterDefault", "masterTip3")
+        panel.hotkey2 = bindingButton(false, 2, "masterDefault", "masterTip3")
+        panel.focusHotkey = bindingButton(true, 1, "focusHotkey", "focusHotkeyTip")
+        panel.focusHotkey2 = bindingButton(true, 2, "focusHotkey", "focusHotkeyTip")
         panel.itemTreeHotkey = bindingButton("itemTree", 1)
         panel.itemTreeHotkey2 = bindingButton("itemTree", 2)
         panel.rareScannerHotkey = bindingButton("rareScanner", 1)
@@ -2087,8 +2092,8 @@ function UI.RegisterSettings(app)
         panel.restedXPHotkey2 = bindingButton("restedXP", 2)
         panel.pickerHotkey = bindingButton("picker", 1)
         panel.pickerHotkey2 = bindingButton("picker", 2)
-        panel.addCurrentMobHotkey = bindingButton("addCurrentMob", 1)
-        panel.addCurrentMobHotkey2 = bindingButton("addCurrentMob", 2)
+        panel.addCurrentMobHotkey = bindingButton("addCurrentMob", 1, "myTargetsAddCurrent", "myTargetsAddCurrentTip")
+        panel.addCurrentMobHotkey2 = bindingButton("addCurrentMob", 2, "myTargetsAddCurrent", "myTargetsAddCurrentTip")
         panel:SetScript("OnHide", stopBindingCapture)
         panel.hotkeyNote = label(panel, 20, -532, 520)
         panel.hotkeyNote:SetText(L("hotkeyNote"))
@@ -2590,7 +2595,7 @@ function UI.Render(app)
     UI.addMobByName:SetShown(not app.tutorialQuest)
     UI.nearbyFilter:SetShown(not app.tutorialQuest)
     UI.nearbyFilter.tooltipKey = nearby and "trackerShowAll" or "trackerShowNearby"
-    UI.nearbyFilter:GetNormalTexture():SetDesaturated(not nearby)
+    UI.nearbyFilter:GetNormalTexture():SetVertexColor(1, nearby and 0.78 or 1, nearby and 0.3 or 1)
     if not app.tutorialQuest and app.questPriorityZone ~= priority then
         app.questPriorityZone = priority
         app.scrollOffset = 0
@@ -2699,13 +2704,14 @@ function UI.RenderRows(app)
         if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
         row.fallbackQuestID = identity
         row.entry = entry
+        row.feedback = entry and entry.personal and "myTargets" or "questList"
         local showRemove = entry and entry.personal or false
         row.removePersonal:SetShown(showRemove)
         if entry then
             if tutorial then
                 row:SetAttribute("macrotext1", practiceMacro)
             else
-                row:SetAttribute("macrotext1", (NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, "questList"))))
+                row:SetAttribute("macrotext1", (NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, row.feedback))))
             end
             row.nameText:SetText(entry.title)
             if entry.name then
