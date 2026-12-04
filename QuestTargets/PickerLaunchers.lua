@@ -7,6 +7,8 @@ local prefixes = {"ActionButton", "MultiBarBottomLeftButton", "MultiBarBottomRig
 local arrows = {}
 local events, pending, lastPickerIndex
 local expanded = false
+local macroTabGap = 3
+local lastScreenHeight
 
 local function orientArrow(arrow)
     local top, bottom = 0, 1
@@ -72,13 +74,13 @@ local function createArrow(app, owner, native)
         arrow:SetPassThroughButtons("RightButton", "MiddleButton", "Button4", "Button5")
     end
     if native then
-        -- Keep the hit rectangle within its own slot, including on stacked bars.
-        arrow:SetPoint("TOP", owner, "TOP")
+        -- A slot without screen coordinates starts with the tab inside its own rim.
+        arrow:SetPoint("TOP", owner, "TOP", 0, -macroTabGap)
     else
         arrow:SetPoint("BOTTOM", owner, "TOP", 0, 1)
         arrow:SetClampedToScreen(true)
-        arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
     end
+    arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
     local texture = "Interface\\AddOns\\QuestTargets\\Textures\\PickerMasterChevron"
     arrow:SetNormalTexture(texture)
     arrow:SetPushedTexture(texture)
@@ -106,7 +108,7 @@ local function createArrow(app, owner, native)
             return matches(owner, current)
         end
     end
-    NS.TargetPicker.BindLauncher(app, arrow, native and owner or arrow)
+    NS.TargetPicker.BindLauncher(app, arrow, arrow)
     if native and owner.bar and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
         SecureHandlerSetFrameRef(arrow, "qtBar", owner.bar)
         arrow:SetAttribute("qtMatchesSlot", secureMatch)
@@ -123,13 +125,44 @@ local function sizeArrow(arrow, width)
     if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
 end
 
+local function measureSlot(owner, arrow)
+    local left, bottom, right, top, scale
+    if owner:IsVisible() then
+        local x, y, width, height = owner:GetRect()
+        if x and y then
+            scale = owner:GetEffectiveScale()
+            left, bottom = x * scale, y * scale
+            right, top = (x + width) * scale, (y + height) * scale
+        end
+    end
+    if arrow.slotLeft == left and arrow.slotBottom == bottom and arrow.slotRight == right
+        and arrow.slotTop == top and arrow.slotScale == scale then return false end
+    arrow.slotLeft, arrow.slotBottom, arrow.slotRight, arrow.slotTop, arrow.slotScale = left, bottom, right, top, scale
+    return true
+end
+
+local function fitsAbove(arrow, screenHeight)
+    if not arrow.slotTop then return false end
+    local bottom = arrow.slotTop + macroTabGap * arrow.slotScale
+    local top = bottom + arrow:GetHeight() * arrow.slotScale
+    if top > screenHeight then return false end
+    local center = (arrow.slotLeft + arrow.slotRight) / 2
+    local halfWidth = arrow:GetWidth() * arrow.slotScale / 2
+    for _, other in pairs(arrows) do
+        if other ~= arrow and other.slotTop and other.slotTop > bottom and other.slotBottom < top
+            and other.slotLeft < center + halfWidth and other.slotRight > center - halfWidth then return false end
+    end
+    return true
+end
+
 local function watchBars(app)
     if events then return end
     events = CreateFrame("Frame")
     for _, event in ipairs({"ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR",
-        "UPDATE_MACROS", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED"}) do
+        "UPDATE_MACROS", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED"}) do
         events:RegisterEvent(event)
     end
+    if C_EditMode then events:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED") end
     events:SetScript("OnEvent", function(_, event)
         if InCombatLockdown() or (not app.db.showPickerMacroArrow and not lastPickerIndex) then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
@@ -163,6 +196,9 @@ function Launchers.Sync(app)
     local index = GetActionInfo and pickerIndex(app)
     if not index and not lastPickerIndex then return end
     lastPickerIndex = index
+    local screenHeight = UIParent:GetHeight() * UIParent:GetEffectiveScale()
+    local layoutChanged = screenHeight ~= lastScreenHeight
+    lastScreenHeight = index and screenHeight
     for _, prefix in ipairs(prefixes) do
         for number = 1, 12 do
             local owner = _G[prefix .. number]
@@ -173,9 +209,22 @@ function Launchers.Sync(app)
                 if not native and index then native = createArrow(app, owner, true) end
                 if native then
                     sizeArrow(native, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
+                    if index and measureSlot(owner, native) then layoutChanged = true end
                     if native:GetAttribute("qtMacroIndex") ~= index then native:SetAttribute("qtMacroIndex", index) end
                     local shown = matches(owner, index)
                     if native:IsShown() ~= shown then native:SetShown(shown) end
+                end
+            end
+        end
+    end
+    if index and layoutChanged then
+        for owner, arrow in pairs(arrows) do
+            if arrow.isPickerSlotCurrent then
+                local above = fitsAbove(arrow, screenHeight)
+                if arrow.aboveSlot ~= above then
+                    arrow:ClearAllPoints()
+                    arrow:SetPoint(above and "BOTTOM" or "TOP", owner, "TOP", 0, above and macroTabGap or -macroTabGap)
+                    arrow.aboveSlot = above
                 end
             end
         end

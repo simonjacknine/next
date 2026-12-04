@@ -7,6 +7,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ### Sélection de cibles
 - Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal ou de la macro **Next!**. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.
 - Lorsque la sélection est ouverte, les chevrons dorés du bouton principal et de la macro pointent vers le bas. Cliquez sur l’une des flèches pour refermer la liste.
+- La flèche de la macro est centrée juste au-dessus du bouton d’action. Si une autre rangée ou le haut de l’écran laisse trop peu de place, elle se place à l’intérieur du bouton.
 - Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
 - La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.
 - Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge au bord droit de la ligne supprime la cible enregistrée.

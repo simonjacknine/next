@@ -73,6 +73,7 @@ function methods:GetWidth() return self.width or 140 end
 function methods:GetCenter() return self.centerX or 900, self.centerY or 500 end
 function methods:GetLeft() return self.left or 100 end
 function methods:GetTop() return self.top or select(2,self:GetCenter()) + self:GetHeight()/2 end
+function methods:GetRect() return self:GetLeft(), self:GetTop()-self:GetHeight(), self:GetWidth(), self:GetHeight() end
 function methods:GetScale() return self.scale or 1 end
 function methods:GetEffectiveScale() return self.scale or 1 end
 function methods:IsMouseOver() return self.mouseOver == true end

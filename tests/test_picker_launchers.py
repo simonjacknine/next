@@ -32,6 +32,8 @@ class PickerLauncherTests(unittest.TestCase):
                     return 12 * (bar:GetAttribute("actionpage") - 1) + number
                 end
                 owner:SetSize(36,36)
+                owner.left = (number - 1) * 40
+                owner.top = bar == _G.bar and 80 or 180
                 owner:SetAttribute("type","action")
                 return owner
             end
@@ -69,7 +71,8 @@ class PickerLauncherTests(unittest.TestCase):
             NS.PickerLaunchers.Sync(app)
             local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
             assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
-            assert(first.point[1]=="TOP" and first.point[3]=="TOP" and first.anchor==ActionButton1)
+            assert(first.point[1]=="BOTTOM" and first.point[2]==ActionButton1 and first.point[3]=="TOP")
+            assert(first.point[4]==0 and first.point[5]>=2 and first.anchor==first)
             for _, launcher in ipairs({first, third}) do
                 for _, getter in ipairs({"GetNormalTexture", "GetPushedTexture", "GetHighlightTexture"}) do
                     local region = launcher[getter](launcher)
@@ -119,6 +122,35 @@ class PickerLauncherTests(unittest.TestCase):
             NS.PickerLaunchers.SyncMaster(app, true)
             assert(master:IsVisible() and not second:IsShown())
         ''')
+
+    def test_macro_tab_stays_clear_of_stacked_slots_and_screen_edge(self):
+        self.lua.execute("""
+            C_EditMode={}
+            app.db.showPickerMacroArrow=true
+            NS.PickerLaunchers.Sync(app)
+            local arrow = arrows[ActionButton1]
+            assert(arrow.point[1]=='BOTTOM' and arrow.anchor==arrow)
+            assert(arrow:GetFrameLevel()>ActionButton1:GetFrameLevel())
+            -- The upper row is at a different effective scale.
+            MultiBarLeftButton1:SetScale(0.5)
+            MultiBarLeftButton1.left=20
+            MultiBarLeftButton1.top=200
+            NS.PickerLaunchers.Sync(app)
+            assert(arrow.point[1]=='TOP' and arrow.point[4]==0 and arrow.point[5]<0)
+            otherBar:Hide()
+            event('EDIT_MODE_LAYOUTS_UPDATED'); flush()
+            assert(arrow.point[1]=='BOTTOM' and arrow.point[5]>=2)
+            ActionButton1.top=UIParent:GetHeight()-1
+            event('DISPLAY_SIZE_CHANGED'); flush()
+            assert(arrow.point[1]=='TOP' and arrow.point[5]<0)
+            ActionButton1.top=80
+            otherBar:Show()
+            MultiBarLeftButton1.left=150
+            event('UI_SCALE_CHANGED'); flush()
+            assert(arrow.point[1]=='BOTTOM' and arrow.point[2]==ActionButton1)
+            NS.PickerLaunchers.SetExpanded(true)
+            assert(arrow.point[1]=='BOTTOM' and arrow.point[5]>=2, 'opening must not move the tab')
+        """)
 
     def test_secure_updates_during_combat_follow_pages_and_slot_replacements(self):
         self.lua.execute('''
