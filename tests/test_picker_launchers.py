@@ -70,7 +70,14 @@ class PickerLauncherTests(unittest.TestCase):
             local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
             assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
             assert(first.point[1]=="TOP" and first.point[3]=="TOP" and first.anchor==ActionButton1)
-            assert(first:GetNormalTexture().texture:find("ScrollUpButton",1,true))
+            for _, launcher in ipairs({first, third}) do
+                for _, getter in ipairs({"GetNormalTexture", "GetPushedTexture", "GetHighlightTexture"}) do
+                    local region = launcher[getter](launcher)
+                    assert(region.texture == master[getter](master).texture, "macro must use the master chevron")
+                    assert(region.allPoints and not region.texCoords, "show all three chevrons")
+                end
+                assert(launcher:GetWidth() == launcher:GetHeight()*2, "preserve the chevron proportions")
+            end
             app.db.showPickerArrow=false
             NS.PickerLaunchers.SyncMaster(app, true)
             NS.PickerLaunchers.Sync(app)

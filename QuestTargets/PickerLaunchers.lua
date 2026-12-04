@@ -57,27 +57,20 @@ local function createArrow(app, owner, native)
     if native then
         -- Keep the hit rectangle within its own slot, including on stacked bars.
         arrow:SetPoint("TOP", owner, "TOP")
-        local texture = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-"
-        arrow:SetNormalTexture(texture .. "Up")
-        arrow:SetPushedTexture(texture .. "Down")
-        arrow:SetHighlightTexture(texture .. "Highlight", "ADD")
-        for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
-            region:SetTexCoord(0.20, 0.80, 0.25, 0.75)
-        end
     else
         arrow:SetPoint("BOTTOM", owner, "TOP", 0, 1)
         arrow:SetClampedToScreen(true)
         arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
-        local texture = "Interface\\AddOns\\QuestTargets\\Textures\\PickerMasterChevron"
-        arrow:SetNormalTexture(texture)
-        arrow:SetPushedTexture(texture)
-        arrow:SetHighlightTexture(texture, "ADD")
-        for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
-            region:SetAllPoints(arrow)
-        end
-        arrow:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
-        arrow:GetHighlightTexture():SetAlpha(0.3)
     end
+    local texture = "Interface\\AddOns\\QuestTargets\\Textures\\PickerMasterChevron"
+    arrow:SetNormalTexture(texture)
+    arrow:SetPushedTexture(texture)
+    arrow:SetHighlightTexture(texture, "ADD")
+    for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
+        region:SetAllPoints(arrow)
+    end
+    arrow:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
+    arrow:GetHighlightTexture():SetAlpha(0.3)
     arrow:SetScript("OnEnter", function(self)
         if not app.db.showTooltips then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -107,7 +100,8 @@ local function createArrow(app, owner, native)
     return arrow
 end
 
-local function sizeArrow(arrow, width, height)
+local function sizeArrow(arrow, width)
+    local height = width / 2
     if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
 end
 
@@ -140,7 +134,7 @@ function Launchers.SyncMaster(app, visible)
     if not master then return end
     local arrow = arrows[master] or createArrow(app, master)
     local width = math.min(24, master:GetWidth() * 0.8)
-    sizeArrow(arrow, width, width / 2)
+    sizeArrow(arrow, width)
     visible = visible and app.db.showPickerArrow ~= false
     if arrow:IsShown() ~= visible then arrow:SetShown(visible) end
 end
@@ -160,7 +154,7 @@ function Launchers.Sync(app)
                 -- updates can expose a newly occupied slot during lockdown.
                 if not native and index then native = createArrow(app, owner, true) end
                 if native then
-                    sizeArrow(native, math.min(18, owner:GetWidth() * 0.65), math.min(11, owner:GetHeight() * 0.3))
+                    sizeArrow(native, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
                     if native:GetAttribute("qtMacroIndex") ~= index then native:SetAttribute("qtMacroIndex", index) end
                     local shown = matches(owner, index)
                     if native:IsShown() ~= shown then native:SetShown(shown) end

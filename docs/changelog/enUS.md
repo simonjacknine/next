@@ -5,7 +5,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 ## 1.9.1 – Preview
 
 ### Target picker
-- Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
+- Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button or the **Next!** macro. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
 - The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.
 - The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × at the right edge of the row to remove it.
