@@ -28,15 +28,24 @@ function UI.StyleTargetButton(button, red, green, blue)
     end)
 end
 
-local function layoutBarDividers(border, count, vertical, spacing, size)
+-- These indices are saved per character. The first style is the default.
+UI.dividerStyles = {
+    {label="dividerWindrose", texture="DividerWindrose", widthRatio=1/6},
+    {label="dividerBrassPin", texture="DividerBrassPin", widthRatio=1/13},
+    {label="dividerBronzeChain", texture="DividerBronzeChain", widthRatio=2/13},
+    {label="dividerVanilla", texture="TargetBarDivider"},
+}
+
+local function layoutBarDividers(border, count, vertical, spacing, size, style)
     local pixel = PixelUtil and PixelUtil.GetPixelToUIUnitFactor
         and PixelUtil.GetPixelToUIUnitFactor() / border:GetEffectiveScale() or 1
     if pixel <= 0 or pixel == math.huge then pixel = 1 end
     if border.dividerCount == count and border.dividerVertical == vertical
         and border.dividerSpacing == spacing and border.dividerSize == size
-        and border.dividerPixel == pixel then return end
+        and border.dividerPixel == pixel and border.dividerStyle == style then return end
     border.dividerCount, border.dividerVertical = count, vertical
     border.dividerSpacing, border.dividerSize, border.dividerPixel = spacing, size, pixel
+    border.dividerStyle = style
     local function snap(value)
         local rounded = math.floor(math.abs(value) / pixel + 0.5) * pixel
         return value < 0 and -rounded or rounded
@@ -44,15 +53,19 @@ local function layoutBarDividers(border, count, vertical, spacing, size)
     local center = (count * size + (count - 1) * spacing) / 2
     local length = snap(math.max(8, size - 8))
     local width = snap(math.max(3, math.min(6, spacing)))
+    if style.widthRatio then
+        -- Use the clear margins inside the compass artwork even with zero spacing.
+        width = math.max(pixel, snap(math.min(length * style.widthRatio, spacing + size * 0.1)))
+    end
     for index = 1, count - 1 do
         local divider = border.dividers[index]
         if not divider then
             divider = border:CreateTexture(nil, "OVERLAY")
-            divider:SetTexture("Interface\\AddOns\\QuestTargets\\Textures\\TargetBarDivider")
             if divider.SetSnapToPixelGrid then divider:SetSnapToPixelGrid(false) end
             if divider.SetTexelSnappingBias then divider:SetTexelSnappingBias(0) end
             border.dividers[index] = divider
         end
+        divider:SetTexture("Interface\\AddOns\\QuestTargets\\Textures\\" .. style.texture)
         local position = snap(index * (size + spacing) - spacing / 2 - center)
         divider:ClearAllPoints()
         if vertical then
@@ -122,7 +135,8 @@ local function updateBarDecoration(app, master, first, count, vertical, spacing)
         width, height = width + 5, height + 4
     end
     if border:GetWidth() ~= width or border:GetHeight() ~= height then border:SetSize(width, height) end
-    layoutBarDividers(border, showDividers and count or 1, vertical, spacing, master:GetHeight())
+    layoutBarDividers(border, showDividers and count or 1, vertical, spacing, master:GetHeight(),
+        UI.dividerStyles[app.db.masterDividerStyle])
     if not border:IsShown() then border:Show() end
 end
 

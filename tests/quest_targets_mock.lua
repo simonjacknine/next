@@ -152,6 +152,9 @@ function methods:SetTexture(texture)
         or texture:match('^Interface\\Common\\dark%-goldframe%-button')
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\RarePulse'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TargetBarDivider'
+        or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\DividerWindrose'
+        or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\DividerBrassPin'
+        or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\DividerBronzeChain'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\PatchNotesGreetings'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TutorialMrrml'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TutorialBubble'

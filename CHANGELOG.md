@@ -21,6 +21,10 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.
 - Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.
 
+### Zielleiste
+- Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.
+- Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.
+
 ## 1.9.0 – 03.12.2026
 
 ### Aktionsleistenmakros

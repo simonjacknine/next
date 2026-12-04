@@ -216,10 +216,14 @@ class QuestTargetsTests(unittest.TestCase):
             assert(app.db.masterModernScale==1.2 and app.db.masterScaleBaseline==2)
             assert(master.width==72 and master.height==72 and not master.text)
             assert(master.point[4]==125 and master.point[5]==-42)
-            assert(app.db.masterDividers==true)
+            assert(app.db.masterDividers==true and app.db.masterDividerStyle==1)
+            app.db.masterDividerStyle=4
             app.db.masterDividers=false
             event('ADDON_LOADED','QuestTargets')
-            assert(app.db.masterModernScale==1.2 and not app.db.masterDividers)
+            assert(app.db.masterModernScale==1.2 and not app.db.masterDividers and app.db.masterDividerStyle==4)
+            app.db.masterDividerStyle=99
+            event('ADDON_LOADED','QuestTargets')
+            assert(app.db.masterDividerStyle==1 and not app.db.masterDividers)
         ''')
 
     def test_transparency_reveals_controls_over_fixed_header_and_keeps_search_usable(self):
@@ -951,7 +955,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
-                'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers',
+                'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
                 'masterLocked','masterMove','integrationSection',
                 'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons'}
             table.insert(expectedButtons, 7, 'actionBarMacros')
@@ -1032,6 +1036,20 @@ class QuestTargetsTests(unittest.TestCase):
                 masterFeedback.SetValue(3)
                 assert(masterFeedback.GetValue()==3 and itemTreeFeedback.GetValue()==2)
             end
+            local style=nativeSettings.QUESTTARGETS_masterDividerStyle
+            local visible=nativeSettings.QUESTTARGETS_masterDividers
+            assert(style.GetValue()==1)
+            local choices=controls.masterDividerStyle.data.choices()
+            local styles={'dividerWindrose','dividerBrassPin','dividerBronzeChain','dividerVanilla'}
+            assert(#choices==#styles)
+            for index,key in ipairs(styles) do
+                assert(choices[index].value==index and choices[index].label==NS.L(key))
+            end
+            visible.SetValue(false)
+            style.SetValue(3)
+            assert(NS.app.db.masterDividerStyle==3 and not visible.GetValue())
+            style.SetValue(1)
+            visible.SetValue(true)
             local polestarSetting=nativeSettings.QUESTTARGETS_polestarIntegration
             assert(polestarSetting.GetValue()==false)
             polestarSetting.SetValue(true)
@@ -1046,7 +1064,7 @@ class QuestTargetsTests(unittest.TestCase):
             polestarSetting.SetValue(false)
             assert(NS.app.db.polestarIntegration==false)
             local defaults = {showMenu=false, feedbackRareScanner=supportsPing and 3 or 1,
-                muteDeadTargetSound=true, masterAllModules=true, masterDividers=true, showMyTargetsButton=false,
+                muteDeadTargetSound=true, masterAllModules=true, masterDividers=true, masterDividerStyle=1, showMyTargetsButton=false,
                 showTooltips=true, ellesmereTrackerButtons=false, masterSpacing=0}
             for key, expected in pairs(defaults) do
                 assert(nativeSettings['QUESTTARGETS_'..key].default==expected, key)
@@ -1066,6 +1084,7 @@ class QuestTargetsTests(unittest.TestCase):
                     app.db.showPickerMacroArrow=true
                     app.db.pickerCloseOutside=false
                     app.db.masterSpacing=19
+                    app.db.masterDividerStyle=4
                     app.db.muteDeadTargetSound=false
                     app.db.ellesmereTrackerButtons=true
                     app.db.rareScannerButton=false
@@ -1084,7 +1103,7 @@ class QuestTargetsTests(unittest.TestCase):
                     assert(app.db.masterSpacing==19)
                     combat=false
                     StaticPopupDialogs[shownPopup].OnAccept()
-                    assert(app.db.showTooltips and app.db.masterSpacing==0)
+                    assert(app.db.showTooltips and app.db.masterSpacing==0 and app.db.masterDividerStyle==1)
                     assert(app.db.showPickerArrow and app.db.pickerCloseOutside)
                     assert(app.db.showPickerMacroArrow==false)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
@@ -1753,8 +1772,22 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not app.db.masterDividers and #border.dividers==0 and border.borderColor[4]==1)
             assert(options.borderToggle.parent==options.dividersToggle.parent
                 and options.borderToggle.parent.localeKey=='barAppearanceSection')
+            dropdownChoices = {}
+            options.dividerStyleDropdown.initialize()
+            local labels = {'dividerWindrose','dividerBrassPin','dividerBronzeChain','dividerVanilla'}
+            assert(#dropdownChoices==4 and dropdownChoices[1].checked)
+            for index,key in ipairs(labels) do assert(dropdownChoices[index].text==NS.L(key)) end
+            dropdownChoices[4].func(); flush()
+            assert(not app.db.masterDividers and #border.dividers==0)
             options.dividersToggle.scripts.OnClick(); flush()
             local divider=border.dividers[1]
+            assert(divider:GetTexture():match('TargetBarDivider$'))
+            local names={'DividerWindrose','DividerBrassPin','DividerBronzeChain','TargetBarDivider'}
+            for index,name in ipairs(names) do
+                dropdownChoices[index].func(); flush()
+                assert(border.dividers[1]==divider and divider:GetTexture():match(name..'$'))
+                assert(border.dividers[2]:GetTexture()==divider:GetTexture())
+            end
             assert(#border.dividers==2 and divider:IsShown() and border.dividers[2]:IsShown())
             assert(divider.point[3]=='CENTER' and divider.point[5]==36 and divider.width==52 and divider.height==6)
             options.borderToggle.scripts.OnClick(); flush()

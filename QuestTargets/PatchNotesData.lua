@@ -18,6 +18,10 @@ NS.PatchNotesData = {
                     "Unter **Buttons & Leiste → Anzeige** kannst du einen eigenen Button zum Anvisieren gespeicherter Ziele einblenden.",
                     "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
                 }},
+                { title = "Zielleiste", items = {
+                    "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
+                    "Trennlinien sind standardmäßig eingeschaltet. Hast du sie bereits ausgeschaltet, bleibt diese Einstellung beim Update erhalten.",
+                }},
             }},
         { version = "1.9.0", date = "03.12.2026", sections = {
                 { title = "Aktionsleistenmakros", items = {
@@ -411,6 +415,10 @@ NS.PatchNotesData = {
                     "Under **Target Markers → My Targets**, choose how to mark saved mobs. The default applies your preferred raid marker.",
                     "Under **Buttons & Bar → Display**, you can show a dedicated button for targeting saved mobs.",
                     "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
+                }},
+                { title = "Targeting bar", items = {
+                    "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
+                    "Dividers are on by default. If you previously turned them off, they stay off after the update.",
                 }},
             }},
         { version = "1.9.0", date = "Dec 3, 2026", sections = {
@@ -806,6 +814,10 @@ NS.PatchNotesData = {
                     "En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.",
                     "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
                 }},
+                { title = "Barra de objetivos", items = {
+                    "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
+                    "Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.",
+                }},
             }},
         { version = "1.9.0", date = "3 de diciembre de 2026", sections = {
                 { title = "Macros de la barra de acción", items = {
@@ -1199,6 +1211,10 @@ NS.PatchNotesData = {
                     "Sous **Marquage → Mes cibles**, choisissez le marquage des créatures enregistrées. Votre marqueur de raid préféré est appliqué par défaut.",
                     "Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.",
                     "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
+                }},
+                { title = "Barre de ciblage", items = {
+                    "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
+                    "Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.",
                 }},
             }},
         { version = "1.9.0", date = "3 décembre 2026", sections = {
@@ -1594,6 +1610,10 @@ NS.PatchNotesData = {
                     "**Düğmeler ve çubuk → Görünüm** bölümünden kayıtlı yaratıkları hedefleyen düğmeyi gösterebilirsin.",
                     "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
                 }},
+                { title = "Hedef çubuğu", items = {
+                    "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
+                    "Ayırıcılar varsayılan olarak açıktır. Daha önce kapattıysan güncellemeden sonra da kapalı kalır.",
+                }},
             }},
         { version = "1.9.0", date = "3 Aralık 2026", sections = {
                 { title = "Eylem çubuğu makroları", items = {
@@ -1987,6 +2007,10 @@ NS.PatchNotesData = {
                     "在**目标标记 → 我的目标**中可选择已保存怪物的标记方式，默认使用你偏好的团队标记。",
                     "你可以在**按钮与栏 → 显示**中开启一个用于选中已保存怪物的专用按钮。",
                     "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
+                }},
+                { title = "目标栏", items = {
+                    "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",
+                    "分隔线默认开启。如果此前已经关闭，更新后会继续保持关闭。",
                 }},
             }},
         { version = "1.9.0", date = "2026年12月3日", sections = {

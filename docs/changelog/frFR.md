@@ -19,6 +19,10 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Dans **Boutons et barre → Affichage**, vous pouvez afficher un bouton pour cibler les créatures enregistrées.
 - La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.
 
+### Barre de ciblage
+- Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.
+- Les séparateurs sont activés par défaut. Si vous les avez désactivés, ils restent masqués après la mise à jour.
+
 ## 1.9.0 – 3 décembre 2026
 
 ### Macros de barre d’action

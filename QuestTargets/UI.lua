@@ -55,6 +55,12 @@ local targetingOptions = {
     {key="showRareScannerButton", field="rareScannerButton", control="rareScannerToggle", action="rareScanner", tip="targetButtonVisibilityTip", visibility=true},
 }
 
+local function setDividerStyle(app, index)
+    app.db.masterDividerStyle = UI.dividerStyles[index] and index or 1
+    UI.LayoutTargetButtons(app)
+    UI.UpdateMasterSettings(app)
+end
+
 local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside"}
 
 local function setPickerOption(app, key, value)
@@ -1031,7 +1037,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1584 + macroSpace, 460}
+    local heights = {702, 308 + feedbackSpace, 1620 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1082,8 +1088,8 @@ function UI.LayoutSettings(app)
     local buttonDisplay = settingsBox(master, "display", -32, 210 + macroSpace)
     local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 138)
     local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 330)
-    local bar = settingsBox(master, "barAppearanceSection", -782 - macroSpace, 438)
-    local trackers = settingsBox(master, "integrationSection", -1244 - macroSpace, 309)
+    local bar = settingsBox(master, "barAppearanceSection", -782 - macroSpace, 474)
+    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 309)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1122,7 +1128,9 @@ function UI.LayoutSettings(app)
     place(master.backgroundToggle, bar, 18, -236)
     place(master.borderToggle, bar, 18, -263)
     place(master.dividersToggle, bar, 18, -290)
-    place(master.lockToggle, bar, 18, -317)
+    place(master.dividerStyleLabel, bar, 22, -326)
+    place(master.dividerStyleDropdown, bar, 176, -318)
+    place(master.lockToggle, bar, 18, -353)
     place(panel.scaleControl, window, 22, -31)
     place(panel.groupQuestZonesToggle, window, 18, -113)
     place(panel.questHighContrastToggle, window, 18, -143)
@@ -1140,9 +1148,9 @@ function UI.LayoutSettings(app)
     end
     place(master.modernScaleControl, bar, 22, -70)
     master.modernScaleControl:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -22, -70)
-    place(master.moveButton, bar, 18, -346)
-    place(master.moveHelp, bar, 18, -376)
-    master.moveHelp:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -18, -376)
+    place(master.moveButton, bar, 18, -382)
+    place(master.moveHelp, bar, 18, -412)
+    master.moveHelp:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -18, -412)
     panel.bindingHeaders = {}
     for slot = 1, 2 do
         local header = label(bindings, 0, 0, 160, "GameFontNormalSmall")
@@ -1722,6 +1730,13 @@ local function nativeSettings(app)
         function(value) app.db.masterBorder = value; app:Schedule() end, "masterBorderTip")
     checkboxSetting("masterDividers", true, function() return app.db.masterDividers end,
         function(value) app.db.masterDividers = value; app:Schedule() end, "masterDividersTip")
+    dropdownSetting("masterDividerStyle", 1, function() return app.db.masterDividerStyle end,
+        function(value) setDividerStyle(app, value) end,
+        function()
+            local choices = {}
+            for index, style in ipairs(UI.dividerStyles) do choices[index] = L(style.label) end
+            return choices
+        end, "masterDividerStyleTip")
     checkboxSetting("masterLocked", false, function() return app.db.masterLocked end,
         function(value) UI.SetTargetBarLocked(app, value) end, "masterLockTip")
 
@@ -2179,6 +2194,19 @@ function UI.CreateMasterSettings(app, category)
         app:Schedule()
     end)
 
+    panel.dividerStyleLabel = label(panel, 0, 0, 160, "GameFontNormal")
+    panel.dividerStyleDropdown = CreateFrame("Frame", "QuestTargetsDividerStyleDropdown", panel, "UIDropDownMenuTemplate")
+    UIDropDownMenu_SetWidth(panel.dividerStyleDropdown, 140)
+    UIDropDownMenu_Initialize(panel.dividerStyleDropdown, function()
+        for index, style in ipairs(UI.dividerStyles) do
+            local info = UIDropDownMenu_CreateInfo()
+            info.text = L(style.label)
+            info.checked = app.db.masterDividerStyle == index
+            info.func = function() setDividerStyle(app, index) end
+            UIDropDownMenu_AddButton(info)
+        end
+    end)
+
     panel.modernScaleControl = settingsSlider(panel, "QuestTargetsMasterScaleSlider", "masterModernScale", 0.3, 2, 0.01, app)
     panel.lockToggle = checkbox(panel, L("masterLocked"), function()
         UI.SetTargetBarLocked(app, not app.db.masterLocked)
@@ -2205,6 +2233,8 @@ function UI.UpdateMasterSettings(app)
     panel.borderToggle:SetChecked(app.db.masterBorder)
     panel.dividersToggle.caption:SetText(L("masterDividers"))
     panel.dividersToggle:SetChecked(app.db.masterDividers)
+    panel.dividerStyleLabel:SetText(L("masterDividerStyle"))
+    UIDropDownMenu_SetText(panel.dividerStyleDropdown, L(UI.dividerStyles[app.db.masterDividerStyle].label))
     panel.lockToggle.caption:SetText(L("masterLocked"))
     panel.lockToggle:SetChecked(app.db.masterLocked)
     panel.modernScaleControl.caption:SetText(L("buttonSize"))

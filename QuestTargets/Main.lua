@@ -286,6 +286,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app.db.masterLocked = app.db.masterLocked == true
         if type(app.db.collapsedQuestZones) ~= "table" then app.db.collapsedQuestZones = {} end
         app.db.masterDividers = app.db.masterDividers ~= false
+        if not UI.dividerStyles[app.db.masterDividerStyle] then app.db.masterDividerStyle = 1 end
         app.db.rareScannerZone = app.db.rareScannerZone ~= false
         app.db.actionBarMode = nil -- obsolete setting from the former docking mode
         local scale = app.db.masterModernScale

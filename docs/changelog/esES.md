@@ -19,6 +19,10 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - En **Botones y barra → Pantalla**, puedes mostrar un botón para seleccionar las criaturas guardadas.
 - La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
 
+### Barra de objetivos
+- En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.
+- Los separadores se muestran por defecto. Si ya los habías desactivado, seguirán desactivados después de la actualización.
+
 ## 1.9.0 – 3 de diciembre de 2026
 
 ### Macros de la barra de acción
