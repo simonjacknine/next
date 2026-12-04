@@ -2,7 +2,7 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.1 – Aperçu
+## 1.9.1 – 4 décembre 2026
 
 ### Sélection de cibles
 - **Nouveau – Sélection de cibles.** Ouvrez-la à l’emplacement du curseur avec un raccourci, ou cliquez sur les trois chevrons dorés du bouton principal ou de la macro **Next!** sur une barre d’action Blizzard.

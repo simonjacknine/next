@@ -2,7 +2,7 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.9.1 – Vista previa
+## 1.9.1 – 4 de diciembre de 2026
 
 ### Selector de objetivos
 - **Nuevo – Selector de objetivos.** Ábrelo junto al cursor con un atajo o pulsa las tres flechas doradas del botón principal o de la macro **Next!** en una barra de acción de Blizzard.

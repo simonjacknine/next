@@ -4,7 +4,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md)
 
-## 1.9.1 – Vorschau
+## 1.9.1 – 04.12.2026
 
 ### Zielauswahl (Target Picker)
 - **Neu – Zielauswahl.** Öffne sie per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Masterbutton oder am **Next!**-Makro auf einer Blizzard-Aktionsleiste.

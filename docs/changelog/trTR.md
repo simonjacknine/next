@@ -2,7 +2,7 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.1 – Önizleme
+## 1.9.1 – 4 Aralık 2026
 
 ### Hedef seçimi
 - **Yeni – Hedef seçici.** Seçiciyi kısayolla imlecin yanında açabilir veya ana düğmedeki ya da Blizzard eylem çubuğuna yerleştirdiğin **Next!** makrosundaki üç altın oka tıklayabilirsin.

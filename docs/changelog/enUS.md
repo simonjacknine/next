@@ -2,7 +2,7 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.1 – Preview
+## 1.9.1 – Dec 4, 2026
 
 ### Target Picker
 - **New – Target Picker.** Open it at your cursor with a keybind, or click the three gold chevrons on the master button or the **Next!** macro on a Blizzard action bar.

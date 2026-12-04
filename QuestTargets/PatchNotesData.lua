@@ -2,7 +2,7 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.1", date = "Vorschau", sections = {
+        { version = "1.9.1", date = "04.12.2026", sections = {
                 { title = "Zielauswahl (Target Picker)", items = {
                     "**Neu – Zielauswahl.** Öffne sie per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Masterbutton oder am **Next!**-Makro auf einer Blizzard-Aktionsleiste.",
                     "Klicke eine Quest deines Gebiets an, um ein passendes Ziel anzuvisieren. Klappe die Quest für einzelne Mobs auf, suche nach Namen oder aktiviere **Andere Gebiete einbeziehen**.",
@@ -408,7 +408,7 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.1", date = "Preview", sections = {
+        { version = "1.9.1", date = "Dec 4, 2026", sections = {
                 { title = "Target Picker", items = {
                     "**New – Target Picker.** Open it at your cursor with a keybind, or click the three gold chevrons on the master button or the **Next!** macro on a Blizzard action bar.",
                     "Click a quest in your area to target a matching mob. Expand a quest to pick an individual mob, search by name, or turn on **Include other areas**.",
@@ -814,7 +814,7 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.1", date = "Vista previa", sections = {
+        { version = "1.9.1", date = "4 de diciembre de 2026", sections = {
                 { title = "Selector de objetivos", items = {
                     "**Nuevo – Selector de objetivos.** Ábrelo junto al cursor con un atajo o pulsa las tres flechas doradas del botón principal o de la macro **Next!** en una barra de acción de Blizzard.",
                     "Haz clic en una misión de tu zona para seleccionar una criatura que cuente para ella. Despliega la misión para elegir una criatura concreta, busca por nombre o activa **Incluir otras zonas**.",
@@ -1220,7 +1220,7 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.1", date = "Aperçu", sections = {
+        { version = "1.9.1", date = "4 décembre 2026", sections = {
                 { title = "Sélection de cibles", items = {
                     "**Nouveau – Sélection de cibles.** Ouvrez-la à l’emplacement du curseur avec un raccourci, ou cliquez sur les trois chevrons dorés du bouton principal ou de la macro **Next!** sur une barre d’action Blizzard.",
                     "Cliquez sur une quête de votre zone pour cibler une créature correspondante. Dépliez la quête pour choisir une créature précise, cherchez par nom ou activez **Inclure les autres zones**.",
@@ -1626,7 +1626,7 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.1", date = "Önizleme", sections = {
+        { version = "1.9.1", date = "4 Aralık 2026", sections = {
                 { title = "Hedef seçimi", items = {
                     "**Yeni – Hedef seçici.** Seçiciyi kısayolla imlecin yanında açabilir veya ana düğmedeki ya da Blizzard eylem çubuğuna yerleştirdiğin **Next!** makrosundaki üç altın oka tıklayabilirsin.",
                     "Bölgendeki bir göreve tıklayarak uygun bir yaratığı hedefle. Tek bir yaratık seçmek için görevi genişlet, ada göre ara ya da **Diğer bölgeleri dahil et** seçeneğini aç.",
@@ -2032,7 +2032,7 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.1", date = "预览", sections = {
+        { version = "1.9.1", date = "2026年12月4日", sections = {
                 { title = "目标选择器", items = {
                     "**新增目标选择器。** 按快捷键即可在鼠标指针旁打开，也可以点击主按钮或暴雪动作条上 **Next!** 宏的金色三重箭头。",
                     "点击当前区域的任务即可选中符合条件的怪物。展开任务可选择具体怪物，也可以按名称搜索，或开启**包括其他区域**扩大范围。",
