@@ -4,10 +4,11 @@ NS.PatchNotesData = {
     deDE = {
         { version = "1.9.1", date = "Vorschau", sections = {
                 { title = "Zielauswahl", items = {
-                    "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den Pfeil am Master-Button bzw. am **Next!**-Makro auf der Standardaktionsleiste. Ein Klick auf eine Quest sucht einmalig nach ihren Zielen und schließt die Liste.",
+                    "Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.",
                     "Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.",
                     "Die **Zielauswahl** hat eine halbtransparente Kopfzeile. Symbole mit Tooltips öffnen die Suche, wechseln zwischen Quests und eigenen Zielen und fügen Ziele hinzu.",
-                    "Unter **Buttons & Leiste → Zielauswahl** kannst du den Pfeil am Master-Button ausblenden und das automatische Schließen bei einem Klick außerhalb ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.",
+                    "Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × links am Namen den gespeicherten Eintrag.",
+                    "Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.",
                     "Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Der Gebietsfilter zeigt auf Wunsch nur nahe Questziele.",
                 }},
                 { title = "Meine Ziele", items = {
@@ -395,10 +396,11 @@ NS.PatchNotesData = {
     enUS = {
         { version = "1.9.1", date = "Preview", sections = {
                 { title = "Target picker", items = {
-                    "Open the **target picker** at your cursor with a keybind, or use the arrow on the master button or the **Next!** macro on a standard action bar. Click a quest to search its targets once and close the list.",
+                    "Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.",
                     "Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.",
                     "The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.",
-                    "Under **Buttons & Bar → Target picker**, you can hide the master button arrow and turn off closing the picker when clicking outside. An outside click during combat closes the picker when combat ends.",
+                    "The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × to the left of a name to remove it.",
+                    "Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.",
                     "In the classic **Target Tracker**, add and remove controls are directly available. Use the area filter to show nearby quest targets.",
                 }},
                 { title = "My Targets", items = {
@@ -786,10 +788,11 @@ NS.PatchNotesData = {
     esES = {
         { version = "1.9.1", date = "Vista previa", sections = {
                 { title = "Selector de objetivos", items = {
-                    "Abre el **selector de objetivos** en el cursor con un atajo o con la flecha del botón principal o de la macro **Next!** en la barra estándar. Haz clic en una misión para buscar sus objetivos una vez y cerrar la lista.",
+                    "Abre el **selector de objetivos** junto al cursor con un atajo o usa las tres flechas doradas del botón principal. Si no encuentras un objetivo válido o la criatura ya está reservada para otros jugadores, el selector sigue abierto para volver a intentarlo.",
                     "Por defecto aparecen los objetivos locales. Despliega una misión para ver enemigos individuales o busca por nombre. Activa **Incluir otras zonas** para ampliar la lista. En combate puedes abrir la página preparada y seleccionar un objetivo. Puedes volver a buscar, cambiar de página y editar tras el combate.",
                     "El **selector de objetivos** tiene una cabecera translúcida. Los iconos con ayuda permiten buscar, alternar entre misiones y objetivos guardados y añadir objetivos.",
-                    "En **Botones y barra → Selector de objetivos** puedes ocultar la flecha del botón principal y desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.",
+                    "La lista se actualiza mientras está abierta fuera de combate. Al terminar el combate se cierra si la criatura que seleccionaste en combate sigue siendo tu objetivo y es válida. En **Mis objetivos**, pulsa la × roja a la izquierda de un nombre para eliminarlo.",
+                    "En **Botones y barra → Selector de objetivos** puedes configurar las flechas por separado. La flecha principal está activa por defecto y la de la macro **Next!** en la barra estándar está desactivada. También puedes desactivar el cierre al hacer clic fuera. Si haces clic fuera durante el combate, el selector se cierra al terminar el combate.",
                     "El **Target Tracker** clásico permite añadir y eliminar objetivos directamente. El filtro de zona muestra los objetivos cercanos.",
                 }},
                 { title = "Mis objetivos", items = {
@@ -1177,10 +1180,11 @@ NS.PatchNotesData = {
     frFR = {
         { version = "1.9.1", date = "Aperçu", sections = {
                 { title = "Sélection de cibles", items = {
-                    "Ouvrez la **sélection de cibles** au curseur avec un raccourci, ou via la flèche du bouton principal ou de la macro **Next!** sur une barre standard. Cliquez sur une quête pour chercher ses cibles une fois et fermer la liste.",
+                    "Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.",
                     "Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.",
                     "La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.",
-                    "Dans **Boutons et barre → Sélection de cibles**, vous pouvez masquer la flèche du bouton principal et désactiver la fermeture lors d’un clic à l’extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.",
+                    "Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge à gauche du nom supprime la cible enregistrée.",
+                    "Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. La flèche principale est activée par défaut et celle de la macro **Next!** sur la barre standard est désactivée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.",
                     "Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. Le filtre de zone affiche les cibles proches.",
                 }},
                 { title = "Mes cibles", items = {
@@ -1568,10 +1572,11 @@ NS.PatchNotesData = {
     trTR = {
         { version = "1.9.1", date = "Önizleme", sections = {
                 { title = "Hedef seçimi", items = {
-                    "**Hedef seçimini** kısayolla imleçte veya ana düğmenin ya da standart eylem çubuğundaki **Next!** makrosunun okuyla aç. Bir göreve tıklandığında hedefleri bir kez aranır ve liste kapanır.",
+                    "**Hedef seçimini** imleçte kısayolla veya ana düğmedeki üç altın okla aç. Arama sonuç vermezse ya da yaratık başka bir oyuncuya ayrılmışsa liste açık kalır ve yeniden deneyebilirsin.",
                     "Varsayılan olarak yerel görev hedefleri görünür. Tek bir yaratık seçmek için görevi genişlet veya ada göre ara. Listeyi genişletmek için **Diğer bölgeleri dahil et** seçeneğini aç. Savaşta hazır sayfayı açıp bir hedef seçebilirsin. Arama, sayfa değiştirme ve düzenleme savaştan sonra yeniden kullanılabilir.",
                     "**Hedef seçimi** yarı saydam bir başlık kullanır. Açıklamalı simgelerle arama yapabilir, görevler ile kayıtlı hedefler arasında geçiş yapabilir ve hedef ekleyebilirsin.",
-                    "**Düğmeler ve çubuk → Hedef seçimi** altında ana düğmenin okunu gizleyebilir ve dışarı tıklayınca kapanmayı kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.",
+                    "Savaş dışında liste açıkken hedefler güncellenir. Savaşta seçtiğin yaratık hâlâ hedefinse ve geçerliyse liste savaş sonunda kapanır. **Hedeflerim** altında bir adı silmek için solundaki küçük kırmızı × simgesine tıkla.",
+                    "**Düğmeler ve çubuk → Hedef seçimi** altında okları ayrı ayrı ayarlayabilirsin. Varsayılan olarak ana düğmenin oku açık, standart eylem çubuğundaki **Next!** makrosunun oku kapalıdır. Dışarı tıklayınca kapanmayı da buradan kapatabilirsin. Savaşta dışarı tıklarsan hedef seçimi savaş bittiğinde kapanır.",
                     "Klasik **Target Tracker** içinde hedefleri doğrudan ekleyip kaldırabilirsin. Bölge filtresi yakındaki görev hedeflerini gösterir.",
                 }},
                 { title = "Hedeflerim", items = {
@@ -1959,10 +1964,11 @@ NS.PatchNotesData = {
     zhCN = {
         { version = "1.9.1", date = "预览", sections = {
                 { title = "目标选择器", items = {
-                    "使用快捷键在光标处打开**目标选择器**，也可点击主按钮或默认动作条上 **Next!** 宏的箭头。点击任务即可搜索一次该任务的目标并关闭列表。",
+                    "使用快捷键在光标处打开**目标选择器**，或点击主按钮上的三个金色箭头。点击任务或怪物后，如果没有找到有效目标，或该怪物的击杀归属已锁定给其他玩家，列表会保持打开，方便再次选择。",
                     "默认显示本地任务目标。展开任务可选择单个怪物，也可按名称搜索。启用**包括其他区域**可扩大列表范围。战斗中可打开已准备的页面并选择目标。战斗结束后可继续搜索、翻页和编辑。",
                     "**目标选择器**现使用半透明标题栏。带提示的图标可用于搜索、切换任务和已保存的目标，以及添加目标。",
-                    "在**按钮与栏 → 选择目标**中，可以隐藏主按钮箭头，也可以关闭点击外部自动收起的功能。战斗中点击外部，目标选择器会在战斗结束时收起。",
+                    "脱离战斗时，打开的列表会自动更新。如果战斗中选中的怪物在战斗结束时仍是当前目标且符合条件，列表就会收起。在**我的目标**中，点击名称左侧的小红叉即可移除已保存的目标。",
+                    "在**按钮与栏 → 选择目标**中可分别设置两个箭头。主按钮箭头默认开启，标准动作条上的 **Next!** 宏箭头默认关闭。也可在此关闭点击外部自动收起。战斗中点击外部，目标选择器会在战斗结束时收起。",
                     "在经典 **Target Tracker** 中可以直接添加和移除目标。区域筛选可只显示附近的任务目标。",
                 }},
                 { title = "我的目标", items = {

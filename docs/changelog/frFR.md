@@ -5,10 +5,11 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ## 1.9.1 – Aperçu
 
 ### Sélection de cibles
-- Ouvrez la **sélection de cibles** au curseur avec un raccourci, ou via la flèche du bouton principal ou de la macro **Next!** sur une barre standard. Cliquez sur une quête pour chercher ses cibles une fois et fermer la liste.
+- Ouvrez la **sélection de cibles** au curseur avec un raccourci ou avec les trois chevrons dorés du bouton principal. Si la recherche échoue ou si la créature est déjà réservée à un autre joueur, la liste reste ouverte pour un nouvel essai.
 - Les cibles locales apparaissent par défaut. Dépliez une quête pour choisir une créature ou cherchez par nom. Activez **Inclure les autres zones** pour élargir la liste. En combat, vous pouvez ouvrir la page préparée et choisir une cible. La recherche, le changement de page et les modifications reprennent après le combat.
 - La **sélection de cibles** dispose d’un en-tête translucide. Les icônes avec infobulles permettent de chercher, de choisir entre quêtes et cibles enregistrées et d’ajouter des cibles.
-- Dans **Boutons et barre → Sélection de cibles**, vous pouvez masquer la flèche du bouton principal et désactiver la fermeture lors d’un clic à l’extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.
+- Hors combat, les cibles s’actualisent pendant que la liste est ouverte. À la fin du combat, elle se ferme si la créature choisie en combat est toujours ciblée et disponible. Dans **Mes cibles**, la petite croix rouge à gauche du nom supprime la cible enregistrée.
+- Dans **Boutons et barre → Sélection de cibles**, réglez les flèches séparément. La flèche principale est activée par défaut et celle de la macro **Next!** sur la barre standard est désactivée. Vous pouvez aussi désactiver la fermeture par clic extérieur. Un clic à l’extérieur pendant le combat ferme la sélection à la fin du combat.
 - Le **Target Tracker** classique permet d’ajouter et de supprimer directement des cibles. Le filtre de zone affiche les cibles proches.
 
 ### Mes cibles

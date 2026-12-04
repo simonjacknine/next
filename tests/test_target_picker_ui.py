@@ -56,6 +56,12 @@ class TargetPickerUITests(unittest.TestCase):
             icon(panel.next,'pickerNextPage')
             click(panel.next)
             icon(panel.prev,'pickerPreviousPage')
+            local remove=panel.rows[1].remove
+            icon(remove,'myTargetsRemove')
+            assert(remove:IsShown() and remove:GetWidth()>=20)
+            click(remove)
+            assert(panel:IsShown() and #app.db.myTargets==9)
+            assert(panel.rows[1].entry.name=='Saved mob 10' and not app.db.focusQuestID)
             app.db.showTooltips=false
             panel.byName:GetScript('OnEnter')(panel.byName)
             assert(not GameTooltip:IsShown())
@@ -93,6 +99,7 @@ class TargetPickerUITests(unittest.TestCase):
             assert(not panel.rows[3]:IsShown())
             alternate=true
             app.allEntries={}
+            panel.rows[1].mouseOver=true
             picker.Prepare(app)
             assert(panel.rows[1].entry.questID==1 and sample==1)
             local function click(control)
@@ -131,9 +138,98 @@ class TargetPickerUITests(unittest.TestCase):
             assert(row.entry.personal and row.entry.name=='Wolf')
             row:GetScript('PreClick')(row, 'LeftButton', false)
             assert(row:GetAttribute('macrotext1'):find('/targetexact Wolf',1,true))
+            units.target = {name='Wolf'}
             row:GetScript('PostClick')(row, 'LeftButton', false)
             assert(not panel:IsShown())
             assert(not app.db.focusQuestID)
+        """)
+
+    def test_open_picker_tracks_quest_log_zone_and_combat_without_resetting_search(self):
+        self.lua.execute("""
+            local zone='Forest'
+            GetRealZoneText=function() return zone end
+            local function quest(id)
+                return {questID=id,title='Patrol '..id,
+                    objectives={{type='monster',text='Wolf getötet: 0/1',numRequired=1,numFulfilled=0}}}
+            end
+            quests={{title=zone,isHeader=true}}
+            for id=10,19 do table.insert(quests,quest(id)) end
+            table.insert(quests,{title='Desert',isHeader=true})
+            table.insert(quests,quest(20))
+            boot()
+            local app,picker=NS.app,NS.TargetPicker
+            picker.Toggle(app)
+            local panel=picker.frame
+            panel.optionsButton.scripts.OnClick()
+            panel.search:SetText('PATROL')
+            panel.search.scripts.OnTextChanged(panel.search,true)
+            panel.next.scripts.OnClick()
+            panel.rows[1].arrow.scripts.OnClick()
+            assert(panel.page==2 and panel.rows[1].entry.questID==18 and panel.expanded[18])
+            local added=quest(21)
+            table.insert(quests,12,added)
+            event('QUEST_ACCEPTED'); flush()
+            assert(panel.query=='patrol' and panel.search:HasFocus() and panel.options)
+            assert(panel.page==2 and panel.expanded[18] and panel.rows[4].entry.questID==21)
+            panel.rows[1].mouseOver=true
+            panel.rows[1].scripts.OnEnter(panel.rows[1])
+            assert(GameTooltip:GetText()=='Patrol 18')
+            for _,q in ipairs(quests) do
+                if q.questID==18 then q.objectives[1].finished=true end
+            end
+            event('QUEST_LOG_UPDATE'); flush()
+            assert(panel.rows[1].entry.questID==19 and panel.page==2 and GameTooltip:GetText()=='Patrol 19')
+            zone='Desert'
+            event('ZONE_CHANGED_NEW_AREA'); flush()
+            assert(panel.page==1 and panel.rows[1].entry.questID==20 and not panel.rows[2]:IsShown())
+            assert(not panel.personal and panel.query=='patrol' and panel.options)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            quests={}; event('QUEST_REMOVED'); flush(); tick()
+            assert(panel.rows[1].entry.questID==20 and panel.combatHint:IsShown())
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(panel:IsShown() and panel.query=='patrol' and panel.empty:IsShown())
+            assert(not panel.rows[1]:IsShown() and panel.rows[1]:GetAttribute('macrotext1')==nil)
+        """)
+
+    def test_live_distance_order_follows_visible_view_and_defers_while_pointing(self):
+        self.lua.execute("""
+            boot()
+            local app,picker,p=NS.app,NS.TargetPicker,NS.Proximity
+            local position, sampled, reads = 0,-1,0
+            p.Sample=function()
+                reads=reads+1
+                if sampled~=position then sampled=position; p.revision=p.revision+1; return true end
+            end
+            NS.PickerModel.Quests=function()
+                local names=sampled==0 and {'Bear','Wolf'} or {'Wolf','Bear'}
+                local den={questID=1,title='Den',name=names[1],nameList=names,names={Bear=true,Wolf=true},refs={}}
+                local river={questID=2,title='River',name='Otter',nameList={'Otter'},names={Otter=true},refs={}}
+                return sampled==0 and {den,river} or {river,den}
+            end
+            tick(); assert(reads==0)
+            picker.Toggle(app)
+            local panel=picker.frame
+            panel.rows[1].arrow.scripts.OnClick()
+            panel.rows[2].mouseOver=true
+            position=1; tick()
+            assert(sampled==1 and reads==2 and panel.rows[1].entry.questID==1)
+            assert(panel.rows[2].entry.name=='Bear' and panel.rows[1].entry.nameList[1]=='Bear')
+            panel.rows[2].mouseOver=false
+            tick()
+            assert(panel.rows[1].entry.questID==2 and panel.rows[2].entry.questID==1)
+            assert(panel.rows[3].entry.name=='Wolf' and panel.expanded[1])
+            panel.personalTab.scripts.OnClick()
+            local personalReads=reads
+            position=0; tick(); assert(reads==personalReads)
+            panel.questsTab.scripts.OnClick()
+            assert(sampled==0 and panel.rows[1].entry.questID==1)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            position=1; tick(); assert(sampled==0 and panel.rows[1].entry.questID==1)
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(sampled==1 and panel.rows[1].entry.questID==2)
+            panel:Hide()
+            local hiddenReads=reads
+            tick(); assert(reads==hiddenReads)
         """)
 
     def test_long_list_pages_and_anchor_direction(self):
@@ -247,6 +343,8 @@ class TargetPickerUITests(unittest.TestCase):
             assert(not macro:find('/stopmacro [combat,exists,harm,nodead]',1,true))
             assert(macro:find('/cleartarget',1,true) and macro:find('Waldwolf',1,true))
             press(row)
+            assert(panel:IsShown() and panel.bound[1]=='ESCAPE')
+            press(QuestTargetsClosePicker)
             assert(not panel:IsShown() and not panel.bound)
             assert(row:GetAttribute('macrotext1')==macro)
         """)
@@ -268,7 +366,9 @@ class TargetPickerUITests(unittest.TestCase):
             assert(panel:IsShown() and panel.personal and panel.rows[1].entry.name=='Silver Fox')
             assert(panel.rows[1]:GetAttribute('macrotext1'):find('/targetexact Silver Fox',1,true))
             press(panel.rows[1])
-            assert(not panel:IsShown() and not app.db.focusQuestID)
+            assert(panel:IsShown() and not app.db.focusQuestID)
+            press(QuestTargetsClosePicker)
+            assert(not panel:IsShown())
         """)
 
     def test_tab_preference_survives_close_refresh_and_combat(self):
@@ -280,6 +380,7 @@ class TargetPickerUITests(unittest.TestCase):
             press(QuestTargetsOpenPicker)
             assert(not panel.personal)
             panel.personalTab:GetScript('OnClick')()
+            units.target = {name='Silver Fox'}
             press(panel.rows[1])
             assert(not panel:IsShown() and panel.personal and panel.rows[1].entry.name=='Silver Fox')
             app:Refresh()
@@ -293,6 +394,7 @@ class TargetPickerUITests(unittest.TestCase):
             press(QuestTargetsOpenPicker)
             panel.questsTab:GetScript('OnClick')()
             panel.rows[1].arrow:GetScript('OnClick')()
+            units.target = {name=panel.rows[1].entry.name}
             press(panel.rows[1])
             press(QuestTargetsOpenPicker)
             assert(not panel.personal and not panel.otherAreas and not panel.expanded[1])

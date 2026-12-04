@@ -7,10 +7,11 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ## 1.9.1 – Vorschau
 
 ### Zielauswahl
-- Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den Pfeil am Master-Button bzw. am **Next!**-Makro auf der Standardaktionsleiste. Ein Klick auf eine Quest sucht einmalig nach ihren Zielen und schließt die Liste.
+- Öffne die **Zielauswahl** per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Master-Button. Klickst du auf eine Quest oder einen Mob, schließt sich die Liste bei einem gültigen Treffer. Findet Next! kein passendes Ziel oder ist der Mob bereits für andere Spieler reserviert, bleibt sie offen.
 - Standardmäßig siehst du lokale Questziele. Klappe eine Quest für einzelne Mobs auf oder suche nach Namen. Über **Andere Gebiete einbeziehen** erweiterst du die Liste. Im Kampf kannst du die vorbereitete Seite öffnen und ein Ziel daraus wählen. Suche, Seitenwechsel und Bearbeiten stehen nach dem Kampf wieder bereit.
 - Die **Zielauswahl** hat eine halbtransparente Kopfzeile. Symbole mit Tooltips öffnen die Suche, wechseln zwischen Quests und eigenen Zielen und fügen Ziele hinzu.
-- Unter **Buttons & Leiste → Zielauswahl** kannst du den Pfeil am Master-Button ausblenden und das automatische Schließen bei einem Klick außerhalb ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
+- Die offene Liste aktualisiert ihre Ziele außerhalb des Kampfes. Nach Kampfende schließt sie sich, wenn der im Kampf ausgewählte Mob noch dein Ziel und gültig ist. Unter **Meine Ziele** entfernt das kleine rote × links am Namen den gespeicherten Eintrag.
+- Unter **Buttons & Leiste → Zielauswahl** lassen sich die Pfeile getrennt einstellen. Der Master-Pfeil ist standardmäßig sichtbar, der Pfeil am **Next!**-Makro auf der Standardaktionsleiste ist standardmäßig aus. Das Schließen bei Außenklick lässt sich dort ebenfalls ausschalten. Bei einem Außenklick im Kampf schließt die Zielauswahl nach Kampfende.
 - Im klassischen **Target Tracker** sind Hinzufügen und Entfernen direkt erreichbar. Der Gebietsfilter zeigt auf Wunsch nur nahe Questziele.
 
 ### Meine Ziele

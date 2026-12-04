@@ -57,6 +57,13 @@ local function rebuildEntries(app)
         or Core.BuildEntries(app.allQuests, app.learned, app.resolutionCache)
 end
 
+local function sampleVisibleQuestLists(app)
+    if NS.TargetPicker.QuestListVisible()
+        or (app.db.trackerNearbyOnly and UI.frame:IsVisible() and not app.tutorialQuest) then
+        NS.Proximity.Sample()
+    end
+end
+
 local function renderEntries(app)
     UI.Render(app)
     UI.RenderMaster(app)
@@ -97,6 +104,7 @@ function app:Refresh(forceResolution)
     if InCombatLockdown() then self.dirty = true; UI.UpdateStatus(self); return end
     if UI.moving or UI.resizing then self.dirty = true; return end
     if not UI.frame then UI.Create(self) end
+    sampleVisibleQuestLists(self)
     local quests, err, pending, allQuests = Core.ReadQuests(self.db.watchedOnly, true)
     allQuests = allQuests or quests
     self.allQuests = allQuests
@@ -196,8 +204,8 @@ end
 function app:Poll()
     if not self.db or not UI.frame or InCombatLockdown() then return end
     UI.UpdateDefaultMasterPosition(self)
-    if self.db.trackerNearbyOnly and UI.frame:IsShown() and not self.tutorialQuest then NS.Proximity.Sample() end
     if self.dirty or self.pendingData then self:Refresh(false); return end
+    sampleVisibleQuestLists(self)
     local rendered = self:Scan()
     if rendered ~= nil then syncIntegrations(self, not rendered) end
 end
@@ -307,6 +315,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app.db.minimapStyle = nil -- remove the premature design-selection setting
         app.db.showTooltips = app.db.showTooltips ~= false
         app.db.showPickerArrow = app.db.showPickerArrow ~= false
+        app.db.showPickerMacroArrow = app.db.showPickerMacroArrow == true
         app.db.pickerCloseOutside = app.db.pickerCloseOutside ~= false
         app.db.muteDeadTargetSound = app.db.muteDeadTargetSound ~= false
         app.db.focusMarkEnabled = nil -- focused quests are always highlighted

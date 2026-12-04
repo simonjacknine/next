@@ -8,7 +8,7 @@ local arrows = {}
 local events, pending, lastOwnedIndex
 
 local function ownedIndex(app)
-    if app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
+    if app.db.showPickerMacroArrow and app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
 end
 
 local function matches(owner, index)
@@ -47,20 +47,35 @@ local function createArrow(app, owner, native)
     local arrow = CreateFrame("Button", nil, owner, "SecureActionButtonTemplate")
     arrows[owner] = arrow
     arrow:Hide()
-    -- Keep the hit rectangle within its own slot, including on stacked bars.
-    arrow:SetPoint("TOP", owner, "TOP")
     arrow:EnableMouse(true)
     arrow:RegisterForClicks("LeftButtonUp")
     arrow:SetAttribute("useOnKeyDown", false)
     if arrow.SetPassThroughButtons then
         arrow:SetPassThroughButtons("RightButton", "MiddleButton", "Button4", "Button5")
     end
-    local texture = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-"
-    arrow:SetNormalTexture(texture .. "Up")
-    arrow:SetPushedTexture(texture .. "Down")
-    arrow:SetHighlightTexture(texture .. "Highlight", "ADD")
-    for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
-        region:SetTexCoord(0.20, 0.80, 0.25, 0.75)
+    if native then
+        -- Keep the hit rectangle within its own slot, including on stacked bars.
+        arrow:SetPoint("TOP", owner, "TOP")
+        local texture = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-"
+        arrow:SetNormalTexture(texture .. "Up")
+        arrow:SetPushedTexture(texture .. "Down")
+        arrow:SetHighlightTexture(texture .. "Highlight", "ADD")
+        for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
+            region:SetTexCoord(0.20, 0.80, 0.25, 0.75)
+        end
+    else
+        arrow:SetPoint("BOTTOM", owner, "TOP", 0, 1)
+        arrow:SetClampedToScreen(true)
+        arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
+        local texture = "Interface\\AddOns\\QuestTargets\\Textures\\PickerMasterChevron"
+        arrow:SetNormalTexture(texture)
+        arrow:SetPushedTexture(texture)
+        arrow:SetHighlightTexture(texture, "ADD")
+        for _, region in ipairs({arrow:GetNormalTexture(), arrow:GetPushedTexture(), arrow:GetHighlightTexture()}) do
+            region:SetAllPoints(arrow)
+        end
+        arrow:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
+        arrow:GetHighlightTexture():SetAlpha(0.3)
     end
     arrow:SetScript("OnEnter", function(self)
         if not app.db.showTooltips then return end
@@ -79,7 +94,7 @@ local function createArrow(app, owner, native)
             return matches(owner, current)
         end
     end
-    NS.TargetPicker.BindLauncher(app, arrow, owner)
+    NS.TargetPicker.BindLauncher(app, arrow, native and owner or arrow)
     if native and owner.bar and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
         SecureHandlerSetFrameRef(arrow, "qtBar", owner.bar)
         arrow:SetAttribute("qtMatchesSlot", secureMatch)
@@ -91,9 +106,7 @@ local function createArrow(app, owner, native)
     return arrow
 end
 
-local function sizeArrow(arrow, owner)
-    local width = math.min(18, owner:GetWidth() * 0.65)
-    local height = math.min(11, owner:GetHeight() * 0.3)
+local function sizeArrow(arrow, width, height)
     if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
 end
 
@@ -105,7 +118,7 @@ local function watchBars(app)
         events:RegisterEvent(event)
     end
     events:SetScript("OnEvent", function(_, event)
-        if InCombatLockdown() then return end
+        if InCombatLockdown() or (not app.db.showPickerMacroArrow and not lastOwnedIndex) then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
         -- macro identity now, even if a bar repaint is already queued.
         if event == "UPDATE_MACROS" and ownedIndex(app) ~= lastOwnedIndex then
@@ -125,15 +138,17 @@ function Launchers.SyncMaster(app, visible)
     local master = NS.UI.master
     if not master then return end
     local arrow = arrows[master] or createArrow(app, master)
-    sizeArrow(arrow, master)
+    local width = math.min(24, master:GetWidth() * 0.8)
+    sizeArrow(arrow, width, width / 2)
     visible = visible and app.db.showPickerArrow ~= false
     if arrow:IsShown() ~= visible then arrow:SetShown(visible) end
 end
 
 function Launchers.Sync(app)
     if InCombatLockdown() or not app.db or not NS.UI.master then return end
-    watchBars(app)
+    if app.db.showPickerMacroArrow then watchBars(app) end
     local index = GetActionInfo and ownedIndex(app)
+    if not index and not lastOwnedIndex then return end
     lastOwnedIndex = index
     for _, prefix in ipairs(prefixes) do
         for number = 1, 12 do
@@ -144,7 +159,7 @@ function Launchers.Sync(app)
                 -- updates can expose a newly occupied slot during lockdown.
                 if not native and index then native = createArrow(app, owner, true) end
                 if native then
-                    sizeArrow(native, owner)
+                    sizeArrow(native, math.min(18, owner:GetWidth() * 0.65), math.min(11, owner:GetHeight() * 0.3))
                     if native:GetAttribute("qtMacroIndex") ~= index then native:SetAttribute("qtMacroIndex", index) end
                     local shown = matches(owner, index)
                     if native:IsShown() ~= shown then native:SetShown(shown) end

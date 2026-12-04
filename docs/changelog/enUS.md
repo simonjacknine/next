@@ -5,10 +5,11 @@ Player-facing changes, newest version first. Historical installation notes apply
 ## 1.9.1 – Preview
 
 ### Target picker
-- Open the **target picker** at your cursor with a keybind, or use the arrow on the master button or the **Next!** macro on a standard action bar. Click a quest to search its targets once and close the list.
+- Open the **target picker** at the cursor with a keybind or use the three gold chevrons on the master button. Click a quest or mob to select an eligible target and close the list. A miss or a mob reserved for other players keeps the list open for another attempt.
 - Local quest targets appear by default. Expand a quest for individual mobs or search by name. Select **Include other areas** to broaden the list. In combat you can open the prepared page and select a target. Search, paging and editing resume after combat.
 - The **target picker** has a translucent header. Icons with tooltips open search, switch between quests and saved targets, and add targets.
-- Under **Buttons & Bar → Target picker**, you can hide the master button arrow and turn off closing the picker when clicking outside. An outside click during combat closes the picker when combat ends.
+- The open list updates outside combat. After combat it closes if the mob selected in combat is still your target and eligible. Under **My Targets**, click the small red × to the left of a name to remove it.
+- Under **Buttons & Bar → Target picker**, configure the arrows separately. The master arrow is on by default and the **Next!** macro arrow on the standard action bar is off. You can also disable outside-click dismissal here. An outside click during combat closes the picker when combat ends.
 - In the classic **Target Tracker**, add and remove controls are directly available. Use the area filter to show nearby quest targets.
 
 ### My Targets

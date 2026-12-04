@@ -107,6 +107,12 @@ local function filterRows(panel, app)
     return rows
 end
 
+local function updateRowTooltip(entry)
+    GameTooltip:SetText(entry.title or entry.name)
+    for _, name in ipairs(entry.nameList or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
+    GameTooltip:Show()
+end
+
 local function render(panel, app)
     if InCombatLockdown() then return end
     local entries = filterRows(panel, app)
@@ -121,10 +127,13 @@ local function render(panel, app)
             local y = -listTop - (i - 1) * ROW_HEIGHT
             row:SetPoint("TOPLEFT", 6, y)
             row.arrow:SetPoint("TOPLEFT", 6, y)
+            row.remove:SetPoint("TOPLEFT", 6, y)
             row.save:SetPoint("TOPRIGHT", -6, y)
         end
         local entry = entries[offset + i]
-        if row.entry ~= entry then
+        if entry then entry.proximityKey = entry.nameList and table.concat(entry.nameList, "\n") or entry.name end
+        if not row.entry or not entry or row.entry.questID ~= entry.questID
+            or row.entry.personal ~= entry.personal or row.entry.proximityKey ~= entry.proximityKey then
             row.fallbackIndex, row.fallbackFinisherIndex, row.proximityKey = nil, nil, nil
         end
         row.entry = entry
@@ -132,10 +141,14 @@ local function render(panel, app)
         row:SetAttribute("macrotext1", preparedMacro(app, row))
         row:SetShown(entry ~= nil)
         row.arrow:SetShown(entry ~= nil and entry.questID ~= nil)
+        row.remove:SetShown(entry ~= nil and entry.personal == true)
         row.save:SetShown(entry ~= nil and entry.personal == false and not saved[lower(entry.name)])
+        if GameTooltip:IsOwned(row) then
+            if entry and row:IsVisible() and app.db.showTooltips then updateRowTooltip(entry) else GameTooltip:Hide() end
+        end
         if entry then
             row.caption:SetText(entry.title or entry.name)
-            row.caption:SetPoint("LEFT", entry.questID and 23 or entry.personal and 5 or 36, 0)
+            row.caption:SetPoint("LEFT", entry.personal == false and 36 or 23, 0)
             row.caption:SetPoint("RIGHT", row.save:IsShown() and -24 or -3, 0)
             row.branch:SetShown(entry.personal == false)
             if entry.questID then
@@ -180,15 +193,45 @@ local function render(panel, app)
     panel:SetHeight(listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3))
 end
 
+-- Keep surviving quests and mobs in their displayed order under the pointer.
+-- Use the new entries throughout so completed targets disappear immediately.
+local function retainOrder(previous, fresh, questRows)
+    local remaining, ordered = {}, {}
+    local function key(entry) return questRows and entry.questID or entry end
+    for _, entry in ipairs(fresh) do remaining[key(entry)] = entry end
+    for _, old in ipairs(previous) do
+        local id = key(old)
+        local entry = remaining[id]
+        if entry then
+            if questRows then
+                entry.nameList = retainOrder(old.nameList, entry.nameList)
+                entry.name = entry.nameList[1]
+            end
+            ordered[#ordered + 1] = entry
+            remaining[id] = nil
+        end
+    end
+    for _, entry in ipairs(fresh) do
+        if remaining[key(entry)] then ordered[#ordered + 1] = entry end
+    end
+    return ordered
+end
+
+local function updateQuests(panel, app, retain)
+    local fresh = NS.PickerModel.Quests(app, panel.otherAreas)
+    panel.quests = retain and retainOrder(panel.quests, fresh, true) or fresh
+    panel.orderHeld = retain
+    panel.source, panel.revision = app.allEntries, NS.Proximity.revision
+    panel.language = NS.Language()
+end
+
 local function reset(panel, app)
     panel.otherAreas, panel.options, panel.page = false, false, 1
     panel.query, panel.expanded = "", {}
     panel.search:ClearFocus()
     panel.search:SetText("")
-    panel.quests = NS.PickerModel.Quests(app, false)
+    updateQuests(panel, app)
     panel.personal = #app.db.myTargets > 0 and (panel.preferPersonal == true or #panel.quests == 0)
-    panel.source, panel.revision = app.allEntries, NS.Proximity.revision
-    panel.language = NS.Language()
     render(panel, app)
 end
 
@@ -196,6 +239,37 @@ local function changePage(panel, app, delta)
     if InCombatLockdown() then return end
     panel.page = panel.page + delta
     render(panel, app)
+end
+
+-- The secure row can request a name, but only the client's resulting target
+-- tells us whether that NPC is alive and available for this player to tag.
+local function selectedTargetGUID(entry)
+    local name = Core.SafeName(UnitName("target"))
+    if not name or not (entry.names and entry.names[name] or lower(entry.name) == lower(name)) then return end
+    local exists, dead, player = UnitExists("target"), UnitIsDeadOrGhost("target"), UnitIsPlayer("target")
+    local hostile = UnitCanAttack("player", "target")
+    if not Core.Readable(exists) or exists ~= true or not Core.Readable(dead) or dead ~= false
+        or not Core.Readable(player) or player ~= false or not Core.Readable(hostile) or hostile ~= true
+        or not Core.TapAvailable("target") then return end
+    local guid = UnitGUID("target")
+    if Core.Readable(guid) and type(guid) == "string" then return guid end
+end
+
+local function confirmSelection(panel)
+    local attempt = panel.selection
+    if not attempt or not attempt.executed or not panel:IsVisible() then return end
+    local ok, guid = pcall(selectedTargetGUID, attempt.entry)
+    if attempt.guid and (not ok or attempt.guid ~= guid) then
+        panel.selection = nil
+    elseif ok and guid then
+        if InCombatLockdown() then
+            -- Insecure target/tap checks cannot drive a protected Hide in combat.
+            attempt.guid = guid
+        else
+            panel.selection = nil
+            panel:Hide()
+        end
+    end
 end
 
 local function addRow(panel, app)
@@ -214,6 +288,7 @@ local function addRow(panel, app)
     if row.caption.SetWordWrap then row.caption:SetWordWrap(false) end
     row:SetScript("PreClick", function(self, mouse, down)
         if mouse ~= "LeftButton" or down or not self.entry then return end
+        panel.selection = {row=self, entry=self.entry}
         if InCombatLockdown() then
             Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
         else
@@ -221,29 +296,36 @@ local function addRow(panel, app)
         end
     end)
     row:SetScript("PostClick", function(self, mouse, down)
-        if mouse ~= "LeftButton" or down or InCombatLockdown() then return end
-        Core.RecordClickResult()
-        -- The panel may next open in combat, before another query is possible.
-        self:SetAttribute("macrotext1", preparedMacro(app, self))
-        if not SecureHandlerWrapScript then panel:Hide() end
+        local attempt = panel.selection
+        if mouse ~= "LeftButton" or down or not attempt or attempt.row ~= self then return end
+        if not InCombatLockdown() then
+            Core.RecordClickResult()
+            -- The panel may next open in combat, before another query is possible.
+            self:SetAttribute("macrotext1", preparedMacro(app, self))
+        end
+        attempt.executed = true
+        confirmSelection(panel)
+        if panel.selection == attempt and not attempt.guid then
+            -- Accept a delayed PLAYER_TARGET_CHANGED only for this click.
+            C_Timer.After(0.35, function()
+                if panel.selection == attempt and not attempt.guid then panel.selection = nil end
+            end)
+        end
     end)
-    if SecureHandlerWrapScript then
-        SecureHandlerWrapScript(row, "PostClick", panel,
-            [[if button == "LeftButton" and not down then return nil, true end]], [[control:Hide()]])
-    end
     row:EnableMouseWheel(true)
     row:SetScript("OnMouseWheel", function(_, delta) changePage(panel, app, -delta) end)
     row:SetScript("OnEnter", function(self)
         if not app.db.showTooltips or not self.entry then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(self.entry.title or self.entry.name)
-        for _, name in ipairs(self.entry.nameList or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
-        GameTooltip:Show()
+        updateRowTooltip(self.entry)
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row.arrow = iconButton(panel.controls, app, "pickerExpandQuest", BUTTONS .. "UI-ScrollBar-ScrollDownButton-Up", function()
         panel.expanded[row.entry.questID] = not expanded(panel, row.entry)
         render(panel, app)
+    end)
+    row.remove = iconButton(panel.controls, app, "myTargetsRemove", "Interface\\AddOns\\QuestTargets\\Textures\\PickerRemove", function()
+        if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
     end)
     row.save = iconButton(panel.controls, app, "pickerSaveTarget", BUTTONS .. "UI-PlusButton-Up", function()
         NS.MyTargets.Add(app, row.entry.name)
@@ -285,6 +367,10 @@ local function create(app)
         panel.personal, panel.page = personal, 1
         panel.query, panel.expanded = "", {}
         panel.search:SetText("")
+        if not personal then
+            NS.Proximity.Sample()
+            updateQuests(panel, app)
+        end
         render(panel, app)
     end
     panel.questsTab = iconButton(controls, app, "pickerQuests", "Interface\\QuestFrame\\UI-QuestLog-BookIcon",
@@ -321,7 +407,7 @@ local function create(app)
             if panel.query ~= "" or panel.otherAreas then panel.page, panel.expanded = 1, {} end
             if panel.otherAreas then
                 panel.otherAreas = false
-                panel.quests = NS.PickerModel.Quests(app, false)
+                updateQuests(panel, app)
             end
             panel.query = ""
             panel.search:SetText("")
@@ -332,7 +418,7 @@ local function create(app)
     panel.optionsButton:SetPoint("LEFT", panel.personalTab, "RIGHT", 5, 0)
     panel.area = iconButton(controls, app, "pickerOtherAreas", "Interface\\WorldMap\\UI-World-Icon", function()
         panel.otherAreas, panel.page = not panel.otherAreas, 1
-        panel.quests = NS.PickerModel.Quests(app, panel.otherAreas)
+        updateQuests(panel, app)
         render(panel, app)
     end)
     panel.area:SetPoint("TOPRIGHT", -7, -HEADER_HEIGHT - 3)
@@ -378,18 +464,29 @@ local function create(app)
     for index = 1, ROWS do panel.rows[index] = addRow(panel, app) end
     panel:HookScript("OnHide", function()
         -- Restore the default page while protected buttons can still be changed.
+        panel.selection = nil
         panel.source = nil
         if not InCombatLockdown() then reset(panel, app) end
     end)
     panel:RegisterEvent("PLAYER_REGEN_DISABLED")
     panel:RegisterEvent("PLAYER_REGEN_ENABLED")
+    panel:RegisterEvent("PLAYER_TARGET_CHANGED")
+    panel:RegisterEvent("GLOBAL_MOUSE_DOWN")
     panel:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_TARGET_CHANGED" then confirmSelection(panel); return end
+        if event == "GLOBAL_MOUSE_DOWN" then
+            if panel.selection and not panel.selection.guid then panel.selection = nil end
+            return
+        end
         local locked = event == "PLAYER_REGEN_DISABLED"
         if locked then panel.search:ClearFocus() end
         controls:SetShown(not locked)
         panel.title:SetShown(not locked)
         panel.combatHint:SetShown(locked)
-        if not locked and not panel:IsShown() then reset(panel, app) end
+        if not locked then
+            if not panel:IsShown() then reset(panel, app)
+            elseif panel.selection and panel.selection.guid then confirmSelection(panel) end
+        end
     end)
     local opener = CreateFrame("Button", "QuestTargetsOpenPicker", UIParent, "SecureActionButtonTemplate")
     opener:SetAllPoints(UIParent)
@@ -402,11 +499,28 @@ local function create(app)
     return panel
 end
 
+function Picker.QuestListVisible()
+    local panel = Picker.frame
+    return panel and panel:IsVisible() and not panel.personal
+end
+
 function Picker.Prepare(app)
     if InCombatLockdown() or not app.db or not NS.PickerModel then return end
     local panel = Picker.frame or create(app)
-    if not panel:IsShown() and (not panel.quests or panel.source ~= app.allEntries
-        or panel.revision ~= NS.Proximity.revision or panel.language ~= NS.Language()) then reset(panel, app) end
+    local changed = not panel.quests or panel.source ~= app.allEntries
+        or panel.revision ~= NS.Proximity.revision or panel.language ~= NS.Language()
+    if not changed and not panel.orderHeld then return end
+    if not panel:IsShown() then reset(panel, app); return end
+    local retain
+    if not panel.personal and panel.quests then
+        for _, row in ipairs(panel.rows) do
+            if row:IsShown() and row:IsMouseOver() then retain = true; break end
+        end
+    end
+    if changed or not retain then
+        updateQuests(panel, app, retain)
+        render(panel, app)
+    end
 end
 
 function Picker.PersonalChanged(app)

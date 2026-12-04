@@ -361,44 +361,54 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.transparencyButton:GetNormalTexture().desaturated)
         ''')
 
-    def test_picker_settings_restore_saved_values_and_update_master_arrow_immediately(self):
-        self.lua.execute('''QuestTargetsDB={showPickerArrow=false, pickerCloseOutside=false}
+    def test_picker_settings_restore_saved_values_and_update_both_arrows_independently(self):
+        self.lua.execute('''QuestTargetsDB={showPickerArrow=false, showPickerMacroArrow=true,
+                pickerCloseOutside=false, masterMacroEnabled=true}
+            GetActionInfo=function() return 'macro',121 end
+            ActionButton12.GetPagedID=function() return 12 end
+            NS.MasterMacro.OwnedIndex=function() return 121 end
             boot()
             local app, panel = NS.app, NS.UI.settings
-            local arrow
+            local arrow, macroArrow
             for _, frame in ipairs(frames) do
                 if frame.parent==NS.UI.master and frame.pickerBound then arrow=frame end
+                if frame.parent==ActionButton12 and frame.pickerBound then macroArrow=frame end
             end
-            assert(arrow and not arrow:IsShown())
+            assert(arrow and not arrow:IsShown() and macroArrow:IsShown())
             local opener=QuestTargetsOpenPicker
             opener.scripts.PreClick(opener, 'LeftButton', false)
             assert(NS.TargetPicker.frame:IsShown())
             opener.scripts.PreClick(opener, 'LeftButton', false)
             assert(not NS.TargetPicker.frame:IsShown())
-            local arrowToggle, outsideToggle = panel.showPickerArrow, panel.pickerCloseOutside
-            assert(not arrowToggle:GetChecked() and not outsideToggle:GetChecked())
+            local arrowToggle, macroToggle, outsideToggle = panel.showPickerArrow, panel.showPickerMacroArrow, panel.pickerCloseOutside
+            assert(not arrowToggle:GetChecked() and macroToggle:GetChecked() and not outsideToggle:GetChecked())
             local group=arrowToggle.parent
-            assert(group==outsideToggle.parent and group.parent==panel.pages[3].content)
+            assert(group==macroToggle.parent and group==outsideToggle.parent and group.parent==panel.pages[3].content)
             assert(group.heading.text==NS.L('pickerTitle'))
-            assert(-arrowToggle.point[3]+arrowToggle.height<=-outsideToggle.point[3])
+            assert(-arrowToggle.point[3]+arrowToggle.height<=-macroToggle.point[3])
+            assert(-macroToggle.point[3]+macroToggle.height<=-outsideToggle.point[3])
             assert(-outsideToggle.point[3]+outsideToggle.height<=group.height)
             arrowToggle.scripts.OnClick()
             assert(arrow:IsShown() and arrowToggle:GetChecked() and app.db.showPickerArrow)
             assert(not app.db.pickerCloseOutside)
+            macroToggle.scripts.OnClick()
+            assert(not macroArrow:IsShown() and not macroToggle:GetChecked() and arrow:IsShown())
             outsideToggle.scripts.OnClick()
             assert(outsideToggle:GetChecked() and app.db.pickerCloseOutside)
             arrowToggle.scripts.OnClick()
             assert(not arrow:IsShown() and not app.db.showPickerArrow)
             combat=true
             arrowToggle.scripts.OnClick()
+            macroToggle.scripts.OnClick()
             assert(app.db.showPickerArrow and not arrow:IsShown())
+            assert(app.db.showPickerMacroArrow and not macroArrow:IsShown())
             combat=false
             event('PLAYER_REGEN_ENABLED')
-            assert(arrow:IsShown())
+            assert(arrow:IsShown() and macroArrow:IsShown())
             for _,language in ipairs(NS.LANGUAGES) do
                 app.db.language=language
                 NS.UI.ApplyLanguage(app)
-                for _,key in ipairs({'showPickerArrow', 'pickerCloseOutside'}) do
+                for _,key in ipairs({'showPickerArrow', 'showPickerMacroArrow', 'pickerCloseOutside'}) do
                     local toggle=panel[key]
                     assert(toggle.caption.text==NS.L(key) and toggle.caption.text~=key)
                     GameTooltip:ClearLines()
@@ -937,7 +947,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'window','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
-                'pickerTitle','showPickerArrow','pickerCloseOutside',
+                'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers',
@@ -969,6 +979,10 @@ class QuestTargetsTests(unittest.TestCase):
                 assert(NS.app.db[key]==false and option.GetValue()==false, key)
                 option.SetValue(true)
             end
+            local macroArrowSetting=nativeSettings.QUESTTARGETS_showPickerMacroArrow
+            assert(macroArrowSetting.GetValue()==false and macroArrowSetting.default==false)
+            macroArrowSetting.SetValue(true)
+            assert(NS.app.db.showPickerMacroArrow and macroArrowSetting.GetValue()==true)
             nativeSettings.QUESTTARGETS_showMaster.SetValue(false)
             moduleSetting.SetValue(false)
             assert(NS.app.db.masterAllModules==false and moduleSetting.GetValue()==false)
@@ -1044,6 +1058,7 @@ class QuestTargetsTests(unittest.TestCase):
                 for _,category in ipairs({nativeCategory,NS.UI.nativeButtonsCategory}) do
                     app.db.showTooltips=false
                     app.db.showPickerArrow=false
+                    app.db.showPickerMacroArrow=true
                     app.db.pickerCloseOutside=false
                     app.db.masterSpacing=19
                     app.db.muteDeadTargetSound=false
@@ -1066,6 +1081,7 @@ class QuestTargetsTests(unittest.TestCase):
                     StaticPopupDialogs[shownPopup].OnAccept()
                     assert(app.db.showTooltips and app.db.masterSpacing==0)
                     assert(app.db.showPickerArrow and app.db.pickerCloseOutside)
+                    assert(app.db.showPickerMacroArrow==false)
                     assert(not app.db.ellesmereTrackerButtons and otherSetting==17)
                     assert(app.db.rareScannerButton==nil)
                     assert(visible.visibleValues[variable]==true, 'Defaults did not update displayed values')

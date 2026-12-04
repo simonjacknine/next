@@ -179,7 +179,7 @@ function methods:SetFrameStrata(value) guard(self); self.frameStrata=value end
 function methods:GetFrameStrata() return self.frameStrata or (self.parent and self.parent.GetFrameStrata and self.parent:GetFrameStrata()) or 'MEDIUM' end
 function methods:SetFrameLevel(value) guard(self); self.frameLevel=value end
 function methods:GetFrameLevel() return self.frameLevel or (self.parent and self.parent.GetFrameLevel and self.parent:GetFrameLevel()) or 0 end
-function methods:SetClampedToScreen() guard(self) end
+function methods:SetClampedToScreen(value) guard(self); self.clampedToScreen = value end
 function methods:SetMovable() guard(self) end
 function methods:EnableMouse() guard(self) end
 function methods:RegisterForDrag() guard(self) end
@@ -418,6 +418,7 @@ function UnitGUID(unit) return unit == 'target' and currentGUID or (units[unit] 
 function UnitName(unit) local data = unitData(unit); return data and data.name end
 function UnitIsPlayer(unit) local data = unitData(unit); return data and data.player or false end
 function UnitIsDeadOrGhost(unit) local data = unitData(unit); return data and data.dead or false end
+function UnitIsTapDenied(unit) local data = unitData(unit); return data and data.denied or false end
 function UnitCanAttack(_, unit) local data = unitData(unit); return data and not data.friendly or false end
 function SetRaidTarget(unit, icon)
     assert(unit == 'target' and UnitExists(unit) and not UnitIsPlayer(unit))

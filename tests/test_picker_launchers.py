@@ -43,20 +43,34 @@ class PickerLauncherTests(unittest.TestCase):
             newSlot("MultiBarLeftButton1", otherBar, 1)
             newSlot("MultiBarLeftButton2", otherBar, 2)
             arrows = {}
-            NS.TargetPicker = {BindLauncher=function(_, arrow, owner)
+            NS.TargetPicker = {BindLauncher=function(_, arrow, anchor)
+                local owner = arrow.parent
                 assert(not arrows[owner], "duplicate launcher")
                 arrows[owner] = arrow
+                arrow.anchor = anchor
             end}
         ''')
 
     def test_ownership_moves_hidden_bars_and_preserved_button_controls(self):
-        self.lua.execute('''
+        self.lua.execute(r'''
             NS.PickerLaunchers.SyncMaster(app, true)
             NS.PickerLaunchers.Sync(app)
             local master = arrows[NS.UI.master]
+            assert(not arrows[ActionButton1], "macro arrow must be opt-in")
+            assert(master:IsVisible() and master.point[1] == "BOTTOM" and master.point[2] == NS.UI.master
+                and master.point[3] == "TOP" and master.anchor == master)
+            assert(master.clampedToScreen, "launcher must remain reachable at the top edge of the screen")
+            assert(master:GetWidth() <= NS.UI.master:GetWidth() and master:GetWidth() == master:GetHeight()*2)
+            for _, texture in ipairs({master:GetNormalTexture(), master:GetHighlightTexture(), master:GetPushedTexture()}) do
+                assert(texture.texture == [[Interface\AddOns\QuestTargets\Textures\PickerMasterChevron]])
+                assert(texture.allPoints and not texture.texCoords, "show the complete texture")
+            end
+            app.db.showPickerMacroArrow=true
+            NS.PickerLaunchers.Sync(app)
             local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
             assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
-            assert(master:GetHeight() < NS.UI.master:GetHeight()/2 and master.point[1] == "TOP")
+            assert(first.point[1]=="TOP" and first.point[3]=="TOP" and first.anchor==ActionButton1)
+            assert(first:GetNormalTexture().texture:find("ScrollUpButton",1,true))
             app.db.showPickerArrow=false
             NS.PickerLaunchers.SyncMaster(app, true)
             NS.PickerLaunchers.Sync(app)
@@ -140,9 +154,20 @@ class PickerLauncherTests(unittest.TestCase):
                     end
                 end
             end
+            app.db.showPickerMacroArrow=true
             NS.PickerLaunchers.Sync(app)
             local first, second = arrows[ActionButton1], arrows[MultiBarLeftButton1]
             assert(first:IsVisible() and not second:IsVisible())
+            app.db.showPickerMacroArrow=false
+            NS.PickerLaunchers.Sync(app)
+            assert(not first:IsShown() and not first:GetAttribute("qtMacroIndex") and not first:isPickerSlotCurrent())
+            combat=true
+            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
+            assert(not first:IsShown() and first.secureHooks.OnClick()==false)
+            combat=false
+            app.db.showPickerMacroArrow=true
+            NS.PickerLaunchers.Sync(app)
+            assert(first:IsShown() and first:isPickerSlotCurrent())
             combat = true
             bar.attributes.actionpage=2
             ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")

@@ -202,9 +202,15 @@ function Core.MarkerMacro(settings, outsideCombat, allowFriendly)
         .. "exists," .. (allowFriendly and "" or "harm,") .. "nodead] !" .. icon
 end
 
+function Core.TapAvailable(unit)
+    if type(UnitIsTapDenied) ~= "function" then return false end
+    local ok, denied = pcall(UnitIsTapDenied, unit)
+    return ok and readable(denied) and denied == false
+end
+
 -- Rebuild on each hardware click: nameplate tokens can disappear or be reused.
 -- Never retain a token for combat targeting or estimate distance from list order.
-function Core.NextUnit(entry, entries)
+function Core.NextUnit(entry, entries, requireTap, rejectedName)
     if InCombatLockdown() or not entry or not entry.name or not C_NamePlate
         or not C_NamePlate.GetNamePlates then return end
     local keys, names, candidates, seen, rank = {}, {}, {}, {}, {}
@@ -213,6 +219,7 @@ function Core.NextUnit(entry, entries)
     end
     for _, ref in ipairs(entry.refs) do keys[ref.key] = true end
     for name in pairs(entry.names or {}) do names[name] = true end
+    if requireTap and not entry.names then names[entry.name] = true end
     for _, candidate in ipairs(entry.names and {} or entries) do
         if candidate.name then
             for _, ref in ipairs(candidate.refs) do
@@ -220,7 +227,7 @@ function Core.NextUnit(entry, entries)
             end
         end
     end
-    local plateCount = 0
+    local plateCount, closestDenied = 0, false
     for _, plate in pairs(C_NamePlate.GetNamePlates() or {}) do
         plateCount = plateCount + 1
         local unit = Core.NameplateUnit(plate)
@@ -233,14 +240,21 @@ function Core.NextUnit(entry, entries)
                 local identity = readable(guid) and type(guid) == "string" and guid or unit
                 local questNPC = not hostile and entry.finisherNames and entry.finisherNames[name]
                 if name and names[name] and (hostile or questNPC) and not seen[identity] then
-                    seen[identity] = true
-                    candidates[#candidates + 1] = {unit = unit, guid = readable(guid) and guid or nil,
-                        friendly = not hostile, rank = rank[name]}
+                    if not requireTap or Core.TapAvailable(unit) then
+                        seen[identity] = true
+                        candidates[#candidates + 1] = {unit = unit, guid = readable(guid) and guid or nil,
+                            friendly = not hostile, rank = rank[name], retryName = name == rejectedName}
+                    elseif name == entry.name then
+                        closestDenied = true
+                    end
                 end
             end
         end
     end
     table.sort(candidates, function(a, b)
+        -- /targetexact can return the same denied namesake. Try a different
+        -- eligible name first when one is visible for this picker row.
+        if a.retryName ~= b.retryName then return not a.retryName end
         if a.rank and b.rank and a.rank ~= b.rank then return a.rank < b.rank end
         if a.friendly ~= b.friendly then return not a.friendly end
         return tonumber(a.unit:match('%d+$')) < tonumber(b.unit:match('%d+$'))
@@ -252,10 +266,10 @@ function Core.NextUnit(entry, entries)
         if (readable(same) and same) or (readable(current) and current and candidate.guid == current) then
             if #candidates == 1 then return end
             local nextCandidate = candidates[index % #candidates + 1]
-            return nextCandidate.unit, nextCandidate.friendly
+            return nextCandidate.unit, nextCandidate.friendly, closestDenied
         end
     end
-    return candidates[1] and candidates[1].unit, candidates[1] and candidates[1].friendly
+    return candidates[1] and candidates[1].unit, candidates[1] and candidates[1].friendly, closestDenied
 end
 
 function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positionSampled, keepCurrent)
@@ -269,13 +283,20 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     -- Prefer a concrete visible quest unit on the first click. If no valid
     -- nameplate token exists, fall back to name search for distant targets.
     local validCurrent = Core.ValidCurrentTarget(entry)
-    local unit, friendly
+    local requireTap = settings and settings.explicitTarget
+    local rejectedName
+    if requireTap and validCurrent and not Core.TapAvailable("target") then
+        rejectedName = Core.SafeName(UnitName("target"))
+        validCurrent = false
+    end
+    local unit, friendly, closestDenied
     if not (keepCurrent and validCurrent) then
-        unit, friendly = Core.NextUnit(entry, entries)
+        unit, friendly, closestDenied = Core.NextUnit(entry, entries, requireTap, rejectedName)
     end
     -- A visible but farther guide target must not jump the coordinate order
     -- when acquiring a target. Let the ordered macro also try names off-plate.
-    if entry.distanceOrder and not validCurrent and unit and Core.SafeName(UnitName(unit)) ~= entry.name then
+    if entry.distanceOrder and not validCurrent and unit and not (rejectedName or closestDenied)
+        and Core.SafeName(UnitName(unit)) ~= entry.name then
         unit, friendly = nil, nil
     end
     Core.lastClick.validCurrent = validCurrent
@@ -316,6 +337,9 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
             end
         end
         local startIndex = state and state.fallbackIndex
+        if rejectedName and entry.nameList and entry.nameList[startIndex or 1] == rejectedName then
+            startIndex = (startIndex or 1) % #entry.nameList + 1
+        end
         local finisherIndex = state and state.fallbackFinisherIndex
         local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings, startIndex, finisherIndex)
         if state then
@@ -325,7 +349,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
             -- secure action's result is visible. PostClick can be too early.
             Core.pendingSearch = {state = state, entry = entry, macro = macro,
                 startIndex = startIndex, finisherIndex = finisherIndex,
-                proximityKey = entry.proximityKey, click = Core.lastClick}
+                proximityKey = entry.proximityKey, click = Core.lastClick, requireTap = requireTap}
         end
         return macro
     end
@@ -335,7 +359,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     -- This is a name search, NOT selection of a particular same-name instance.
     local name = Core.SafeName(UnitName(unit))
     if not name then return Core.EntryMacro(entry, settings) end
-    if entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
+    if requireTap or entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
         Core.lastClick.name = name
         local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
         return Core.Macro(name, settings, nil, Core.MACRO_BYTES - #restore, true) .. restore
@@ -365,11 +389,13 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     return #macro <= Core.MACRO_BYTES and macro or search
 end
 
-function Core.PrepareQuestRowClick(button, app, feedback, positionSampled)
+function Core.PrepareQuestRowClick(button, app, feedback, explicitTarget)
     -- A quest row selects a target once. Repeating /targetexact can drop
     -- the current unit when the next nameplate shares its name or disappears.
     local settings = Core.TargetFeedbackSettings(app.db, feedback)
-    Core.SetClickMacro(button, Core.ClickMacro(button.entry, {}, settings, button, nil, positionSampled, true), app.db)
+    -- Picker rows use their already sampled display order and require an available tap.
+    settings.explicitTarget = explicitTarget
+    Core.SetClickMacro(button, Core.ClickMacro(button.entry, {}, settings, button, nil, explicitTarget, true), app.db)
 end
 
 function Core.ValidCurrentTarget(entry, allowFriendly)
@@ -404,6 +430,7 @@ function Core.ConfirmSearchResult()
     local entry = attempt.state.entry or attempt.entry
     if entry.questID ~= attempt.entry.questID
         or entry.proximityKey ~= attempt.proximityKey
+        or (attempt.requireTap and not Core.TapAvailable("target"))
         or not Core.SearchMacroMatches(entry, attempt.macro) then return end
     attempt.state.fallbackIndex = attempt.startIndex
     attempt.state.fallbackFinisherIndex = attempt.finisherIndex
