@@ -25,6 +25,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - **My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.
 
 ### Hedef çubuğu
+- **Next! tanıtımı** başladığında hedef çubuğu gizlidir. Çubuğu etkin modüllerinin varsayılan düğmeleriyle göstermek için **Ana düğme** seçeneğini seç. **Eylem çubuğu makrosu** veya **Yalnızca kısayol** seçildiğinde çubuk gizli kalır.
 - Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.
 - Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka plan ve bronz kenarlık varsayılan olarak açıktır. İkisini ayrı ayrı gizleyebilirsin. Kayıtlı ayarların korunur.
 - **Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.

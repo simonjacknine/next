@@ -622,7 +622,7 @@ function Integration.SyncMark(app)
     if not enabled then zoneCache, silverZoneCache = nil, nil end
     local entry = enabled and searchEntry(app) or nil
     Integration.SyncMacro(app, entry, enabled)
-    local inBar = enabled and app.db.rareScannerButton ~= false and not app.db.hotkeysOnly
+    local inBar = enabled and app.db.rareScannerButton ~= false and NS.UI.TargetBarEnabled(app)
     local layoutChanged = target.inBar ~= inBar
     target.inBar = inBar
     prepareMarkMacro(target, entry, false, app.db)

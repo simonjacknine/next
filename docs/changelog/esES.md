@@ -25,6 +25,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.
 
 ### Barra de objetivos
+- La barra de objetivos empieza oculta en la **introducción de Next!**. Elige **Botón maestro** para mostrarla con los botones predeterminados de tus módulos activos. Con **Macro de acción** o **Solo atajo** permanece oculta.
 - La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.
 - El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. El fondo y el borde de bronce están activados por defecto. Puedes ocultarlos por separado y se respetan tus ajustes guardados.
 - En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.

@@ -210,7 +210,7 @@ end
 
 function MyTargets.SyncButton(app)
     if InCombatLockdown() or not NS.UI.master then return end
-    local show = app.db.myTargetsButton == true and not app.db.hotkeysOnly
+    local show = app.db.myTargetsButton == true and NS.UI.TargetBarEnabled(app)
     local button = MyTargets.button or (show and createButton(app))
     if not button then return end
 

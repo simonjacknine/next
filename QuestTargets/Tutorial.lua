@@ -198,9 +198,16 @@ local function endPractice()
         if picker.tutorial then NS.TargetPicker.RefreshTutorial(app) end
     end
     if route == "master" then
-        NS.PickerLaunchers.SyncMaster(app, not app.db.hotkeysOnly and not app.db.masterHidden)
+        NS.PickerLaunchers.SyncMaster(app, UI.TargetBarEnabled(app) and not app.db.masterHidden)
     elseif route == "macro" then
         NS.PickerLaunchers.Sync(app)
+    end
+end
+
+local function restoreBarBeforeChoice(activeApp)
+    if activeApp.tutorialBarHidden then
+        activeApp.tutorialBarHidden = nil
+        activeApp:Refresh(false)
     end
 end
 
@@ -214,6 +221,7 @@ finish = function()
     if InCombatLockdown() then return end
     UI.CancelBindingAssignment()
     endPractice()
+    restoreBarBeforeChoice(app)
     QuestTargetsNewsDB.onboarding = "done"
     step, markingMode = nil, nil
     initialRaidMarker, practiceRaidMarker = nil, nil
@@ -225,7 +233,8 @@ end
 
 local function showMasterButton()
     if InCombatLockdown() then return end
-    app.db.hotkeysOnly, app.db.masterHidden = false, false
+    app.tutorialBarHidden, app.db.hotkeysOnly = nil, false
+    UI.SetTargetBarButtons(app.db, true)
     app.tutorialPickerRoute = "master"
     app:Refresh(false)
     showStep("optional")
@@ -233,7 +242,12 @@ end
 
 local function beginPicker()
     if InCombatLockdown() then return end
-    if app.tutorialPickerRoute == "macro" and not NS.PickerLaunchers.TutorialArrow(app, "macro") then return end
+    if app.tutorialPickerRoute == "macro" then
+        if not NS.PickerLaunchers.TutorialArrow(app, "macro") then return end
+        UI.SetTargetBarButtons(app.db, false)
+        app.tutorialBarHidden = nil
+        app:Refresh(false)
+    end
     UI.CancelBindingAssignment()
     local picker = NS.TargetPicker.frame
     if picker and picker:IsShown() then picker:Hide() end
@@ -312,6 +326,7 @@ steps = {
     bind = {text="tutorialBind", primary="tutorialContinue", advance=function()
             local _, bound = UI.TutorialBindingText()
             if not bound or InCombatLockdown() then return end
+            app.tutorialBarHidden = nil
             app.db.hotkeysOnly, app.db.masterHidden = true, true
             app.tutorialPickerRoute = "key"
             app:Refresh(false)
@@ -474,12 +489,16 @@ function Tutorial.Open(activeApp)
                 if InCombatLockdown() then acceptedApp = activeApp
                 else start(activeApp) end
             else
+                restoreBarBeforeChoice(activeApp)
                 QuestTargetsNewsDB.onboarding = "done"
                 continueLogin()
             end
         end,
     }
-    if not StaticPopup_Show(INVITATION, nil, nil, choice) then
+    if StaticPopup_Show(INVITATION, nil, nil, choice) then
+        activeApp.tutorialBarHidden = true
+        activeApp:Refresh(false)
+    else
         invitation = nil
         continueLogin()
     end

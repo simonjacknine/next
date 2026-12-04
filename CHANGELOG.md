@@ -27,6 +27,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.
 
 ### Zielleiste
+- Im **Next!-Intro** ist die Zielleiste anfangs ausgeblendet. Wähle **Masterbutton**, um die Leiste mit den Standardbuttons deiner aktiven Module einzublenden. Bei **Aktionsleistenmakro** oder **Nur Hotkey** bleibt sie aus.
 - Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.
 - Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Bronzerahmen sind standardmäßig eingeschaltet. Beide lassen sich einzeln ausblenden. Gespeicherte Einstellungen bleiben erhalten.
 - Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.

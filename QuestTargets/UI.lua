@@ -63,21 +63,30 @@ end
 
 local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside"}
 
+function UI.TargetBarEnabled(app)
+    return not app.tutorialBarHidden and not app.db.hotkeysOnly
+end
+
 local function setPickerOption(app, key, value)
     app.db[key] = value
     if key == "showPickerArrow" then
-        NS.PickerLaunchers.SyncMaster(app, not app.db.hotkeysOnly and not app.db.masterHidden)
+        NS.PickerLaunchers.SyncMaster(app, UI.TargetBarEnabled(app) and not app.db.masterHidden)
     elseif key == "showPickerMacroArrow" then
         NS.PickerLaunchers.Sync(app)
     end
 end
 
+function UI.SetTargetBarButtons(db, enabled)
+    db.masterHidden = not enabled
+    for _, option in ipairs(targetingOptions) do
+        if option.visibility then db[option.field] = enabled and option.default ~= false end
+    end
+end
+
 local function useIndividualButtonVisibility(db)
     if not db.hotkeysOnly then return end
-    db.hotkeysOnly, db.masterHidden = nil, true
-    for _, option in ipairs(targetingOptions) do
-        if option.visibility then db[option.field] = false end
-    end
+    db.hotkeysOnly = nil
+    UI.SetTargetBarButtons(db, false)
 end
 
 local function targetingOptionEnabled(app, option)

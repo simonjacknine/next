@@ -240,7 +240,7 @@ function UI.LayoutTargetButtons(app)
     local width, height = master:GetWidth(), master:GetHeight()
     local vertical = app.db.masterOrientation == "vertical"
     local spacing = app.db.masterSpacing
-    local visible = not app.db.hotkeysOnly
+    local visible = UI.TargetBarEnabled(app)
     local masterShown = visible and not app.db.masterHidden
     local previous = masterShown and master or nil
     local first = previous
@@ -451,7 +451,7 @@ function UI.RenderMaster(app)
     UI.master.defaultEntry = entry
     UI.master.entry = entry
     UI.master:SetAttribute("macrotext1", (Core.EntryMacro(entry, Core.TargetFeedbackSettings(app.db, "master"))))
-    local visible = not app.db.hotkeysOnly and not app.db.masterHidden
+    local visible = UI.TargetBarEnabled(app) and not app.db.masterHidden
     UI.master:SetAlpha(visible and 1 or 0)
     UI.master:EnableMouse(visible)
     NS.PickerLaunchers.SyncMaster(app, visible)

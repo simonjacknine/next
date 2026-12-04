@@ -391,7 +391,7 @@ function Integration.Sync(app, importing)
     if Integration.Enabled(app) or app.db.itemTreeMacroBody then Integration.SyncMacro(app, importing) end
     local ui = ItemTree and ItemTree.UI
     local enabled = Integration.Enabled(app)
-    local inBar = not not enabled and not app.db.hotkeysOnly and app.db.itemTreeButton ~= false
+    local inBar = not not enabled and NS.UI.TargetBarEnabled(app) and app.db.itemTreeButton ~= false
     local target = Integration.target or (enabled and createTarget(app))
     if target and target.inBar ~= inBar then
         target.inBar = inBar

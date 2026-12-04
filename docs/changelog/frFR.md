@@ -25,6 +25,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.
 
 ### Barre de ciblage
+- La barre de ciblage est masquée au début de **l’introduction de Next!**. Choisis **Bouton principal** pour afficher la barre avec les boutons par défaut de tes modules actifs. Avec **Macro d’action** ou **Raccourci seul**, elle reste masquée.
 - L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.
 - Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré de bronze sont activés par défaut. Vous pouvez les masquer séparément. Vos réglages enregistrés sont conservés.
 - Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.

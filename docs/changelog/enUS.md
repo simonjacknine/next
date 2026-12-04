@@ -25,6 +25,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 - The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.
 
 ### Targeting bar
+- The targeting bar starts hidden in the **Next! intro**. Choose **Master button** to show it with the default buttons for your active modules. **Action bar macro** and **Hotkey only** keep it hidden.
 - **Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.
 - The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. The backing and bronze rim are on by default. You can hide either one independently. Saved settings are preserved.
 - Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.

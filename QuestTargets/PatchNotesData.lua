@@ -24,6 +24,7 @@ NS.PatchNotesData = {
                     "Das Makro **My Targets** wird pro Charakter angelegt und lässt sich über **Makros zurücksetzen** wiederherstellen. Der Tracker zeigt den Fortschritt rechts in der Questzeile. **Alle ein- und ausklappen** schließt jetzt **Meine Ziele** ein.",
                 }},
                 { title = "Zielleiste", items = {
+                    "Im **Next!-Intro** ist die Zielleiste anfangs ausgeblendet. Wähle **Masterbutton**, um die Leiste mit den Standardbuttons deiner aktiven Module einzublenden. Bei **Aktionsleistenmakro** oder **Nur Hotkey** bleibt sie aus.",
                     "Der **Button-Abstand** beträgt standardmäßig **10 px**. Bereits gespeicherte Abstände bleiben erhalten, auch 0 px.",
                     "Der abgerundete, halbtransparente Hintergrund liegt hinter den Kompassen und Trennlinien. Die Kompasse sitzen mittig im Bronzerahmen. Über dem Master-Button bleibt ein Abstand zum Picker-Pfeil, auch am oberen Bildschirmrand. Hintergrund und Bronzerahmen sind standardmäßig eingeschaltet. Beide lassen sich einzeln ausblenden. Gespeicherte Einstellungen bleiben erhalten.",
                     "Unter **Buttons & Leiste → Zielleiste: Aussehen & Position** ist die **Windrose** der voreingestellte Trennlinien-Stil und steht an erster Stelle. Du kannst auch **Messingstift**, **Bronzekette** oder die bisherige Trennlinie **Vanilla** wählen.",
@@ -429,6 +430,7 @@ NS.PatchNotesData = {
                     "The **My Targets** macro is created per character and can be restored with **Reset Macros**. The tracker shows progress at the right of each quest row. **Collapse/expand all** now includes **My Targets**.",
                 }},
                 { title = "Targeting bar", items = {
+                    "The targeting bar starts hidden in the **Next! intro**. Choose **Master button** to show it with the default buttons for your active modules. **Action bar macro** and **Hotkey only** keep it hidden.",
                     "**Button spacing** defaults to **10 px**. Existing spacing values, including 0 px, are preserved.",
                     "The rounded, translucent backing sits behind the compasses and dividers. The compasses are centered in the bronze rim. A gap separates the master button’s picker arrow from the rim, even at the top of the screen. The backing and bronze rim are on by default. You can hide either one independently. Saved settings are preserved.",
                     "Under **Buttons & Bar → Targeting Bar: Appearance & Position**, **Compass rose** is the first and default divider style. You can also choose **Brass pin**, **Bronze chain**, or the original **Vanilla** divider.",
@@ -834,6 +836,7 @@ NS.PatchNotesData = {
                     "La macro **My Targets** se crea por personaje y se puede restaurar con **Restablecer macros**. El progreso aparece a la derecha de cada misión. Contraer o expandir todo también afecta a **Mis objetivos**.",
                 }},
                 { title = "Barra de objetivos", items = {
+                    "La barra de objetivos empieza oculta en la **introducción de Next!**. Elige **Botón maestro** para mostrarla con los botones predeterminados de tus módulos activos. Con **Macro de acción** o **Solo atajo** permanece oculta.",
                     "La **separación entre botones** predeterminada es de **10 px**. Se conserva la separación guardada, incluso si es de 0 px.",
                     "El fondo translúcido de extremos redondeados queda detrás de las brújulas y los separadores. Las brújulas quedan centradas en el marco de bronce. La flecha del botón principal queda separada del marco incluso en el borde superior de la pantalla. El fondo y el borde de bronce están activados por defecto. Puedes ocultarlos por separado y se respetan tus ajustes guardados.",
                     "En **Botones y barra → Barra de objetivos: aspecto y posición**, la **Rosa de los vientos** es el primer estilo de separador y el predeterminado. También puedes elegir **Pasador de latón**, **Cadena de bronce** o el separador original **Vanilla**.",
@@ -1239,6 +1242,7 @@ NS.PatchNotesData = {
                     "La macro **My Targets** est créée par personnage et peut être restaurée via **Réinitialiser les macros**. Le suivi affiche la progression à droite. Tout replier ou déplier inclut désormais **Mes cibles**.",
                 }},
                 { title = "Barre de ciblage", items = {
+                    "La barre de ciblage est masquée au début de **l’introduction de Next!**. Choisis **Bouton principal** pour afficher la barre avec les boutons par défaut de tes modules actifs. Avec **Macro d’action** ou **Raccourci seul**, elle reste masquée.",
                     "L’**espacement des boutons** est de **10 px** par défaut. Votre espacement enregistré est conservé, même à 0 px.",
                     "Le fond translucide aux extrémités arrondies reste derrière les boussoles et les séparateurs. Les boussoles sont centrées dans le cadre de bronze. Un espace sépare la flèche du bouton principal du cadre, même en haut de l’écran. Le fond et le liseré de bronze sont activés par défaut. Vous pouvez les masquer séparément. Vos réglages enregistrés sont conservés.",
                     "Sous **Boutons et barre → Barre de ciblage : apparence et position**, la **Rose des vents** est le premier séparateur et le style par défaut. Vous pouvez aussi choisir **Tige en laiton**, **Chaîne de bronze** ou le séparateur d’origine **Vanilla**.",
@@ -1644,6 +1648,7 @@ NS.PatchNotesData = {
                     "**My Targets** makrosu karakter başına oluşturulur ve **Makroları sıfırla** ile geri yüklenebilir. İlerleme görev satırının sağında görünür. Tümünü daraltma veya genişletme artık **Hedeflerim** bölümünü de kapsar.",
                 }},
                 { title = "Hedef çubuğu", items = {
+                    "**Next! tanıtımı** başladığında hedef çubuğu gizlidir. Çubuğu etkin modüllerinin varsayılan düğmeleriyle göstermek için **Ana düğme** seçeneğini seç. **Eylem çubuğu makrosu** veya **Yalnızca kısayol** seçildiğinde çubuk gizli kalır.",
                     "Varsayılan **düğme aralığı 10 px** oldu. 0 px dahil, kayıtlı aralık korunur.",
                     "Yuvarlak uçlu yarı saydam arka plan pusulaların ve ayırıcıların arkasında kalır. Pusulalar bronz çerçevenin ortasında durur. Ekranın üst kenarında bile ana düğmenin oku ile çerçeve arasında boşluk kalır. Arka plan ve bronz kenarlık varsayılan olarak açıktır. İkisini ayrı ayrı gizleyebilirsin. Kayıtlı ayarların korunur.",
                     "**Düğmeler ve çubuk → Hedef çubuğu: görünüm ve konum** altında **Pusula gülü** ilk sırada yer alan varsayılan ayırıcıdır. Ayrıca **Pirinç pim**, **Bronz zincir** veya eski **Vanilla** ayırıcıyı seçebilirsin.",
@@ -2049,6 +2054,7 @@ NS.PatchNotesData = {
                     "每个角色都会自动创建 **My Targets** 宏，并可通过**重置宏**恢复。任务进度显示在每行右侧。全部折叠和展开现在也适用于**我的目标**。",
                 }},
                 { title = "目标栏", items = {
+                    "**Next! 入门介绍**开始时会隐藏目标栏。选择**主按钮**可显示目标栏及已启用模块的默认按钮。选择**动作条宏**或**只用快捷键**时，目标栏会保持隐藏。",
                     "**按钮间距**默认为 **10 像素**。已保存的间距会保留，包括 0 像素。",
                     "两端呈圆弧形的半透明衬底位于罗盘和分隔线后方。罗盘在青铜边框内居中显示。即使在屏幕顶端，主按钮上方的箭头与边框之间也留有空隙。默认显示背景和青铜边框。两者可分别隐藏，已保存的设置会保留。",
                     "在**按钮与按钮栏 → 目标栏：外观与位置**中，**罗盘玫瑰**是排在首位的默认分隔线样式。也可以选择**黄铜针**、**青铜链**或原有的 **Vanilla** 分隔线。",

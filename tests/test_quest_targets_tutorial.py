@@ -32,6 +32,67 @@ class TutorialTests(unittest.TestCase):
             click(intro.primary)
         """)
 
+    def test_bar_is_hidden_until_master_choice_applies_module_defaults(self):
+        self.lua.execute("""
+            QuestTargetsDB={myTargetsButton=true,itemTreeButton=false,rareScannerButton=false,
+                masterBackground=true,masterBorder=true,masterSpacing=19}
+            ItemTree={UI={}}
+            prepareBindingPopups()
+            boot()
+            local app,master=NS.app,NS.UI.master
+            local personal=NS.MyTargets.button
+            assert(master.barWidth>0 and personal:IsVisible())
+            SlashCmdList.QUESTTARGETS('intro')
+            local function assertHidden()
+                assert(master:GetAlpha()==0 and master.barWidth==0)
+                assert(not master.barBorder:IsShown() and not NS.UI.barLockHover:IsShown())
+                assert(not personal:IsVisible() and NS.ItemTree.target:GetAlpha()==0)
+                assert(not NS.PickerLaunchers.TutorialArrow(app,'master'))
+            end
+            assertHidden()
+            acceptBindingPopup()
+            local intro=QuestTargetsTutorial
+            intro.primary:GetScript('OnClick')()
+            app:Refresh(false); tick()
+            assertHidden()
+            assert(app.db.myTargetsButton and app.db.itemTreeButton==false)
+            -- A provider can load while the player is still choosing a route.
+            RegisterStateDriver=function() end
+            RSOverlayMixin={OnAcquired=function() end}
+            local lib=LibStub
+            LibStub=function(name,silent)
+                if name=='AceAddon-3.0' then return {GetAddon=function() return {db={char={},global={}}} end} end
+                return lib(name,silent)
+            end
+            event('ADDON_LOADED','RareScanner'); flush()
+            assert(NS.RareScanner.markButton and not NS.RareScanner.markButton.inBar)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assertHidden()
+            intro.primary:GetScript('OnClick')()
+            assert(master:GetAlpha()==1 and NS.ItemTree.target.inBar and NS.RareScanner.markButton.inBar)
+            assert(not personal:IsVisible() and app.db.masterSpacing==19)
+            assert(master.barWidth==3*master:GetWidth()+2*19 and master.barBorder:IsShown())
+        """)
+
+    def test_dismissing_intro_before_a_choice_restores_custom_bar(self):
+        self.lua.execute("""
+            QuestTargetsDB={masterHidden=true,myTargetsButton=true,itemTreeButton=false}
+            ItemTree={UI={}}
+            prepareBindingPopups(); boot()
+            local app, master=NS.app,NS.UI.master
+            assert(master:GetAlpha()==0 and NS.MyTargets.button:IsVisible())
+            SlashCmdList.QUESTTARGETS('intro')
+            assert(master.barWidth==0)
+            StaticPopup_Hide('NEXT_INTRO_INVITATION')
+            assert(NS.MyTargets.button:IsVisible() and master:GetAlpha()==0)
+            SlashCmdList.QUESTTARGETS('intro'); acceptBindingPopup()
+            QuestTargetsTutorial.primary:GetScript('OnClick')()
+            QuestTargetsTutorial.close:GetScript('OnClick')()
+            assert(NS.MyTargets.button:IsVisible() and not NS.ItemTree.target.inBar and master:GetAlpha()==0)
+            assert(app.db.myTargetsButton and app.db.itemTreeButton==false and app.db.masterHidden)
+        """)
+
     def test_master_arrow_demo_and_marker_keep_classic_tracker_hidden(self):
         self.lua.execute("quests={}; QuestTargetsDB={hidden=true,showPickerArrow=false}")
         self.open_intro()
@@ -88,7 +149,7 @@ class TutorialTests(unittest.TestCase):
         """)
 
     def test_hotkey_only_opens_picker_and_marks_via_master_hotkey(self):
-        self.lua.execute("QuestTargetsDB={hidden=false}; C_Ping={SendMacroPing=function() end}")
+        self.lua.execute("QuestTargetsDB={hidden=false,myTargetsButton=true}; ItemTree={UI={}}; C_Ping={SendMacroPing=function() end}")
         self.open_intro()
         self.lua.execute("""
             click(intro.secondary)
@@ -97,6 +158,7 @@ class TutorialTests(unittest.TestCase):
             intro.key:GetScript('OnKeyDown')(intro.key,'G')
             click(intro.primary)
             assert(NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha()==0)
+            assert(NS.UI.master.barWidth==0 and not NS.ItemTree.target.inBar and not NS.MyTargets.button:IsVisible())
             assert(intro.text:GetText()==NS.L('tutorialPickerOffer'))
             click(intro.primary)
             assert(not intro.primary.enabled)
@@ -127,6 +189,7 @@ class TutorialTests(unittest.TestCase):
             assert(intro.text:GetText()==NS.L('tutorialFarewell'))
             assert(NS.app.db.targetFeedback.master==3 and not NS.app.tutorialPicker)
             assert(NS.UI.frame:IsShown() and not NS.app.db.hidden)
+            assert(NS.UI.master.barWidth==0 and not NS.ItemTree.target.inBar)
             click(intro.primary)
             assert(not intro:IsShown())
         """)
