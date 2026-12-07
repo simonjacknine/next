@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.2 – Dec 7, 2026
+
+### RareScanner
+- **Scan all rares in zone** fills the Rare button’s list again with RareScanner Forever 1.60.1.18, even when the world map is closed.
+
 ## 1.9.1 – Dec 4, 2026
 
 ### Target Picker

@@ -296,10 +296,12 @@ local dungeonMaps = {
 
 local ignoredMenu = {
     SetEnabled = ignoreMenuItem, SetResponder = ignoreMenuItem, SetScrollMode = ignoreMenuItem,
-    CreateTitle = ignoreMenuItem, CreateDivider = ignoreMenuItem, SetTag = ignoreMenuItem,
+    CreateDivider = ignoreMenuItem, SetTag = ignoreMenuItem, SetOnEnter = ignoreMenuItem,
 }
 function ignoredMenu:CreateButton() return ignoredMenu end
 ignoredMenu.CreateCheckbox = ignoredMenu.CreateButton
+-- RareScanner attaches hover handlers to the returned title description.
+ignoredMenu.CreateTitle = ignoredMenu.CreateButton
 
 local function addZoneSpawns(entry, name, points)
     if not points or #points == 0 then return end

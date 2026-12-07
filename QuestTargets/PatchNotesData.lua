@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.2", date = "07.12.2026", sections = {
+                { title = "RareScanner", items = {
+                    "**Alle Rares im Gebiet suchen** füllt die Liste am Rare-Button mit RareScanner Forever 1.60.1.18 wieder, auch bei geschlossener Weltkarte.",
+                }},
+            }},
         { version = "1.9.1", date = "04.12.2026", sections = {
                 { title = "Zielauswahl (Target Picker)", items = {
                     "**Neu – Zielauswahl.** Öffne sie per Tastenkürzel am Mauszeiger oder über den goldenen Dreifachpfeil am Masterbutton oder am **Next!**-Makro auf einer Blizzard-Aktionsleiste.",
@@ -408,6 +413,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.2", date = "Dec 7, 2026", sections = {
+                { title = "RareScanner", items = {
+                    "**Scan all rares in zone** fills the Rare button’s list again with RareScanner Forever 1.60.1.18, even when the world map is closed.",
+                }},
+            }},
         { version = "1.9.1", date = "Dec 4, 2026", sections = {
                 { title = "Target Picker", items = {
                     "**New – Target Picker.** Open it at your cursor with a keybind, or click the three gold chevrons on the master button or the **Next!** macro on a Blizzard action bar.",
@@ -814,6 +824,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.2", date = "7 de diciembre de 2026", sections = {
+                { title = "RareScanner", items = {
+                    "**Buscar todos los raros de la zona** vuelve a llenar la lista del botón de raros con RareScanner Forever 1.60.1.18, incluso con el mapa del mundo cerrado.",
+                }},
+            }},
         { version = "1.9.1", date = "4 de diciembre de 2026", sections = {
                 { title = "Selector de objetivos", items = {
                     "**Nuevo – Selector de objetivos.** Ábrelo junto al cursor con un atajo o pulsa las tres flechas doradas del botón principal o de la macro **Next!** en una barra de acción de Blizzard.",
@@ -1220,6 +1235,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.2", date = "7 décembre 2026", sections = {
+                { title = "RareScanner", items = {
+                    "**Rechercher les rares de la zone** remplit de nouveau la liste du bouton des rares avec RareScanner Forever 1.60.1.18, même lorsque la carte du monde est fermée.",
+                }},
+            }},
         { version = "1.9.1", date = "4 décembre 2026", sections = {
                 { title = "Sélection de cibles", items = {
                     "**Nouveau – Sélection de cibles.** Ouvrez-la à l’emplacement du curseur avec un raccourci, ou cliquez sur les trois chevrons dorés du bouton principal ou de la macro **Next!** sur une barre d’action Blizzard.",
@@ -1626,6 +1646,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.2", date = "7 Aralık 2026", sections = {
+                { title = "RareScanner", items = {
+                    "**Bölgedeki tüm nadirleri ara** seçeneği, dünya haritası kapalıyken bile RareScanner Forever 1.60.1.18 ile nadir düğmesinin listesini yeniden doldurur.",
+                }},
+            }},
         { version = "1.9.1", date = "4 Aralık 2026", sections = {
                 { title = "Hedef seçimi", items = {
                     "**Yeni – Hedef seçici.** Seçiciyi kısayolla imlecin yanında açabilir veya ana düğmedeki ya da Blizzard eylem çubuğuna yerleştirdiğin **Next!** makrosundaki üç altın oka tıklayabilirsin.",
@@ -2032,6 +2057,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.2", date = "2026年12月7日", sections = {
+                { title = "RareScanner", items = {
+                    "使用 RareScanner Forever 1.60.1.18 时，**搜索区域内所有稀有怪**可再次填充稀有怪按钮的列表，即使世界地图已关闭。",
+                }},
+            }},
         { version = "1.9.1", date = "2026年12月4日", sections = {
                 { title = "目标选择器", items = {
                     "**新增目标选择器。** 按快捷键即可在鼠标指针旁打开，也可以点击主按钮或暴雪动作条上 **Next!** 宏的金色三重箭头。",

@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.2 – 7 Aralık 2026
+
+### RareScanner
+- **Bölgedeki tüm nadirleri ara** seçeneği, dünya haritası kapalıyken bile RareScanner Forever 1.60.1.18 ile nadir düğmesinin listesini yeniden doldurur.
+
 ## 1.9.1 – 4 Aralık 2026
 
 ### Hedef seçimi

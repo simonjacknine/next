@@ -4,7 +4,7 @@ import test_quest_targets as addon
 
 class RareScannerTests(unittest.TestCase):
     def test_rarescanner_bar_supports_all_packaged_clients(self):
-        for interface in (11509, 16001, 20506, 50504, 120105):
+        for interface in (11509, 16001, 20506, 50504, 120107):
             with self.subTest(interface=interface):
                 addon.QuestTargetsTests.setUp(self)
                 self.lua.execute("""
@@ -20,7 +20,11 @@ class RareScannerTests(unittest.TestCase):
                     DropdownButtonMixin={SetupMenu=function() end}
                     RSWorldMapButtonMixin={SetupMenu=function(self)
                         self.menuGenerator=function(_, root)
-                            root:CreateButton('NPCs'):CreateButton('Filter'):CreateCheckbox('Test Rare (123)')
+                            local npcs=root:CreateButton('NPCs')
+                            npcs:CreateTitle('Show'):SetOnEnter(function()
+                                error('Reading the zone catalog must not run menu hover callbacks')
+                            end)
+                            npcs:CreateButton('Filter'):CreateCheckbox('Test Rare (123)')
                         end
                     end}
                     boot()
@@ -49,7 +53,7 @@ class RareScannerTests(unittest.TestCase):
                         POI={entityID=123,isNpc=true,name='Test Rare',mapID=20},
                     })
                     local grouped = {entityID=124,isNpc=true,name='Grouped Rare',mapID=20}
-                    local groupPin = (interface == 16001 or interface == 120105) and {} or nil
+                    local groupPin = (interface == 16001 or interface == 120107) and {} or nil
                     RSOverlayMixin:OnAcquired(3000,5000,1,1,1,grouped,groupPin)
                     button.scripts.PreClick(button,'LeftButton',false)
                     local entry=assert(integration.SearchEntry(app))
@@ -324,6 +328,21 @@ class RareScannerTests(unittest.TestCase):
         self.lua.execute('''
             GetBuildInfo=function() return '1.60.1','','',16001 end
             RegisterStateDriver=function() end
+            quests={}
+            Constants={MacroConsts={MAX_ACCOUNT_MACROS=120}}
+            local indices, macros, count={}, {}, 120
+            GetMacroIndexByName=function(name) return indices[name] or 0 end
+            GetMacroBody=function(index) return macros[index] end
+            CreateMacro=function(name, icon, body, character)
+                assert(not combat and not indices[name] and character and #body<=255)
+                count=count+1
+                indices[name], macros[count]=count, body
+                return count
+            end
+            EditMacro=function(index, _, _, body)
+                assert(not combat and macros[index] and #body<=255)
+                macros[index]=body
+            end
             RSOverlayMixin={OnAcquired=function() end}
             local rs={db={char={overlayActive={[11]={}}},global={
                 rares_found={[11]=true},rare_names={deDE={[11]='Marked rare'}}
@@ -351,8 +370,10 @@ class RareScannerTests(unittest.TestCase):
                     reads=reads+1
                     root:SetTag('MENU_WORLD_MAP_RARESCANNER')
                     local npcs=root:CreateButton('NPCs')
-                    local filter=npcs:CreateButton('Filter NPCs')
                     local function action() error('Menu action was called') end
+                    npcs:CreateTitle('Show'):SetOnEnter(action)
+                    npcs:CreateTitle('Filter'):SetOnEnter(action)
+                    local filter=npcs:CreateButton('Filter NPCs')
                     local function item(id,name)
                         filter:CreateCheckbox('|Ticon:18|t |A:atlas:18|a '..name..' ('..id..')',
                             action,action):SetEnabled(action)
@@ -376,7 +397,25 @@ class RareScannerTests(unittest.TestCase):
             end}
             boot()
             local b=NS.RareScanner.markButton
+            local master=NS.UI.master
             local option=NS.UI.settings.rareScannerZoneToggle
+            local hotkey=NS.UI.settings.rareScannerHotkey
+            hotkey.scripts.OnClick(hotkey)
+            hotkey.scripts.OnKeyDown(hotkey,'R')
+            local function assertMacroTarget(body, name, source)
+                assert(body and body:find('/targetexact ',1,true) and body:find(name,1,true), source)
+            end
+            local function checkRareTarget(name)
+                local frameName, mouseButton=GetBindingAction('R'):match('^CLICK (%S+):(%S+)$')
+                local boundButton=_G[frameName]
+                assert(boundButton==b and mouseButton=='LeftButton' and b:GetAttribute('type1')=='macro')
+                boundButton.scripts.PreClick(boundButton,mouseButton,false)
+                assertMacroTarget(b:GetAttribute('macrotext1'), name, 'Rare button and keybind')
+                assertMacroTarget(macros[indices['Next! Rares']], name, 'Next! Rares action-bar macro')
+                master.scripts.PreClick(master,'LeftButton',false)
+                assertMacroTarget(master:GetAttribute('macrotext1'), name, 'Master button')
+                assertMacroTarget(macros[indices['Next!']], name, 'Next! action-bar macro')
+            end
             assert(option:GetChecked())
             assert(NS.app.db.rareScannerZone==true and reads==1 and b:GetAlpha()==1)
             assert(#b.markedNames==#expected)
@@ -399,6 +438,14 @@ class RareScannerTests(unittest.TestCase):
             combat=false
             tick()
             assert(reads==2 and b.attributes.macrotext1=='/targetexact Other zone rare\\n/cleartarget [dead]')
+            checkRareTarget('Other zone rare')
+            NS.app.db.masterAllModules=false
+            NS.app:Refresh(false)
+            assert(macros[indices['Next!']]=='/stopmacro')
+            assert(not master:GetAttribute('macrotext1'))
+            assertMacroTarget(macros[indices['Next! Rares']], 'Other zone rare', 'Independent rare macro')
+            NS.app.db.masterAllModules=true
+            NS.app:Refresh(false)
             mapID=22
             b.scripts.PreClick(b,'LeftButton',false)
             assert(b:IsShown() and b:GetAlpha()<1 and b.attributes.macrotext1==nil)
@@ -422,6 +469,7 @@ class RareScannerTests(unittest.TestCase):
             mapID=nil
             option.scripts.OnClick()
             assert(b.attributes.macrotext1=='/targetexact Miner Johnson\\n/cleartarget [dead]')
+            checkRareTarget('Miner Johnson')
             mapID=20
             tick()
             assert(b.attributes.macrotext1=='/targetexact Miner Johnson\\n/cleartarget [dead]')

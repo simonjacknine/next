@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.2 – 7 de diciembre de 2026
+
+### RareScanner
+- **Buscar todos los raros de la zona** vuelve a llenar la lista del botón de raros con RareScanner Forever 1.60.1.18, incluso con el mapa del mundo cerrado.
+
 ## 1.9.1 – 4 de diciembre de 2026
 
 ### Selector de objetivos
