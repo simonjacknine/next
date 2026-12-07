@@ -426,9 +426,18 @@ function UI.RenderMaster(app)
     end
     table.sort(entry.nameList)
     local finishers = {}
+    app.turnInEntries = NS.QuestonTracker.Enabled(app) and {} or nil
     for _, quest in ipairs(app.allQuests or {}) do
         if quest.ready then
-            for name in pairs(NS.Database.ResolveTurnIns(quest)) do
+            local names = NS.Database.ResolveTurnIns(quest)
+            if app.turnInEntries and next(names) then
+                local list = {}
+                for name in pairs(names) do list[#list + 1] = name end
+                table.sort(list)
+                app.turnInEntries[quest.id] = {questID=quest.id, title=quest.title, refs={}, names=names,
+                    nameList=list, name=list[1], finisherNames=names}
+            end
+            for name in pairs(names) do
                 if not entry.names[name] then finishers[name] = true end
             end
         end
@@ -484,6 +493,7 @@ function UI.RenderFocus(app)
     for _, quest in ipairs(Core.QuestEntriesFor(app, true)) do
         if quest.questID == app.db.focusQuestID then selected = quest; break end
     end
+    if app.turnInEntries then selected = app.turnInEntries[app.db.focusQuestID] or selected end
     UI.focusButton.entry = selected
     UI.focusButton:SetAttribute("macrotext1", (selected and Core.EntryMacro(selected, Core.TargetFeedbackSettings(app.db, "focus")) or ""))
 end

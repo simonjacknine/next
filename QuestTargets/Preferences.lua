@@ -20,7 +20,7 @@ booleans([[hidden groupQuestZones masterBackground masterBorder masterDividers r
     showTooltips showPickerArrow showPickerMacroArrow pickerCloseOutside muteDeadTargetSound
     autoMark myTargetsIntegration]], true)
 booleans("transparencyMode watchedOnly masterHidden questHighContrast masterLocked minimapHidden autoPing", false)
-booleans([[adventureGuideIntegration daylightUITrackerButtons ellesmereTrackerButtons flareUITrackerButtons
+booleans([[adventureGuideIntegration daylightUITrackerButtons questonTrackerButtons ellesmereTrackerButtons flareUITrackerButtons
     followTheArrowIntegration guidelimeIntegration hotkeysOnly itemTreeButton itemTreeIntegration masterAllModules
     myTargetsButton myTargetsCollapsed oneMoreQuestTrackerButtons polestarIntegration questieTrackerButtons
     rareScannerButton rareScannerIntegration restedXPIntegration trackerNearbyOnly]])

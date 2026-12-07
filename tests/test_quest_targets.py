@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'DaylightUITracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -1035,7 +1035,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
                 'masterLocked','masterMove','integrationSection',
-                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons','daylightUITrackerButtons'}
+                'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons','daylightUITrackerButtons','questonTrackerButtons'}
             table.insert(expectedButtons, 7, 'actionBarMacros')
             verifyPage(buttonsLayout, expectedButtons)
             local feedbackMasterRow=layout.initializers[15]

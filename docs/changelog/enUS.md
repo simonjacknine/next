@@ -4,6 +4,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ## 1.9.3 – Preview
 
+### Queston Forever
+- With **Queston Forever 0.9.11** or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.
+
 ### Settings
 - Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.
 

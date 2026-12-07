@@ -75,6 +75,7 @@ local function syncIntegrations(app, idle)
     NS.FlareUITracker.Sync(app, idle)
     NS.OneMoreQuestTracker.Sync(app, idle)
     NS.DaylightUITracker.Sync(app, idle)
+    NS.QuestonTracker.Sync(app, idle)
     NS.ItemTree.Sync(app)
     NS.MyTargets.SyncButton(app)
     NS.MyTargets.SyncMacro(app)
@@ -241,7 +242,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
                 or loadedName == "Polestar" or loadedName == "FollowTheArrow" or loadedName == "Guidelime"
                 or loadedName == "AdventureGuideForever"
                 or loadedName == "EllesmereUIQuestTracker" or loadedName == "FlareUI" or loadedName == "OneMoreQuest"
-                or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
+                or loadedName == "QuestonForever" or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
                 app:Schedule()
             end
             return

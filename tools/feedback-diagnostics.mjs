@@ -19,7 +19,7 @@ allow('combat last.combat masterAllModules myTargetsIntegration restedXPIntegrat
 
 const addons = ['QuestieDB', 'Questie', 'RXPGuides', 'Polestar', 'FollowTheArrow', 'Guidelime',
     'AdventureGuideForever', 'RareScanner', 'SilverDragon', 'ItemTree', 'EllesmereUIQuestTracker',
-    'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests'];
+    'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests', 'QuestonForever'];
 for (const name of addons) {
     rules.set(name, /^(?:missing|available|active|incompatible)$/);
     rules.set(name + '.version', version);

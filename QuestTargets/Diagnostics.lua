@@ -133,12 +133,12 @@ local clickPaths = {["Keine Mobnamen"]="empty", ["Namensplaketten-Wechsel"]="nam
     ["Ziel behalten"]="keep", ["Namenssuche"]="name", ["Namenssuche aus Namensplakette"]="nameplateName"}
 local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow", "Guidelime",
     "AdventureGuideForever", "RareScanner", "SilverDragon", "ItemTree", "EllesmereUIQuestTracker",
-    "FlareUI", "OneMoreQuest", "DaylightUI_Quests"}
+    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever"}
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
     Guidelime="Guidelime", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
 local trackers = {Questie="QuestieTracker", EllesmereUIQuestTracker="EllesmereTracker",
-    FlareUI="FlareUITracker", OneMoreQuest="OneMoreQuestTracker", DaylightUI_Quests="DaylightUITracker"}
+    FlareUI="FlareUITracker", OneMoreQuest="OneMoreQuestTracker", DaylightUI_Quests="DaylightUITracker", QuestonForever="QuestonTracker"}
 
 local function safeCall(fn, ...)
     if type(fn) ~= "function" then return end

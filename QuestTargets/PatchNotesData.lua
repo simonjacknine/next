@@ -3,6 +3,9 @@ local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
         { version = "1.9.3", date = "Vorschau", sections = {
+                { title = "Queston Forever", items = {
+                    "Ab **Queston Forever 0.9.11** erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.",
+                }},
                 { title = "Einstellungen", items = {
                     "Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.",
                 }},
@@ -426,6 +429,9 @@ NS.PatchNotesData = {
     },
     enUS = {
         { version = "1.9.3", date = "Preview", sections = {
+                { title = "Queston Forever", items = {
+                    "With **Queston Forever 0.9.11** or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.",
+                }},
                 { title = "Settings", items = {
                     "Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.",
                 }},
@@ -849,6 +855,9 @@ NS.PatchNotesData = {
     },
     esES = {
         { version = "1.9.3", date = "Vista previa", sections = {
+                { title = "Queston Forever", items = {
+                    "Con **Queston Forever 0.9.11** o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.",
+                }},
                 { title = "Ajustes", items = {
                     "Next! comparte los ajustes entre los personajes de la misma cuenta y cliente de WoW. Tras actualizar, elige los ajustes de un personaje o vuelve más tarde con **/qt share**. **Mis objetivos**, las macros de personaje y los atajos conservan su asignación.",
                 }},
@@ -1272,6 +1281,9 @@ NS.PatchNotesData = {
     },
     frFR = {
         { version = "1.9.3", date = "Aperçu", sections = {
+                { title = "Queston Forever", items = {
+                    "Avec **Queston Forever 0.9.11** ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.",
+                }},
                 { title = "Réglages", items = {
                     "Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.",
                 }},
@@ -1695,6 +1707,9 @@ NS.PatchNotesData = {
     },
     trTR = {
         { version = "1.9.3", date = "Önizleme", sections = {
+                { title = "Queston Forever", items = {
+                    "**Queston Forever 0.9.11** ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.",
+                }},
                 { title = "Ayarlar", items = {
                     "Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.",
                 }},
@@ -2118,6 +2133,9 @@ NS.PatchNotesData = {
     },
     zhCN = {
         { version = "1.9.3", date = "预览", sections = {
+                { title = "Queston Forever", items = {
+                    "在 **Queston Forever 0.9.11** 及更高版本中，两种追踪布局都会在支持的任务旁显示罗盘。左键选中任务怪物或交任务的 NPC，右键聚焦任务。战斗中隐藏罗盘。",
+                }},
                 { title = "设置", items = {
                     "同一魔兽账号和客户端上的角色共用 Next! 设置。更新后可选择采用某个角色的设置，也可稍后输入 **/qt share** 再选择。**我的目标**、角色宏和按键绑定保留各自原有的配置。",
                 }},

@@ -6,6 +6,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ## 1.9.3 – Vorschau
 
+### Queston Forever
+- Ab **Queston Forever 0.9.11** erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.
+
 ### Einstellungen
 - Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.
 

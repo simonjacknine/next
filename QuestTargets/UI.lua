@@ -389,6 +389,7 @@ function UI.ToggleFocus(app, entry)
     NS.FlareUITracker.UpdateFocusMarks(app)
     NS.OneMoreQuestTracker.UpdateFocusMarks(app)
     NS.DaylightUITracker.UpdateFocusMarks(app)
+    NS.QuestonTracker.UpdateFocusMarks(app)
     if NS.QuestieTracker and NS.QuestieTracker.UpdateFocusMarks then
         NS.QuestieTracker.UpdateFocusMarks(app)
     end
@@ -1055,7 +1056,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1650 + macroSpace, 460}
+    local heights = {702, 308 + feedbackSpace, 1680 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1108,7 +1109,7 @@ function UI.LayoutSettings(app)
     local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 138)
     local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 330)
     local bar = settingsBox(master, "barAppearanceSection", -782 - macroSpace, 474)
-    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 339)
+    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 369)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1141,6 +1142,7 @@ function UI.LayoutSettings(app)
     place(panel.flareUIToggle, trackers, 18, -238)
     place(panel.oneMoreQuestToggle, trackers, 18, -270)
     place(panel.daylightUIToggle, trackers, 18, -300)
+    place(panel.questonToggle, trackers, 18, -330)
     place(master.orientationLabel, bar, 22, -38)
     place(master.orientationDropdown, bar, 176, -30)
     place(master.spacingControl, bar, 22, -152)
@@ -1381,6 +1383,7 @@ local function nativeSettings(app)
         flareUITrackerButtons = "flareUITrackerButtons",
         oneMoreQuestTrackerButtons = "oneMoreQuestTrackerButtons",
         daylightUITrackerButtons = "daylightUITrackerButtons",
+        questonTrackerButtons = "questonTrackerButtons",
     }
     for _, option in ipairs(targetingOptions) do automaticOptions[option.key] = option.field end
     UI.nativeHeaders = {}
@@ -1821,6 +1824,16 @@ local function nativeSettings(app)
             daylightUI.Sync(app)
         end, "daylightUITrackerTip")
     daylightToggle:AddModifyPredicate(daylightUI.Available)
+    local queston = NS.QuestonTracker
+    local questonToggle = checkboxSetting("questonTrackerButtons", queston.Available(),
+        function() return queston.Available() and app.db.questonTrackerButtons ~= false end,
+        function(value)
+            if InCombatLockdown() or not queston.Available() then return end
+            app.db.questonTrackerButtons = value
+            app:Refresh(false)
+        end, "questonTrackerTip")
+    questonToggle:AddModifyPredicate(queston.Available)
+
 
     Settings.RegisterAddOnCategory(category)
     UI.nativeCategory = category
@@ -2058,6 +2071,20 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.daylightUIToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+        panel.questonToggle = checkbox(panel, L("questonTrackerButtons"), function()
+            if InCombatLockdown() or not NS.QuestonTracker.Available() then return end
+            app.db.questonTrackerButtons = app.db.questonTrackerButtons == false
+            app:Refresh(false)
+            UI.UpdateSettings(app)
+        end)
+        panel.questonToggle:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("questonTrackerButtons"))
+            GameTooltip:AddLine(L("questonTrackerTip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        panel.questonToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         for _, option in ipairs(targetingOptions) do
             panel[option.control] = checkbox(panel, L(option.key), function()
                 setTargetingOption(app, option, not targetingOptionEnabled(app, option))
@@ -2334,6 +2361,12 @@ function UI.UpdateSettings(app)
     UI.settings.daylightUIToggle:SetChecked(daylightAvailable and app.db.daylightUITrackerButtons ~= false)
     local daylightGray = daylightAvailable and 1 or 0.5
     UI.settings.daylightUIToggle.caption:SetTextColor(daylightGray, daylightGray, daylightGray)
+
+    local questonAvailable = NS.QuestonTracker.Available()
+    UI.settings.questonToggle:SetEnabled(questonAvailable)
+    UI.settings.questonToggle:SetChecked(questonAvailable and app.db.questonTrackerButtons ~= false)
+    local questonGray = questonAvailable and 1 or 0.5
+    UI.settings.questonToggle.caption:SetTextColor(questonGray, questonGray, questonGray)
     local questieAvailable = addonLoaded("Questie")
     UI.settings.questieTrackerToggle:SetChecked(not not questieAvailable and app.db.questieTrackerButtons ~= false)
     UI.settings.questieTrackerToggle:SetEnabled(questieAvailable)
@@ -2471,6 +2504,7 @@ function UI.ApplyLanguage(app)
         panel.flareUIToggle.caption:SetText(L("flareUITrackerButtons"))
         panel.oneMoreQuestToggle.caption:SetText(L("oneMoreQuestTrackerButtons"))
         panel.daylightUIToggle.caption:SetText(L("daylightUITrackerButtons"))
+        panel.questonToggle.caption:SetText(L("questonTrackerButtons"))
         panel.ellesmereOffsetControl.caption:SetText(L("ellesmereTrackerOffset"))
         panel.questieTrackerToggle.caption:SetText(L("questieTrackerButtons"))
         panel.questieOffsetControl.caption:SetText(L("questieTrackerOffset"))
