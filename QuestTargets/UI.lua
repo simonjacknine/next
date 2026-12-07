@@ -2684,7 +2684,7 @@ function UI.Render(app)
         entries = matches
     end
     local zones, priority
-    if app.db.groupQuestZones then
+    if not nearby or app.db.groupQuestZones then
         app.questListRows, zones, priority = questListRows(app.quests, entries, questZoneState(app))
     else
         local rows = {}

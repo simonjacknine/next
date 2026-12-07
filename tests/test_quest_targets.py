@@ -125,10 +125,25 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.zoneHeaders[1].zoneKey=='Tanaris' and ui.rows[2].entry.questID==1)
         ''')
 
+    def test_all_targets_keep_personal_then_current_zone_then_other_zones(self):
+        self.lua.execute("""
+            table.insert(quests, 2, {title='Tanaris',isHeader=true})
+            table.insert(quests, 1, {title='Ashenvale',isHeader=true})
+            GetRealZoneText=function() return 'Tanaris' end
+            QuestTargetsSettingsDB={preferences={groupQuestZones=false, trackerNearbyOnly=false}}
+            QuestTargetsDB={myTargets={'Bear'}}
+            boot()
+            local app=NS.app
+            assert(app.questListRows[1].personalHeader and app.questListRows[2].entry.name=='Bear')
+            assert(app.questListRows[3].zoneKey=='Tanaris')
+            assert(app.questListRows[5].zoneKey=='Ashenvale')
+        """)
+
     def test_quest_tracker_settings_persist_and_contrast_survives_transparency(self):
         self.lua.execute('''
             table.insert(quests, 1, {title='Tanaris',isHeader=true})
-            QuestTargetsDB={groupQuestZones=false, questHighContrast=true, transparencyMode=true}
+            GetRealZoneText=function() return 'Tanaris' end
+            QuestTargetsDB={groupQuestZones=false, trackerNearbyOnly=true, questHighContrast=true, transparencyMode=true}
             boot()
             local ui, app=NS.UI, NS.app
             assert(not ui.collapseZones:IsShown() and not ui.zoneHeaders[1]:IsShown())

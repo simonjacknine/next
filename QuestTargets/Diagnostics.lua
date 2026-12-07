@@ -153,7 +153,7 @@ local function releaseNumber(value)
 end
 
 function D.FeedbackSnapshot(app)
-    local parts = {"NEXT1"}
+    local parts = {"NEXT2"}
     local function field(key, value)
         if value ~= nil then parts[#parts + 1] = key .. "=" .. value end
     end
@@ -218,7 +218,7 @@ function D.FeedbackSnapshot(app)
     for _, code in ipairs({"apiMissing", "filterMissing", "logPending"}) do
         if app.error == NS.L(code) then field("scanError", code); break end
     end
-    return table.concat(parts, "|")
+    return table.concat(parts, ";")
 end
 
 function D.Print(app)

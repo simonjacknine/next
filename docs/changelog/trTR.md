@@ -5,17 +5,22 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ## 1.9.3 – Önizleme
 
 ### Queston Forever
-- **Queston Forever 0.9.11** ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.
+- **Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.
 
 ### Ayarlar
-- Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.
+- **Yeni – Karakterler arası ortak ayarlar.** Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.
 
 ### Hedeflerim
-- **Hedeflerim listesine adıyla ekle → Liste ekle** altında her satıra bir yaratık adı yapıştır. Yeni adlar girdiğin sırayla listenin sonuna eklenir.
-- **Hedeflerim** bölümünde bir yaratık adı yazarken QuestieDB’den yazdığın metinle başlayan en fazla beş ad alfabetik sırayla gösterilir. Adı alana aktarmak için bir öneriye tıkla.
+- **Yeni – Toplu hedef içe aktarma.** **Hedeflerim listesine adıyla ekle → Liste ekle** altında her satıra bir yaratık adı yapıştır. Yeni adlar girdiğin sırayla listenin sonuna eklenir.
+- **Yeni – Yaratık adı önerileri.** **Hedeflerim** bölümünde bir yaratık adı yazarken QuestieDB’den yazdığın metinle başlayan en fazla beş ad alfabetik sırayla gösterilir. Adı alana aktarmak için bir öneriye tıkla.
+- **Yeni – Araç ipucunda kayıtlı hedefler.** **Hedeflerim** düğmesinin araç ipucu kayıtlı yaratıkları listeler.
 
 ### Geri bildirim
-- Bir hata raporu için sürümleri, ayarları ve hedefleme durumunu kopyalamak üzere **Tanı verilerini kopyala** seçeneğini kullan.
+- **Yeni – Tanılamayı kopyalama.** Bir hata raporu için sürümleri, ayarları ve hedefleme durumunu kopyalamak üzere **Tanı verilerini kopyala** seçeneğini kullan.
+- **Tanılamayı kopyala**, kopyalama sırasında tüm alanları korumak için WoW uyumlu bir biçim kullanır.
+
+### Target Tracker
+- **Tüm hedefler** önce **Hedeflerim** bölümünü, ardından geçerli bölgeyi ve diğer bölgeleri gösterir. Toplu içe aktarma yönergesi görünür kalır.
 
 ## 1.9.2 – 7 Aralık 2026
 

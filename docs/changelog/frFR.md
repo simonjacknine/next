@@ -5,17 +5,22 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ## 1.9.3 – Aperçu
 
 ### Queston Forever
-- Avec **Queston Forever 0.9.11** ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.
+- **Nouveau : intégration de Queston Forever.** Avec Queston Forever 0.9.11 ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.
 
 ### Réglages
-- Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.
+- **Nouveau : réglages partagés entre personnages.** Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.
 
 ### Mes cibles
-- Dans **Ajouter une cible par nom à Mes cibles → Ajouter une liste**, collez un nom de créature par ligne. Les nouveaux noms sont ajoutés à la fin dans cet ordre.
-- Quand vous saisissez un nom dans **Mes cibles**, jusqu’à cinq noms de QuestieDB commençant par ce texte apparaissent par ordre alphabétique. Cliquez sur une suggestion pour compléter le nom.
+- **Nouveau : import groupé de cibles.** Dans **Ajouter une cible par nom à Mes cibles → Ajouter une liste**, collez un nom de créature par ligne. Les nouveaux noms sont ajoutés à la fin dans cet ordre.
+- **Nouveau : suggestions de noms de créatures.** Quand vous saisissez un nom dans **Mes cibles**, jusqu’à cinq noms de QuestieDB commençant par ce texte apparaissent par ordre alphabétique. Cliquez sur une suggestion pour compléter le nom.
+- **Nouveau : cibles enregistrées dans l’infobulle.** L’infobulle du bouton **Mes cibles** affiche les créatures enregistrées.
 
 ### Avis
-- Choisissez **Copier le diagnostic** pour copier les versions, les réglages et l’état du ciblage pour un rapport de bug.
+- **Nouveau : copier le diagnostic.** Choisissez **Copier le diagnostic** pour copier les versions, les réglages et l’état du ciblage pour un rapport de bug.
+- **Copier le diagnostic** utilise un format compatible avec WoW pour conserver tous les champs lors de la copie.
+
+### Target Tracker
+- **Toutes les cibles** affiche **Mes cibles**, puis la zone actuelle et les autres zones. Les instructions d’import groupé restent visibles.
 
 ## 1.9.2 – 7 décembre 2026
 

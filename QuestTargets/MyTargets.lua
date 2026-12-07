@@ -201,6 +201,9 @@ local function createButton(app)
         GameTooltip:ClearLines()
         GameTooltip:SetText(NS.L("myTargetsTitle"))
         GameTooltip:AddLine(NS.L(self.entry and "myTargetsButtonTip" or "myTargetsButtonEmpty"), 1, 1, 1, true)
+        for _, name in ipairs(app.db.myTargets) do
+            GameTooltip:AddLine(name, 1, 1, 1, true)
+        end
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -259,12 +262,16 @@ local function promptList(app)
     if InCombatLockdown() then message("commandCombat"); return end
     local input = MyTargets.listInput
     if not input then
-        input = CreateFrame("ScrollFrame", nil, UIParent, "UIPanelInputScrollFrameTemplate")
+        local container = CreateFrame("Frame", nil, UIParent)
+        container:SetSize(270, 136)
+        container:Hide()
+        -- The scroll frame border extends past its bounds into the popup text area.
+        input = CreateFrame("ScrollFrame", nil, container, "UIPanelInputScrollFrameTemplate")
         input:SetSize(270, 120)
+        input:SetPoint("TOP", container, "TOP", 0, -12)
         input.EditBox:SetWidth(250)
         input.CharCount:Hide()
-        input:Hide()
-        MyTargets.listInput = input
+        MyTargets.listInput, MyTargets.listContainer = input, container
     end
     local key = "QUESTTARGETS_IMPORT_PERSONAL_MOBS"
     StaticPopupDialogs[key] = {
@@ -274,7 +281,7 @@ local function promptList(app)
         OnHide = function() input.EditBox:ClearFocus() end,
     }
     input.EditBox:SetText("")
-    if StaticPopup_Show(key, nil, nil, nil, input) then input.EditBox:SetFocus() end
+    if StaticPopup_Show(key, nil, nil, nil, MyTargets.listContainer) then input.EditBox:SetFocus() end
 end
 
 -- Keep only the best five rows as QuestieDB's localized names arrive.

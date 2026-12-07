@@ -77,7 +77,8 @@ class PickerModelTests(unittest.TestCase):
             quests[#quests+1]={questID=3,title='Distant quest',objectives=quests[2].objectives}
             boot()
             local ui,app=NS.UI,NS.app
-            assert(#app.questListRows==3 and ui.frame:IsShown() and not app.db.trackerNearbyOnly)
+            assert(#app.questListRows==5 and ui.frame:IsShown() and not app.db.trackerNearbyOnly)
+            assert(app.questListRows[1].zoneKey=='Mulgore' and app.questListRows[4].zoneKey=='Tanaris')
             local filter=ui.nearbyFilter
             assert(filter:GetNormalTexture():GetTexture()==136460 and filter:GetPushedTexture():GetTexture()==136460)
             assert(not filter:GetNormalTexture().desaturated and filter:GetNormalTexture().vertexColor[3]==1)
@@ -98,5 +99,6 @@ class PickerModelTests(unittest.TestCase):
             ui.filter.scripts.OnClick()
             assert(app.db.watchedOnly and #app.questListRows==1)
             ui.nearbyFilter.scripts.OnClick()
-            assert(not app.db.trackerNearbyOnly and #app.questListRows==1)
+            assert(not app.db.trackerNearbyOnly and #app.questListRows==2)
+            assert(app.questListRows[1].zoneKey=='Mulgore' and ui.rows[2].entry.questID==1)
         """)

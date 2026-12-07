@@ -78,10 +78,18 @@ class MyTargetsTests(unittest.TestCase):
             local app=NS.app
             local function import(text) NS.MyTargets.Import(app, text) end
             StaticPopupDialogs={}
-            local popup
-            StaticPopup_Show=function(key) popup=StaticPopupDialogs[key]; return true end
+            local popup, inserted
+            StaticPopup_Show=function(key, _, _, _, frame)
+                popup, inserted=StaticPopupDialogs[key],frame
+                return true
+            end
             NS.MyTargets.Prompt(app)
             popup.OnAlt()
+            local input=NS.MyTargets.listInput
+            assert(popup.text==NS.L('myTargetsListPrompt'))
+            assert(inserted==input.parent and inserted:GetHeight()>input:GetHeight())
+            local point, parent, edge, _, gap=input:GetPoint()
+            assert(point=='TOP' and parent==inserted and edge=='TOP' and gap<=-8)
             NS.MyTargets.listInput.EditBox:SetText(" wolf \r\n\r\n  Bär von O'gra  \nBär von O'gra\nLoup-garou\n/bad")
             popup.OnAccept()
             local expected="Wolf|Bär von O'gra|Loup-garou"
@@ -257,8 +265,17 @@ class MyTargetsTests(unittest.TestCase):
             button:GetScript('PreClick')(button, 'LeftButton', false)
             assert(not button:GetAttribute('macrotext1'):find('Waldwolf',1,true))
             assert(button:GetAttribute('macrotext1'):find('Bear',1,true))
+            assert(NS.MyTargets.Add(app, 'Alpine Wolf'))
+            local function tooltip()
+                button:GetScript('OnEnter')(button)
+                return table.concat(GameTooltip.lines, '|')
+            end
+            assert(tooltip()==NS.L('myTargetsButtonTip')..'|Bear|Alpine Wolf')
             NS.MyTargets.Remove(app, 'Bear')
+            assert(tooltip()==NS.L('myTargetsButtonTip')..'|Alpine Wolf')
+            NS.MyTargets.Remove(app, 'Alpine Wolf')
             assert(button:IsShown() and not button:GetAttribute('macrotext1'))
+            assert(tooltip()==NS.L('myTargetsButtonEmpty'))
             ui.settings.myTargetsButtonToggle:GetScript('OnClick')()
             assert(not button.inBar and not button:IsShown())
         """)

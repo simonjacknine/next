@@ -29,13 +29,18 @@ export function decodeNextDiagnostics(input) {
     if (input == null || input === '') return null;
     if (typeof input !== 'string') throw new Error('Diagnostics must be text.');
     if (input.length > 4096) throw new Error('Diagnostics exceed the 4096-character limit.');
-    if (!input.trim()) return null;
+    const text = input.trim();
+    if (!text) return null;
 
-    const [format, ...fields] = input.trim().split('|');
-    if (format !== 'NEXT1') throw new Error('Unsupported Next! diagnostics format.');
+    const prefix = /^(?:NEXT1(\|)|NEXT2(;))/.exec(text);
+    if (!prefix) throw new Error('Unsupported Next! diagnostics format.');
+    const payload = text.slice(prefix[0].length);
+    if (!payload) throw new Error('Diagnostics contain no fields.');
+    const fields = payload.split(prefix[1] ?? prefix[2]);
     const values = {};
-    if (!fields.length) throw new Error('Diagnostics contain no fields.');
-    for (const field of fields) {
+    for (const rawField of fields) {
+        // A Markdown copy can escape the dot in an addon's version key.
+        const field = rawField.replace(/^([A-Za-z_]+)\\(?=\.version=)/, '$1');
         const pair = /^([A-Za-z._]+)=([A-Za-z0-9._]+)$/.exec(field);
         if (!pair || pair[0] !== field) throw new Error('Invalid diagnostic field.');
         const [, key, value] = pair;

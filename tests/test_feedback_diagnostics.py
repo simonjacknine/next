@@ -52,6 +52,10 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                     self.lua.execute("guide={RXPFrame={activeSteps={}}, GetCreatureName=function() end}")
                 snapshot = self.lua.eval('copy()')
                 self.assertNotIn('PRIVATE', snapshot)
+                self.assertTrue(snapshot.startswith('NEXT2;'))
+                self.assertNotIn('|', snapshot)
+                for key in ('restedXPIntegration', 'rareScannerZone', 'hidden', 'trackerNearbyOnly', 'RXPGuides'):
+                    self.assertIn(f';{key}=', snapshot)
                 run = subprocess.run(
                     ['node', '--input-type=module', '-e',
                      "import {decodeNextDiagnostics} from './tools/feedback-diagnostics.mjs';"
@@ -72,7 +76,16 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
             import {decodeNextDiagnostics as decode} from './tools/feedback-diagnostics.mjs';
             assert.equal(decode(''), null);
             assert.deepEqual(decode('NEXT1|combat=1'), {combat:'1'});
-            for (const input of ['NEXT2|combat=1','NEXT1','x'.repeat(4097),
+            assert.deepEqual(decode('NEXT2;combat=1;hidden=0'), {combat:'1', hidden:'0'});
+            const escaped = 'FollowTheArrow\\\\.version';
+            assert.deepEqual(decode('NEXT2;' + escaped + '=0.4.16;combat=0'),
+                {'FollowTheArrow.version':'0.4.16', combat:'0'});
+            assert.throws(() => decode('NEXT2;FollowTheArrow.version=0.4.16;' + escaped + '=0.4.17'));
+            assert.throws(() => decode('NEXT2;Unknown\\\\.version=0.4.16'));
+            assert.throws(() => decode('NEXT2;last\\\\.combat=0'));
+            assert.throws(() => decode('NEXT2;FollowTheArrow.version=0\\\\.4.16'));
+            for (const input of ['NEXT2|combat=1','NEXT1;combat=1','NEXT3;combat=1',
+                'NEXT2;combat=1|hidden=0','NEXT2;combat=1;combat=0','NEXT2;','NEXT1','x'.repeat(4097),
                 'NEXT1|combat=1|combat=0','NEXT1|character=someone','NEXT1|combat=oops',
                 'NEXT1|RXPGuides.version=someone','NEXT1|__proto__=1']) {
                 assert.throws(() => decode(input));

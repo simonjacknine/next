@@ -42,8 +42,10 @@ their values are unavailable. The addon sends nothing when the player copies.
 
 The portal can import `decodeNextDiagnostics` from
 `tools/feedback-diagnostics.mjs` in its form and submission handler. It returns
-`null` for an empty optional field and a flat object of validated fields for a
-`NEXT1` string. It throws an error for an unsupported format, unknown or
-repeated field, invalid value, or input longer than 4096 characters. Store the
+`null` for an empty optional field and a flat object of validated fields for a semicolon-delimited
+`NEXT2` string or an intact pipe-delimited `NEXT1` string. The new separator
+avoids WoW formatting escapes in the copy dialog. The decoder accepts an
+escaped dot before an addon's version suffix when copied through Markdown. It rejects unknown or
+repeated fields, invalid values, unsupported formats, and input longer than 4096 characters. Store the
 decoded object with the private report and exclude it from the public issue
 template. Wiring the decoder into the portal requires the portal source.
