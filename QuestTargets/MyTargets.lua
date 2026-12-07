@@ -228,11 +228,187 @@ function MyTargets.SyncButton(app)
     end
 end
 
+function MyTargets.Import(app, text)
+    if InCombatLockdown() then message("commandCombat"); return end
+    local names, seen = app.db.myTargets, {}
+    for _, name in ipairs(names) do seen[nameKey(name)] = true end
+    local added, duplicates, invalid = 0, 0, 0
+    for line in text:gmatch("[^\r\n]+") do
+        if line:find("%S") then
+            local name = safeName(line)
+            local key = name and nameKey(name)
+            if not key then
+                invalid = invalid + 1
+            elseif seen[key] then
+                duplicates = duplicates + 1
+            else
+                names[#names + 1] = name
+                seen[key] = true
+                added = added + 1
+            end
+        end
+    end
+    if added > 0 then
+        app.scrollOffset = 0
+        refresh(app)
+    end
+    print(NS.L("title") .. ": " .. NS.L("myTargetsImportResult"):format(added, duplicates, invalid))
+end
+
+local function promptList(app)
+    if InCombatLockdown() then message("commandCombat"); return end
+    local input = MyTargets.listInput
+    if not input then
+        input = CreateFrame("ScrollFrame", nil, UIParent, "UIPanelInputScrollFrameTemplate")
+        input:SetSize(270, 120)
+        input.EditBox:SetWidth(250)
+        input.CharCount:Hide()
+        input:Hide()
+        MyTargets.listInput = input
+    end
+    local key = "QUESTTARGETS_IMPORT_PERSONAL_MOBS"
+    StaticPopupDialogs[key] = {
+        text = NS.L("myTargetsListPrompt"), button1 = ADD or OKAY or "OK", button2 = CANCEL or "Cancel",
+        timeout = 0, whileDead = true, hideOnEscape = true,
+        OnAccept = function() MyTargets.Import(app, input.EditBox:GetText()) end,
+        OnHide = function() input.EditBox:ClearFocus() end,
+    }
+    input.EditBox:SetText("")
+    if StaticPopup_Show(key, nil, nil, nil, input) then input.EditBox:SetFocus() end
+end
+
+-- Keep only the best five rows as QuestieDB's localized names arrive.
+local function compareNames(a, b)
+    if strcmputf8i then return strcmputf8i(a, b) end
+    a, b = nameKey(a), nameKey(b)
+    if a == b then return 0 end
+    return a < b and -1 or 1
+end
+
+-- Only revisit the relevant initial when the player edits the prefix. Keep
+-- non-ASCII initials together so case variants use WoW's UTF-8 comparison.
+local function initial(text)
+    local byte = text:byte()
+    return byte >= 128 and "utf8" or nameKey(text:sub(1, 1))
+end
+
+local function considerName(matches, name, prefix)
+    -- Do not pass a partial UTF-8 character to the client comparator.
+    local nextByte = name:byte(#prefix + 1)
+    if nextByte and nextByte >= 128 and nextByte < 192 then return false end
+    if compareNames(name:sub(1, #prefix), prefix) ~= 0 then return false end
+    for i, current in ipairs(matches) do
+        local order = compareNames(name, current)
+        if order == 0 then return false end
+        if order < 0 then
+            table.insert(matches, i, name)
+            matches[6] = nil
+            return true
+        end
+    end
+    if #matches == 5 then return false end
+    matches[#matches + 1] = name
+    return true
+end
+
+local function renderSuggestions(panel)
+    for i, row in ipairs(panel.rows) do
+        local name = panel.matches[i]
+        row:SetText(name or "")
+        row:SetShown(name ~= nil)
+    end
+    local height = 28 + #panel.matches * 22
+    if panel:GetHeight() ~= height then
+        panel:SetHeight(height)
+        if panel.dialog and panel.dialog.Resize then panel.dialog:Resize() end
+    end
+end
+
+local function loadSuggestions(panel, npc)
+    local catalog = {}
+    panel.catalog = catalog
+    local seen, cursor, ids = {}, 1, nil
+    local function advance()
+        if panel.catalog ~= catalog then return end -- closed or reopened
+        if not ids then
+            local ok, result = pcall(npc.GetAllIds)
+            if not ok or type(result) ~= "table" then return end
+            ids = result
+        end
+        local changed = false
+        local last = math.min(cursor + 249, #ids)
+        for i = cursor, last do
+            local ok, value = pcall(npc.Get, ids[i], "name")
+            local name = ok and safeName(value)
+            if name and not seen[name] then
+                seen[name] = true
+                local key = initial(name)
+                local bucket = catalog[key]
+                if not bucket then bucket = {}; catalog[key] = bucket end
+                bucket[#bucket + 1] = name
+                if panel.prefix ~= "" and considerName(panel.matches, name, panel.prefix) then changed = true end
+            end
+        end
+        if changed then renderSuggestions(panel) end
+        cursor = last + 1
+        if cursor <= #ids then C_Timer.After(0, advance) end
+    end
+    C_Timer.After(0, advance)
+end
+
+local function updateSuggestions(box)
+    local panel = MyTargets.nameInput
+    local prefix = Core.Clean(box:GetText())
+    panel.prefix, panel.matches = prefix, {}
+    if prefix ~= "" and panel.npc then
+        if not panel.catalog then loadSuggestions(panel, panel.npc) end
+        local names = panel.catalog[initial(prefix)]
+        if names then
+            for _, name in ipairs(names) do considerName(panel.matches, name, prefix) end
+        end
+    end
+    renderSuggestions(panel)
+end
+
+local function createNameInput()
+    local panel = CreateFrame("Frame", nil, UIParent)
+    panel:SetSize(270, 28)
+    panel:Hide()
+    local box = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+    box:SetSize(254, 24)
+    box:SetPoint("TOP", panel, "TOP", 0, -2)
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(120)
+    box:SetScript("OnTextChanged", updateSuggestions)
+    box:SetScript("OnEnterPressed", function()
+        if panel.dialog and MyTargets.Add(NS.app, box:GetText()) then panel.dialog:Hide() end
+    end)
+    box:SetScript("OnEscapePressed", function() if panel.dialog then panel.dialog:Hide() end end)
+    panel.box, panel.rows, panel.matches = box, {}, {}
+    for i = 1, 5 do
+        local row = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        row:SetSize(254, 22)
+        row:SetPoint("TOP", box, "BOTTOM", 0, -(i - 1) * 22)
+        row:SetScript("OnClick", function(self)
+            box:SetText(self:GetText())
+            box:SetFocus()
+        end)
+        row:Hide()
+        panel.rows[i] = row
+    end
+    MyTargets.nameInput = panel
+    return panel
+end
+
 function MyTargets.Prompt(app)
     if InCombatLockdown() then message("commandCombat"); return end
     if not StaticPopupDialogs or not StaticPopup_Show then return end
     local key = "QUESTTARGETS_ADD_PERSONAL_MOB"
+    local db = NS.Database.Provider()
+    local panel
+    if db and type(db.Npc.GetAllIds) == "function" then panel = MyTargets.nameInput or createNameInput() end
     local function editBox(dialog)
+        if panel then return panel.box end
         return dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox or dialog.EditBox
     end
     local function accept(dialog)
@@ -242,7 +418,9 @@ function MyTargets.Prompt(app)
         text = NS.L("myTargetsNamePrompt"),
         button1 = ADD or OKAY or "OK",
         button2 = CANCEL or "Cancel",
-        hasEditBox = true,
+        button3 = NS.L("myTargetsImport"),
+        OnAlt = function() promptList(app) end,
+        hasEditBox = not panel,
         maxLetters = 120,
         timeout = 0,
         whileDead = true,
@@ -250,8 +428,16 @@ function MyTargets.Prompt(app)
         preferredIndex = 3,
         OnShow = function(dialog)
             local box = editBox(dialog)
+            if panel then panel.dialog, panel.npc = dialog, db.Npc end
             box:SetText("")
+            if panel then updateSuggestions(box) end
             box:SetFocus()
+        end,
+        OnHide = function()
+            if panel then
+                panel.catalog, panel.dialog, panel.npc = nil, nil, nil
+                panel.box:ClearFocus()
+            end
         end,
         OnAccept = function(dialog) return not accept(dialog) end,
         EditBoxOnEnterPressed = function(box)
@@ -259,5 +445,5 @@ function MyTargets.Prompt(app)
             if accept(dialog) then dialog:Hide() end
         end,
     }
-    StaticPopup_Show(key)
+    StaticPopup_Show(key, nil, nil, nil, panel)
 end

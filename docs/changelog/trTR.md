@@ -2,6 +2,18 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.3 – Önizleme
+
+### Ayarlar
+- Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.
+
+### Hedeflerim
+- **Hedeflerim listesine adıyla ekle → Liste ekle** altında her satıra bir yaratık adı yapıştır. Yeni adlar girdiğin sırayla listenin sonuna eklenir.
+- **Hedeflerim** bölümünde bir yaratık adı yazarken QuestieDB’den yazdığın metinle başlayan en fazla beş ad alfabetik sırayla gösterilir. Adı alana aktarmak için bir öneriye tıkla.
+
+### Geri bildirim
+- Bir hata raporu için sürümleri, ayarları ve hedefleme durumunu kopyalamak üzere **Tanı verilerini kopyala** seçeneğini kullan.
+
 ## 1.9.2 – 7 Aralık 2026
 
 ### RareScanner

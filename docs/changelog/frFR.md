@@ -2,6 +2,18 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.3 – Aperçu
+
+### Réglages
+- Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.
+
+### Mes cibles
+- Dans **Ajouter une cible par nom à Mes cibles → Ajouter une liste**, collez un nom de créature par ligne. Les nouveaux noms sont ajoutés à la fin dans cet ordre.
+- Quand vous saisissez un nom dans **Mes cibles**, jusqu’à cinq noms de QuestieDB commençant par ce texte apparaissent par ordre alphabétique. Cliquez sur une suggestion pour compléter le nom.
+
+### Avis
+- Choisissez **Copier le diagnostic** pour copier les versions, les réglages et l’état du ciblage pour un rapport de bug.
+
 ## 1.9.2 – 7 décembre 2026
 
 ### RareScanner

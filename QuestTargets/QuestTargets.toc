@@ -18,7 +18,7 @@
 ## X-AddonGazette: 1
 ## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests
 ## SavedVariablesPerCharacter: QuestTargetsDB
-## SavedVariables: QuestTargetsNewsDB
+## SavedVariables: QuestTargetsNewsDB, QuestTargetsSettingsDB
 
 Libs/LibStub/LibStub.lua
 Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua
@@ -56,4 +56,5 @@ ItemTree.lua
 RareScanner.lua
 Diagnostics.lua
 Tutorial.lua
+Preferences.lua
 Main.lua

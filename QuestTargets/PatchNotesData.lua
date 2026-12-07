@@ -2,6 +2,18 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.3", date = "Vorschau", sections = {
+                { title = "Einstellungen", items = {
+                    "Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.",
+                }},
+                { title = "Meine Ziele", items = {
+                    "Über **Ziel per Namen → Liste hinzufügen** kannst du mehrere Mobnamen einfügen, einen pro Zeile. Neue Namen werden in der eingegebenen Reihenfolge angehängt.",
+                    "Bei der Eingabe eines einzelnen Mobnamens schlägt **Meine Ziele** bis zu fünf passende Namen aus QuestieDB in alphabetischer Reihenfolge vor. Klicke einen Vorschlag an, um den Namen zu übernehmen.",
+                }},
+                { title = "Feedback", items = {
+                    "Mit **Diagnose kopieren** kannst du Versionen, Einstellungen und den aktuellen Zielstatus für eine Fehlermeldung kopieren.",
+                }},
+            }},
         { version = "1.9.2", date = "07.12.2026", sections = {
                 { title = "RareScanner", items = {
                     "**Alle Rares im Gebiet suchen** füllt die Liste am Rare-Button mit RareScanner Forever 1.60.1.18 wieder, auch bei geschlossener Weltkarte.",
@@ -413,6 +425,18 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.3", date = "Preview", sections = {
+                { title = "Settings", items = {
+                    "Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.",
+                }},
+                { title = "My Targets", items = {
+                    "Under **Add to My Targets by name → Add list**, paste one mob name per line. New names are appended in the order entered.",
+                    "When you type a single mob name, **My Targets** suggests up to five names from QuestieDB that start with your text, in alphabetical order. Click a suggestion to fill in the name.",
+                }},
+                { title = "Feedback", items = {
+                    "Choose **Copy diagnostics** to copy versions, settings and targeting state for a bug report.",
+                }},
+            }},
         { version = "1.9.2", date = "Dec 7, 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Scan all rares in zone** fills the Rare button’s list again with RareScanner Forever 1.60.1.18, even when the world map is closed.",
@@ -824,6 +848,18 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.3", date = "Vista previa", sections = {
+                { title = "Ajustes", items = {
+                    "Next! comparte los ajustes entre los personajes de la misma cuenta y cliente de WoW. Tras actualizar, elige los ajustes de un personaje o vuelve más tarde con **/qt share**. **Mis objetivos**, las macros de personaje y los atajos conservan su asignación.",
+                }},
+                { title = "Mis objetivos", items = {
+                    "En **Añadir por nombre a Mis objetivos → Añadir lista**, pega un nombre de criatura por línea. Los nombres nuevos se añaden al final en ese orden.",
+                    "Al escribir un nombre en **Mis objetivos**, verás hasta cinco nombres de QuestieDB que empiezan por ese texto, en orden alfabético. Haz clic en uno para completar el nombre.",
+                }},
+                { title = "Comentarios", items = {
+                    "Pulsa **Copiar diagnóstico** para copiar las versiones, los ajustes y el estado de selección de objetivos para un informe de error.",
+                }},
+            }},
         { version = "1.9.2", date = "7 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Buscar todos los raros de la zona** vuelve a llenar la lista del botón de raros con RareScanner Forever 1.60.1.18, incluso con el mapa del mundo cerrado.",
@@ -1235,6 +1271,18 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.3", date = "Aperçu", sections = {
+                { title = "Réglages", items = {
+                    "Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.",
+                }},
+                { title = "Mes cibles", items = {
+                    "Dans **Ajouter une cible par nom à Mes cibles → Ajouter une liste**, collez un nom de créature par ligne. Les nouveaux noms sont ajoutés à la fin dans cet ordre.",
+                    "Quand vous saisissez un nom dans **Mes cibles**, jusqu’à cinq noms de QuestieDB commençant par ce texte apparaissent par ordre alphabétique. Cliquez sur une suggestion pour compléter le nom.",
+                }},
+                { title = "Avis", items = {
+                    "Choisissez **Copier le diagnostic** pour copier les versions, les réglages et l’état du ciblage pour un rapport de bug.",
+                }},
+            }},
         { version = "1.9.2", date = "7 décembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Rechercher les rares de la zone** remplit de nouveau la liste du bouton des rares avec RareScanner Forever 1.60.1.18, même lorsque la carte du monde est fermée.",
@@ -1646,6 +1694,18 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.3", date = "Önizleme", sections = {
+                { title = "Ayarlar", items = {
+                    "Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.",
+                }},
+                { title = "Hedeflerim", items = {
+                    "**Hedeflerim listesine adıyla ekle → Liste ekle** altında her satıra bir yaratık adı yapıştır. Yeni adlar girdiğin sırayla listenin sonuna eklenir.",
+                    "**Hedeflerim** bölümünde bir yaratık adı yazarken QuestieDB’den yazdığın metinle başlayan en fazla beş ad alfabetik sırayla gösterilir. Adı alana aktarmak için bir öneriye tıkla.",
+                }},
+                { title = "Geri bildirim", items = {
+                    "Bir hata raporu için sürümleri, ayarları ve hedefleme durumunu kopyalamak üzere **Tanı verilerini kopyala** seçeneğini kullan.",
+                }},
+            }},
         { version = "1.9.2", date = "7 Aralık 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Bölgedeki tüm nadirleri ara** seçeneği, dünya haritası kapalıyken bile RareScanner Forever 1.60.1.18 ile nadir düğmesinin listesini yeniden doldurur.",
@@ -2057,6 +2117,18 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.3", date = "预览", sections = {
+                { title = "设置", items = {
+                    "同一魔兽账号和客户端上的角色共用 Next! 设置。更新后可选择采用某个角色的设置，也可稍后输入 **/qt share** 再选择。**我的目标**、角色宏和按键绑定保留各自原有的配置。",
+                }},
+                { title = "我的目标", items = {
+                    "在**按名称添加到“我的目标” → 添加列表**中粘贴怪物名称，每行一个。新名称会按输入顺序追加到列表末尾。",
+                    "在**我的目标**中输入单个怪物名称时，最多会按字母顺序显示五个以输入内容开头的 QuestieDB 名称。点击建议即可填入名称。",
+                }},
+                { title = "反馈", items = {
+                    "选择**复制诊断信息**即可复制版本、设置和选取目标的状态，用于报告问题。",
+                }},
+            }},
         { version = "1.9.2", date = "2026年12月7日", sections = {
                 { title = "RareScanner", items = {
                     "使用 RareScanner Forever 1.60.1.18 时，**搜索区域内所有稀有怪**可再次填充稀有怪按钮的列表，即使世界地图已关闭。",

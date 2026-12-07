@@ -2,6 +2,18 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.3 – Vista previa
+
+### Ajustes
+- Next! comparte los ajustes entre los personajes de la misma cuenta y cliente de WoW. Tras actualizar, elige los ajustes de un personaje o vuelve más tarde con **/qt share**. **Mis objetivos**, las macros de personaje y los atajos conservan su asignación.
+
+### Mis objetivos
+- En **Añadir por nombre a Mis objetivos → Añadir lista**, pega un nombre de criatura por línea. Los nombres nuevos se añaden al final en ese orden.
+- Al escribir un nombre en **Mis objetivos**, verás hasta cinco nombres de QuestieDB que empiezan por ese texto, en orden alfabético. Haz clic en uno para completar el nombre.
+
+### Comentarios
+- Pulsa **Copiar diagnóstico** para copiar las versiones, los ajustes y el estado de selección de objetivos para un informe de error.
+
 ## 1.9.2 – 7 de diciembre de 2026
 
 ### RareScanner

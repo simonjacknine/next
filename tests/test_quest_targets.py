@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'DaylightUITracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'DaylightUITracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -235,7 +235,7 @@ class QuestTargetsTests(unittest.TestCase):
             local app, master = NS.app, NS.UI.master
             assert(app.db.masterAppearance==nil and app.db.masterText==nil)
             assert(app.db.masterScaleX==nil and app.db.masterScaleY==nil)
-            assert(app.db.masterModernScale==1.2 and app.db.masterScaleBaseline==2)
+            assert(app.db.masterModernScale==1.2 and QuestTargetsDB.masterModernScale==1.8)
             assert(master.width==72 and master.height==72 and not master.text)
             assert(master.point[4]==125 and master.point[5]==-42)
             assert(app.db.masterDividers==true and app.db.masterDividerStyle==1)
@@ -642,7 +642,8 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_failed_binding_assignment_preserves_both_slots_and_saved_focus(self):
         self.lua.execute('''
-            QuestTargetsDB={focusHotkeyKey='H',focusHotkeyKey2='PAD2'}
+            SetBindingClick('H','QuestTargetsFocused','LeftButton')
+            SetBindingClick('PAD2','QuestTargetsFocused','LeftButton')
             boot(); NS.UI.Settings(NS.app)
             local bind=SetBindingClick
             SetBindingClick=function(key,...)

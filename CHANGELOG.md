@@ -4,6 +4,18 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md)
 
+## 1.9.3 – Vorschau
+
+### Einstellungen
+- Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.
+
+### Meine Ziele
+- Über **Ziel per Namen → Liste hinzufügen** kannst du mehrere Mobnamen einfügen, einen pro Zeile. Neue Namen werden in der eingegebenen Reihenfolge angehängt.
+- Bei der Eingabe eines einzelnen Mobnamens schlägt **Meine Ziele** bis zu fünf passende Namen aus QuestieDB in alphabetischer Reihenfolge vor. Klicke einen Vorschlag an, um den Namen zu übernehmen.
+
+### Feedback
+- Mit **Diagnose kopieren** kannst du Versionen, Einstellungen und den aktuellen Zielstatus für eine Fehlermeldung kopieren.
+
 ## 1.9.2 – 07.12.2026
 
 ### RareScanner

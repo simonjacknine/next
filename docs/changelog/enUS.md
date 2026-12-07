@@ -2,6 +2,18 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.3 – Preview
+
+### Settings
+- Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.
+
+### My Targets
+- Under **Add to My Targets by name → Add list**, paste one mob name per line. New names are appended in the order entered.
+- When you type a single mob name, **My Targets** suggests up to five names from QuestieDB that start with your text, in alphabetical order. Click a suggestion to fill in the name.
+
+### Feedback
+- Choose **Copy diagnostics** to copy versions, settings and targeting state for a bug report.
+
 ## 1.9.2 – Dec 7, 2026
 
 ### RareScanner

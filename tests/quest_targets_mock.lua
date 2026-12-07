@@ -208,6 +208,7 @@ function methods:AddLine(value, r, g, b)
     self.lineColors[#self.lines] = {r, g, b}
 end
 UIParent = create()
+UIParent:SetSize(1920, 1080)
 Minimap = create(UIParent)
 Minimap:SetSize(140, 140)
 ActionButton12 = create(UIParent)
@@ -308,6 +309,8 @@ function CreateFrame(kind, name, parent, template)
         f.NineSlice = create(f); f.Bg = create(f)
     elseif template == "InsetFrameTemplate" then
         f.NineSlice = create(f)
+    elseif template == "UIPanelInputScrollFrameTemplate" then
+        f.EditBox, f.CharCount = create(f), create(f)
     elseif template == "MinimalScrollBar" then
         f.RegisterCallback = function(self, _, callback, owner)
             self.scrollCallback = function(position) callback(owner, position) end
@@ -455,7 +458,12 @@ function dbicon:Register(name, object, db)
     local frame=CreateFrame("Button","LibDBIcon10_"..name,Minimap)
     frame:SetScript("OnClick",object.OnClick)
     frame:SetShown(not db.hide)
+    frame.db=db
     dbiconObjects[name]=frame
+end
+function dbicon:Refresh(name, db)
+    dbiconObjects[name].db=db
+    dbiconObjects[name]:SetShown(not db.hide)
 end
 function dbicon:GetMinimapButton(name) return dbiconObjects[name] end
 function dbicon:Show(name) dbiconObjects[name]:Show() end

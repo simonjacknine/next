@@ -177,17 +177,10 @@ end
 function UI.SyncFocusBinding(app)
     if InCombatLockdown() then return end
     local first, second = GetBindingKey(FOCUS_BINDING)
-    if not app.focusBindingsInitialized then
-        app.focusBindingsInitialized = true
-        -- Migrate legacy saved bindings once. Afterwards WoW's binding set is
-        -- authoritative, including an intentionally cleared native assignment.
-        if not app.db.focusBindingsNative and not first and not second then
-            replaceBindingPair(FOCUS_BINDING, "QuestTargetsFocused",
-                app.db.focusHotkeyKey, app.db.focusHotkeyKey2)
-        end
-        app.db.focusBindingsNative = true
-    end
-    app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = GetBindingKey(FOCUS_BINDING)
+    -- WoW owns the selected binding set, including intentionally empty slots.
+    app.focusBindingsInitialized = true
+    app.db.focusBindingsNative = true
+    app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = first, second
 end
 
 local BINDING_CONFIRMATION = "QUESTTARGETS_BINDING_CONFLICT"
@@ -911,6 +904,22 @@ function UI.FeedbackLink()
         preferredIndex = 3,
         OnShow = selectLink,
         OnAccept = selectLink,
+        button3 = L("copyDiagnostics"),
+        OnAlt = function()
+            local snapshot = NS.Diagnostics.FeedbackSnapshot(NS.app)
+            local copyKey = "QUESTTARGETS_COPY_DIAGNOSTICS"
+            StaticPopupDialogs[copyKey] = {
+                text = L("diagnosticsPreview"), button1 = OKAY or "OK", hasEditBox = true,
+                editBoxWidth = 320, maxLetters = #snapshot, timeout = 0, whileDead = true, hideOnEscape = true,
+                OnShow = function(dialog)
+                    local box = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox or dialog.EditBox
+                    box:SetText(snapshot)
+                    box:SetFocus()
+                    box:HighlightText()
+                end,
+            }
+            StaticPopup_Show(copyKey)
+        end,
     }
     -- The native popup lays out the edit box and inserted frame together on
     -- all supported clients, and releases/hides the inserted frame on close.
@@ -2491,10 +2500,17 @@ function UI.ApplyLanguage(app)
     if UI.frame then app:Refresh() end
 end
 
+-- A shared position may be outside the current screen after a layout change.
+-- Use the local default in that case and keep the saved coordinates for other layouts.
+function UI.PositionOnScreen(pos)
+    return type(pos) == "table" and type(pos.x) == "number" and type(pos.y) == "number"
+        and math.abs(pos.x) <= UIParent:GetWidth() / 2 and math.abs(pos.y) <= UIParent:GetHeight() / 2
+end
+
 function UI.RestorePosition(db)
     local frame, pos = UI.frame, db.position
     frame:ClearAllPoints()
-    if type(pos) == "table" and type(pos.x) == "number" and type(pos.y) == "number" then
+    if UI.PositionOnScreen(pos) then
         frame:SetPoint("CENTER", UIParent, "CENTER", pos.x, pos.y)
     else
         frame:SetPoint("CENTER", UIParent, "CENTER", 320, 40)

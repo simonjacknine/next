@@ -25,7 +25,7 @@ foreach ($taskClientPin in $taskClientPins.flavors.PSObject.Properties) {
     }
 }
 $taskRuntimeFiles = @('QuestTargets.toc','Bindings.xml','Core.lua','MyTargets.lua','Locale.lua','Database.lua','Proximity.lua','PickerModel.lua','PickerDismiss.lua','TargetPicker.lua','PickerLaunchers.lua','Resolvers.lua','Scanner.lua','UI.lua','Resize.lua','SettingsRows.xml','Master.lua','MasterMacro.lua','QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua','DaylightUITracker.lua','AdventureGuide.lua','RestedXP.lua','ItemTree.lua','RareScanner.lua','Diagnostics.lua','Main.lua','Textures/QuestCompassUp.tga','Textures/QuestCompassDown.tga','Textures/TransparencyEye.tga','Textures/FeedbackQR.tga','Textures/RarePulse.tga','Textures/PickerAdd.tga','Textures/PickerRemove.tga','Textures/PickerMasterChevron.tga')
-$taskRuntimeFiles += @('PatchNotes.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'Tutorial.lua', 'SettingsNews.lua', 'Textures/TutorialMrrml.tga', 'Textures/TutorialBubble.tga', 'Textures/PatchNotesGreetings.tga', 'Textures/TargetBarPlate.tga', 'Textures/TargetBarDivider.tga')
+$taskRuntimeFiles += @('PatchNotes.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'Tutorial.lua', 'Preferences.lua', 'SettingsNews.lua', 'Textures/TutorialMrrml.tga', 'Textures/TutorialBubble.tga', 'Textures/PatchNotesGreetings.tga', 'Textures/TargetBarPlate.tga', 'Textures/TargetBarDivider.tga')
 $taskRuntimeFiles += @('Textures/DividerWindrose.tga', 'Textures/DividerBrassPin.tga', 'Textures/DividerBronzeChain.tga')
 $taskRuntimeFiles += @(Get-ChildItem -LiteralPath (Join-Path $taskAddon 'Libs') -File -Recurse | ForEach-Object {
     $_.FullName.Substring($taskAddon.Length + 1).Replace('\', '/')
