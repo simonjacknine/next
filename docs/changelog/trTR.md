@@ -2,7 +2,7 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.3 – Önizleme
+## 1.9.3 – 7 Aralık 2026
 
 ### Queston Forever
 - **Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.

@@ -2,7 +2,7 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.3", date = "Vorschau", sections = {
+        { version = "1.9.3", date = "07.12.2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.",
                 }},
@@ -433,7 +433,7 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.3", date = "Preview", sections = {
+        { version = "1.9.3", date = "Dec 7, 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.",
                 }},
@@ -864,7 +864,7 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.3", date = "Vista previa", sections = {
+        { version = "1.9.3", date = "7 de diciembre de 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.",
                 }},
@@ -1295,7 +1295,7 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.3", date = "Aperçu", sections = {
+        { version = "1.9.3", date = "7 décembre 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Nouveau : intégration de Queston Forever.** Avec Queston Forever 0.9.11 ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.",
                 }},
@@ -1726,7 +1726,7 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.3", date = "Önizleme", sections = {
+        { version = "1.9.3", date = "7 Aralık 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.",
                 }},
@@ -2157,7 +2157,7 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.3", date = "预览", sections = {
+        { version = "1.9.3", date = "2026年12月7日", sections = {
                 { title = "Queston Forever", items = {
                     "**新增 Queston Forever 集成。** 在 Queston Forever 0.9.11 及更高版本中，两种追踪布局都会在支持的任务旁显示罗盘。左键选中任务怪物或交任务的 NPC，右键聚焦任务。战斗中隐藏罗盘。",
                 }},

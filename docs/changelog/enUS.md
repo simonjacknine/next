@@ -2,7 +2,7 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.3 – Preview
+## 1.9.3 – Dec 7, 2026
 
 ### Queston Forever
 - **New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.

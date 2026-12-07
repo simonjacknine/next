@@ -4,7 +4,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md)
 
-## 1.9.3 – Vorschau
+## 1.9.3 – 07.12.2026
 
 ### Queston Forever
 - **Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.

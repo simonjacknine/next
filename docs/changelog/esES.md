@@ -2,7 +2,7 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.9.3 – Vista previa
+## 1.9.3 – 7 de diciembre de 2026
 
 ### Queston Forever
 - **Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.
