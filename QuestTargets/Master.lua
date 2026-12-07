@@ -35,7 +35,7 @@ function UI.StyleTargetButton(button, red, green, blue)
     end)
 end
 
--- These indices are saved per character. The first style is the default.
+-- These indices are saved in the addon preferences. The first style is the default.
 UI.dividerStyles = {
     {label="dividerWindrose", texture="DividerWindrose", widthRatio=1/6},
     {label="dividerBrassPin", texture="DividerBrassPin", widthRatio=1/13},
@@ -296,10 +296,6 @@ function UI.LayoutTargetButtons(app)
     end
 end
 
-local function validMasterPosition(position)
-    return type(position) == "table" and type(position.x) == "number" and type(position.y) == "number"
-end
-
 local function placeMaster(position)
     UI.master:ClearAllPoints()
     UI.master:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
@@ -329,7 +325,7 @@ end
 function UI.UpdateDefaultMasterPosition(app)
     local master = UI.master
     if not master or master.moving or UI.masterMoveActive or InCombatLockdown()
-        or validMasterPosition(app.db.masterPosition) then return end
+        or UI.PositionOnScreen(app.db.masterPosition) then return end
     local position = defaultMasterPosition()
     local point, parent, anchor, x, y = master:GetPoint()
     if point ~= "CENTER" or parent ~= UIParent or anchor ~= "CENTER" or x ~= position.x or y ~= position.y then
@@ -357,7 +353,7 @@ function UI.RenderMaster(app)
         frame:SetAttribute("type1", "macro")
         setBarCompassTextures(frame)
         local pos = app.db.masterPosition
-        if validMasterPosition(pos) then placeMaster(pos) end
+        if UI.PositionOnScreen(pos) then placeMaster(pos) end
         frame:SetScript("OnDragStart", function(self)
             if app.db.masterLocked then return end
             if UI.masterMoveActive then UI.StartMasterMoveDrag(app); return end
@@ -430,9 +426,18 @@ function UI.RenderMaster(app)
     end
     table.sort(entry.nameList)
     local finishers = {}
+    app.turnInEntries = NS.QuestonTracker.Enabled(app) and {} or nil
     for _, quest in ipairs(app.allQuests or {}) do
         if quest.ready then
-            for name in pairs(NS.Database.ResolveTurnIns(quest)) do
+            local names = NS.Database.ResolveTurnIns(quest)
+            if app.turnInEntries and next(names) then
+                local list = {}
+                for name in pairs(names) do list[#list + 1] = name end
+                table.sort(list)
+                app.turnInEntries[quest.id] = {questID=quest.id, title=quest.title, refs={}, names=names,
+                    nameList=list, name=list[1], finisherNames=names}
+            end
+            for name in pairs(names) do
                 if not entry.names[name] then finishers[name] = true end
             end
         end
@@ -488,6 +493,7 @@ function UI.RenderFocus(app)
     for _, quest in ipairs(Core.QuestEntriesFor(app, true)) do
         if quest.questID == app.db.focusQuestID then selected = quest; break end
     end
+    if app.turnInEntries then selected = app.turnInEntries[app.db.focusQuestID] or selected end
     UI.focusButton.entry = selected
     UI.focusButton:SetAttribute("macrotext1", (selected and Core.EntryMacro(selected, Core.TargetFeedbackSettings(app.db, "focus")) or ""))
 end
@@ -716,7 +722,7 @@ function UI.BeginMasterMove(app)
     if not UI.masterMove then createMasterMove(app) end
     local edit = UI.masterMove
     local saved = app.db.masterPosition
-    edit.original = validMasterPosition(saved) and {x=saved.x, y=saved.y} or defaultMasterPosition()
+    edit.original = UI.PositionOnScreen(saved) and {x=saved.x, y=saved.y} or defaultMasterPosition()
     edit.released = {x=edit.original.x, y=edit.original.y}
     placeEditor(edit.original)
     UI.masterMoveActive = true

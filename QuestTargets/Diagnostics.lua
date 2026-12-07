@@ -125,6 +125,102 @@ function D.Capture(app, event, func)
     while #saved.events > 5 do table.remove(saved.events, 1) end
 end
 
+-- Only export fields with a fixed key and a bounded numeric or enumerated value.
+-- Keep SavedVariables, addon error messages and unit names out of the payload.
+local locales = {enUS=true,enGB=true,deDE=true,frFR=true,esES=true,esMX=true,itIT=true,
+    ptBR=true,ruRU=true,koKR=true,zhCN=true,zhTW=true}
+local clickPaths = {["Keine Mobnamen"]="empty", ["Namensplaketten-Wechsel"]="nameplate",
+    ["Ziel behalten"]="keep", ["Namenssuche"]="name", ["Namenssuche aus Namensplakette"]="nameplateName"}
+local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow", "Guidelime",
+    "AdventureGuideForever", "RareScanner", "SilverDragon", "ItemTree", "EllesmereUIQuestTracker",
+    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever"}
+local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
+    Guidelime="Guidelime", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
+    SilverDragon="SilverDragon", ItemTree="ItemTree"}
+local trackers = {Questie="QuestieTracker", EllesmereUIQuestTracker="EllesmereTracker",
+    FlareUI="FlareUITracker", OneMoreQuest="OneMoreQuestTracker", DaylightUI_Quests="DaylightUITracker", QuestonForever="QuestonTracker"}
+
+local function safeCall(fn, ...)
+    if type(fn) ~= "function" then return end
+    local ok, a, b, c, d = pcall(fn, ...)
+    if ok then return a, b, c, d end
+end
+
+local function releaseNumber(value)
+    if NS.Core.Readable(value) and type(value) == "string" and #value <= 32
+        and value:match("^v?%d+[%.%d]*$") and not value:find("..", 1, true)
+        and not value:match("%.$") then return value end
+end
+
+function D.FeedbackSnapshot(app)
+    local parts = {"NEXT2"}
+    local function field(key, value)
+        if value ~= nil then parts[#parts + 1] = key .. "=" .. value end
+    end
+    local function number(key, value)
+        if NS.Core.Readable(value) and type(value) == "number" and value > 0
+            and value <= 999999999 and value == math.floor(value) then field(key, tostring(value)) end
+    end
+    local db = app.db or {}
+    local metadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+    local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
+    field("addon", releaseNumber(safeCall(metadata, addonName, "Version")))
+    local version, build, _, interface = safeCall(GetBuildInfo)
+    field("client", releaseNumber(version))
+    if NS.Core.Readable(build) then number("build", tonumber(build)) end
+    number("interface", interface)
+    if NS.Core.Readable(interface) and type(interface) == "number" then
+        local series = math.floor(interface / 100)
+        local flavors = {[115]="era", [160]="forever", [205]="tbc", [505]="mists"}
+        field("flavor", NS.Core.IsRetail() and "retail" or flavors[series])
+    end
+    local locale = safeCall(GetLocale)
+    if NS.Core.Readable(locale) and locales[locale] then field("locale", locale) end
+    number("focusQuest", db.focusQuestID)
+    field("combat", InCombatLockdown() and "1" or "0")
+    for _, key in ipairs({"masterAllModules", "myTargetsIntegration", "restedXPIntegration",
+        "rareScannerIntegration", "itemTreeIntegration", "polestarIntegration", "followTheArrowIntegration",
+        "guidelimeIntegration", "adventureGuideIntegration", "rareScannerZone", "showPickerArrow",
+        "showTooltips"}) do
+        field(key, db[key] == false and "0" or "1")
+    end
+    for _, key in ipairs({"hidden", "hotkeysOnly", "masterHidden", "watchedOnly", "trackerNearbyOnly"}) do
+        field(key, db[key] == true and "1" or "0")
+    end
+    local picker = NS.TargetPicker.frame
+    field("mode", picker and picker:IsShown() and "picker" or db.masterAllModules == false and "quests" or "modules")
+
+    local active = {}
+    for _, name in ipairs(safeCall(NS.RestedXP.MasterModules, app) or {}) do
+        if moduleIDs[name] then active[moduleIDs[name]] = true end
+    end
+    for name, tracker in pairs(trackers) do
+        for _, button in ipairs(NS[tracker].buttons or {}) do
+            if button:IsShown() then active[name] = true; break end
+        end
+    end
+    local provider = safeCall(NS.Database.Provider)
+    for _, name in ipairs(addons) do
+        local rawVersion = safeCall(metadata, name, "Version")
+        local status = "missing"
+        if active[name] or (name == "QuestieDB" and provider) then status = "active"
+        elseif name == "QuestieDB" and LibQuestieDB and not NS.Core.IsRetail() then status = "incompatible"
+        elseif rawVersion or safeCall(loaded, name) then status = "available" end
+        field(name, status)
+        field(name .. ".version", releaseNumber(rawVersion))
+    end
+    local click = NS.Core.lastClick or {}
+    field("last.path", clickPaths[click.path])
+    if click.selected == "true" or click.selected == "false" then
+        field("last.result", click.selected == "true" and "matched" or "missed")
+    end
+    if type(click.combat) == "boolean" then field("last.combat", click.combat and "1" or "0") end
+    for _, code in ipairs({"apiMissing", "filterMissing", "logPending"}) do
+        if app.error == NS.L(code) then field("scanError", code); break end
+    end
+    return table.concat(parts, ";")
+end
+
 function D.Print(app)
     local saved = app.db and app.db.taintDiagnostics
     local events = type(saved) == "table" and saved.events

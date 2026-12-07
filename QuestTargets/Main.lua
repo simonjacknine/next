@@ -3,8 +3,6 @@ local Core, UI, Scanner = NS.Core, NS.UI, NS.Scanner
 local app = {scrollOffset = 0, entries = {}, metadata = {unresolved = 0, objectives = 0}, dirty = true,
     zoneDirty = true}
 NS.app = app
-NS.DEFAULT_QUEST_CONTRAST_INTENSITY = 91
-NS.DEFAULT_MASTER_SPACING = 10
 
 local function message(text)
     print("|cffffd100" .. NS.L("title") .. ":|r " .. text)
@@ -77,6 +75,7 @@ local function syncIntegrations(app, idle)
     NS.FlareUITracker.Sync(app, idle)
     NS.OneMoreQuestTracker.Sync(app, idle)
     NS.DaylightUITracker.Sync(app, idle)
+    NS.QuestonTracker.Sync(app, idle)
     NS.ItemTree.Sync(app)
     NS.MyTargets.SyncButton(app)
     NS.MyTargets.SyncMacro(app)
@@ -211,7 +210,7 @@ function app:Poll()
 end
 
 function app:Help()
-    for index = 1, 6 do message(NS.L("help" .. index)) end
+    for index = 1, 7 do message(NS.L("help" .. index)) end
 end
 
 local events = CreateFrame("Frame")
@@ -243,15 +242,15 @@ events:SetScript("OnEvent", function(_, event, loadedName)
                 or loadedName == "Polestar" or loadedName == "FollowTheArrow" or loadedName == "Guidelime"
                 or loadedName == "AdventureGuideForever"
                 or loadedName == "EllesmereUIQuestTracker" or loadedName == "FlareUI" or loadedName == "OneMoreQuest"
-                or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
+                or loadedName == "QuestonForever" or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
                 app:Schedule()
             end
             return
         end
         local existingCharacter = type(QuestTargetsDB) == "table" and next(QuestTargetsDB) ~= nil
-        NS.Tutorial.Initialize(existingCharacter)
         if type(QuestTargetsDB) ~= "table" then QuestTargetsDB = {} end
-        app.db = QuestTargetsDB
+        app.db = NS.Preferences.Load(QuestTargetsDB, existingCharacter)
+        NS.Tutorial.Initialize(existingCharacter)
         NS.MyTargets.Load(app.db)
         app.db.masterMacroSetupPending = nil
         -- Manual overrides from 0.1 remain untouched but are never used for detection.
@@ -262,77 +261,15 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         end
         app.learned = app.db.autoTargets.entries
         if not app.ticker then app.ticker = C_Timer.NewTicker(1, function() app:Poll() end) end
-        app.db.hidden = app.db.hidden ~= false
-        app.db.transparencyMode = app.db.transparencyMode == true
-        app.db.groupQuestZones = app.db.groupQuestZones ~= false
-        app.db.questHighContrast = app.db.questHighContrast == true
-        local contrastIntensity = tonumber(app.db.questContrastIntensity)
-        app.db.questContrastIntensity = contrastIntensity and contrastIntensity == contrastIntensity
-            and math.floor(math.max(0, math.min(100, contrastIntensity))) or NS.DEFAULT_QUEST_CONTRAST_INTENSITY
-        app.db.watchedOnly = app.db.watchedOnly == true
-        app.db.masterHidden = app.db.masterHidden == true
-        if not app.db.targetButtonVisibilityMigrated then
-            if app.db.restedXPButton == nil and app.db.restedXPIntegration == false then
-                app.db.restedXPIntegration = nil
-            end
-            app.db.targetButtonVisibilityMigrated = true
-        end
-        app.db.restedXPButton = nil
-        app.db.masterOrientation = app.db.masterOrientation == "vertical" and "vertical" or "horizontal"
-        local spacing = app.db.masterSpacing
-        app.db.masterSpacing = type(spacing) == "number" and spacing == spacing
-            and math.max(0, math.min(32, math.floor(spacing + 0.5))) or NS.DEFAULT_MASTER_SPACING
-        app.db.masterBackground = app.db.masterBackground ~= false
-        app.db.masterBorder = app.db.masterBorder ~= false
-        app.db.masterLocked = app.db.masterLocked == true
         if type(app.db.collapsedQuestZones) ~= "table" then app.db.collapsedQuestZones = {} end
-        app.db.masterDividers = app.db.masterDividers ~= false
-        if not UI.dividerStyles[app.db.masterDividerStyle] then app.db.masterDividerStyle = 1 end
-        app.db.rareScannerZone = app.db.rareScannerZone ~= false
-        app.db.actionBarMode = nil -- obsolete setting from the former docking mode
-        local scale = app.db.masterModernScale
-        if type(scale) == "number" and scale == scale and scale < math.huge then
-            if app.db.masterScaleBaseline ~= 2 then scale = math.floor(scale / 1.5 * 100 + 0.5) / 100 end
-            app.db.masterModernScale = math.max(0.3, math.min(2, scale))
-        else
-            app.db.masterModernScale = 1
-        end
-        app.db.masterScaleBaseline = 2
+        app.db.actionBarMode, app.db.minimapStyle = nil, nil
         app.db.masterAppearance, app.db.masterTexture, app.db.masterText = nil, nil, nil
         app.db.masterScaleX, app.db.masterScaleY = nil, nil
-        app.db.minimapHidden = app.db.minimapHidden == true
-        if type(app.db.minimap) ~= "table" then
-            local angle = app.db.minimapAngle
-            app.db.minimap = {hide=app.db.minimapHidden,
-                minimapPos=type(angle) == "number" and angle == angle
-                    and angle * 180 / math.pi or 225}
-        end
-        app.db.minimapHidden = app.db.minimap.hide == true
-        local ellesmereOffset = app.db.ellesmereTrackerOffset
-        app.db.ellesmereTrackerOffset = type(ellesmereOffset) == "number" and ellesmereOffset == ellesmereOffset
-            and math.max(-240, math.min(240, math.floor(ellesmereOffset + 0.5))) or 0
-        local offset = app.db.questieTrackerOffset
-        app.db.questieTrackerOffset = type(offset) == "number" and offset == offset
-            and math.max(-240, math.min(240, math.floor(offset + 0.5))) or 35
-        app.db.minimapStyle = nil -- remove the premature design-selection setting
-        app.db.showTooltips = app.db.showTooltips ~= false
-        app.db.showPickerArrow = app.db.showPickerArrow ~= false
-        app.db.showPickerMacroArrow = app.db.showPickerMacroArrow ~= false
-        app.db.pickerCloseOutside = app.db.pickerCloseOutside ~= false
-        app.db.muteDeadTargetSound = app.db.muteDeadTargetSound ~= false
         app.db.focusMarkEnabled = nil -- focused quests are always highlighted
         app.db.focusHotkeyEnabled = nil -- removed setting; an assigned key always works
         if type(app.db.focusQuestID) ~= "number" then app.db.focusQuestID = nil end
         if type(app.db.focusHotkeyKey) ~= "string" then app.db.focusHotkeyKey = nil end
         if type(app.db.focusHotkeyKey2) ~= "string" then app.db.focusHotkeyKey2 = nil end
-        local scale = app.db.menuScale
-        app.db.menuScale = type(scale) == "number" and scale == scale and math.max(0.5, math.min(1.5, scale)) or 1
-        app.db.autoMark = app.db.autoMark ~= false
-        app.db.autoPing = NS.Core.PingAvailable() and app.db.autoPing == true or false
-        if app.db.autoPing then app.db.autoMark = false end
-        if type(app.db.targetFeedback) ~= "table" then app.db.targetFeedback = {} end
-        local icon = app.db.markerIcon
-        if type(icon) ~= "number" or icon < 1 or icon > 8 or icon % 1 ~= 0 then app.db.markerIcon = 8 end
         NS.UpdateBindingLabels()
     elseif event == "UPDATE_BINDINGS" then
         UI.RefreshMasterTooltip()
@@ -350,6 +287,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         NS.MasterMacro.Initialize(app)
         NS.Tutorial.OnLogin(app, showMissingDatabase)
         NS.PatchNotes.OnLogin()
+        NS.Preferences.Prompt(false)
         app:Schedule()
     elseif event == "PLAYER_LOGOUT" then
         Core.ReleaseDeadTargetSound()
@@ -378,6 +316,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         UI.StopMoving(app.db)
         app:Refresh(false)
         NS.Tutorial.OnRegen(app)
+        if NS.Preferences.promptPending then NS.Preferences.Prompt(false) end
     elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" then
         Scanner.Invalidate(loadedName)
         if app.db and Scanner.Available() and not InCombatLockdown() then app:Schedule(true) end
@@ -436,6 +375,7 @@ SlashCmdList.QUESTTARGETS = function(input)
     elseif (command == "macro" or command == "macro off") and app.db then
         message(NS.L(NS.MasterMacro.Toggle(app, command == "macro")))
     elseif command == "refresh" or command == "aktualisieren" then app:Refresh()
+    elseif command == "share" then NS.Preferences.Prompt(true)
     elseif command == "intro" then
         if InCombatLockdown() then message(NS.L("commandCombat")); return end
         NS.Tutorial.Open(app)

@@ -2,6 +2,26 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.3", date = "Vorschau", sections = {
+                { title = "Queston Forever", items = {
+                    "**Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.",
+                }},
+                { title = "Einstellungen", items = {
+                    "**Neu – Charakterübergreifende Einstellungen.** Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.",
+                }},
+                { title = "Meine Ziele", items = {
+                    "**Neu – Mehrere Ziele importieren.** Über **Ziel per Namen → Liste hinzufügen** kannst du mehrere Mobnamen einfügen, einen pro Zeile. Neue Namen werden in der eingegebenen Reihenfolge angehängt.",
+                    "**Neu – Mobnamen-Vorschläge.** Bei der Eingabe eines einzelnen Mobnamens schlägt **Meine Ziele** bis zu fünf passende Namen aus QuestieDB in alphabetischer Reihenfolge vor. Klicke einen Vorschlag an, um den Namen zu übernehmen.",
+                    "**Neu – Gespeicherte Ziele im Tooltip.** Der Tooltip des Buttons **Meine Ziele** zeigt die gespeicherten Mobnamen.",
+                }},
+                { title = "Feedback", items = {
+                    "**Neu – Diagnose kopieren.** Mit **Diagnose kopieren** kannst du Versionen, Einstellungen und den aktuellen Zielstatus für eine Fehlermeldung kopieren.",
+                    "**Diagnose kopieren** verwendet ein WoW-kompatibles Format, damit beim Kopieren alle Felder erhalten bleiben.",
+                }},
+                { title = "Target Tracker", items = {
+                    "In **Alle Ziele** stehen **Meine Ziele** oben, danach die aktuelle Zone und die übrigen Zonen. Der Hinweis beim Import mehrerer Mobnamen bleibt sichtbar.",
+                }},
+            }},
         { version = "1.9.2", date = "07.12.2026", sections = {
                 { title = "RareScanner", items = {
                     "**Alle Rares im Gebiet suchen** füllt die Liste am Rare-Button mit RareScanner Forever 1.60.1.18 wieder, auch bei geschlossener Weltkarte.",
@@ -413,6 +433,26 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.3", date = "Preview", sections = {
+                { title = "Queston Forever", items = {
+                    "**New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.",
+                }},
+                { title = "Settings", items = {
+                    "**New – Shared character settings.** Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.",
+                }},
+                { title = "My Targets", items = {
+                    "**New – Bulk target import.** Under **Add to My Targets by name → Add list**, paste one mob name per line. New names are appended in the order entered.",
+                    "**New – Mob name suggestions.** When you type a single mob name, **My Targets** suggests up to five names from QuestieDB that start with your text, in alphabetical order. Click a suggestion to fill in the name.",
+                    "**New – Saved targets in the tooltip.** The **My Targets** button tooltip lists your saved mobs.",
+                }},
+                { title = "Feedback", items = {
+                    "**New – Copy Diagnostics.** Choose **Copy diagnostics** to copy versions, settings and targeting state for a bug report.",
+                    "**Copy Diagnostics** uses a WoW-compatible format so all fields survive copying.",
+                }},
+                { title = "Target Tracker", items = {
+                    "**All Targets** shows **My Targets** first, followed by the current zone and the other zones. The bulk import instructions stay visible.",
+                }},
+            }},
         { version = "1.9.2", date = "Dec 7, 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Scan all rares in zone** fills the Rare button’s list again with RareScanner Forever 1.60.1.18, even when the world map is closed.",
@@ -824,6 +864,26 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.3", date = "Vista previa", sections = {
+                { title = "Queston Forever", items = {
+                    "**Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.",
+                }},
+                { title = "Ajustes", items = {
+                    "**Nuevo: ajustes compartidos entre personajes.** Next! comparte los ajustes entre los personajes de la misma cuenta y cliente de WoW. Tras actualizar, elige los ajustes de un personaje o vuelve más tarde con **/qt share**. **Mis objetivos**, las macros de personaje y los atajos conservan su asignación.",
+                }},
+                { title = "Mis objetivos", items = {
+                    "**Nuevo: importación múltiple de objetivos.** En **Añadir por nombre a Mis objetivos → Añadir lista**, pega un nombre de criatura por línea. Los nombres nuevos se añaden al final en ese orden.",
+                    "**Nuevo: sugerencias de nombres de criaturas.** Al escribir un nombre en **Mis objetivos**, verás hasta cinco nombres de QuestieDB que empiezan por ese texto, en orden alfabético. Haz clic en uno para completar el nombre.",
+                    "**Nuevo: objetivos guardados en la descripción.** La descripción del botón **Mis objetivos** muestra las criaturas guardadas.",
+                }},
+                { title = "Comentarios", items = {
+                    "**Nuevo: copiar diagnóstico.** Pulsa **Copiar diagnóstico** para copiar las versiones, los ajustes y el estado de selección de objetivos para un informe de error.",
+                    "**Copiar diagnóstico** utiliza un formato compatible con WoW para conservar todos los campos al copiar.",
+                }},
+                { title = "Target Tracker", items = {
+                    "**Todos los objetivos** muestra primero **Mis objetivos**, luego la zona actual y las demás zonas. Las instrucciones de importación múltiple quedan visibles.",
+                }},
+            }},
         { version = "1.9.2", date = "7 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Buscar todos los raros de la zona** vuelve a llenar la lista del botón de raros con RareScanner Forever 1.60.1.18, incluso con el mapa del mundo cerrado.",
@@ -1235,6 +1295,26 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.3", date = "Aperçu", sections = {
+                { title = "Queston Forever", items = {
+                    "**Nouveau : intégration de Queston Forever.** Avec Queston Forever 0.9.11 ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.",
+                }},
+                { title = "Réglages", items = {
+                    "**Nouveau : réglages partagés entre personnages.** Next! partage les réglages entre les personnages du même compte et du même client WoW. Après la mise à jour, choisis les réglages d’un personnage ou reviens plus tard avec **/qt share**. **Mes cibles**, les macros de personnage et les raccourcis conservent leurs affectations.",
+                }},
+                { title = "Mes cibles", items = {
+                    "**Nouveau : import groupé de cibles.** Dans **Ajouter une cible par nom à Mes cibles → Ajouter une liste**, collez un nom de créature par ligne. Les nouveaux noms sont ajoutés à la fin dans cet ordre.",
+                    "**Nouveau : suggestions de noms de créatures.** Quand vous saisissez un nom dans **Mes cibles**, jusqu’à cinq noms de QuestieDB commençant par ce texte apparaissent par ordre alphabétique. Cliquez sur une suggestion pour compléter le nom.",
+                    "**Nouveau : cibles enregistrées dans l’infobulle.** L’infobulle du bouton **Mes cibles** affiche les créatures enregistrées.",
+                }},
+                { title = "Avis", items = {
+                    "**Nouveau : copier le diagnostic.** Choisissez **Copier le diagnostic** pour copier les versions, les réglages et l’état du ciblage pour un rapport de bug.",
+                    "**Copier le diagnostic** utilise un format compatible avec WoW pour conserver tous les champs lors de la copie.",
+                }},
+                { title = "Target Tracker", items = {
+                    "**Toutes les cibles** affiche **Mes cibles**, puis la zone actuelle et les autres zones. Les instructions d’import groupé restent visibles.",
+                }},
+            }},
         { version = "1.9.2", date = "7 décembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Rechercher les rares de la zone** remplit de nouveau la liste du bouton des rares avec RareScanner Forever 1.60.1.18, même lorsque la carte du monde est fermée.",
@@ -1646,6 +1726,26 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.3", date = "Önizleme", sections = {
+                { title = "Queston Forever", items = {
+                    "**Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.",
+                }},
+                { title = "Ayarlar", items = {
+                    "**Yeni – Karakterler arası ortak ayarlar.** Next! ayarları aynı WoW hesabındaki ve istemcisindeki karakterler arasında paylaşılır. Güncellemeden sonra bir karakterin ayarlarını seçebilir veya daha sonra **/qt share** ile geri dönebilirsin. **Hedeflerim**, karakter makroları ve tuş atamaları mevcut düzenini korur.",
+                }},
+                { title = "Hedeflerim", items = {
+                    "**Yeni – Toplu hedef içe aktarma.** **Hedeflerim listesine adıyla ekle → Liste ekle** altında her satıra bir yaratık adı yapıştır. Yeni adlar girdiğin sırayla listenin sonuna eklenir.",
+                    "**Yeni – Yaratık adı önerileri.** **Hedeflerim** bölümünde bir yaratık adı yazarken QuestieDB’den yazdığın metinle başlayan en fazla beş ad alfabetik sırayla gösterilir. Adı alana aktarmak için bir öneriye tıkla.",
+                    "**Yeni – Araç ipucunda kayıtlı hedefler.** **Hedeflerim** düğmesinin araç ipucu kayıtlı yaratıkları listeler.",
+                }},
+                { title = "Geri bildirim", items = {
+                    "**Yeni – Tanılamayı kopyalama.** Bir hata raporu için sürümleri, ayarları ve hedefleme durumunu kopyalamak üzere **Tanı verilerini kopyala** seçeneğini kullan.",
+                    "**Tanılamayı kopyala**, kopyalama sırasında tüm alanları korumak için WoW uyumlu bir biçim kullanır.",
+                }},
+                { title = "Target Tracker", items = {
+                    "**Tüm hedefler** önce **Hedeflerim** bölümünü, ardından geçerli bölgeyi ve diğer bölgeleri gösterir. Toplu içe aktarma yönergesi görünür kalır.",
+                }},
+            }},
         { version = "1.9.2", date = "7 Aralık 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Bölgedeki tüm nadirleri ara** seçeneği, dünya haritası kapalıyken bile RareScanner Forever 1.60.1.18 ile nadir düğmesinin listesini yeniden doldurur.",
@@ -2057,6 +2157,26 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.3", date = "预览", sections = {
+                { title = "Queston Forever", items = {
+                    "**新增 Queston Forever 集成。** 在 Queston Forever 0.9.11 及更高版本中，两种追踪布局都会在支持的任务旁显示罗盘。左键选中任务怪物或交任务的 NPC，右键聚焦任务。战斗中隐藏罗盘。",
+                }},
+                { title = "设置", items = {
+                    "**新增角色共享设置。** 同一魔兽账号和客户端上的角色共用 Next! 设置。更新后可选择采用某个角色的设置，也可稍后输入 **/qt share** 再选择。**我的目标**、角色宏和按键绑定保留各自原有的配置。",
+                }},
+                { title = "我的目标", items = {
+                    "**新增批量导入目标。** 在**按名称添加到“我的目标” → 添加列表**中粘贴怪物名称，每行一个。新名称会按输入顺序追加到列表末尾。",
+                    "**新增怪物名称建议。** 在**我的目标**中输入单个怪物名称时，最多会按字母顺序显示五个以输入内容开头的 QuestieDB 名称。点击建议即可填入名称。",
+                    "**新增提示中的已保存目标列表。** **我的目标**按钮的提示会列出已保存的怪物。",
+                }},
+                { title = "反馈", items = {
+                    "**新增复制诊断信息。** 选择**复制诊断信息**即可复制版本、设置和选取目标的状态，用于报告问题。",
+                    "**复制诊断信息**使用与 WoW 兼容的格式，复制时可保留所有字段。",
+                }},
+                { title = "Target Tracker", items = {
+                    "**全部目标**先显示**我的目标**，再显示当前区域和其他区域。批量导入提示保持可见。",
+                }},
+            }},
         { version = "1.9.2", date = "2026年12月7日", sections = {
                 { title = "RareScanner", items = {
                     "使用 RareScanner Forever 1.60.1.18 时，**搜索区域内所有稀有怪**可再次填充稀有怪按钮的列表，即使世界地图已关闭。",

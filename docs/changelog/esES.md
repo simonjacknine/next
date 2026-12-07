@@ -2,6 +2,26 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.3 – Vista previa
+
+### Queston Forever
+- **Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.
+
+### Ajustes
+- **Nuevo: ajustes compartidos entre personajes.** Next! comparte los ajustes entre los personajes de la misma cuenta y cliente de WoW. Tras actualizar, elige los ajustes de un personaje o vuelve más tarde con **/qt share**. **Mis objetivos**, las macros de personaje y los atajos conservan su asignación.
+
+### Mis objetivos
+- **Nuevo: importación múltiple de objetivos.** En **Añadir por nombre a Mis objetivos → Añadir lista**, pega un nombre de criatura por línea. Los nombres nuevos se añaden al final en ese orden.
+- **Nuevo: sugerencias de nombres de criaturas.** Al escribir un nombre en **Mis objetivos**, verás hasta cinco nombres de QuestieDB que empiezan por ese texto, en orden alfabético. Haz clic en uno para completar el nombre.
+- **Nuevo: objetivos guardados en la descripción.** La descripción del botón **Mis objetivos** muestra las criaturas guardadas.
+
+### Comentarios
+- **Nuevo: copiar diagnóstico.** Pulsa **Copiar diagnóstico** para copiar las versiones, los ajustes y el estado de selección de objetivos para un informe de error.
+- **Copiar diagnóstico** utiliza un formato compatible con WoW para conservar todos los campos al copiar.
+
+### Target Tracker
+- **Todos los objetivos** muestra primero **Mis objetivos**, luego la zona actual y las demás zonas. Las instrucciones de importación múltiple quedan visibles.
+
 ## 1.9.2 – 7 de diciembre de 2026
 
 ### RareScanner

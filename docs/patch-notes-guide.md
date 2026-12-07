@@ -14,6 +14,9 @@ damit Spieler an den betroffenen Zeilen das leuchtende NEW sehen.
 
 - **Beginne mit der Hauptänderung.** Nenne den Namen der Funktion oder des
   betroffenen Bedienelements zuerst. Beispiel: **RareScanner Button**.
+- **Kennzeichne neue Funktionen und Integrationen.** Beginne den ersten
+  dazugehörigen Listenpunkt mit **Neu – Funktionsname.** Verwende **New** in
+  der englischen Fassung und übersetze die Kennzeichnung in den anderen Sprachen.
 - **Beschreibe die Wirkung.** Sag, was ein Spieler jetzt tun kann oder was sich
   nach dem Update anders verhält. Bei einer Korrektur nenne den Auslöser und
   das korrigierte Verhalten. Beispiel: „Die **Patchnotes** bleiben nach dem

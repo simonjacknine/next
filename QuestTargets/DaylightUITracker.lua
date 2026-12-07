@@ -1,5 +1,5 @@
 local addonName, NS = ...
-local Core, UI = NS.Core, NS.UI
+local Core = NS.Core
 local Tracker = {buttons = {}}
 NS.DaylightUITracker = Tracker
 
@@ -27,23 +27,10 @@ function Tracker.Available()
     return interface() ~= nil
 end
 
-local function clear(button)
-    if not button.entry then return end
-    if GameTooltip:IsOwned(button) then GameTooltip:Hide() end
-    button.entry, button.slot = nil, nil
-    button.fallbackIndex, button.fallbackFinisherIndex = nil, nil
-    button:SetAttribute("macrotext1", nil)
-    button.focusMark:Hide()
-    button:Hide()
-end
-
+local Overlay = NS.TrackerOverlay
 local function position(slot, questID)
     if not registered or not slot:IsVisible() or api.GetQuestRow(questID) ~= slot:GetParent() then return end
-    local x, y = slot:GetCenter()
-    if not Core.Readable(x) or not Core.Readable(y) or type(x) ~= "number" or type(y) ~= "number" then return end
-    local scale = slot:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local size = math.min(SLOT_WIDTH, slot:GetHeight())
-    if size > 0 and scale > 0 then return x * scale, y * scale, size * scale end
+    return Overlay.Position(slot, SLOT_WIDTH)
 end
 
 local function valid(button)
@@ -56,45 +43,8 @@ local function valid(button)
         and math.abs(size - button.size) < 0.12
 end
 
-local function createButton()
-    local index = #Tracker.buttons + 1
-    -- DaylightUI must be able to move and recycle its unprotected slots in combat.
-    local button = CreateFrame("Button", "QuestTargetsDaylightUITarget" .. index,
-        UIParent, "SecureActionButtonTemplate,SecureHandlerStateTemplate")
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    button:SetAttribute("type1", "macro")
-    button:SetAttribute("useOnKeyDown", false)
-    button:SetAttribute("_onstate-combat", "if newstate == 'combat' then self:Hide() end")
-    RegisterStateDriver(button, "combat", "[combat] combat; peace")
-    UI.SetTargetButtonTextures(button)
-    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
-    button.focusMark = UI.CreateFocusMark(button, button, SLOT_WIDTH)
-    button:SetScript("PreClick", function(self, mouseButton, down)
-        if down or InCombatLockdown() or mouseButton ~= "LeftButton" then return end
-        if not valid(self) then self:SetAttribute("macrotext1", nil); return end
-        Core.PrepareQuestRowClick(self, NS.app, "questList")
-    end)
-    button:SetScript("PostClick", function(self, mouseButton, down)
-        if down or InCombatLockdown() or not valid(self) then return end
-        if mouseButton == "RightButton" then
-            UI.ToggleFocus(NS.app, self.entry)
-        elseif mouseButton == "LeftButton" then
-            Core.RecordClickResult()
-            self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(NS.app.db, "questList"))))
-        end
-    end)
-    button:SetScript("OnEnter", function(self) if valid(self) then UI.Tooltip(self) end end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    button:Hide()
-    Tracker.buttons[index] = button
-    return button
-end
-
 function Tracker.UpdateFocusMarks(app)
-    for _, button in ipairs(Tracker.buttons) do
-        local focused = button:IsShown() and button.entry and button.entry.questID == app.db.focusQuestID
-        if button.focusMark:IsShown() ~= (focused == true) then button.focusMark:SetShown(focused == true) end
-    end
+    Overlay.UpdateFocusMarks(Tracker.buttons, app)
 end
 
 local function render(app, idle)
@@ -107,27 +57,14 @@ local function render(app, idle)
         if entry then x, y, size = position(slot, entry.questID) end
         if x then
             if not button then
-                button = createButton()
+                local index = #Tracker.buttons + 1
+                button = Overlay.Create("QuestTargetsDaylightUITarget" .. index, SLOT_WIDTH, valid)
+                Tracker.buttons[index] = button
                 binding.button = button
             end
-            if button.entry and button.entry.questID ~= entry.questID then clear(button) end
-            if size ~= button.size then button:SetSize(size, size); button.size = size end
-            if x ~= button.x or y ~= button.y then
-                button:ClearAllPoints()
-                button:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
-                button.x, button.y = x, y
-            end
-            local strata, level = slot:GetFrameStrata(), slot:GetFrameLevel() + 1
-            if button:GetFrameStrata() ~= strata then button:SetFrameStrata(strata) end
-            if button:GetFrameLevel() ~= level then button:SetFrameLevel(level) end
-            if not idle or button.entry ~= entry then
-                local macro = Core.EntryMacro(entry, settings)
-                if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
-            end
-            button.entry, button.slot = entry, slot
-            if not button:IsShown() then button:Show() end
+            Overlay.Place(button, slot, entry, x, y, size, settings, idle)
         elseif button then
-            clear(button)
+            Overlay.Clear(button)
         end
     end
     Tracker.UpdateFocusMarks(app)
@@ -145,7 +82,7 @@ end
 local function slotHidden(slot)
     if InCombatLockdown() then return end
     local binding = slots[slot]
-    if binding and binding.button then clear(binding.button) end
+    if binding and binding.button then Overlay.Clear(binding.button) end
 end
 
 local function updateEntries(source)

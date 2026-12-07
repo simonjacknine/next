@@ -16,9 +16,9 @@
 ## Author: jackNine
 ## Version: 1.9.2
 ## X-AddonGazette: 1
-## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests
+## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests, QuestonForever
 ## SavedVariablesPerCharacter: QuestTargetsDB
-## SavedVariables: QuestTargetsNewsDB
+## SavedVariables: QuestTargetsNewsDB, QuestTargetsSettingsDB
 
 Libs/LibStub/LibStub.lua
 Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua
@@ -49,11 +49,14 @@ QuestieTracker.lua
 EllesmereTracker.lua
 FlareUITracker.lua
 OneMoreQuestTracker.lua
+TrackerOverlay.lua
 DaylightUITracker.lua
+QuestonTracker.lua
 AdventureGuide.lua
 RestedXP.lua
 ItemTree.lua
 RareScanner.lua
 Diagnostics.lua
 Tutorial.lua
+Preferences.lua
 Main.lua

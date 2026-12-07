@@ -2,6 +2,26 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.3 – Preview
+
+### Queston Forever
+- **New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.
+
+### Settings
+- **New – Shared character settings.** Next! shares preferences across characters on the same WoW account and client. After updating, choose which character’s settings to use, or come back with **/qt share**. **My Targets**, character macros and keybindings keep their existing assignments.
+
+### My Targets
+- **New – Bulk target import.** Under **Add to My Targets by name → Add list**, paste one mob name per line. New names are appended in the order entered.
+- **New – Mob name suggestions.** When you type a single mob name, **My Targets** suggests up to five names from QuestieDB that start with your text, in alphabetical order. Click a suggestion to fill in the name.
+- **New – Saved targets in the tooltip.** The **My Targets** button tooltip lists your saved mobs.
+
+### Feedback
+- **New – Copy Diagnostics.** Choose **Copy diagnostics** to copy versions, settings and targeting state for a bug report.
+- **Copy Diagnostics** uses a WoW-compatible format so all fields survive copying.
+
+### Target Tracker
+- **All Targets** shows **My Targets** first, followed by the current zone and the other zones. The bulk import instructions stay visible.
+
 ## 1.9.2 – Dec 7, 2026
 
 ### RareScanner

@@ -4,6 +4,26 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md)
 
+## 1.9.3 – Vorschau
+
+### Queston Forever
+- **Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.
+
+### Einstellungen
+- **Neu – Charakterübergreifende Einstellungen.** Next! teilt deine Einstellungen mit allen Charakteren desselben WoW-Kontos und Clients. Nach dem Update kannst du die Einstellungen eines Charakters übernehmen oder dies später mit **/qt share** nachholen. **Meine Ziele**, Charaktermakros und Tastenbelegungen behalten ihre bisherige Zuordnung.
+
+### Meine Ziele
+- **Neu – Mehrere Ziele importieren.** Über **Ziel per Namen → Liste hinzufügen** kannst du mehrere Mobnamen einfügen, einen pro Zeile. Neue Namen werden in der eingegebenen Reihenfolge angehängt.
+- **Neu – Mobnamen-Vorschläge.** Bei der Eingabe eines einzelnen Mobnamens schlägt **Meine Ziele** bis zu fünf passende Namen aus QuestieDB in alphabetischer Reihenfolge vor. Klicke einen Vorschlag an, um den Namen zu übernehmen.
+- **Neu – Gespeicherte Ziele im Tooltip.** Der Tooltip des Buttons **Meine Ziele** zeigt die gespeicherten Mobnamen.
+
+### Feedback
+- **Neu – Diagnose kopieren.** Mit **Diagnose kopieren** kannst du Versionen, Einstellungen und den aktuellen Zielstatus für eine Fehlermeldung kopieren.
+- **Diagnose kopieren** verwendet ein WoW-kompatibles Format, damit beim Kopieren alle Felder erhalten bleiben.
+
+### Target Tracker
+- In **Alle Ziele** stehen **Meine Ziele** oben, danach die aktuelle Zone und die übrigen Zonen. Der Hinweis beim Import mehrerer Mobnamen bleibt sichtbar.
+
 ## 1.9.2 – 07.12.2026
 
 ### RareScanner

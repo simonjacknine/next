@@ -31,3 +31,21 @@ installed). Fallback inspection used local rg and the Blizzard native UI sources
 Automated tests cover insertion/reuse, localized hint refresh, retained URL copy
 behavior and inclusion of the exact texture bytes in the universal package.
 Client rendering and scanning a real display still require an in-game check.
+
+## Copy diagnostics
+
+**Copy diagnostics** captures the state when the player presses the button and
+selects the resulting text for copying. The `last.*` fields describe the last
+targeting action recorded by Next!. The other fields describe the client,
+settings and integrations at capture time. Optional fields are omitted when
+their values are unavailable. The addon sends nothing when the player copies.
+
+The portal can import `decodeNextDiagnostics` from
+`tools/feedback-diagnostics.mjs` in its form and submission handler. It returns
+`null` for an empty optional field and a flat object of validated fields for a semicolon-delimited
+`NEXT2` string or an intact pipe-delimited `NEXT1` string. The new separator
+avoids WoW formatting escapes in the copy dialog. The decoder accepts an
+escaped dot before an addon's version suffix when copied through Markdown. It rejects unknown or
+repeated fields, invalid values, unsupported formats, and input longer than 4096 characters. Store the
+decoded object with the private report and exclude it from the public issue
+template. Wiring the decoder into the portal requires the portal source.

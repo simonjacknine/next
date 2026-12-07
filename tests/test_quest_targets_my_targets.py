@@ -7,6 +7,104 @@ import test_quest_targets_master_macro as macro_harness
 class MyTargetsTests(unittest.TestCase):
     setUp = addon_harness.QuestTargetsTests.setUp
 
+    def test_name_prompt_updates_five_sorted_questiedb_prefix_matches(self):
+        self.lua.execute("""
+            boot()
+            local names={'Sandwolf', 'Anduin', 'André', 'Andor', 'Anders', 'Andra', 'Anduin',
+                'And/say', 'Andre', 'Andrang'}
+            local ids={}
+            for i=1,251 do ids[i]=i end
+            names[251]='Andala'
+            local reads=0
+            NS.Database.Provider=function() return {Npc={
+                GetAllIds=function() return ids end,
+                Get=function(id,field)
+                    assert(field=='name')
+                    reads=reads+1
+                    return names[id]
+                end,
+            }} end
+            local dialog=CreateFrame('Frame',nil,UIParent)
+            local popup, panel
+            StaticPopupDialogs={}
+            StaticPopup_Show=function(key,_,_,_,inserted)
+                popup=StaticPopupDialogs[key]
+                panel=inserted
+                popup.OnShow(dialog)
+            end
+            NS.MyTargets.Prompt(NS.app)
+            local box=panel.box
+            local function typeText(text)
+                box:SetText(text)
+                box:GetScript('OnTextChanged')(box, true)
+            end
+            local function visible()
+                local names={}
+                for _,row in ipairs(panel.rows) do
+                    if row:IsShown() then names[#names+1]=row:GetText() end
+                end
+                return table.concat(names,'|')
+            end
+            typeText('a')
+            flush()
+            assert(reads==250)
+            typeText('AnD')
+            flush()
+            assert(visible()=='Andala|Anders|Andor|Andra|Andrang', visible())
+            typeText('André')
+            assert(visible()=='André' and reads==251)
+            typeText('Andu')
+            assert(visible()=='Anduin')
+            typeText('Bet')
+            assert(visible()=='')
+            typeText('')
+            assert(visible()=='')
+            typeText('and')
+            panel.rows[2]:GetScript('OnClick')(panel.rows[2])
+            assert(box:GetText()=='Anders' and #NS.app.db.myTargets==0)
+            assert(not popup.OnAccept(dialog) and NS.app.db.myTargets[1]=='Anders')
+            popup.OnHide(dialog)
+            NS.MyTargets.Prompt(NS.app)
+            typeText('a')
+            popup.OnHide(dialog)
+            flush()
+            assert(reads==251)
+        """)
+
+    def test_bulk_import_appends_valid_unique_names_and_survives_reload(self):
+        self.lua.execute(r"""
+            QuestTargetsDB={myTargets={'Wolf'}}
+            boot()
+            local app=NS.app
+            local function import(text) NS.MyTargets.Import(app, text) end
+            StaticPopupDialogs={}
+            local popup, inserted
+            StaticPopup_Show=function(key, _, _, _, frame)
+                popup, inserted=StaticPopupDialogs[key],frame
+                return true
+            end
+            NS.MyTargets.Prompt(app)
+            popup.OnAlt()
+            local input=NS.MyTargets.listInput
+            assert(popup.text==NS.L('myTargetsListPrompt'))
+            assert(inserted==input.parent and inserted:GetHeight()>input:GetHeight())
+            local point, parent, edge, _, gap=input:GetPoint()
+            assert(point=='TOP' and parent==inserted and edge=='TOP' and gap<=-8)
+            NS.MyTargets.listInput.EditBox:SetText(" wolf \r\n\r\n  Bär von O'gra  \nBär von O'gra\nLoup-garou\n/bad")
+            popup.OnAccept()
+            local expected="Wolf|Bär von O'gra|Loup-garou"
+            assert(table.concat(app.db.myTargets,'|')==expected)
+            assert(messages[#messages]:find(NS.L('myTargetsImportResult'):format(2,2,1),1,true))
+            import("  \r\n")
+            import("WOLF\nWolf")
+            assert(messages[#messages]:find(NS.L('myTargetsImportResult'):format(0,2,0),1,true))
+            combat=true
+            import("Bear")
+            combat=false
+            event('ADDON_LOADED','QuestTargets')
+            assert(table.concat(app.db.myTargets,'|')==expected)
+        """)
+
     def test_personal_feedback_applies_to_saved_rows_and_button_independently(self):
         self.lua.execute("""
             C_Ping={SendMacroPing=function() end}
@@ -167,8 +265,17 @@ class MyTargetsTests(unittest.TestCase):
             button:GetScript('PreClick')(button, 'LeftButton', false)
             assert(not button:GetAttribute('macrotext1'):find('Waldwolf',1,true))
             assert(button:GetAttribute('macrotext1'):find('Bear',1,true))
+            assert(NS.MyTargets.Add(app, 'Alpine Wolf'))
+            local function tooltip()
+                button:GetScript('OnEnter')(button)
+                return table.concat(GameTooltip.lines, '|')
+            end
+            assert(tooltip()==NS.L('myTargetsButtonTip')..'|Bear|Alpine Wolf')
             NS.MyTargets.Remove(app, 'Bear')
+            assert(tooltip()==NS.L('myTargetsButtonTip')..'|Alpine Wolf')
+            NS.MyTargets.Remove(app, 'Alpine Wolf')
             assert(button:IsShown() and not button:GetAttribute('macrotext1'))
+            assert(tooltip()==NS.L('myTargetsButtonEmpty'))
             ui.settings.myTargetsButtonToggle:GetScript('OnClick')()
             assert(not button.inBar and not button:IsShown())
         """)
