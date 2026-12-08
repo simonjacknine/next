@@ -23,9 +23,9 @@ class PublishError(Exception):
 
 
 def release_tag_parts(tag):
-    match = re.fullmatch(r'v(\d+\.\d+\.\d+)(-r(?:[2-9]|[1-9]\d+)|-rc[1-9]\d*)?', tag)
+    match = re.fullmatch(r'v(\d+\.\d+\.\d+(?:-hotfix)?)(-r(?:[2-9]|[1-9]\d+)|-rc[1-9]\d*)?', tag)
     if not match:
-        raise PublishError('Expected vMAJOR.MINOR.PATCH or a release revision such as v1.9.0-r2 or v1.9.0-rc2.')
+        raise PublishError('Expected vMAJOR.MINOR.PATCH, optionally with a hotfix or revision suffix.')
     return match[1], match[2] or ''
 
 

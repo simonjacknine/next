@@ -4,6 +4,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 
 ## 1.9.3 – 7 de diciembre de 2026
 
+### Macro de la barra de acción
+- Las macros de **Next!** que ya hayas usado vuelven a estar disponibles en **/qt intro** sin restablecerlas. Conservan su ranura en la barra de acción.
+
 ### Queston Forever
 - **Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.
 

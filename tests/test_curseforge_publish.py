@@ -121,7 +121,7 @@ class CurseForgeTests(unittest.TestCase):
         self.assertIn(b'ZIP\x00DATA', body)
 
     def test_unified_release_uploads_once_with_every_game_version(self):
-        for version, revision in (('1.8.1', ''), ('1.9.0', '-r2'), ('1.9.0', '-rc2')):
+        for version, revision in (('1.8.1', ''), ('1.9.0', '-r2'), ('1.9.0', '-rc2'), ('1.9.3-hotfix', '')):
             with self.subTest(version=version, revision=revision):
                 self.check_unified_release_upload(version, revision)
 

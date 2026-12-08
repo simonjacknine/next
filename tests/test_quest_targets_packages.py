@@ -113,9 +113,10 @@ class PackageTests(unittest.TestCase):
 
     def test_previews_have_distinct_files_and_matching_installed_versions(self):
         source_toc = (ROOT / 'QuestTargets/QuestTargets.toc').read_bytes()
+        preview_base = self.version.split('-', 1)[0]
         for _ in range(2):
-            self.build('All', '-PreviewVersion', self.version)
-        paths = list(self.dist.glob(f'Next-{self.version}-preview.*.zip'))
+            self.build('All', '-PreviewVersion', preview_base)
+        paths = list(self.dist.glob(f'Next-{preview_base}-preview.*.zip'))
         self.assertEqual(len(paths), 2)
         for path in paths:
             version = path.stem.removeprefix('Next-')
