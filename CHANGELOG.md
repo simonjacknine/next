@@ -6,6 +6,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ## 1.9.3 – 07.12.2026
 
+### Aktionsleistenmakro
+- Ein bereits benutztes **Next!**-Makro steht in **/qt intro** wieder ohne Zurücksetzen zur Verfügung. Sein Aktionsleistenplatz bleibt erhalten.
+
 ### Queston Forever
 - **Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.
 
