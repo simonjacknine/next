@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.4 – Vista previa
+
+### Idiomas
+- Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → Idioma**.
+
 ## 1.9.3 – 7 de diciembre de 2026
 
 ### Queston Forever

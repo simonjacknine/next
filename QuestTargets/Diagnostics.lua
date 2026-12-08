@@ -128,7 +128,7 @@ end
 -- Only export fields with a fixed key and a bounded numeric or enumerated value.
 -- Keep SavedVariables, addon error messages and unit names out of the payload.
 local locales = {enUS=true,enGB=true,deDE=true,frFR=true,esES=true,esMX=true,itIT=true,
-    ptBR=true,ruRU=true,koKR=true,zhCN=true,zhTW=true}
+    ptBR=true,ruRU=true,koKR=true,jaJP=true,zhCN=true,zhTW=true}
 local clickPaths = {["Keine Mobnamen"]="empty", ["Namensplaketten-Wechsel"]="nameplate",
     ["Ziel behalten"]="keep", ["Namenssuche"]="name", ["Namenssuche aus Namensplakette"]="nameplateName"}
 local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow", "Guidelime",

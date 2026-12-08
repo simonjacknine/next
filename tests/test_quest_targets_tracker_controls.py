@@ -53,7 +53,7 @@ class TrackerControlsTests(unittest.TestCase):
     def test_tracker_keybind_uses_the_native_binding_and_defers_in_combat(self):
         self.lua.execute(r'''
             QuestTargetsDB={hidden=true}
-            boot()
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             local ui, app=NS.UI, NS.app
             ui.Settings(app)
             assert(BINDING_NAME_QUESTTARGETS_TOGGLE_TRACKER=='Show/Hide Target Tracker')

@@ -18,7 +18,7 @@ local version = installed and installed:match("^%d+%.%d+%.%d+")
 local current = version and releaseId(version)
 if not current then return end
 
-local entries = NS.PatchNotesData[GetLocale()] or NS.PatchNotesData.enUS
+local entries = NS.PatchNotesData[NS.LanguageCode(GetLocale())] or NS.PatchNotesData.enUS
 local function getReleases(after)
     local releases = {}
     for _, entry in ipairs(entries) do

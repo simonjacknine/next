@@ -55,13 +55,7 @@ end
 schema.markerIcon = function(value)
     return finite(value) and value >= 1 and value <= 8 and value % 1 == 0 and value or 8
 end
-schema.language = function(value)
-    for _, code in ipairs(NS.LANGUAGES) do
-        if value == code then return code end
-    end
-    local aliases = {enGB="enUS", esMX="esES", zhTW="zhCN"}
-    return aliases[value]
-end
+schema.language = NS.LanguageCode
 schema.masterOrientation = function(value)
     return value == "vertical" and "vertical" or "horizontal"
 end

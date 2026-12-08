@@ -1,8 +1,11 @@
 local _, NS = ...
 
-local languages = {"enUS", "deDE", "esES", "frFR", "trTR", "zhCN"}
+local languages = {"enUS", "deDE", "esES", "frFR", "trTR", "zhCN", "ptBR", "itIT", "koKR", "jaJP", "zhTW", "ruRU", "esMX"}
 NS.LANGUAGES = languages
-NS.LANGUAGE_NAMES = {"English", "Deutsch", "Español", "Français", "Türkçe", "简体中文"}
+local languageNames = {"English", "Deutsch", "Español (España)", "Français", "Türkçe", "简体中文",
+    "Português (Brasil)", "Italiano", "한국어 (Korean)", "日本語 (Japanese)", "繁體中文 (Traditional Chinese)",
+    "Русский (Russian)", "Español (Latinoamérica)"}
+NS.Locale = {}
 
 -- English, German, Spanish, French, Turkish, Simplified Chinese.
 local phrases = {
@@ -126,7 +129,8 @@ local phrases = {
     feedbackQRHint = {"Scan this QR code with your phone to open the feedback form and send your feedback.", "Scanne diesen QR-Code mit deinem Handy, um das Feedbackformular zu öffnen und dein Feedback abzugeben.", "Escanea este código QR con tu móvil para abrir el formulario y enviar tus comentarios.", "Scannez ce code QR avec votre téléphone pour ouvrir le formulaire et envoyer votre avis.", "Geri bildirim formunu açmak ve geri bildirim göndermek için bu QR kodunu telefonunuzla tarayın.", "用手机扫描此二维码，打开反馈表单并提交反馈。"},
     feedbackLink = {"Copy this URL and open it in your browser to send feedback without an account:", "Kopiere diese URL und öffne sie im Browser, um ohne Konto Feedback zu senden:", "Copia esta URL y ábrela en el navegador para enviar comentarios sin cuenta:", "Copiez cette URL et ouvrez-la dans votre navigateur pour envoyer un avis sans compte :", "Hesap olmadan geri bildirim göndermek için bu adresi kopyalayıp tarayıcıda açın:", "复制此网址并在浏览器中打开，无需账户即可提交反馈："},
     language = {"Language", "Sprache", "Idioma", "Langue", "Dil", "语言"},
-    languageNote = {"The language changes immediately.", "Die Sprache wechselt sofort.", "El idioma cambia inmediatamente.", "La langue change immédiatement.", "Dil hemen değişir.", "语言会立即切换。"},
+    languageNote = {"Use the WoW language or select a language for Next!", "Verwende die WoW-Sprache oder wähle eine Sprache für Next!", "Usa el idioma de WoW o elige uno para Next!", "Utilise la langue de WoW ou choisis celle de Next!", "WoW dilini kullan veya Next! için bir dil seç.", "使用魔兽世界的语言，或为 Next! 选择语言。"},
+    languageClient = {"WoW language", "WoW-Sprache", "Idioma de WoW", "Langue de WoW", "WoW dili", "魔兽世界语言"},
     feedbackMaster = {"Master button", "Masterbutton", "Botón maestro", "Bouton principal", "Ana düğme", "主按钮"},
     feedbackRestedXP = {"RestedXP hotkey", "RestedXP-Hotkey", "Atajo de RestedXP", "Raccourci RestedXP", "RestedXP kısayolu", "RestedXP 快捷键"},
     feedbackItemTree = {"ItemTree button", "ItemTree-Button", "Botón de ItemTree", "Bouton ItemTree", "ItemTree düğmesi", "ItemTree 按钮"},
@@ -377,12 +381,30 @@ local phrases = {
 
 local indices = {}
 for index, code in ipairs(languages) do indices[code] = index end
-indices.enGB, indices.esMX, indices.zhTW = 1, 3, 6
+local aliases = {enGB = "enUS", ptPT = "ptBR"}
+local automatic = #languages + 1
+
+function NS.LanguageCode(code)
+    return indices[code] and code or aliases[code]
+end
+
+local function savedLanguage()
+    return NS.LanguageCode(NS.app and NS.app.db and NS.app.db.language)
+end
 
 function NS.Language()
-    local saved = NS.app and NS.app.db and NS.app.db.language
-    local code = indices[saved] and saved or "enUS"
-    return indices[code] or 1
+    local code = savedLanguage() or NS.LanguageCode(GetLocale and GetLocale()) or "enUS"
+    return indices[code]
+end
+
+function NS.LanguageSelection()
+    return indices[savedLanguage()] or automatic
+end
+
+function NS.LanguageChoices()
+    local labels = {unpack(languageNames)}
+    labels[automatic] = NS.L("languageClient")
+    return labels
 end
 
 -- Keep English commands available regardless of the chosen interface language.
@@ -400,14 +422,28 @@ local commandAliases = {
     ["yeniden-tara"]="rescan", ["yardım"]="help", ["tanıla"]="debug",
     ["设置"]="settings", ["刷新"]="refresh", ["重置"]="reset",
     ["重新扫描"]="rescan", ["帮助"]="help", ["诊断"]="debug",
+    ["configurações"]="settings", ["atualizar"]="refresh", ["redefinir"]="reset",
+    ["reescanear"]="rescan", ["ajuda"]="help", ["diagnóstico"]="debug",
+    ["impostazioni"]="settings", ["aggiorna"]="refresh", ["ripristina"]="reset",
+    ["riesamina"]="rescan", ["aiuto"]="help", ["diagnostica"]="debug",
+    ["설정"]="settings", ["새로고침"]="refresh", ["초기화"]="reset",
+    ["다시검색"]="rescan", ["도움말"]="help", ["진단"]="debug",
+    ["設定"]="settings", ["更新"]="refresh", ["リセット"]="reset",
+    ["再検索"]="rescan", ["ヘルプ"]="help", ["診断"]="debug",
+    ["重新整理"]="refresh", ["重設"]="reset", ["重新掃描"]="rescan",
+    ["說明"]="help", ["診斷"]="debug",
+    ["настройки"]="settings", ["обновить"]="refresh", ["сброс"]="reset",
+    ["пересканировать"]="rescan", ["помощь"]="help", ["диагностика"]="debug",
 }
 function NS.Command(input)
     return commandAliases[input] or input
 end
 
 function NS.L(key)
+    local index = NS.Language()
+    local translated = NS.Locale[languages[index]]
     local row = phrases[key]
-    return row and (row[NS.Language()] or row[1]) or key
+    return (translated and translated[key]) or (row and (row[index] or row[1])) or key
 end
 
 function NS.UpdateBindingLabels()

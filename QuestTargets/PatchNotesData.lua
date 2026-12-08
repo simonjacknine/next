@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.4", date = "Vorschau", sections = {
+                { title = "Sprachen", items = {
+                    "Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Sprache** kannst du sie ändern.",
+                }},
+            }},
         { version = "1.9.3", date = "07.12.2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Neu – Queston-Forever-Integration.** Ab Queston Forever 0.9.11 erscheint in beiden Tracker-Layouts ein Kompass neben unterstützten Quests. Linksklick visiert den Mob oder Abgabe-NPC an, Rechtsklick setzt den Questfokus. Im Kampf wird der Kompass ausgeblendet.",
@@ -433,6 +438,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.4", date = "Preview", sections = {
+                { title = "Languages", items = {
+                    "Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → Language**.",
+                }},
+            }},
         { version = "1.9.3", date = "Dec 7, 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.",
@@ -864,6 +874,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.4", date = "Vista previa", sections = {
+                { title = "Idiomas", items = {
+                    "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → Idioma**.",
+                }},
+            }},
         { version = "1.9.3", date = "7 de diciembre de 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Nuevo: integración con Queston Forever.** Con Queston Forever 0.9.11 o posterior, ambos diseños muestran una brújula junto a las misiones compatibles. Clic izquierdo para seleccionar al enemigo o al PNJ de entrega y derecho para enfocar la misión. La brújula se oculta en combate.",
@@ -1295,6 +1310,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.4", date = "Aperçu", sections = {
+                { title = "Langues", items = {
+                    "Next! est désormais disponible en **portugais brésilien, italien, coréen, japonais, chinois traditionnel (Taïwan), russe et espagnol d’Amérique latine**. Par défaut, Next! utilise la langue de WoW. Tu peux la modifier dans **Paramètres → Langue**.",
+                }},
+            }},
         { version = "1.9.3", date = "7 décembre 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Nouveau : intégration de Queston Forever.** Avec Queston Forever 0.9.11 ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.",
@@ -1726,6 +1746,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.4", date = "Önizleme", sections = {
+                { title = "Diller", items = {
+                    "Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.",
+                }},
+            }},
         { version = "1.9.3", date = "7 Aralık 2026", sections = {
                 { title = "Queston Forever", items = {
                     "**Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.",
@@ -2157,6 +2182,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.4", date = "预览", sections = {
+                { title = "语言", items = {
+                    "Next! 现已支持**巴西葡萄牙语、意大利语、韩语、日语、繁体中文（台湾）、俄语和拉丁美洲西班牙语**。默认使用魔兽世界的语言，也可在**设置 → 语言**中更改。",
+                }},
+            }},
         { version = "1.9.3", date = "2026年12月7日", sections = {
                 { title = "Queston Forever", items = {
                     "**新增 Queston Forever 集成。** 在 Queston Forever 0.9.11 及更高版本中，两种追踪布局都会在支持的任务旁显示罗盘。左键选中任务怪物或交任务的 NPC，右键聚焦任务。战斗中隐藏罗盘。",
@@ -2587,4 +2617,70 @@ NS.PatchNotesData = {
                 }},
             }},
     },
+    ptBR = {
+        { version = "1.9.4", date = "Prévia", sections = {
+                { title = "Idiomas", items = {
+                    "O Next! agora está disponível em **português (Brasil), italiano, coreano, japonês, chinês tradicional (Taiwan), russo e espanhol latino-americano**. Por padrão, o Next! usa o idioma do WoW. Para escolher outro, vá a **Configurações → Idioma**.",
+                }},
+            }},
+    },
+    itIT = {
+        { version = "1.9.4", date = "Anteprima", sections = {
+                { title = "Lingue", items = {
+                    "Next! è ora disponibile in **portoghese brasiliano, italiano, coreano, giapponese, cinese tradizionale (Taiwan), russo e spagnolo latinoamericano**. Per impostazione predefinita usa la lingua di WoW. Puoi cambiarla in **Impostazioni → Lingua**.",
+                }},
+            }},
+    },
+    koKR = {
+        { version = "1.9.4", date = "미리 보기", sections = {
+                { title = "언어", items = {
+                    "Next!에 **포르투갈어(브라질), 이탈리아어, 한국어, 일본어, 중국어 번체(대만), 러시아어, 라틴 아메리카 스페인어**가 추가되었습니다. 기본적으로 WoW 언어를 사용하며, **설정 → 언어**에서 변경할 수 있습니다.",
+                }},
+            }},
+    },
+    jaJP = {
+        { version = "1.9.4", date = "プレビュー", sections = {
+                { title = "言語", items = {
+                    "Next! が **ブラジルポルトガル語、イタリア語、韓国語、日本語、中国語（繁体字・台湾）、ロシア語、スペイン語（ラテンアメリカ）** に対応しました。初期設定では WoW の表示言語を使います。変更するには **設定 → 言語** を開いてください。",
+                }},
+            }},
+    },
+    zhTW = {
+        { version = "1.9.4", date = "預覽", sections = {
+                { title = "語言", items = {
+                    "Next! 新增七種介面語言：**巴西葡萄牙文、義大利文、韓文、日文、繁體中文（台灣）、俄文及拉丁美洲西班牙文**。預設使用《魔獸世界》的語言，可在**設定 → 語言**中另選語言。",
+                }},
+            }},
+    },
+    ruRU = {
+        { version = "1.9.4", date = "Предварительная версия", sections = {
+                { title = "Языки", items = {
+                    "В Next! добавлены **бразильский португальский, итальянский, корейский, японский, традиционный китайский (Тайвань), русский и латиноамериканский испанский**. По умолчанию Next! использует язык WoW. Выбрать другой можно в разделе **Настройки → Язык**.",
+                }},
+            }},
+    },
+    esMX = {
+        { version = "1.9.4", date = "Vista previa", sections = {
+                { title = "Idiomas", items = {
+                    "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada, Next! usa el idioma de WoW. Puedes elegir otro en **Configuración → Idioma**.",
+                }},
+            }},
+    },
 }
+
+-- Reuse entries published before these translations were added.
+local historySources = {
+    ptBR = {locale = "enUS", translated = 1},
+    itIT = {locale = "enUS", translated = 1},
+    koKR = {locale = "enUS", translated = 1},
+    jaJP = {locale = "enUS", translated = 1},
+    zhTW = {locale = "enUS", translated = 1},
+    ruRU = {locale = "enUS", translated = 1},
+    esMX = {locale = "esES", translated = 1},
+}
+for locale, fallback in pairs(historySources) do
+    local history = NS.PatchNotesData[fallback.locale]
+    for index = fallback.translated + 1, #history do
+        table.insert(NS.PatchNotesData[locale], history[index])
+    end
+end

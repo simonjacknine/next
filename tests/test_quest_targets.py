@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -30,7 +30,7 @@ class QuestTargetsTests(unittest.TestCase):
     def test_target_ping_uses_a_guarded_native_macro_and_excludes_raid_markers(self):
         self.lua.execute('''
             C_Ping={SendMacroPing=function() error('Ping must run in the secure macro') end}
-            QuestTargetsDB={autoPing=true, autoMark=true}
+            QuestTargetsDB={autoPing=true, autoMark=true, language='enUS'}
             boot()
             local app, core, ui = NS.app, NS.Core, NS.UI
             local ping='/ping [@target,exists,harm,nodead]'
@@ -515,7 +515,7 @@ class QuestTargetsTests(unittest.TestCase):
     def test_settings_tabs_keep_language_inside_scroll_content_and_cancel_capture(self):
         self.lua.execute('''
             Settings.RegisterCanvasLayoutSubcategory=function() error('unexpected subcategory') end
-            boot(); NS.UI.Settings(NS.app)
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot(); NS.UI.Settings(NS.app)
             local panel=NS.UI.settings
             assert(#panel.tabs==4 and panel.selectedTab==1)
             assert(panel.languageDropdown.parent.parent==panel.pages[1].content)
@@ -707,7 +707,7 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_master_tooltip_shows_target_mode_and_current_drag_instruction(self):
         self.lua.execute('''
-            QuestTargetsDB={myTargetsIntegration=false}
+            QuestTargetsDB={myTargetsIntegration=false, language='enUS'}
             boot()
             local app, button = NS.app, NS.UI.master
             app.db.showTooltips=true
@@ -729,7 +729,7 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_master_tooltip_lists_only_available_and_enabled_sources(self):
         self.lua.execute('''
-            boot()
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             local app, button = NS.app, NS.UI.master
             GetBuildInfo=function() return '', '', '', 16001 end
             C_AddOns={IsAddOnLoaded=function(addon)
@@ -974,7 +974,7 @@ class QuestTargetsTests(unittest.TestCase):
                 end
             end
             nativeSettings={}
-            boot()
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             assert(nativeCategory and nativeRegistered==nativeCategory, 'Category missing at login')
             assert(layout.initializers[1].data.name=='General', 'The main page must begin with General')
             assert(NS.UI.nativeButtonsCategory.name=='Buttons & Bar', 'The subpage must be named Buttons & Bar')
@@ -1244,7 +1244,7 @@ class QuestTargetsTests(unittest.TestCase):
                 if item.data.kind=='checkbox' and
                     item.data.setting.variable=='QUESTTARGETS_showMaster' then masterCheckbox=item end
             end
-            assert(masterCheckbox and masterCheckbox.data.description==NS.L('masterMoveTip'))
+            assert(masterCheckbox and (masterCheckbox.data.tooltip or masterCheckbox.data.description)==NS.L('masterMoveTip'))
             assert(not nativeSettings.QUESTTARGETS_focusHotkeyEnabled)
             assert(nativeSettings.QUESTTARGETS_questieTrackerButtons.GetValue()==false)
             nativeSettings.QUESTTARGETS_questieTrackerButtons.SetValue(false)
@@ -1435,6 +1435,10 @@ class QuestTargetsTests(unittest.TestCase):
             assert(NS.UI.master.width==75 and NS.UI.master.height==75)
             nativeSettings.QUESTTARGETS_preferredRaidIcon.SetValue(4)
             assert(NS.app.db.markerIcon==4)
+            nativeSettings.QUESTTARGETS_language.SetValue(9)
+            assert(NS.app.db.language=='koKR' and layout.initializers[1].data.name==NS.Locale.koKR.general)
+            nativeSettings.QUESTTARGETS_language.SetValue(#NS.LANGUAGES+1)
+            assert(NS.app.db.language==nil and NS.LANGUAGES[NS.Language()]=='deDE')
             nativeSettings.QUESTTARGETS_language.SetValue(2)
             assert(NS.app.db.language=='deDE' and nativeCategory.name=='Next')
             assert(focusButton.data.tooltip==NS.L('focusHotkeyTip'))
@@ -1955,10 +1959,12 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not master.text)
         ''')
 
-    def test_all_six_languages_and_persistent_settings_choice(self):
-        self.lua.execute('''QuestTargetsDB={language='deDE'}; boot(); NS.UI.Settings(NS.app)
-            local labels={'English','Deutsch','Español','Français','Türkçe','简体中文'}
-            local codes={'enUS','deDE','esES','frFR','trTR','zhCN'}
+    def test_all_languages_and_persistent_settings_choice(self):
+        self.lua.execute('''QuestTargetsSettingsDB={preferences={language='deDE'}}; boot(); NS.UI.Settings(NS.app)
+            local labels={'English','Deutsch','Español (España)','Français','Türkçe','简体中文','Português (Brasil)','Italiano',
+                '한국어 (Korean)','日本語 (Japanese)','繁體中文 (Traditional Chinese)',
+                'Русский (Russian)','Español (Latinoamérica)','WoW-Sprache'}
+            local codes={'enUS','deDE','esES','frFR','trTR','zhCN','ptBR','itIT','koKR','jaJP','zhTW','ruRU','esMX'}
             for index, code in ipairs(codes) do
                 NS.app.db.language=code
                 assert(NS.Language()==index)
@@ -1993,6 +1999,19 @@ class QuestTargetsTests(unittest.TestCase):
             assert(NS.UI.settings.languageDropdown.selectedID==4)
             dropdownChoices[2].func()
             assert(NS.app.db.language=='deDE' and not reloaded)
+            dropdownChoices[9].func()
+            assert(QuestTargetsSettingsDB.preferences.language=='koKR')
+            assert(NS.UI.frame.TitleContainer.TitleText.text==NS.Locale.koKR.window)
+            dropdownChoices[12].func()
+            assert(QuestTargetsSettingsDB.preferences.language=='ruRU')
+            assert(NS.UI.frame.TitleContainer.TitleText.text==NS.Locale.ruRU.window)
+            dropdownChoices[13].func()
+            assert(QuestTargetsSettingsDB.preferences.language=='esMX')
+            assert(NS.UI.frame.TitleContainer.TitleText.text==NS.Locale.esMX.window)
+            dropdownChoices[#labels].func()
+            assert(not NS.app.db.language and NS.Language()==2)
+            assert(NS.UI.settings.languageDropdown.selectedID==#labels)
+            assert(NS.UI.settings.languageDropdown.text=='WoW-Sprache' and not reloaded)
         ''')
 
     def test_hotkey_capture_waits_through_modifier_and_binds_combination(self):

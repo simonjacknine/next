@@ -57,14 +57,14 @@ und Korrekturen für dieselbe Funktion.
 - Führe jeden Punkt einmal auf. Bei Überschneidungen wähle den Bereich, in dem
   Spieler die Änderung am ehesten suchen.
 - Behalte die Reihenfolge der Themen und die Zuordnung der Punkte in allen
-  sechs Sprachen bei. Bereits veröffentlichte Einträge behalten ihre Struktur.
+  Sprachen bei. Bereits veröffentlichte Einträge behalten ihre Struktur.
 
 ## Format und Ablage
 
 | Ort | Inhalt |
 | --- | --- |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Deutsche Spielerchronik und Ausgangsfassung für das Fenster im Spiel. |
-| [`docs/changelog/`](changelog) | Vollständige Übersetzungen für Englisch (`enUS`), Spanisch (`esES`), Französisch (`frFR`), Türkisch (`trTR`) und vereinfachtes Chinesisch (`zhCN`). |
+| [`docs/changelog/`](changelog) | Übersetzungen für Englisch (`enUS`), Spanisch (`esES`), Französisch (`frFR`), Türkisch (`trTR`) und vereinfachtes Chinesisch (`zhCN`). Ab 1.9.4 auch brasilianisches Portugiesisch (`ptBR`), Italienisch (`itIT`), Koreanisch (`koKR`), Japanisch (`jaJP`), traditionelles Chinesisch (`zhTW`), Russisch (`ruRU`) und lateinamerikanisches Spanisch (`esMX`). Ältere Einträge zeigt das Add-on für `esMX` auf Spanisch (`esES`) und für die übrigen neuen Sprachen auf Englisch. |
 | `docs/curseforge/<version>.md` | Englische Spielerhinweise für die jeweilige Veröffentlichung. Inhalt und Einschränkungen mit der englischen Ingame-Fassung abgleichen. |
 | `docs/releases/<version>.md` | Technischer Hintergrund und Verifikation der jeweiligen Veröffentlichung. |
 
@@ -109,7 +109,7 @@ prüfst du beim Schreiben.
 2. Stelle den wichtigsten Funktionsbereich an den Anfang. Prüfe, ob alle
    zusammengehörigen Punkte unter derselben Überschrift stehen. Entferne
    doppelte Punkte und überholte Zwischenstände derselben Version.
-3. Gleiche alle sechs Fassungen ab und führe danach den Generator aus. Die erzeugte
+3. Gleiche alle Sprachfassungen ab und führe danach den Generator aus. Die erzeugte
    Datei `QuestTargets/PatchNotesData.lua` gehört zur selben Änderung.
 
    ```powershell

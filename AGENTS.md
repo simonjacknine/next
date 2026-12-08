@@ -36,10 +36,10 @@ fixes, grouped by feature area under `###` headings. Keep related settings,
 controls and fixes together, and put the main feature area first. Put the newest
 version first and label preview notes `Vorschau` until the release date is known.
 Use Markdown bold for key features and controls.
-Update the corresponding bullets for all five other languages in
+Update the corresponding bullets for every supported language in
 `docs/changelog` in the same change. After editing, run
 `./tools/update_patch_notes.ps1` to update the in-game data. The package build
-checks that all six logs have the same versions, sections and bullet counts
+checks that translated versions match the German sections and bullet counts
 and that the generated data is current.
 
 For every new release, create `docs/curseforge/<version>.md` before tagging.
