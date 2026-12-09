@@ -2,10 +2,10 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.9.4 – Vista previa
+## 1.9.4 – 9 de diciembre de 2026
 
 ### Idiomas
-- Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → Idioma**.
+- **Novedad – Siete idiomas adicionales.** Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → General → Idioma**.
 
 ### Macro de la barra de acción
 - La **flecha del selector de objetivos** también aparece en la macro **Next!** de las barras de acción de **Bartender4**.

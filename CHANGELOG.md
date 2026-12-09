@@ -4,10 +4,10 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
-## 1.9.4 – Vorschau
+## 1.9.4 – 09.12.2026
 
 ### Sprachen
-- Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Sprache** kannst du sie ändern.
+- **Neu – Sieben zusätzliche Sprachen.** Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Allgemein → Sprache** kannst du sie ändern.
 
 ### Aktionsleistenmakro
 - Der **Zielauswahl-Pfeil** erscheint auch am **Next!**-Makro auf einer **Bartender4**-Aktionsleiste.
