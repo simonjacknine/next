@@ -2,10 +2,10 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.4 – Önizleme
+## 1.9.4 – 9 Aralık 2026
 
 ### Diller
-- Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.
+- **Yeni – Yedi ek dil.** Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Genel → Dil** bölümünden değiştirebilirsin.
 
 ### Eylem çubuğu makrosu
 - **Hedef seçici oku** artık **Bartender4** eylem çubuklarındaki **Next!** makrosunda da görünür.
