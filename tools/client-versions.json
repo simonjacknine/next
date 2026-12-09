@@ -6,7 +6,7 @@
     "Classic": {"product": "wow_classic_era", "version": "1.15.9.71313", "build": 71313, "interface": 11509, "source": "https://eu.version.battle.net/wow_classic_era/versions"},
     "TBC": {"product": "wow_anniversary", "version": "2.5.6.71321", "build": 71321, "interface": 20506, "source": "https://eu.version.battle.net/wow_anniversary/versions"},
     "Mists": {"product": "wow_classic", "version": "5.5.4.71317", "build": 71317, "interface": 50504, "source": "https://eu.version.battle.net/wow_classic/versions"},
-    "Forever": {"product": "wowf", "version": "1.60.1.71309", "build": 71309, "interface": 16001, "source": "https://eu.version.battle.net/wowf/versions"}
+    "Forever": {"product": "wowf", "version": "1.60.1.71346", "build": 71346, "interface": 16001, "checkedAt": "2026-12-09", "source": "https://eu.version.battle.net/wowf/versions"}
   },
   "questieDB": {"version": "1.1.11", "source": "https://github.com/Questie/QuestieDB/releases/tag/v1.1.11"}
 }

@@ -6,13 +6,14 @@
 | Classic Era | wow_classic_era | 1.15.9.71313 | 11509 |
 | Burning Crusade Anniversary | wow_anniversary | 2.5.6.71321 | 20506 |
 | Mists of Pandaria Classic | wow_classic | 5.5.4.71317 | 50504 |
-| Forever | wowf | 1.60.1.71309 | 16001 |
+| Forever | wowf | 1.60.1.71346 | 16001 |
 
 Source: Blizzard's version service, the `eu` row of
 `https://eu.version.battle.net/<product>/versions`. Exact URLs are preserved
 in [client-versions.json](../tools/client-versions.json). Version metadata
 remains reachable independently of game-server availability.
-All five EU live builds were verified on 2026-12-07.
+The Forever EU live build was verified on 2026-12-09. The other four EU
+live builds were verified on 2026-12-07.
 
 Forever uses `wowf`; the older `wow_classic_beta` channel reports
 1.60.1.70532 and is not the current pin. PTR/beta builds of other products
