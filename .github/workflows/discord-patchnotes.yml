@@ -46,7 +46,7 @@ jobs:
               content = "Next! patch notes test. Release notifications will appear here."
           else:
               tag = os.environ["RELEASE_TAG"]
-              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-hotfix)?", tag):
                   print("Skipping non-standard release tag.")
                   raise SystemExit(0)
 
