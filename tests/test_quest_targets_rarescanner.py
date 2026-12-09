@@ -504,7 +504,7 @@ class RareScannerTests(unittest.TestCase):
                 if name=='AceAddon-3.0' then return ace end
                 return originalLibStub(name, silent)
             end
-            boot()
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             local b=NS.RareScanner.markButton
             assert(b:IsShown() and b:GetAlpha()<1 and b.attributes.macrotext1==nil)
             assert(NS.UI.settings.rareScannerToggle.caption:GetText()=='Show rare targeting button')

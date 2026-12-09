@@ -13,7 +13,7 @@ class TutorialTests(unittest.TestCase):
             if not bindingPopup or bindingPopup.which~='NEXT_INTRO_INVITATION' then SlashCmdList.QUESTTARGETS('intro') end
             acceptBindingPopup()
             intro, picker = QuestTargetsTutorial, NS.TargetPicker.frame
-            assert(intro.title:IsShown() and intro.title:GetText() == 'Next! Intro')
+            assert(intro.title:IsShown() and intro.title:GetText() == 'Next! · '..NS.L('introSettings'))
             -- Dispatch the native frame visibility scripts when the mock toggles the picker.
             local setShown = picker.SetShown
             function picker:SetShown(shown)

@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.4 – Preview
+
+### Languages
+- Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → Language**.
+
 ## 1.9.3 – Dec 7, 2026
 
 ### Action Bar Macro

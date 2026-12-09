@@ -6,6 +6,7 @@
 ## Category-esMX: Misiones
 ## Category-frFR: Quêtes
 ## Category-itIT: Missioni
+## Category-jaJP: クエスト
 ## Category-koKR: 퀘스트
 ## Category-ptBR: Missões
 ## Category-ruRU: Задания
@@ -13,8 +14,15 @@
 ## Category-zhTW: 任務
 ## IconTexture: Interface\AddOns\QuestTargets\Textures\QuestCompassUp
 ## Notes: Anklickbare Ziele für offene Quests.
+## Notes-ptBR: Alvos clicáveis para missões em andamento.
+## Notes-itIT: Bersagli selezionabili per le missioni in corso.
+## Notes-koKR: 진행 중인 퀘스트의 대상을 클릭하여 선택합니다.
+## Notes-jaJP: 進行中のクエストのターゲットをクリックして選択できます。
+## Notes-zhTW: 點擊即可選取進行中任務的目標。
+## Notes-ruRU: Выбор целей активных заданий одним щелчком.
+## Notes-esMX: Selecciona objetivos de misiones activas con un clic.
 ## Author: jackNine
-## Version: 1.9.3-hotfix
+## Version: 1.9.4
 ## X-AddonGazette: 1
 ## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests, QuestonForever
 ## SavedVariablesPerCharacter: QuestTargetsDB
@@ -28,6 +36,13 @@ Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua
 Core.lua
 MyTargets.lua
 Locale.lua
+Locales/ptBR.lua
+Locales/itIT.lua
+Locales/koKR.lua
+Locales/jaJP.lua
+Locales/zhTW.lua
+Locales/ruRU.lua
+Locales/esMX.lua
 PatchNotesData.lua
 GazetteProvider.lua
 PatchNotes.lua

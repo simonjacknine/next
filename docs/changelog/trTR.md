@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.4 – Önizleme
+
+### Diller
+- Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.
+
 ## 1.9.3 – 7 Aralık 2026
 
 ### Eylem Çubuğu Makrosu

@@ -52,8 +52,9 @@ class PatchNotesTests(unittest.TestCase):
                 assert(panel.cards[1]==firstCard)
                 local sections=firstCard.sections
                 assert(#sections==3 and sections[1].heading:GetText()=='RareScanner', locale)
-                assert(sections[2].heading:GetText()==expected[locale][1], locale)
-                assert(sections[3].heading:GetText()==expected[locale][2], locale)
+                local history = expected[locale] or (locale == "esMX" and expected.esES or expected.enUS)
+                assert(sections[2].heading:GetText()==history[1], locale)
+                assert(sections[3].heading:GetText()==history[2], locale)
                 assert(sections[3].notes:GetText():find(' > ', 1, true), locale)
                 assert(not sections[3].notes:GetText():find('→', 1, true), locale)
                 for index, count in ipairs({7,3,1}) do

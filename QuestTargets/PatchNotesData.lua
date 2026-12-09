@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.4", date = "Vorschau", sections = {
+                { title = "Sprachen", items = {
+                    "Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Sprache** kannst du sie ändern.",
+                }},
+            }},
         { version = "1.9.3", date = "07.12.2026", sections = {
                 { title = "Aktionsleistenmakro", items = {
                     "Ein bereits benutztes **Next!**-Makro steht in **/qt intro** wieder ohne Zurücksetzen zur Verfügung. Sein Aktionsleistenplatz bleibt erhalten.",
@@ -436,6 +441,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.4", date = "Preview", sections = {
+                { title = "Languages", items = {
+                    "Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → Language**.",
+                }},
+            }},
         { version = "1.9.3", date = "Dec 7, 2026", sections = {
                 { title = "Action Bar Macro", items = {
                     "A previously used **Next!** macro is available again in **/qt intro** without a reset. It stays in the same action bar slot.",
@@ -870,6 +880,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.4", date = "Vista previa", sections = {
+                { title = "Idiomas", items = {
+                    "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → Idioma**.",
+                }},
+            }},
         { version = "1.9.3", date = "7 de diciembre de 2026", sections = {
                 { title = "Macro de la barra de acción", items = {
                     "Las macros de **Next!** que ya hayas usado vuelven a estar disponibles en **/qt intro** sin restablecerlas. Conservan su ranura en la barra de acción.",
@@ -1304,6 +1319,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.4", date = "Aperçu", sections = {
+                { title = "Langues", items = {
+                    "Next! est désormais disponible en **portugais brésilien, italien, coréen, japonais, chinois traditionnel (Taïwan), russe et espagnol d’Amérique latine**. Par défaut, Next! utilise la langue de WoW. Tu peux la modifier dans **Paramètres → Langue**.",
+                }},
+            }},
         { version = "1.9.3", date = "7 décembre 2026", sections = {
                 { title = "Macro de barre d’action", items = {
                     "Une macro **Next!** déjà utilisée est de nouveau disponible dans **/qt intro** sans réinitialisation. Elle conserve son emplacement dans la barre d’action.",
@@ -1738,6 +1758,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.4", date = "Önizleme", sections = {
+                { title = "Diller", items = {
+                    "Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.",
+                }},
+            }},
         { version = "1.9.3", date = "7 Aralık 2026", sections = {
                 { title = "Eylem Çubuğu Makrosu", items = {
                     "Daha önce kullanılan **Next!** makrosu sıfırlama gerektirmeden **/qt intro** içinde tekrar kullanılabilir. Eylem çubuğundaki yuvasını korur.",
@@ -2172,6 +2197,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.4", date = "预览", sections = {
+                { title = "语言", items = {
+                    "Next! 现已支持**巴西葡萄牙语、意大利语、韩语、日语、繁体中文（台湾）、俄语和拉丁美洲西班牙语**。默认使用魔兽世界的语言，也可在**设置 → 语言**中更改。",
+                }},
+            }},
         { version = "1.9.3", date = "2026年12月7日", sections = {
                 { title = "动作条宏", items = {
                     "用过的 **Next!** 宏无需重置即可在 **/qt intro** 中再次使用，并保留原有的动作条栏位。",
@@ -2605,4 +2635,70 @@ NS.PatchNotesData = {
                 }},
             }},
     },
+    ptBR = {
+        { version = "1.9.4", date = "Prévia", sections = {
+                { title = "Idiomas", items = {
+                    "O Next! agora está disponível em **português (Brasil), italiano, coreano, japonês, chinês tradicional (Taiwan), russo e espanhol latino-americano**. Por padrão, o Next! usa o idioma do WoW. Para escolher outro, vá a **Configurações → Idioma**.",
+                }},
+            }},
+    },
+    itIT = {
+        { version = "1.9.4", date = "Anteprima", sections = {
+                { title = "Lingue", items = {
+                    "Next! è ora disponibile in **portoghese brasiliano, italiano, coreano, giapponese, cinese tradizionale (Taiwan), russo e spagnolo latinoamericano**. Per impostazione predefinita usa la lingua di WoW. Puoi cambiarla in **Impostazioni → Lingua**.",
+                }},
+            }},
+    },
+    koKR = {
+        { version = "1.9.4", date = "미리 보기", sections = {
+                { title = "언어", items = {
+                    "Next!에 **포르투갈어(브라질), 이탈리아어, 한국어, 일본어, 중국어 번체(대만), 러시아어, 라틴 아메리카 스페인어**가 추가되었습니다. 기본적으로 WoW 언어를 사용하며, **설정 → 언어**에서 변경할 수 있습니다.",
+                }},
+            }},
+    },
+    jaJP = {
+        { version = "1.9.4", date = "プレビュー", sections = {
+                { title = "言語", items = {
+                    "Next! が **ブラジルポルトガル語、イタリア語、韓国語、日本語、中国語（繁体字・台湾）、ロシア語、スペイン語（ラテンアメリカ）** に対応しました。初期設定では WoW の表示言語を使います。変更するには **設定 → 言語** を開いてください。",
+                }},
+            }},
+    },
+    zhTW = {
+        { version = "1.9.4", date = "預覽", sections = {
+                { title = "語言", items = {
+                    "Next! 新增七種介面語言：**巴西葡萄牙文、義大利文、韓文、日文、繁體中文（台灣）、俄文及拉丁美洲西班牙文**。預設使用《魔獸世界》的語言，可在**設定 → 語言**中另選語言。",
+                }},
+            }},
+    },
+    ruRU = {
+        { version = "1.9.4", date = "Предварительная версия", sections = {
+                { title = "Языки", items = {
+                    "В Next! добавлены **бразильский португальский, итальянский, корейский, японский, традиционный китайский (Тайвань), русский и латиноамериканский испанский**. По умолчанию Next! использует язык WoW. Выбрать другой можно в разделе **Настройки → Язык**.",
+                }},
+            }},
+    },
+    esMX = {
+        { version = "1.9.4", date = "Vista previa", sections = {
+                { title = "Idiomas", items = {
+                    "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada, Next! usa el idioma de WoW. Puedes elegir otro en **Configuración → Idioma**.",
+                }},
+            }},
+    },
 }
+
+-- Reuse entries published before these translations were added.
+local historySources = {
+    ptBR = {locale = "enUS", translated = 1},
+    itIT = {locale = "enUS", translated = 1},
+    koKR = {locale = "enUS", translated = 1},
+    jaJP = {locale = "enUS", translated = 1},
+    zhTW = {locale = "enUS", translated = 1},
+    ruRU = {locale = "enUS", translated = 1},
+    esMX = {locale = "esES", translated = 1},
+}
+for locale, fallback in pairs(historySources) do
+    local history = NS.PatchNotesData[fallback.locale]
+    for index = fallback.translated + 1, #history do
+        table.insert(NS.PatchNotesData[locale], history[index])
+    end
+end

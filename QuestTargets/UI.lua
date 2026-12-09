@@ -610,7 +610,7 @@ function UI.Create(app)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:EnableMouse(true)
-    frame.TitleContainer.TitleText:SetText("Target Tracker")
+    frame.TitleContainer.TitleText:SetText(L("window"))
     NineSliceUtil.ApplyLayoutByName(frame.NineSlice, "ButtonFrameTemplateNoPortrait")
     frame:SetScale(math.min(1, UIParent:GetHeight() / 410) * app.db.menuScale)
     UI.RestorePosition(app.db)
@@ -1519,8 +1519,8 @@ local function nativeSettings(app)
     end
 
     section("general")
-    dropdownSetting("language", 1, NS.Language, function(value)
-        if InCombatLockdown() or value == NS.Language() then return end
+    dropdownSetting("language", #NS.LANGUAGES + 1, NS.LanguageSelection, function(value)
+        if InCombatLockdown() or value == NS.LanguageSelection() then return end
         app.db.language = NS.LANGUAGES[value]
         UI.ApplyLanguage(app)
         category:SetName(L("title"))
@@ -1539,7 +1539,7 @@ local function nativeSettings(app)
             end
         end
         refresh()
-    end, function() return NS.LANGUAGE_NAMES end, "languageNote")
+    end, NS.LanguageChoices, "languageNote")
 
     checkboxSetting("showMinimap", true, function() return not app.db.minimapHidden end,
         function(value)
@@ -2189,12 +2189,12 @@ function UI.RegisterSettings(app)
         panel.languageDropdown:SetPoint("TOPLEFT", 0, -598)
         UIDropDownMenu_SetWidth(panel.languageDropdown, 230)
         UIDropDownMenu_Initialize(panel.languageDropdown, function()
-            for index, code in ipairs(NS.LANGUAGES) do
-                local language = code
+            for index, label in ipairs(NS.LanguageChoices()) do
+                local language = NS.LANGUAGES[index]
                 local info = UIDropDownMenu_CreateInfo()
-                info.text = NS.LANGUAGE_NAMES[index]
-                info.value = language
-                info.checked = NS.Language() == index
+                info.text = label
+                info.value = index
+                info.checked = NS.LanguageSelection() == index
                 info.func = function()
                     if InCombatLockdown() or language == app.db.language then return end
                     app.db.language = language
@@ -2451,8 +2451,9 @@ function UI.UpdateSettings(app)
     first, second = GetBindingKey(ADD_MOB_BINDING)
     if not UI.settings.addCurrentMobHotkey.listening then UI.settings.addCurrentMobHotkey:SetText(bindingText(first)) end
     if not UI.settings.addCurrentMobHotkey2.listening then UI.settings.addCurrentMobHotkey2:SetText(bindingText(second)) end
-    UIDropDownMenu_SetSelectedID(UI.settings.languageDropdown, NS.Language())
-    UIDropDownMenu_SetText(UI.settings.languageDropdown, NS.LANGUAGE_NAMES[NS.Language()])
+    local language = NS.LanguageSelection()
+    UIDropDownMenu_SetSelectedID(UI.settings.languageDropdown, language)
+    UIDropDownMenu_SetText(UI.settings.languageDropdown, NS.LanguageChoices()[language])
     for index, choice in ipairs(UI.settings.icons) do choice:SetEnabled(index ~= app.db.markerIcon) end
 end
 
@@ -2531,7 +2532,10 @@ function UI.ApplyLanguage(app)
         UI.UpdateMasterSettings(app)
     end
     UI.UpdateMasterMove(app)
-    if UI.frame then app:Refresh() end
+    if UI.frame then
+        UI.frame.TitleContainer.TitleText:SetText(L("window"))
+        app:Refresh()
+    end
 end
 
 -- A shared position may be outside the current screen after a layout change.

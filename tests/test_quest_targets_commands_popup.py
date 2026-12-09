@@ -45,15 +45,23 @@ class CommandsPopupTests(unittest.TestCase):
             assert(NS.UI.settings.feedbackButton:GetText()==NS.L('feedback'))
         ''')
 
-    def test_new_install_defaults_to_english_but_saved_language_wins(self):
-        self.lua.execute('''
-            assert(NS.Language()==1)
-            boot()
-            assert(NS.Language()==1 and NS.L('settings')=='Settings')
-            assert(NS.L('masterDefault')=='Target Next!')
-            NS.app.db.language='deDE'
-            assert(NS.Language()==2 and NS.L('settings')=='Einstellungen')
-        ''')
+    def test_new_install_uses_wow_language_but_saved_language_wins(self):
+        forever_locales = ('enUS', 'deDE', 'esES', 'esMX', 'frFR', 'ruRU', 'koKR', 'ptBR', 'zhTW', 'zhCN')
+        expected = [(locale, locale) for locale in (*forever_locales, 'itIT', 'jaJP')]
+        expected += [('enGB', 'enUS'), ('xxXX', 'enUS')]
+        for locale, actual in expected:
+            with self.subTest(locale=locale):
+                self.setUp()
+                self.lua.globals().clientLocale = locale
+                self.lua.globals().expectedLocale = actual
+                self.lua.execute('''GetLocale=function() return clientLocale end
+                    boot()
+                    assert(NS.LANGUAGES[NS.Language()]==expectedLocale)
+                    assert(not NS.app.db.language)
+                    assert(NS.LanguageSelection()==#NS.LANGUAGES+1)
+                    NS.app.db.language='enUS'
+                    assert(NS.Language()==1 and NS.L('settings')=='Settings')
+                ''')
 
     def test_localized_commands_and_english_aliases(self):
         self.lua.execute('''boot()
@@ -64,6 +72,8 @@ class CommandsPopupTests(unittest.TestCase):
                 {'frFR','paramètres','actualiser','aide'},
                 {'trTR','ayarlar','yenile','yardım'},
                 {'zhCN','设置','刷新','帮助'},
+                {'ruRU','настройки','обновить','помощь'},
+                {'esMX','configuración','actualizar','ayuda'},
             }
             for _,row in ipairs(examples) do
                 NS.app.db.language=row[1]
@@ -129,7 +139,7 @@ class CommandsPopupTests(unittest.TestCase):
                 if key=='NEXT_INTRO_INVITATION' then invite=data; return {} end
                 popup=StaticPopupDialogs[key]
             end
-            boot()
+            QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             StaticPopupDialogs.NEXT_INTRO_INVITATION.OnHide(nil, invite)
             assert(popup.text:find('QuestieDB Forever',1,true))
             assert(popup.text:find('QuestieDB-Forever.zip',1,true))

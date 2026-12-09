@@ -10,7 +10,7 @@ const version = /^v?\d+(?:\.\d+)*$/;
 allow('addon client', version);
 allow('build interface focusQuest', /^[1-9]\d{0,8}$/);
 allow('flavor', /^(?:retail|era|tbc|mists|forever)$/);
-allow('locale', /^(?:enUS|enGB|deDE|frFR|esES|esMX|itIT|ptBR|ruRU|koKR|zhCN|zhTW)$/);
+allow('locale', /^(?:enUS|enGB|deDE|frFR|esES|esMX|itIT|ptBR|ruRU|koKR|jaJP|zhCN|zhTW)$/);
 allow('mode', /^(?:picker|quests|modules)$/);
 allow('last.path', /^(?:empty|nameplate|keep|name|nameplateName)$/);
 allow('last.result', /^(?:matched|missed)$/);
