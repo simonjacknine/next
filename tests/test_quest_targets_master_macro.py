@@ -379,34 +379,65 @@ class MasterMacroTests(unittest.TestCase):
         """)
 
     def test_intro_reuses_previously_generated_macro_with_stale_saved_body(self):
-        self.mock_macros()
-        self.lua.execute(r"""
-            local cachedBody = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
-                .. "\n/targetexact [noexists] Wandering Swordsman\n/cleartarget [dead]"
-                .. "\n/targetexact [noexists] Soboz\n/cleartarget [dead]"
-                .. "\n/ping [@target,exists,harm,nodead]\n/nxt c 2"
-            C_Ping = {SendMacroPing=function() end}
-            QuestTargetsDB = {masterMacroEnabled=true, masterMacroBody='/stopmacro'}
-            macroIndex, macroIcon, macroBody = 121, NS.MasterMacro.Icon, cachedBody .. "\r\n"
-            GetMacroInfo = function() return 'Next!', macroIcon, macroBody end
-            GetActionInfo = function(slot) if slot==12 then return 'macro',macroIndex end end
-            ActionButton12.GetPagedID = function() return 12 end
-            PickupMacro = function() error('already placed on the action bar') end
-            prepareBindingPopups()
-            boot()
-            assert(NS.MasterMacro.OwnedIndex(NS.app)==121, 'recover the cached macro at login')
-            assert(macroBody~=cachedBody and macroBody==NS.app.db.masterMacroBody)
-            SlashCmdList.QUESTTARGETS('macro')
-            assert(not NS.MasterMacro.problem)
-            SlashCmdList.QUESTTARGETS('intro')
-            acceptBindingPopup()
-            local intro = QuestTargetsTutorial
-            intro.primary.scripts.OnClick()
-            intro.tertiary.scripts.OnClick()
-            assert(intro.text:GetText()==NS.L('tutorialMacroDrag') and intro.primary.enabled)
-            intro.primary.scripts.OnClick()
-            assert(intro.pointer.target.parent==ActionButton12)
-        """)
+        for bartender in (False, True):
+            with self.subTest(bartender=bartender):
+                self.setUp()
+                self.lua.globals().useBartender = bartender
+                self.mock_macros()
+                self.lua.execute(r"""
+                    local cachedBody = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
+                        .. "\n/targetexact [noexists] Wandering Swordsman\n/cleartarget [dead]"
+                        .. "\n/targetexact [noexists] Soboz\n/cleartarget [dead]"
+                        .. "\n/ping [@target,exists,harm,nodead]\n/nxt c 2"
+                    C_Ping = {SendMacroPing=function() end}
+                    QuestTargetsDB = {masterMacroEnabled=true, masterMacroBody='/stopmacro'}
+                    macroIndex, macroIcon, macroBody = 121, NS.MasterMacro.Icon, cachedBody .. "\r\n"
+                    GetMacroInfo = function() return 'Next!', macroIcon, macroBody end
+                    GetActionInfo = function(slot) if slot==12 then return 'macro',macroIndex end end
+                    local owner = ActionButton12
+                    if useBartender then
+                        owner = CreateFrame("Button", "BT4Button12", UIParent, "SecureActionButtonTemplate")
+                        owner.GetName = function() return "BT4Button12" end
+                        owner:SetSize(36,36)
+                        owner:SetAttribute("type", "action")
+                        owner:SetAttribute("action", 12)
+                        local prior = LibStub
+                        LibStub = setmetatable({GetLibrary=function(_, name, silent)
+                            assert(name=="LibActionButton-1.0" and silent)
+                            return {GetAllButtons=function() return {[owner]=true} end, RegisterCallback=function() end}
+                        end}, {__call=function(_,...) return prior(...) end})
+                    else
+                        owner.GetPagedID = function() return 12 end
+                    end
+                    PickupMacro = function() error('already placed on the action bar') end
+                    prepareBindingPopups()
+                    boot()
+                    assert(NS.MasterMacro.OwnedIndex(NS.app)==121, 'recover the cached macro at login')
+                    assert(macroBody~=cachedBody and macroBody==NS.app.db.masterMacroBody)
+                    local launchers=NS.PickerLaunchers
+                    local function openAndClose()
+                        local arrow=assert(launchers.TutorialArrow(NS.app, "macro"))
+                        assert(arrow.parent==owner and arrow:IsVisible())
+                        arrow:GetScript("PreClick")(arrow,"LeftButton",false)
+                        assert(NS.TargetPicker.frame:IsShown())
+                        arrow:GetScript("PreClick")(arrow,"LeftButton",false)
+                        assert(not NS.TargetPicker.frame:IsShown())
+                    end
+                    openAndClose()
+                    SlashCmdList.QUESTTARGETS('macro')
+                    assert(not NS.MasterMacro.problem)
+                    SlashCmdList.QUESTTARGETS('intro')
+                    acceptBindingPopup()
+                    local intro = QuestTargetsTutorial
+                    intro.primary.scripts.OnClick()
+                    intro.tertiary.scripts.OnClick()
+                    assert(intro.text:GetText()==NS.L('tutorialMacroDrag') and intro.primary.enabled)
+                    intro.primary.scripts.OnClick()
+                    assert(intro.pointer.target.parent==owner)
+                    intro.close.scripts.OnClick()
+                    openAndClose()
+                    assert(GetActionInfo(12)=="macro" and NS.MasterMacro.OwnedIndex(NS.app)==121)
+                """)
 
     def test_first_login_defers_macro_creation_in_combat(self):
         self.mock_macros()

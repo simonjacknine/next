@@ -304,6 +304,60 @@ class PickerLauncherTests(unittest.TestCase):
             slots[25]={"macro",121}
             event("ACTIONBAR_SLOT_CHANGED"); flush()
             assert(not first:IsVisible() and second:IsVisible())
+
+            -- Bartender registers LibActionButton buttons with their own
+            -- secure action/type attributes and creates more on profile edits.
+            local function bartenderButton(name)
+                local button = CreateFrame("Button", name, bar, "SecureActionButtonTemplate")
+                button.GetName = function() return name end
+                button:SetSize(36,36)
+                button:SetAttribute("type", "action")
+                button:SetAttribute("action", 25)
+                return button
+            end
+            local bt, unrelated = bartenderButton("BT4Button100"), bartenderButton("AnotherAddon1")
+            local onCreated
+            local library = {
+                GetAllButtons = function() return {[bt]=true, [unrelated]=true} end,
+                RegisterCallback = function(_, eventName, callback)
+                    assert(eventName=="OnButtonCreated")
+                    onCreated=callback
+                end,
+            }
+            LibStub = {GetLibrary=function(_, name, silent)
+                assert(name=="LibActionButton-1.0" and silent)
+                return library
+            end}
+            event("ADDON_LOADED", "Bartender4"); flush()
+            local btArrow = assert(arrows[bt])
+            assert(btArrow:IsVisible() and btArrow:isPickerSlotCurrent() and not arrows[unrelated])
+            assert(btArrow.point[2] == bt and not bt.clicks and not bt.passThrough)
+            local added = bartenderButton("BT4Button121")
+            onCreated("OnButtonCreated", added); flush()
+            assert(arrows[added]:IsVisible(), "new profile buttons must receive launchers")
+            assert(second:IsVisible(), "the native launchers still work")
+
+            combat=true
+            -- The mock writes secure state directly. Only the wrapped snippets
+            -- may change visibility while the normal frame methods are locked.
+            bt.attributes.action=27
+            bt.secureHooks.OnAttributeChanged("action")
+            assert(not btArrow:IsShown() and btArrow.secureHooks.OnClick()==false)
+            slots[27]={"macro",121}
+            bt.secureHooks.OnAttributeChanged("pressandholdaction")
+            assert(btArrow:IsShown() and btArrow.secureHooks.OnClick()==nil)
+            bt.attributes.type="custom"
+            bt.secureHooks.OnAttributeChanged("type")
+            assert(bt.attributes.action==27 and not btArrow:IsShown() and btArrow.secureHooks.OnClick()==false)
+            bt.attributes.type="action"
+            bt.secureHooks.OnAttributeChanged("type")
+            assert(btArrow:IsShown())
+            slots[27]={"macro",121,"item"}
+            assert(btArrow.secureHooks.OnClick()==false)
+            combat=false
+            event("PLAYER_REGEN_ENABLED"); flush()
+            assert(not btArrow:IsShown() and not btArrow:isPickerSlotCurrent())
+
         ''')
 
     def test_forever_restored_macro_recovers_ownership_and_opens_picker(self):

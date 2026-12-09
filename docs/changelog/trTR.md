@@ -7,6 +7,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ### Diller
 - Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.
 
+### Eylem çubuğu makrosu
+- **Hedef seçici oku** artık **Bartender4** eylem çubuklarındaki **Next!** makrosunda da görünür.
+
 ## 1.9.3 – 7 Aralık 2026
 
 ### Eylem Çubuğu Makrosu
