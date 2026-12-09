@@ -9,6 +9,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 
 ## 1.9.3 – 7 Aralık 2026
 
+### Eylem Çubuğu Makrosu
+- Daha önce kullanılan **Next!** makrosu sıfırlama gerektirmeden **/qt intro** içinde tekrar kullanılabilir. Eylem çubuğundaki yuvasını korur.
+
 ### Queston Forever
 - **Yeni – Queston Forever entegrasyonu.** Queston Forever 0.9.11 ve sonrasında her iki takip düzeninde de desteklenen görevlerin yanında pusula görünür. Yaratığı veya teslim NPC’sini hedeflemek için sol, göreve odaklanmak için sağ tıkla. Pusula savaşta gizlenir.
 

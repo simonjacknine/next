@@ -9,7 +9,6 @@ local CALLBACK = "\n/nxt c "
 local CALLBACK_BYTES = #CALLBACK + 4
 Native.Icon = 135274 -- INV_Sword_04
 local keyFrame
-local restoredPickerBody
 local nativeBars = {
     ACTIONBUTTON="ActionButton", MULTIACTIONBAR1BUTTON="MultiBarBottomLeftButton",
     MULTIACTIONBAR2BUTTON="MultiBarBottomRightButton", MULTIACTIONBAR3BUTTON="MultiBarRightButton",
@@ -91,7 +90,7 @@ end
 
 -- The macro cache and SavedVariables can be restored from different sessions.
 -- Rebuild the candidate with our normal generator so every command, condition
--- and target name must match before using it as a read-only picker launcher.
+-- and target name must match before recovering the macro at login.
 local function generatedRevision(body)
     if type(body) ~= "string" or #body > Core.MACRO_BYTES then return end
     local commands, revision = body:match("^(.-)\n/nxt c ([1-9]%d?%d?%d?)$")
@@ -127,17 +126,6 @@ local function generatedRevision(body)
         rebuilt = Core.Macro(names[1], settings, friendly, budget, hostile[names[1]])
     end
     if rebuilt and keep .. rebuilt == commands then return revision end
-end
-
-function Native.PickerIndex(app)
-    if not restoredPickerBody then return Native.OwnedIndex(app) end
-    local index = GetMacroIndexByName(NAME)
-    if isCharacterMacro(index) and bodyAt(index) == restoredPickerBody then
-        local name, icon = GetMacroInfo(index)
-        if name == NAME and icon == Native.Icon then return index end
-    end
-    restoredPickerBody = nil
-    return Native.OwnedIndex(app)
 end
 
 local function edit(app, index, body, force)
@@ -277,7 +265,9 @@ function Native.Initialize(app)
                 local current = bodyAt(cached)
                 local revision, previous = generatedRevision(current), generatedRevision(saved)
                 if revision and (previous or saved == IDLE) and revision ~= previous then
-                    restoredPickerBody = current
+                    app.db.masterMacroBody = current
+                    Native.generation = tonumber(revision)
+                    index = cached
                 end
             end
         end

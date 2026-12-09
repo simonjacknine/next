@@ -35,7 +35,7 @@ local function macroArrowEnabled(app)
 end
 
 local function pickerIndex(app)
-    if macroArrowEnabled(app) and app.db.masterMacroEnabled then return NS.MasterMacro.PickerIndex(app) end
+    if macroArrowEnabled(app) and app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
 end
 
 local function matches(owner, index)

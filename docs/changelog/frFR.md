@@ -9,6 +9,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ## 1.9.3 – 7 décembre 2026
 
+### Macro de barre d’action
+- Une macro **Next!** déjà utilisée est de nouveau disponible dans **/qt intro** sans réinitialisation. Elle conserve son emplacement dans la barre d’action.
+
 ### Queston Forever
 - **Nouveau : intégration de Queston Forever.** Avec Queston Forever 0.9.11 ou plus récent, une boussole apparaît près des quêtes compatibles dans les deux dispositions. Clic gauche pour cibler la créature ou le PNJ de remise, clic droit pour suivre la quête. La boussole se masque en combat.
 

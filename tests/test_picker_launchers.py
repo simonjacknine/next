@@ -306,7 +306,7 @@ class PickerLauncherTests(unittest.TestCase):
             assert(not first:IsVisible() and second:IsVisible())
         ''')
 
-    def test_forever_restored_macro_opens_picker_without_granting_write_ownership(self):
+    def test_forever_restored_macro_recovers_ownership_and_opens_picker(self):
         self.lua.execute(r'''
             local function generated(first, second, generation)
                 return "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
@@ -324,16 +324,17 @@ class PickerLauncherTests(unittest.TestCase):
             NS.PickerLaunchers.Sync(app)
             local arrow = arrows[ActionButton1]
             assert(arrow and arrow:IsVisible() and arrow:isPickerSlotCurrent())
-            assert(not NS.MasterMacro.OwnedIndex(app) and app.db.masterMacroBody == saved)
+            assert(NS.MasterMacro.OwnedIndex(app) == 121 and app.db.masterMacroBody == restored)
             macroBody = generated("Changed by player", "Young Wolf", 142)
             event("UPDATE_MACROS"); flush()
             assert(not arrow:IsShown() and not arrow:isPickerSlotCurrent())
+            assert(not NS.MasterMacro.OwnedIndex(app) and app.db.masterMacroBody == restored)
             macroBody = restored
             event("UPDATE_MACROS"); flush()
-            assert(not arrow:IsShown(), "discard the restored snapshot after a manual edit")
+            assert(arrow:IsShown(), "restoring the exact generated body restores the arrow")
         ''')
 
-    def test_restored_korean_macro_and_legacy_ping_share_a_read_only_picker(self):
+    def test_restored_korean_macro_and_legacy_ping_recover_ownership(self):
         for cached, saved in (('/신호', '/ping'), ('/ping', '/신호')):
             with self.subTest(cached=cached):
                 self.setUp()
@@ -352,7 +353,7 @@ class PickerLauncherTests(unittest.TestCase):
                     NS.MasterMacro.Initialize(app)
                     NS.PickerLaunchers.Sync(app)
                     assert(arrows[ActionButton1] and arrows[ActionButton1]:IsVisible())
-                    assert(not NS.MasterMacro.OwnedIndex(app))
+                    assert(NS.MasterMacro.OwnedIndex(app) == 121 and app.db.masterMacroBody == macroBody)
                 ''', cached, saved)
 
     def test_foreign_or_edited_macros_do_not_gain_a_picker_at_login(self):

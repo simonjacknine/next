@@ -9,6 +9,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ## 1.9.3 – Dec 7, 2026
 
+### Action Bar Macro
+- A previously used **Next!** macro is available again in **/qt intro** without a reset. It stays in the same action bar slot.
+
 ### Queston Forever
 - **New – Queston Forever integration.** With Queston Forever 0.9.11 or later, both tracker layouts show a compass beside supported quests. Left-click to target the mob or turn-in NPC, right-click to focus the quest. The compass hides in combat.
 
