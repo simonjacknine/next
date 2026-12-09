@@ -6,6 +6,9 @@ NS.PatchNotesData = {
                 { title = "Sprachen", items = {
                     "Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Sprache** kannst du sie ändern.",
                 }},
+                { title = "Aktionsleistenmakro", items = {
+                    "Der **Zielauswahl-Pfeil** erscheint auch am **Next!**-Makro auf einer **Bartender4**-Aktionsleiste.",
+                }},
             }},
         { version = "1.9.3", date = "07.12.2026", sections = {
                 { title = "Aktionsleistenmakro", items = {
@@ -444,6 +447,9 @@ NS.PatchNotesData = {
         { version = "1.9.4", date = "Preview", sections = {
                 { title = "Languages", items = {
                     "Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → Language**.",
+                }},
+                { title = "Action Bar Macro", items = {
+                    "The **Target Picker arrow** now also appears on the **Next!** macro on **Bartender4** action bars.",
                 }},
             }},
         { version = "1.9.3", date = "Dec 7, 2026", sections = {
@@ -884,6 +890,9 @@ NS.PatchNotesData = {
                 { title = "Idiomas", items = {
                     "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → Idioma**.",
                 }},
+                { title = "Macro de la barra de acción", items = {
+                    "La **flecha del selector de objetivos** también aparece en la macro **Next!** de las barras de acción de **Bartender4**.",
+                }},
             }},
         { version = "1.9.3", date = "7 de diciembre de 2026", sections = {
                 { title = "Macro de la barra de acción", items = {
@@ -1322,6 +1331,9 @@ NS.PatchNotesData = {
         { version = "1.9.4", date = "Aperçu", sections = {
                 { title = "Langues", items = {
                     "Next! est désormais disponible en **portugais brésilien, italien, coréen, japonais, chinois traditionnel (Taïwan), russe et espagnol d’Amérique latine**. Par défaut, Next! utilise la langue de WoW. Tu peux la modifier dans **Paramètres → Langue**.",
+                }},
+                { title = "Macro de barre d’action", items = {
+                    "La **flèche de sélection de cibles** apparaît aussi sur la macro **Next!** des barres d’action de **Bartender4**.",
                 }},
             }},
         { version = "1.9.3", date = "7 décembre 2026", sections = {
@@ -1762,6 +1774,9 @@ NS.PatchNotesData = {
                 { title = "Diller", items = {
                     "Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Dil** bölümünden değiştirebilirsin.",
                 }},
+                { title = "Eylem çubuğu makrosu", items = {
+                    "**Hedef seçici oku** artık **Bartender4** eylem çubuklarındaki **Next!** makrosunda da görünür.",
+                }},
             }},
         { version = "1.9.3", date = "7 Aralık 2026", sections = {
                 { title = "Eylem Çubuğu Makrosu", items = {
@@ -2200,6 +2215,9 @@ NS.PatchNotesData = {
         { version = "1.9.4", date = "预览", sections = {
                 { title = "语言", items = {
                     "Next! 现已支持**巴西葡萄牙语、意大利语、韩语、日语、繁体中文（台湾）、俄语和拉丁美洲西班牙语**。默认使用魔兽世界的语言，也可在**设置 → 语言**中更改。",
+                }},
+                { title = "动作条宏", items = {
+                    "**目标选择器箭头**现在也会显示在 **Bartender4** 动作条的 **Next!** 宏上。",
                 }},
             }},
         { version = "1.9.3", date = "2026年12月7日", sections = {
@@ -2640,12 +2658,18 @@ NS.PatchNotesData = {
                 { title = "Idiomas", items = {
                     "O Next! agora está disponível em **português (Brasil), italiano, coreano, japonês, chinês tradicional (Taiwan), russo e espanhol latino-americano**. Por padrão, o Next! usa o idioma do WoW. Para escolher outro, vá a **Configurações → Idioma**.",
                 }},
+                { title = "Macro da barra de ações", items = {
+                    "A **seta do seletor de alvos** agora também aparece na macro **Next!** nas barras de ações do **Bartender4**.",
+                }},
             }},
     },
     itIT = {
         { version = "1.9.4", date = "Anteprima", sections = {
                 { title = "Lingue", items = {
                     "Next! è ora disponibile in **portoghese brasiliano, italiano, coreano, giapponese, cinese tradizionale (Taiwan), russo e spagnolo latinoamericano**. Per impostazione predefinita usa la lingua di WoW. Puoi cambiarla in **Impostazioni → Lingua**.",
+                }},
+                { title = "Macro della barra delle azioni", items = {
+                    "La **freccia del selettore dei bersagli** ora appare anche sulla macro **Next!** nelle barre delle azioni di **Bartender4**.",
                 }},
             }},
     },
@@ -2654,12 +2678,18 @@ NS.PatchNotesData = {
                 { title = "언어", items = {
                     "Next!에 **포르투갈어(브라질), 이탈리아어, 한국어, 일본어, 중국어 번체(대만), 러시아어, 라틴 아메리카 스페인어**가 추가되었습니다. 기본적으로 WoW 언어를 사용하며, **설정 → 언어**에서 변경할 수 있습니다.",
                 }},
+                { title = "행동 단축바 매크로", items = {
+                    "이제 **Bartender4** 행동 단축바의 **Next!** 매크로에도 **대상 선택 화살표**가 표시됩니다.",
+                }},
             }},
     },
     jaJP = {
         { version = "1.9.4", date = "プレビュー", sections = {
                 { title = "言語", items = {
                     "Next! が **ブラジルポルトガル語、イタリア語、韓国語、日本語、中国語（繁体字・台湾）、ロシア語、スペイン語（ラテンアメリカ）** に対応しました。初期設定では WoW の表示言語を使います。変更するには **設定 → 言語** を開いてください。",
+                }},
+                { title = "アクションバーのマクロ", items = {
+                    "**Bartender4** のアクションバーに置いた **Next!** マクロにも、**ターゲット選択の矢印**が表示されます。",
                 }},
             }},
     },
@@ -2668,6 +2698,9 @@ NS.PatchNotesData = {
                 { title = "語言", items = {
                     "Next! 新增七種介面語言：**巴西葡萄牙文、義大利文、韓文、日文、繁體中文（台灣）、俄文及拉丁美洲西班牙文**。預設使用《魔獸世界》的語言，可在**設定 → 語言**中另選語言。",
                 }},
+                { title = "快捷列巨集", items = {
+                    "**Bartender4** 快捷列上的 **Next!** 巨集現在也會顯示**目標選擇器箭頭**。",
+                }},
             }},
     },
     ruRU = {
@@ -2675,12 +2708,18 @@ NS.PatchNotesData = {
                 { title = "Языки", items = {
                     "В Next! добавлены **бразильский португальский, итальянский, корейский, японский, традиционный китайский (Тайвань), русский и латиноамериканский испанский**. По умолчанию Next! использует язык WoW. Выбрать другой можно в разделе **Настройки → Язык**.",
                 }},
+                { title = "Макрос на панели команд", items = {
+                    "**Стрелка выбора цели** теперь отображается и у макроса **Next!** на панелях команд **Bartender4**.",
+                }},
             }},
     },
     esMX = {
         { version = "1.9.4", date = "Vista previa", sections = {
                 { title = "Idiomas", items = {
                     "Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada, Next! usa el idioma de WoW. Puedes elegir otro en **Configuración → Idioma**.",
+                }},
+                { title = "Macro de la barra de acción", items = {
+                    "La **flecha del selector de objetivos** también aparece en la macro **Next!** de las barras de acción de **Bartender4**.",
                 }},
             }},
     },

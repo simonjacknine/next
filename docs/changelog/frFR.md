@@ -7,6 +7,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ### Langues
 - Next! est désormais disponible en **portugais brésilien, italien, coréen, japonais, chinois traditionnel (Taïwan), russe et espagnol d’Amérique latine**. Par défaut, Next! utilise la langue de WoW. Tu peux la modifier dans **Paramètres → Langue**.
 
+### Macro de barre d’action
+- La **flèche de sélection de cibles** apparaît aussi sur la macro **Next!** des barres d’action de **Bartender4**.
+
 ## 1.9.3 – 7 décembre 2026
 
 ### Macro de barre d’action

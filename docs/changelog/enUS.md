@@ -7,6 +7,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 ### Languages
 - Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → Language**.
 
+### Action Bar Macro
+- The **Target Picker arrow** now also appears on the **Next!** macro on **Bartender4** action bars.
+
 ## 1.9.3 – Dec 7, 2026
 
 ### Action Bar Macro

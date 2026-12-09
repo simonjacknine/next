@@ -9,6 +9,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ### Sprachen
 - Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Sprache** kannst du sie ändern.
 
+### Aktionsleistenmakro
+- Der **Zielauswahl-Pfeil** erscheint auch am **Next!**-Makro auf einer **Bartender4**-Aktionsleiste.
+
 ## 1.9.3 – 07.12.2026
 
 ### Aktionsleistenmakro
