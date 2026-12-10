@@ -19,7 +19,7 @@ local function selectDatabaseLink(self)
     return true -- Keep the popup open for the native copy shortcut.
 end
 local function showMissingDatabase()
-    if Core.IsRetail() or LibQuestieDB or not StaticPopupDialogs or not StaticPopup_Show then return end
+    if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     if isLoaded and not isLoaded("RXPGuides")
         and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()

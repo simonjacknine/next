@@ -204,7 +204,7 @@ function D.FeedbackSnapshot(app)
         local rawVersion = safeCall(metadata, name, "Version")
         local status = "missing"
         if active[name] or (name == "QuestieDB" and provider) then status = "active"
-        elseif name == "QuestieDB" and LibQuestieDB and not NS.Core.IsRetail() then status = "incompatible"
+        elseif name == "QuestieDB" and not NS.Core.IsRetail() and NS.Database.HasProvider() then status = "incompatible"
         elseif rawVersion or safeCall(loaded, name) then status = "available" end
         field(name, status)
         field(name .. ".version", releaseNumber(rawVersion))

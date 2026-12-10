@@ -2,7 +2,7 @@
 
 | Flavor | Product | Version/build | Interface |
 | --- | --- | --- | --- |
-| Retail | wow | 12.1.7.71368 | 120107 |
+| Retail | wow | 12.1.7.71401 | 120107 |
 | Classic Era | wow_classic_era | 1.15.9.71313 | 11509 |
 | Burning Crusade Anniversary | wow_anniversary | 2.5.6.71321 | 20506 |
 | Mists of Pandaria Classic | wow_classic | 5.5.4.71317 | 50504 |
@@ -12,8 +12,10 @@ Source: Blizzard's version service, the `eu` row of
 `https://eu.version.battle.net/<product>/versions`. Exact URLs are preserved
 in [client-versions.json](../tools/client-versions.json). Version metadata
 remains reachable independently of game-server availability.
-The Retail and Forever EU live builds were verified on 2026-12-09. The
-other three EU live builds were verified on 2026-12-07.
+The EU version feed was checked for Retail on 2026-12-10, for Forever on
+2026-12-09 and for the other three flavors on 2026-12-07.
+The [Retail UI export comparison for 71368 to 71401](https://github.com/Gethe/wow-ui-source/compare/c6528f674dcc25b5fa914bc957059c89ee4e99de...80b603e11a77e36327fa890584004bc3eb3a6f6c)
+changes only `version.txt`.
 
 Forever uses `wowf`; the older `wow_classic_beta` channel reports
 1.60.1.70532 and is not the current pin. PTR/beta builds of other products
@@ -21,12 +23,13 @@ are excluded. Client build numbers are documented pins; WoW uses the
 Interface number in the TOC to assess addon-version compatibility. A new
 build with the same Interface number does not require another Interface tag.
 
-QuestieDB v1.1.11 was verified separately on 2026-12-07. The official Classic Era, Forever,
-TBC and Mists archives matched the release manifest's SHA-256 hashes and
-loaded through Next!'s Contract 1 consumer in the German Lua harness.
-QuestieDB remains an optional external addon for those clients. Retail bypasses
-the provider. The checksum-pinned regression fixtures still use v1.0.9.
-[QuestieDB v1.1.11 release](https://github.com/Questie/QuestieDB/releases/tag/v1.1.11)
+The optional QuestieDB reference is [v1.1.12](https://github.com/Questie/QuestieDB/releases/tag/v1.1.12).
+Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.12/docs/api.md)
+when available and supports the legacy global on older versions. Retail bypasses
+QuestieDB. The official v1.1.12 all-flavor archive matched the published SHA-256,
+passed ZIP integrity checks, and resolved a kill objective and a ready turn-in
+on Classic Era, TBC, Mists and Forever in the Lua harness. The existing
+checksum-pinned legacy regression fixtures use v1.0.9.
 
 The package builder checks each client's pinned Interface against the TOC.
 Automated checks cover version/Interface consistency and package metadata.
