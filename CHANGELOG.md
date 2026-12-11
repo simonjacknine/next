@@ -4,6 +4,14 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.5 – 11.12.2026
+
+### Makros
+- Beim Einloggen und nach einem Charakterwechsel wartet Next! mit dem Schreiben seiner **Charaktermakros**, bis WoW den Eintritt in die Spielwelt und das Laden der Blizzard-Einstellungen gemeldet hat.
+
+### Kompatibilität
+- Next! unterstützt **QuestieDB 1.1.12**. Ältere kompatible Versionen können weiterverwendet werden.
+
 ## 1.9.4 – 09.12.2026
 
 ### Sprachen

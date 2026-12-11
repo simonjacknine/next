@@ -32,6 +32,12 @@ function Native.Available()
         and type(EditMacro) == "function" and type(CreateMacro) == "function"
 end
 
+-- Login events can arrive in different orders. Keep all macro writes behind
+-- the same session gate, including setup triggered by integrations.
+function Native.DataReady(app)
+    return app.loggedIn and app.blizzardVariablesLoaded and app.enteredWorld
+end
+
 local function isCharacterMacro(index)
     local limit = accountLimit()
     return type(limit) == "number" and index > limit
@@ -40,7 +46,7 @@ end
 local moduleSetup = {}
 
 function Native.SyncModule(app, name, icon, field, body, available, resetting)
-    if not app.loggedIn or InCombatLockdown() or not Native.Available() then return end
+    if not Native.DataReady(app) or InCombatLockdown() or not Native.Available() then return end
     local index = GetMacroIndexByName(name)
     if index == 0 then
         if not available then return resetting end
@@ -138,7 +144,7 @@ local function edit(app, index, body, force)
 end
 
 function Native.Sync(app, entry)
-    if InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
+    if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
     local index = GetMacroIndexByName(NAME)
     if not ownsMacro(app, index) then
         Native.ready = nil
@@ -191,7 +197,7 @@ function Native.Sync(app, entry)
 end
 
 function Native.Toggle(app, enable, deferRefresh)
-    if not Native.Available() then return "masterMacroUnavailable" end
+    if not Native.DataReady(app) or not Native.Available() then return "masterMacroUnavailable" end
     if InCombatLockdown() then return "commandCombat" end
     local index = GetMacroIndexByName(NAME)
     if not enable then
@@ -217,7 +223,7 @@ function Native.Toggle(app, enable, deferRefresh)
 end
 
 function Native.Repair(app, deferRefresh)
-    if not Native.Available() then return "masterMacroUnavailable" end
+    if not Native.DataReady(app) or not Native.Available() then return "masterMacroUnavailable" end
     if InCombatLockdown() then return "commandCombat" end
     local index = GetMacroIndexByName(NAME)
     if index == 0 or ownsMacro(app, index) then return Native.Toggle(app, true, deferRefresh) end
@@ -228,7 +234,7 @@ function Native.Repair(app, deferRefresh)
 end
 
 function Native.ResetAll(app)
-    if not app.loggedIn or not Native.Available() or InCombatLockdown() then return end
+    if not Native.DataReady(app) or not Native.Available() or InCombatLockdown() then return end
     Native.ready, Native.pending, Native.key = nil, nil, nil
     local failures = {}
     local masterRestored
@@ -249,7 +255,7 @@ function Native.ResetAll(app)
 end
 
 function Native.Initialize(app)
-    if not app.db or app.masterMacroInitialized or InCombatLockdown() or not Native.Available() then return end
+    if not Native.DataReady(app) or not app.db or app.masterMacroInitialized or InCombatLockdown() or not Native.Available() then return end
     app.masterMacroInitialized = true
     if app.db.masterMacroEnabled == nil then
         local status = Native.Toggle(app, true, true)

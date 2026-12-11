@@ -39,6 +39,7 @@ function methods:SetNormalFontObject(value) self.normalFont = value end
 function methods:SetDisabledFontObject(value) self.disabledFont = value end
 function methods:SetScrollChild(child) self.scrollChild = child end
 function methods:RegisterEvent(event) self.events[event] = true end
+function methods:UnregisterEvent(event) self.events[event] = nil end
 function methods:SetAttribute(key, value) guard(self); self.attributes[key] = value end
 function methods:SetPoint(...) guard(self); self.point = {...} end
 function methods:GetPoint() return unpack(self.point or {}) end
@@ -384,7 +385,7 @@ C_QuestLog = {
     end,
 }
 function boot()
-    event("ADDON_LOADED", "QuestTargets"); event("PLAYER_LOGIN"); flush()
+    event("ADDON_LOADED", "QuestTargets"); event("VARIABLES_LOADED"); event("PLAYER_LOGIN"); event("PLAYER_ENTERING_WORLD"); flush()
 end
 
 function GetLocale() return 'deDE' end
