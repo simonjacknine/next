@@ -1034,11 +1034,15 @@ local function confirmMacroReset(app)
         text=L("resetMacrosConfirm"), button1=L("resetMacros"), button2=CANCEL,
         timeout=0, whileDead=true, hideOnEscape=true,
         OnAccept=function()
-            local failures, reason = NS.MasterMacro.ResetAll(app)
+            local failures, reason, created = NS.MasterMacro.ResetAll(app)
             if reason then print(L(reason)); return end
             if not failures then return end
-            if #failures == 0 then print(L("resetMacrosDone"))
-            else print(L("resetMacrosFailed"):format(table.concat(failures, ", "))) end
+            if #created > 0 then print(L("resetMacrosCreated"):format(table.concat(created, ", "))) end
+            if #failures > 0 then
+                print(L("resetMacrosFailed"):format(table.concat(failures, ", ")))
+            elseif #created == 0 then
+                print(L("resetMacrosDone"))
+            end
         end,
     }
     StaticPopup_Show(dialog)
@@ -1777,7 +1781,7 @@ local function nativeSettings(app)
 
     section("integrationSection")
     local questieToggle = checkboxSetting("questieTrackerButtons", not not addonLoaded("Questie"),
-        function() return not not addonLoaded("Questie") and app.db.questieTrackerButtons ~= false end,
+        function() return not not addonLoaded("Questie") and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") end,
         function(value)
             if InCombatLockdown() or not addonLoaded("Questie") then return end
             app.db.questieTrackerButtons = value
@@ -1786,11 +1790,11 @@ local function nativeSettings(app)
     questieToggle:AddModifyPredicate(function() return addonLoaded("Questie") end)
     local questieOffset = sliderSetting("questieTrackerOffset", "questieTrackerOffset", -240, 240, 1, true, 35, "trackerSpacingTip")
     child(questieOffset, questieToggle, function()
-        return addonLoaded("Questie") and app.db.questieTrackerButtons ~= false
+        return addonLoaded("Questie") and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
     end)
 
     local ellesmereToggle = checkboxSetting("ellesmereTrackerButtons", not not NS.EllesmereTracker.Available(),
-        function() return not not NS.EllesmereTracker.Available() and app.db.ellesmereTrackerButtons ~= false end,
+        function() return not not NS.EllesmereTracker.Available() and NS.Core.TrackerButtonsEnabled(app.db, "ellesmereTrackerButtons") end,
         function(value)
             if InCombatLockdown() or not NS.EllesmereTracker.Available() then return end
             app.db.ellesmereTrackerButtons = value
@@ -1800,11 +1804,11 @@ local function nativeSettings(app)
 
     local ellesmereOffset = sliderSetting("ellesmereTrackerOffset", "ellesmereTrackerOffset", -240, 240, 1, true, 0, "trackerSpacingTip")
     child(ellesmereOffset, ellesmereToggle, function()
-        return NS.EllesmereTracker.Available() and app.db.ellesmereTrackerButtons ~= false
+        return NS.EllesmereTracker.Available() and NS.Core.TrackerButtonsEnabled(app.db, "ellesmereTrackerButtons")
     end)
 
     local flareUIToggle = checkboxSetting("flareUITrackerButtons", not not NS.FlareUITracker.Available(),
-        function() return not not NS.FlareUITracker.Available() and app.db.flareUITrackerButtons ~= false end,
+        function() return not not NS.FlareUITracker.Available() and NS.Core.TrackerButtonsEnabled(app.db, "flareUITrackerButtons") end,
         function(value)
             if InCombatLockdown() or not NS.FlareUITracker.Available() then return end
             app.db.flareUITrackerButtons = value
@@ -1814,7 +1818,7 @@ local function nativeSettings(app)
 
     local oneMoreQuest = NS.OneMoreQuestTracker
     local oneMoreQuestToggle = checkboxSetting("oneMoreQuestTrackerButtons", oneMoreQuest.Available(),
-        function() return oneMoreQuest.Available() and app.db.oneMoreQuestTrackerButtons ~= false end,
+        function() return oneMoreQuest.Available() and NS.Core.TrackerButtonsEnabled(app.db, "oneMoreQuestTrackerButtons") end,
         function(value)
             if InCombatLockdown() or not oneMoreQuest.Available() then return end
             app.db.oneMoreQuestTrackerButtons = value
@@ -1824,7 +1828,7 @@ local function nativeSettings(app)
 
     local daylightUI = NS.DaylightUITracker
     local daylightToggle = checkboxSetting("daylightUITrackerButtons", daylightUI.Available(),
-        function() return daylightUI.Available() and app.db.daylightUITrackerButtons ~= false end,
+        function() return daylightUI.Available() and NS.Core.TrackerButtonsEnabled(app.db, "daylightUITrackerButtons") end,
         function(value)
             if InCombatLockdown() or not daylightUI.Available() then return end
             app.db.daylightUITrackerButtons = value
@@ -1833,7 +1837,7 @@ local function nativeSettings(app)
     daylightToggle:AddModifyPredicate(daylightUI.Available)
     local queston = NS.QuestonTracker
     local questonToggle = checkboxSetting("questonTrackerButtons", queston.Available(),
-        function() return queston.Available() and app.db.questonTrackerButtons ~= false end,
+        function() return queston.Available() and NS.Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons") end,
         function(value)
             if InCombatLockdown() or not queston.Available() then return end
             app.db.questonTrackerButtons = value
@@ -2016,13 +2020,13 @@ function UI.RegisterSettings(app)
         panel.minimapToggle:SetPoint("TOPLEFT", 20, -338)
         panel.questieTrackerToggle = checkbox(panel, L("questieTrackerButtons"), function()
             if InCombatLockdown() or not addonLoaded("Questie") then return end
-            app.db.questieTrackerButtons = app.db.questieTrackerButtons == false
+            app.db.questieTrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
             NS.QuestieTracker.Sync(app)
             UI.UpdateSettings(app)
         end)
         panel.ellesmereToggle = checkbox(panel, L("ellesmereTrackerButtons"), function()
             if InCombatLockdown() or not NS.EllesmereTracker.Available() then return end
-            app.db.ellesmereTrackerButtons = app.db.ellesmereTrackerButtons == false
+            app.db.ellesmereTrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "ellesmereTrackerButtons")
             NS.EllesmereTracker.Sync(app)
             UI.UpdateSettings(app)
         end)
@@ -2041,7 +2045,7 @@ function UI.RegisterSettings(app)
         panel.ellesmereOffsetControl.caption:SetText(L("ellesmereTrackerOffset"))
         panel.flareUIToggle = checkbox(panel, L("flareUITrackerButtons"), function()
             if InCombatLockdown() or not NS.FlareUITracker.Available() then return end
-            app.db.flareUITrackerButtons = app.db.flareUITrackerButtons == false
+            app.db.flareUITrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "flareUITrackerButtons")
             NS.FlareUITracker.Sync(app)
             UI.UpdateSettings(app)
         end)
@@ -2054,7 +2058,7 @@ function UI.RegisterSettings(app)
         panel.flareUIToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         panel.oneMoreQuestToggle = checkbox(panel, L("oneMoreQuestTrackerButtons"), function()
             if InCombatLockdown() or not NS.OneMoreQuestTracker.Available() then return end
-            app.db.oneMoreQuestTrackerButtons = app.db.oneMoreQuestTrackerButtons == false
+            app.db.oneMoreQuestTrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "oneMoreQuestTrackerButtons")
             NS.OneMoreQuestTracker.Sync(app)
             UI.UpdateSettings(app)
         end)
@@ -2067,7 +2071,7 @@ function UI.RegisterSettings(app)
         panel.oneMoreQuestToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         panel.daylightUIToggle = checkbox(panel, L("daylightUITrackerButtons"), function()
             if InCombatLockdown() or not NS.DaylightUITracker.Available() then return end
-            app.db.daylightUITrackerButtons = app.db.daylightUITrackerButtons == false
+            app.db.daylightUITrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "daylightUITrackerButtons")
             NS.DaylightUITracker.Sync(app)
             UI.UpdateSettings(app)
         end)
@@ -2081,7 +2085,7 @@ function UI.RegisterSettings(app)
 
         panel.questonToggle = checkbox(panel, L("questonTrackerButtons"), function()
             if InCombatLockdown() or not NS.QuestonTracker.Available() then return end
-            app.db.questonTrackerButtons = app.db.questonTrackerButtons == false
+            app.db.questonTrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons")
             app:Refresh(false)
             UI.UpdateSettings(app)
         end)
@@ -2345,44 +2349,44 @@ function UI.UpdateSettings(app)
     UI.settings.tooltipToggle:SetChecked(app.db.showTooltips)
     UI.settings.minimapToggle:SetChecked(not app.db.minimapHidden)
     local ellesmereAvailable = NS.EllesmereTracker.Available()
-    UI.settings.ellesmereToggle:SetChecked(not not ellesmereAvailable and app.db.ellesmereTrackerButtons ~= false)
+    UI.settings.ellesmereToggle:SetChecked(not not ellesmereAvailable and NS.Core.TrackerButtonsEnabled(app.db, "ellesmereTrackerButtons"))
     UI.settings.ellesmereToggle:SetEnabled(ellesmereAvailable)
     local ellesmereGray = ellesmereAvailable and 1 or 0.5
     UI.settings.ellesmereToggle.caption:SetTextColor(ellesmereGray, ellesmereGray, ellesmereGray)
     UI.settings.ellesmereOffsetControl:Refresh()
-    local ellesmereOffsetEnabled = ellesmereAvailable and app.db.ellesmereTrackerButtons ~= false
+    local ellesmereOffsetEnabled = ellesmereAvailable and NS.Core.TrackerButtonsEnabled(app.db, "ellesmereTrackerButtons")
     UI.settings.ellesmereOffsetControl.slider:SetEnabled(ellesmereOffsetEnabled)
     UI.settings.ellesmereOffsetControl.edit:SetEnabled(ellesmereOffsetEnabled)
     local flareUIAvailable = NS.FlareUITracker.Available()
     UI.settings.flareUIToggle:SetEnabled(flareUIAvailable)
-    UI.settings.flareUIToggle:SetChecked(not not flareUIAvailable and app.db.flareUITrackerButtons ~= false)
+    UI.settings.flareUIToggle:SetChecked(not not flareUIAvailable and NS.Core.TrackerButtonsEnabled(app.db, "flareUITrackerButtons"))
     local flareUIGray = flareUIAvailable and 1 or 0.5
     UI.settings.flareUIToggle.caption:SetTextColor(flareUIGray, flareUIGray, flareUIGray)
     local oneMoreQuestAvailable = NS.OneMoreQuestTracker.Available()
     UI.settings.oneMoreQuestToggle:SetEnabled(oneMoreQuestAvailable)
-    UI.settings.oneMoreQuestToggle:SetChecked(oneMoreQuestAvailable and app.db.oneMoreQuestTrackerButtons ~= false)
+    UI.settings.oneMoreQuestToggle:SetChecked(oneMoreQuestAvailable and NS.Core.TrackerButtonsEnabled(app.db, "oneMoreQuestTrackerButtons"))
     local oneMoreQuestGray = oneMoreQuestAvailable and 1 or 0.5
     UI.settings.oneMoreQuestToggle.caption:SetTextColor(oneMoreQuestGray, oneMoreQuestGray, oneMoreQuestGray)
     local daylightAvailable = NS.DaylightUITracker.Available()
     UI.settings.daylightUIToggle:SetEnabled(daylightAvailable)
-    UI.settings.daylightUIToggle:SetChecked(daylightAvailable and app.db.daylightUITrackerButtons ~= false)
+    UI.settings.daylightUIToggle:SetChecked(daylightAvailable and NS.Core.TrackerButtonsEnabled(app.db, "daylightUITrackerButtons"))
     local daylightGray = daylightAvailable and 1 or 0.5
     UI.settings.daylightUIToggle.caption:SetTextColor(daylightGray, daylightGray, daylightGray)
 
     local questonAvailable = NS.QuestonTracker.Available()
     UI.settings.questonToggle:SetEnabled(questonAvailable)
-    UI.settings.questonToggle:SetChecked(questonAvailable and app.db.questonTrackerButtons ~= false)
+    UI.settings.questonToggle:SetChecked(questonAvailable and NS.Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons"))
     local questonGray = questonAvailable and 1 or 0.5
     UI.settings.questonToggle.caption:SetTextColor(questonGray, questonGray, questonGray)
     local questieAvailable = addonLoaded("Questie")
-    UI.settings.questieTrackerToggle:SetChecked(not not questieAvailable and app.db.questieTrackerButtons ~= false)
+    local questieEnabled = not not questieAvailable and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
+    UI.settings.questieTrackerToggle:SetChecked(questieEnabled)
     UI.settings.questieTrackerToggle:SetEnabled(questieAvailable)
     local gray = questieAvailable and 1 or 0.5
     UI.settings.questieTrackerToggle.caption:SetTextColor(gray, gray, gray)
     UI.settings.questieOffsetControl:Refresh()
-    local offsetEnabled = questieAvailable and app.db.questieTrackerButtons ~= false
-    UI.settings.questieOffsetControl.slider:SetEnabled(offsetEnabled)
-    UI.settings.questieOffsetControl.edit:SetEnabled(offsetEnabled)
+    UI.settings.questieOffsetControl.slider:SetEnabled(questieEnabled)
+    UI.settings.questieOffsetControl.edit:SetEnabled(questieEnabled)
     local restedXPAvailable = bindingAvailable("restedXP")
     UI.settings.restedXPHotkey:SetEnabled(restedXPAvailable)
     UI.settings.restedXPHotkey2:SetEnabled(restedXPAvailable)

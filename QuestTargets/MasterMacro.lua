@@ -51,6 +51,8 @@ end
 
 -- Only verified macro bodies are persisted. Retry deadlines are session-local.
 local retry = {}
+local resetMacros = {}
+local resetCreations
 local capacityCheckAt
 local fullNoticeShown
 
@@ -127,12 +129,14 @@ local function createCharacter(app, name, icon, field, body, explicit)
         if index == 0 or (index == created and not current) then
             -- The slot was allocated, but the client hasn't exposed its body yet.
             pending.index, pending.body = created, body
+            if resetCreations then resetCreations[name] = true end
         end
         if index ~= created then return end
     end
     if not current or current ~= body then return end
     app.db[field] = body
     retry[name] = nil
+    if resetCreations then resetCreations[name] = true end
     return true
 end
 
@@ -229,9 +233,10 @@ end
 function Native.Sync(app, entry)
     if Native.EditorOpen() then return end
     if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
-    local index = GetMacroIndexByName(NAME)
+    local index = Native.SetupIndex(app, NAME, "masterMacroBody")
     if not ownsMacro(app, index) then
         Native.ready = nil
+        if retry[NAME] and retry[NAME].index then return end
         reportProblem(ownershipProblem(app, index))
         return
     end
@@ -324,13 +329,27 @@ local function missingSlot(name, enabled)
     return GetMacroIndexByName(name) == 0 and 1 or 0
 end
 
+function Native.RegisterResetMacro(name, canCreate, restore)
+    resetMacros[#resetMacros + 1] = {name=name, canCreate=canCreate, restore=restore}
+end
+
+Native.RegisterResetMacro(NAME, function(app) return app.db.masterMacroEnabled ~= false end, function(app)
+    local restored
+    if app.db.masterMacroEnabled == false then
+        restored = Native.SyncModule(app, NAME, Native.Icon, "masterMacroBody", IDLE, false, true)
+    else
+        restored = Native.Repair(app, true) == "masterMacroEnabled"
+    end
+    if restored or (retry[NAME] and retry[NAME].index) then reportProblem(nil) end
+    return restored
+end)
+
 function Native.CheckResetSlots(app)
     if not Native.DataReady(app) or not Native.Available() then return false end
-    -- An explicit reset also creates My Targets when the personal list is empty.
-    local needed = missingSlot(NAME, app.db.masterMacroEnabled ~= false)
-        + missingSlot(NS.MyTargets.MacroName, true)
-        + missingSlot(NS.ItemTree.MacroName, NS.ItemTree.Enabled(app))
-        + missingSlot(NS.RareScanner.MacroName, NS.RareScanner.EnabledProvider(app) ~= nil)
+    local needed = 0
+    for _, macro in ipairs(resetMacros) do
+        needed = needed + missingSlot(macro.name, macro.canCreate(app))
+    end
     if needed > 0 then
         local free = freeCharacterSlots()
         if free and free < needed then
@@ -341,27 +360,38 @@ function Native.CheckResetSlots(app)
     return true
 end
 
+local function restoreMacros(app)
+    local failed = {}
+    for _, macro in ipairs(resetMacros) do
+        if not macro.restore(app) then failed[#failed + 1] = macro.name end
+    end
+    app:Refresh(false)
+    return failed
+end
+
 function Native.ResetAll(app)
     if Native.EditorOpen() then return nil, "macroEditorOpen" end
     if not Native.DataReady(app) or not Native.Available() or InCombatLockdown() then return end
     if not Native.CheckResetSlots(app) then return end
     Native.ready, Native.pending, Native.key = nil, nil, nil
-    local failures = {}
-    local masterRestored
-    if app.db.masterMacroEnabled == false then
-        masterRestored = Native.SyncModule(app, NAME, Native.Icon, "masterMacroBody", IDLE, false, true)
-    else
-        masterRestored = Native.Repair(app, true) == "masterMacroEnabled"
+    local failures, created = {}, {}
+    local creations = {}
+    resetCreations = creations
+    local ok, failed = pcall(restoreMacros, app)
+    resetCreations = nil
+    if not ok then error(failed, 0) end
+    for name in pairs(creations) do created[#created + 1] = name end
+    table.sort(created, function(a, b)
+        if a == NAME then return b ~= NAME end
+        if b == NAME then return false end
+        return a < b
+    end)
+    for _, name in ipairs(failed) do
+        if not creations[name] and not (retry[name] and retry[name].index) then
+            failures[#failures + 1] = name
+        end
     end
-    if not masterRestored then failures[#failures + 1] = NAME end
-    local itemTree = NS.ItemTree.ResetMacro(app)
-    if itemTree then failures[#failures + 1] = itemTree end
-    local personal = NS.MyTargets.ResetMacro(app)
-    if personal then failures[#failures + 1] = personal end
-    local rares = NS.RareScanner.ResetMacro(app)
-    if rares then failures[#failures + 1] = rares end
-    app:Refresh(false)
-    return failures
+    return failures, nil, created
 end
 
 function Native.Initialize(app)

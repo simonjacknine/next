@@ -5,12 +5,16 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ## 1.9.6 – 11 de diciembre de 2026
 
 ### Macros
+- **Restablecer macros** muestra en el chat las macros recién creadas.
 - Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.
 - Si todas las **casillas de macros de personaje** están ocupadas, Next! reanuda la configuración cuando se libera una. Un aviso de WoW indica dónde crear las macros que faltan en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.
 - Si falta espacio, al restablecer las macros verás cuántas casillas de macros de personaje más debes liberar.
 
 ### Selector de objetivos
 - La **flecha de la macro de Next!** en las barras de acción de Blizzard se oculta en combate y vuelve después a la casilla actual de la macro. El atajo del selector de objetivos sigue funcionando en combate.
+
+### Seguimiento de misiones
+- Las **integraciones con rastreadores de misiones** que actives muestran sus brújulas también en el modo **Solo atajo**.
 - Las **brújulas del seguimiento de Questie** se ocultan durante el combate. Al terminar, vuelven a aparecer junto a las misiones visibles.
 
 ### Inicio de sesión

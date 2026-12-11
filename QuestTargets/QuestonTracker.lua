@@ -23,7 +23,7 @@ function Tracker.Available()
 end
 
 function Tracker.Enabled(app)
-    return not app.db.hotkeysOnly and app.db.questonTrackerButtons ~= false and Tracker.Available()
+    return Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons") and Tracker.Available()
 end
 
 local function target(binding)
@@ -115,7 +115,7 @@ end
 
 function Tracker.Sync(app, idle)
     if not app.db or InCombatLockdown() then return end
-    local api = not app.db.hotkeysOnly and app.db.questonTrackerButtons ~= false and interface() or nil
+    local api = Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons") and interface() or nil
     if registered and registered ~= api then
         registered:UnregisterRowDecorator(addonName)
         registered = nil

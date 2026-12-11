@@ -34,6 +34,7 @@ Libs/LibDataBroker-1.1/LibDataBroker-1.1.lua
 Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua
 
 Core.lua
+MasterMacro.lua
 MyTargets.lua
 Locale.lua
 Locales/ptBR.lua
@@ -59,7 +60,6 @@ UI.lua
 Resize.lua
 SettingsRows.xml
 Master.lua
-MasterMacro.lua
 QuestieTracker.lua
 EllesmereTracker.lua
 FlareUITracker.lua

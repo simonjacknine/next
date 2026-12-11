@@ -7,6 +7,10 @@ local TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialMrrml
 local BUBBLE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialBubble"
 local INVITATION = "NEXT_INTRO_INVITATION"
 local WIDTH, HEIGHT = 414, 244
+local trackerButtonOptions = {
+    "questieTrackerButtons", "ellesmereTrackerButtons", "flareUITrackerButtons",
+    "oneMoreQuestTrackerButtons", "daylightUITrackerButtons", "questonTrackerButtons",
+}
 local panel, app, step, steps, afterIntro
 local invitation, acceptedApp
 local markingMode, pendingSelfTarget
@@ -329,6 +333,9 @@ steps = {
             if not bound or InCombatLockdown() then return end
             app.tutorialBarHidden = nil
             app.db.hotkeysOnly, app.db.masterHidden = true, true
+            for _, key in ipairs(trackerButtonOptions) do
+                if app.db[key] == true then app.db[key] = nil end
+            end
             app.tutorialPickerRoute = "key"
             app:Refresh(false)
             showStep("pickerOffer")

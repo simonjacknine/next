@@ -165,7 +165,7 @@ function Tracker.Sync(app, idle)
     if not app.db or InCombatLockdown() then return end
     local api = interface()
     if not api then return end
-    local enabled = not app.db.hotkeysOnly and app.db.oneMoreQuestTrackerButtons ~= false
+    local enabled = Core.TrackerButtonsEnabled(app.db, "oneMoreQuestTrackerButtons")
     local entries = enabled and Core.QuestEntriesFor(app, true) or nil
     local changed = Tracker.enabled ~= enabled or Tracker.afterCombat
     Tracker.enabled, Tracker.afterCombat = enabled, nil

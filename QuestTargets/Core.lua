@@ -598,6 +598,12 @@ function Core.QuestEntries(entries)
     return result
 end
 
+function Core.TrackerButtonsEnabled(db, key)
+    local setting = db[key]
+    if setting ~= nil then return setting end
+    return not db.hotkeysOnly
+end
+
 function Core.QuestEntriesFor(app, all)
     local source = (all and app.allEntries or app.entries) or {}
     if all and source == app.entries then return Core.QuestEntriesFor(app, false) end

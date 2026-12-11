@@ -219,6 +219,39 @@ class MacroSetupRetryTests(unittest.TestCase):
             assert(attempts['Next!']==1 and attempts['My Targets']==1)
         """)
 
+    def test_reset_reports_allocated_and_refresh_created_macros_once(self):
+        self.lua.execute("""
+            prepareBindingPopups()
+            used=0
+            boot(); settle()
+            slots['Next!'], slots['My Targets'], used=nil,nil,0
+            ItemTree={UI={}}
+            local lookup=GetMacroIndexByName
+            local itemTreeVisible=false
+            GetMacroIndexByName=function(name)
+                if name=='ItemTree Mobs' and not itemTreeVisible then return 0 end
+                return lookup(name)
+            end
+            local app=NS.app
+            local refresh=app.Refresh
+            app.Refresh=function(self, ...)
+                refresh(self, ...)
+                NS.MasterMacro.SyncModule(self,'Future Macro',1,'futureMacroBody','/stopmacro',true)
+            end
+            NS.UI.Settings(app)
+            NS.UI.settings.macroResetButton:GetScript('OnClick')()
+            local before=#messages
+            acceptBindingPopup()
+            assert(#messages==before+1, 'show one creation report without a false failure')
+            local report=messages[#messages]
+            assert(report:find('Next!',1,true) and report:find('My Targets',1,true))
+            assert(report:find('ItemTree Mobs',1,true) and report:find('Future Macro',1,true), report)
+            assert(attempts['ItemTree Mobs']==1 and not app.db.itemTreeMacroBody)
+            itemTreeVisible=true
+            settle()
+            assert(attempts['ItemTree Mobs']==1 and app.db.itemTreeMacroBody and #messages==before+1)
+        """)
+
     def test_open_editor_reports_reason_before_confirmation_and_on_accept(self):
         self.lua.execute("""
             prepareBindingPopups()
@@ -273,6 +306,23 @@ class MacroSetupRetryTests(unittest.TestCase):
             NS.app.db.masterMacroEnabled=false
             click()
             assert(bindingPopup.which=='NEXT_RESET_MACROS')
+        """)
+
+    def test_registered_module_participates_in_capacity_check_and_reset(self):
+        self.lua.execute("""
+            prepareBindingPopups()
+            used=4
+            boot(); settle()
+            local master=NS.MasterMacro
+            master.RegisterResetMacro('Extra Macro',function() return true end,function(app)
+                return master.SyncModule(app,'Extra Macro',1,'extraMacroBody','/stopmacro',true,true)
+            end)
+            used=2
+            assert(not master.CheckResetSlots(NS.app) and not attempts['Extra Macro'])
+            used=1
+            local failures, _, created=master.ResetAll(NS.app)
+            assert(#failures==0 and #created==3 and attempts['Extra Macro']==1)
+            assert(NS.app.db.extraMacroBody=='/stopmacro')
         """)
 
     def test_reset_rechecks_on_accept_before_editing_existing_macros(self):

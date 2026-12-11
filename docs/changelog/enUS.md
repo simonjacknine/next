@@ -5,12 +5,16 @@ Player-facing changes, newest version first. Historical installation notes apply
 ## 1.9.6 – Dec 11, 2026
 
 ### Macros
+- **Reset macros** lists newly created macros in chat.
 - Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft. Manual macro actions now remind you to close the editor first.
 - If all **character macro slots** are full, Next! resumes setup when a slot opens. A WoW dialog shows where to create missing macros in Next! settings. The **My Targets** macro is created when you save your first target.
 - When space is limited, **Reset macros** shows how many more character macro slots to free.
 
 ### Target picker
 - The **Next! macro arrow** on Blizzard action bars hides during combat and returns to the current macro slot afterward. The target picker keybind still works in combat.
+
+### Quest Tracker
+- Explicitly enabled **quest tracker integrations** show their compasses in **Hotkey only** mode.
 - **Questie tracker compasses** hide during combat. After combat, they reappear beside the quests currently shown.
 
 ### Login

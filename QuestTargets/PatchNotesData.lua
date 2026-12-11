@@ -4,12 +4,16 @@ NS.PatchNotesData = {
     deDE = {
         { version = "1.9.6", date = "11.12.2026", sections = {
                 { title = "Makros", items = {
+                    "**Makros zurücksetzen** nennt neu erstellte Makros im Chat.",
                     "Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten. Bei manuellen Makroänderungen weist dich Next! darauf hin, das Fenster zuerst zu schließen.",
                     "Sind alle **Charaktermakroplätze** belegt, holt Next! die Einrichtung nach, sobald ein Platz frei ist. Ein WoW-Dialog zeigt dir, wo du fehlende Makros in den Next!-Optionen anlegen kannst. Das Makro **My Targets** wird beim ersten gespeicherten Ziel angelegt.",
                     "Bei Platzmangel zeigt **Makros zurücksetzen**, wie viele Charaktermakroplätze du noch freigeben musst.",
                 }},
                 { title = "Zielauswahl", items = {
                     "Der **Pfeil am Next!-Makro** auf Blizzards Aktionsleisten wird im Kampf ausgeblendet und erscheint danach wieder am aktuellen Makroplatz. Die Tastenkombination für die Zielauswahl funktioniert auch im Kampf.",
+                }},
+                { title = "Quest-Tracker", items = {
+                    "Ausdrücklich aktivierte **Quest-Tracker-Integrationen** zeigen ihre Kompassbuttons auch im Modus **Nur Hotkey**.",
                     "Die **Kompassbuttons im Questie-Tracker** verschwinden im Kampf. Danach erscheinen sie wieder neben den aktuell sichtbaren Quests.",
                 }},
                 { title = "Anmeldung", items = {
@@ -471,12 +475,16 @@ NS.PatchNotesData = {
     enUS = {
         { version = "1.9.6", date = "Dec 11, 2026", sections = {
                 { title = "Macros", items = {
+                    "**Reset macros** lists newly created macros in chat.",
                     "Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft. Manual macro actions now remind you to close the editor first.",
                     "If all **character macro slots** are full, Next! resumes setup when a slot opens. A WoW dialog shows where to create missing macros in Next! settings. The **My Targets** macro is created when you save your first target.",
                     "When space is limited, **Reset macros** shows how many more character macro slots to free.",
                 }},
                 { title = "Target picker", items = {
                     "The **Next! macro arrow** on Blizzard action bars hides during combat and returns to the current macro slot afterward. The target picker keybind still works in combat.",
+                }},
+                { title = "Quest Tracker", items = {
+                    "Explicitly enabled **quest tracker integrations** show their compasses in **Hotkey only** mode.",
                     "**Questie tracker compasses** hide during combat. After combat, they reappear beside the quests currently shown.",
                 }},
                 { title = "Login", items = {
@@ -938,12 +946,16 @@ NS.PatchNotesData = {
     esES = {
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
+                    "**Restablecer macros** muestra en el chat las macros recién creadas.",
                     "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.",
                     "Si todas las **casillas de macros de personaje** están ocupadas, Next! reanuda la configuración cuando se libera una. Un aviso de WoW indica dónde crear las macros que faltan en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.",
                     "Si falta espacio, al restablecer las macros verás cuántas casillas de macros de personaje más debes liberar.",
                 }},
                 { title = "Selector de objetivos", items = {
                     "La **flecha de la macro de Next!** en las barras de acción de Blizzard se oculta en combate y vuelve después a la casilla actual de la macro. El atajo del selector de objetivos sigue funcionando en combate.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Las **integraciones con rastreadores de misiones** que actives muestran sus brújulas también en el modo **Solo atajo**.",
                     "Las **brújulas del seguimiento de Questie** se ocultan durante el combate. Al terminar, vuelven a aparecer junto a las misiones visibles.",
                 }},
                 { title = "Inicio de sesión", items = {
@@ -1405,12 +1417,16 @@ NS.PatchNotesData = {
     frFR = {
         { version = "1.9.6", date = "11 décembre 2026", sections = {
                 { title = "Macros", items = {
+                    "**Réinitialiser les macros** indique dans le chat quelles macros ont été créées.",
                     "Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon. Lors d’une modification manuelle, Next! vous rappelle de fermer d’abord l’éditeur de macros.",
                     "Si tous les **emplacements de macros de personnage** sont occupés, Next! reprend la configuration dès qu’une place se libère. Une fenêtre de WoW indique où créer les macros manquantes dans les options de Next!. La macro **My Targets** est créée quand vous enregistrez votre première cible.",
                     "Si la place manque, la réinitialisation indique combien d’emplacements de macros de personnage il reste à libérer.",
                 }},
                 { title = "Sélecteur de cibles", items = {
                     "La **flèche de la macro Next!** sur les barres d’action de Blizzard se masque en combat et réapparaît ensuite à l’emplacement actuel de la macro. Le raccourci du sélecteur de cibles reste disponible en combat.",
+                }},
+                { title = "Suivi des quêtes", items = {
+                    "Les **intégrations de suivi des quêtes** que tu actives affichent leurs boussoles même en mode **Raccourci seul**.",
                     "Les **boussoles du suivi Questie** se masquent en combat. Elles réapparaissent ensuite à côté des quêtes actuellement visibles.",
                 }},
                 { title = "Connexion", items = {
@@ -1872,12 +1888,16 @@ NS.PatchNotesData = {
     trTR = {
         { version = "1.9.6", date = "11 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
+                    "**Makroları sıfırla** yeni oluşturulan makroları sohbette listeler.",
                     "**Makro penceresi** açıkken Next! kendi makrolarını güncellemeyi erteler. Böylece taslağınızı düzenlemeye devam edebilirsiniz. Makroları elle değiştirirken Next! önce düzenleyiciyi kapatmanı hatırlatır.",
                     "Tüm **karakter makrosu yuvaları** doluysa bir yuva boşaldığında Next! kuruluma devam eder. Bir WoW penceresi, eksik makroları Next! ayarlarında nereden oluşturabileceğini gösterir. İlk hedefinizi kaydettiğinizde **My Targets** makrosu oluşturulur.",
                     "Yer yetersizse makroları sıfırlarken kaç karakter makrosu yuvası daha boşaltman gerektiğini görebilirsin.",
                 }},
                 { title = "Hedef seçici", items = {
                     "Blizzard eylem çubuklarındaki **Next! makro oku** savaşta gizlenir ve savaş bitince makronun bulunduğu yuvada yeniden görünür. Hedef seçicinin kısayolu savaşta da çalışır.",
+                }},
+                { title = "Görev takipçisi", items = {
+                    "Etkinleştirdiğin **görev takipçisi entegrasyonları**, **Yalnızca kısayol** modunda da pusulalarını gösterir.",
                     "**Questie görev takibindeki pusulalar** savaş sırasında gizlenir. Savaştan sonra o anda görünen görevlerin yanında yeniden belirir.",
                 }},
                 { title = "Oyuna giriş", items = {
@@ -2339,12 +2359,16 @@ NS.PatchNotesData = {
     zhCN = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "宏", items = {
+                    "使用**重置宏**后，聊天窗口会列出新建的宏。",
                     "打开**宏窗口**时，Next! 会暂缓更新自己的宏，让你可以继续编辑尚未保存的内容。 手动修改宏时，Next! 会提醒你先关闭宏编辑器。",
                     "如果**角色专用宏栏位**已满，Next! 会在有空位时继续设置。WoW 会弹出提示，告诉你如何在 Next! 设置中创建缺少的宏。保存第一个目标时会创建 **My Targets** 宏。",
                     "栏位不足时，重置宏会显示还需腾出多少个角色专用宏栏位。",
                 }},
                 { title = "目标选择器", items = {
                     "战斗期间，暴雪动作条上的 **Next! 宏箭头**会隐藏，脱离战斗后会重新显示在宏当前所在的位置。目标选择器的快捷键在战斗中仍可使用。",
+                }},
+                { title = "任务追踪器", items = {
+                    "已启用的**任务追踪器集成**在**只用快捷键**模式下也会显示罗盘。",
                     "战斗中会隐藏 **Questie 任务追踪器中的指南针按钮**。战斗结束后，按钮会重新出现在当前可见的任务旁。",
                 }},
                 { title = "登录", items = {
@@ -2806,12 +2830,16 @@ NS.PatchNotesData = {
     ptBR = {
         { version = "1.9.6", date = "11 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
+                    "**Restaurar macros** lista no bate-papo as macros que foram criadas.",
                     "O Next! adia a atualização das próprias macros enquanto a **janela de macros** está aberta, para você continuar editando seu rascunho. Ao alterar macros manualmente, o Next! lembra você de fechar o editor primeiro.",
                     "Se todos os **espaços de macros do personagem** estiverem ocupados, o Next! retoma a configuração quando um deles fica livre. Uma janela do WoW indica onde criar as macros que faltam nas opções do Next!. A macro **My Targets** é criada quando você salva o primeiro alvo.",
                     "Se faltar espaço, ao redefinir as macros você verá quantos espaços de macro de personagem ainda precisa liberar.",
                 }},
                 { title = "Seletor de alvos", items = {
                     "A **seta da macro do Next!** nas barras de ação da Blizzard fica oculta durante o combate e depois reaparece no espaço atual da macro. O atalho do seletor de alvos continua funcionando em combate.",
+                }},
+                { title = "Rastreador de missões", items = {
+                    "As **integrações com rastreadores de missões** que você ativar exibem as bússolas também no modo **Só usar um atalho**.",
                     "As **bússolas do rastreador do Questie** ficam ocultas durante o combate. Ao sair de combate, elas reaparecem ao lado das missões visíveis.",
                 }},
                 { title = "Login", items = {
@@ -2841,12 +2869,16 @@ NS.PatchNotesData = {
     itIT = {
         { version = "1.9.6", date = "11 dicembre 2026", sections = {
                 { title = "Macro", items = {
+                    "**Ripristina le macro** elenca nella chat le macro appena create.",
                     "Next! rimanda gli aggiornamenti delle proprie macro mentre la **finestra delle macro** è aperta, così puoi continuare a modificare la tua bozza. Quando modifichi le macro manualmente, Next! ti ricorda di chiudere prima l’editor.",
                     "Se tutti gli **slot delle macro del personaggio** sono occupati, Next! riprende la configurazione quando se ne libera uno. Una finestra di WoW indica dove creare le macro mancanti nelle opzioni di Next!. La macro **My Targets** viene creata al salvataggio del primo bersaglio.",
                     "Se lo spazio è insufficiente, il ripristino indica quanti altri slot delle macro del personaggio devi liberare.",
                 }},
                 { title = "Selettore bersagli", items = {
                     "La **freccia della macro di Next!** sulle barre delle azioni di Blizzard si nasconde in combattimento e ricompare nello slot attuale della macro al termine dello scontro. La scorciatoia del selettore bersagli funziona anche in combattimento.",
+                }},
+                { title = "Tracker delle missioni", items = {
+                    "Le **integrazioni con i tracker delle missioni** che attivi mostrano le bussole anche in modalità **Solo scorciatoia**.",
                     "Le **bussole del tracciatore di Questie** si nascondono durante il combattimento. Al termine riappaiono accanto alle missioni visibili.",
                 }},
                 { title = "Accesso", items = {
@@ -2876,12 +2908,16 @@ NS.PatchNotesData = {
     koKR = {
         { version = "1.9.6", date = "2026년 12월 11일", sections = {
                 { title = "매크로", items = {
+                    "**매크로 초기화**를 하면 새로 생성된 매크로 이름이 채팅에 표시됩니다.",
                     "**매크로 창**이 열려 있는 동안 Next!가 자체 매크로 업데이트를 미루므로 작성 중인 내용을 잃지 않고 계속 편집할 수 있습니다. 매크로를 직접 변경할 때는 편집기를 먼저 닫으라는 안내가 표시됩니다.",
                     "**캐릭터 전용 매크로 칸**이 모두 찼다면 빈칸이 생길 때 Next!가 설정을 재개합니다. WoW 알림 창에서 Next! 설정의 어느 항목으로 누락된 매크로를 만들 수 있는지 안내합니다. 첫 대상을 저장하면 **My Targets** 매크로가 생성됩니다.",
                     "공간이 부족하면 매크로 초기화 시 캐릭터 전용 매크로 칸을 몇 개 더 비워야 하는지 표시합니다.",
                 }},
                 { title = "대상 선택기", items = {
                     "전투 중에는 블리자드 행동 단축바의 **Next! 매크로 화살표**가 숨겨지고 전투가 끝나면 현재 매크로가 있는 칸에 다시 표시됩니다. 대상 선택기 단축키는 전투 중에도 사용할 수 있습니다.",
+                }},
+                { title = "퀘스트 추적기", items = {
+                    "켜 둔 **퀘스트 추적기 연동**의 나침반은 **단축키만 사용** 모드에서도 표시됩니다.",
                     "전투 중에는 **Questie 추적기의 나침반 버튼**이 숨겨집니다. 전투가 끝나면 현재 표시된 퀘스트 옆에 다시 나타납니다.",
                 }},
                 { title = "로그인", items = {
@@ -2911,12 +2947,16 @@ NS.PatchNotesData = {
     jaJP = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "マクロ", items = {
+                    "**マクロをリセット**すると、新しく作成されたマクロの名前がチャットに表示されます。",
                     "**マクロウィンドウ**を開いている間、Next! は自身のマクロの更新を保留します。編集中の内容を保持したまま作業を続けられます。 手動でマクロを変更するときは、先にエディターを閉じるよう案内が表示されます。",
                     "**キャラクター専用マクロの枠**がいっぱいの場合、空きができると Next! が設定を再開します。WoW のダイアログで、Next! の設定から不足しているマクロを作成する手順を案内します。最初のターゲットを保存すると **My Targets** マクロが作成されます。",
                     "空きが足りない場合、マクロのリセット時にキャラクター専用マクロ枠をあといくつ空ける必要があるか表示します。",
                 }},
                 { title = "ターゲット選択", items = {
                     "Blizzard のアクションバーでは、戦闘中は **Next! マクロの矢印**が非表示になり、戦闘後にマクロのあるスロットに再表示されます。ターゲット選択のキーバインドは戦闘中も使えます。",
+                }},
+                { title = "クエストトラッカー", items = {
+                    "有効にした**クエストトラッカー連携**のコンパスは、**ショートカットキーのみ**でも表示されます。",
                     "戦闘中は **Questie トラッカーのコンパスボタン**が非表示になります。戦闘終了後、その時点で表示されているクエストの横に再び表示されます。",
                 }},
                 { title = "ログイン", items = {
@@ -2946,12 +2986,16 @@ NS.PatchNotesData = {
     zhTW = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "巨集", items = {
+                    "使用**重設巨集**後，聊天視窗會列出新建立的巨集。",
                     "開啟**巨集視窗**時，Next! 會暫緩更新自己的巨集，讓你可以繼續編輯尚未儲存的內容。 手動修改巨集時，Next! 會提醒你先關閉巨集編輯器。",
                     "如果**角色專用巨集欄位**已滿，Next! 會在有空位時繼續設定。WoW 會顯示提示，告訴你如何在 Next! 選項中建立缺少的巨集。儲存第一個目標時會建立 **My Targets** 巨集。",
                     "欄位不足時，重設巨集會顯示還需騰出多少個角色專用巨集欄位。",
                 }},
                 { title = "目標選擇器", items = {
                     "戰鬥期間，暴雪快捷列上的 **Next! 巨集箭頭**會隱藏，脫離戰鬥後會重新顯示在巨集目前所在的位置。目標選擇器的快捷鍵在戰鬥中仍可使用。",
+                }},
+                { title = "任務追蹤器", items = {
+                    "已啟用的**任務追蹤器整合**在**只用快捷鍵**模式下也會顯示羅盤。",
                     "戰鬥中會隱藏 **Questie 任務追蹤器的指南針按鈕**。戰鬥結束後，按鈕會重新出現在目前可見的任務旁。",
                 }},
                 { title = "登入", items = {
@@ -2981,12 +3025,16 @@ NS.PatchNotesData = {
     ruRU = {
         { version = "1.9.6", date = "11 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
+                    "При нажатии **Сбросить макросы** в чате отображаются названия вновь созданных макросов.",
                     "Пока открыто **окно макросов**, Next! откладывает обновление своих макросов, и вы можете продолжать редактировать черновик. При ручном изменении макросов Next! напоминает, что сначала нужно закрыть редактор.",
                     "Если все **ячейки макросов персонажа** заняты, Next! продолжит настройку, когда освободится ячейка. Окно WoW подскажет, где в настройках Next! можно создать недостающие макросы. Макрос **My Targets** создаётся при сохранении первой цели.",
                     "Если места мало, при сбросе макросов вы увидите, сколько ещё ячеек макросов персонажа нужно освободить.",
                 }},
                 { title = "Выбор цели", items = {
                     "В бою **стрелка макроса Next!** на панелях команд Blizzard скрывается. После боя она снова появляется в текущей ячейке макроса. Клавиша выбора цели работает и в бою.",
+                }},
+                { title = "Трекер заданий", items = {
+                    "У включённых **интеграций с трекерами заданий** компасы видны и в режиме **Только клавишей**.",
                     "**Компасы в трекере Questie** скрываются во время боя. После боя они снова появляются рядом с заданиями, которые сейчас видны в трекере.",
                 }},
                 { title = "Вход в игру", items = {
@@ -3016,12 +3064,16 @@ NS.PatchNotesData = {
     esMX = {
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
+                    "**Restablecer macros** muestra en el chat las macros que se acaban de crear.",
                     "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.",
                     "Si todos los **espacios para macros de personaje** están ocupados, Next! retoma la configuración cuando se libera uno. Un aviso de WoW indica dónde crear las macros faltantes en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.",
                     "Si falta espacio, al restablecer las macros verás cuántos espacios de macros de personaje más debes liberar.",
                 }},
                 { title = "Selector de objetivos", items = {
                     "La **flecha de la macro de Next!** en las barras de acción de Blizzard se oculta en combate y después vuelve a la casilla actual de la macro. El atajo del selector de objetivos sigue funcionando en combate.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Las **integraciones con rastreadores de misiones** que actives también muestran sus brújulas en el modo **Solo atajo**.",
                     "Las **brújulas del rastreador de Questie** se ocultan durante el combate. Al terminar, vuelven a aparecer junto a las misiones visibles.",
                 }},
                 { title = "Inicio de sesión", items = {
