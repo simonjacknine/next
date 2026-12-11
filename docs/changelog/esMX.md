@@ -6,7 +6,7 @@
 - Al iniciar sesión o cambiar de personaje, Next! espera a que WoW confirme la entrada al mundo y la carga de los ajustes de Blizzard antes de escribir sus **macros de personaje**.
 
 ### Compatibilidad
-- Next! es compatible con **QuestieDB 1.1.12**. Puedes seguir usando una versión anterior compatible.
+- Next! es compatible con **QuestieDB 1.1.13**. Puedes seguir usando una versión anterior compatible.
 
 ## 1.9.4 – 9 de diciembre de 2026
 

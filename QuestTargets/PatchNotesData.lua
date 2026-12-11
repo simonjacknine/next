@@ -7,7 +7,7 @@ NS.PatchNotesData = {
                     "Beim Einloggen und nach einem Charakterwechsel wartet Next! mit dem Schreiben seiner **Charaktermakros**, bis WoW den Eintritt in die Spielwelt und das Laden der Blizzard-Einstellungen gemeldet hat.",
                 }},
                 { title = "Kompatibilität", items = {
-                    "Next! unterstützt **QuestieDB 1.1.12**. Ältere kompatible Versionen können weiterverwendet werden.",
+                    "Next! unterstützt **QuestieDB 1.1.13**. Ältere kompatible Versionen können weiterverwendet werden.",
                 }},
             }},
         { version = "1.9.4", date = "09.12.2026", sections = {
@@ -457,7 +457,7 @@ NS.PatchNotesData = {
                     "At login and after switching characters, Next! waits for WoW to report both world entry and the loading of Blizzard settings before writing its **character macros**.",
                 }},
                 { title = "Compatibility", items = {
-                    "Next! supports **QuestieDB 1.1.12**. You can continue using an older compatible version.",
+                    "Next! supports **QuestieDB 1.1.13**. You can continue using an older compatible version.",
                 }},
             }},
         { version = "1.9.4", date = "Dec 9, 2026", sections = {
@@ -907,7 +907,7 @@ NS.PatchNotesData = {
                     "Al iniciar sesión o cambiar de personaje, Next! espera a que WoW confirme la entrada al mundo y la carga de los ajustes de Blizzard antes de escribir sus **macros de personaje**.",
                 }},
                 { title = "Compatibilidad", items = {
-                    "Next! es compatible con **QuestieDB 1.1.12**. Puedes seguir usando una versión anterior compatible.",
+                    "Next! es compatible con **QuestieDB 1.1.13**. Puedes seguir usando una versión anterior compatible.",
                 }},
             }},
         { version = "1.9.4", date = "9 de diciembre de 2026", sections = {
@@ -1357,7 +1357,7 @@ NS.PatchNotesData = {
                     "À la connexion ou après un changement de personnage, Next! attend que WoW signale l’entrée dans le monde et le chargement des paramètres Blizzard avant d’écrire ses **macros de personnage**.",
                 }},
                 { title = "Compatibilité", items = {
-                    "Next! prend en charge **QuestieDB 1.1.12**. Vous pouvez continuer à utiliser une version antérieure compatible.",
+                    "Next! prend en charge **QuestieDB 1.1.13**. Vous pouvez continuer à utiliser une version antérieure compatible.",
                 }},
             }},
         { version = "1.9.4", date = "9 décembre 2026", sections = {
@@ -1807,7 +1807,7 @@ NS.PatchNotesData = {
                     "Oturum açtığınızda veya karakter değiştirdiğinizde Next!, kendi **karakter makrolarını** yazmadan önce WoW’un dünyaya girişi ve Blizzard ayarlarının yüklendiğini bildirmesini bekler.",
                 }},
                 { title = "Uyumluluk", items = {
-                    "Next!, **QuestieDB 1.1.12** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.",
+                    "Next!, **QuestieDB 1.1.13** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.",
                 }},
             }},
         { version = "1.9.4", date = "9 Aralık 2026", sections = {
@@ -2257,7 +2257,7 @@ NS.PatchNotesData = {
                     "登录或切换角色时，Next! 会等到 WoW 确认已进入游戏世界且暴雪设置已加载，再写入自己的**角色专用宏**。",
                 }},
                 { title = "兼容性", items = {
-                    "Next! 支持 **QuestieDB 1.1.12**，也可以继续使用兼容的旧版本。",
+                    "Next! 支持 **QuestieDB 1.1.13**，也可以继续使用兼容的旧版本。",
                 }},
             }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
@@ -2707,7 +2707,7 @@ NS.PatchNotesData = {
                     "Ao entrar no jogo ou trocar de personagem, o Next! espera o WoW confirmar a entrada no mundo e o carregamento das configurações da Blizzard antes de gravar suas **macros de personagem**.",
                 }},
                 { title = "Compatibilidade", items = {
-                    "O Next! é compatível com o **QuestieDB 1.1.12**. Você pode continuar usando uma versão anterior compatível.",
+                    "O Next! é compatível com o **QuestieDB 1.1.13**. Você pode continuar usando uma versão anterior compatível.",
                 }},
             }},
         { version = "1.9.4", date = "9 de dezembro de 2026", sections = {
@@ -2725,7 +2725,7 @@ NS.PatchNotesData = {
                     "Al login o dopo un cambio di personaggio, Next! attende che WoW segnali l’ingresso nel mondo e il caricamento delle impostazioni Blizzard prima di scrivere le proprie **macro del personaggio**.",
                 }},
                 { title = "Compatibilità", items = {
-                    "Next! supporta **QuestieDB 1.1.12**. Puoi continuare a usare una versione precedente compatibile.",
+                    "Next! supporta **QuestieDB 1.1.13**. Puoi continuare a usare una versione precedente compatibile.",
                 }},
             }},
         { version = "1.9.4", date = "9 dicembre 2026", sections = {
@@ -2743,7 +2743,7 @@ NS.PatchNotesData = {
                     "로그인하거나 캐릭터를 전환하면 Next!는 WoW가 게임 세계 진입과 블리자드 설정 로드 완료를 모두 알린 뒤에 자체 **캐릭터 전용 매크로**를 저장합니다.",
                 }},
                 { title = "호환성", items = {
-                    "Next!가 **QuestieDB 1.1.12**를 지원합니다. 호환되는 이전 버전도 계속 사용할 수 있습니다.",
+                    "Next!가 **QuestieDB 1.1.13**를 지원합니다. 호환되는 이전 버전도 계속 사용할 수 있습니다.",
                 }},
             }},
         { version = "1.9.4", date = "2026년 12월 9일", sections = {
@@ -2761,7 +2761,7 @@ NS.PatchNotesData = {
                     "ログイン時やキャラクター切り替え時には、WoW がワールドへの入場と Blizzard 設定の読み込みを通知してから、Next! が自身の**キャラクター専用マクロ**を書き込みます。",
                 }},
                 { title = "互換性", items = {
-                    "Next! は **QuestieDB 1.1.12** に対応しました。互換性のある旧バージョンも引き続き使用できます。",
+                    "Next! は **QuestieDB 1.1.13** に対応しました。互換性のある旧バージョンも引き続き使用できます。",
                 }},
             }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
@@ -2779,7 +2779,7 @@ NS.PatchNotesData = {
                     "登入或切換角色時，Next! 會等到 WoW 確認已進入遊戲世界且暴雪設定已載入，再寫入自己的**角色專用巨集**。",
                 }},
                 { title = "相容性", items = {
-                    "Next! 支援 **QuestieDB 1.1.12**，也可以繼續使用相容的舊版本。",
+                    "Next! 支援 **QuestieDB 1.1.13**，也可以繼續使用相容的舊版本。",
                 }},
             }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
@@ -2797,7 +2797,7 @@ NS.PatchNotesData = {
                     "При входе в игру или смене персонажа Next! записывает свои **макросы персонажа** после того, как WoW сообщит о входе в мир и загрузке настроек Blizzard.",
                 }},
                 { title = "Совместимость", items = {
-                    "Next! поддерживает **QuestieDB 1.1.12**. Можно продолжать использовать совместимую версию более раннего выпуска.",
+                    "Next! поддерживает **QuestieDB 1.1.13**. Можно продолжать использовать совместимую версию более раннего выпуска.",
                 }},
             }},
         { version = "1.9.4", date = "9 декабря 2026 г.", sections = {
@@ -2815,7 +2815,7 @@ NS.PatchNotesData = {
                     "Al iniciar sesión o cambiar de personaje, Next! espera a que WoW confirme la entrada al mundo y la carga de los ajustes de Blizzard antes de escribir sus **macros de personaje**.",
                 }},
                 { title = "Compatibilidad", items = {
-                    "Next! es compatible con **QuestieDB 1.1.12**. Puedes seguir usando una versión anterior compatible.",
+                    "Next! es compatible con **QuestieDB 1.1.13**. Puedes seguir usando una versión anterior compatible.",
                 }},
             }},
         { version = "1.9.4", date = "9 de diciembre de 2026", sections = {

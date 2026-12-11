@@ -10,7 +10,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Beim Einloggen und nach einem Charakterwechsel wartet Next! mit dem Schreiben seiner **Charaktermakros**, bis WoW den Eintritt in die Spielwelt und das Laden der Blizzard-Einstellungen gemeldet hat.
 
 ### Kompatibilität
-- Next! unterstützt **QuestieDB 1.1.12**. Ältere kompatible Versionen können weiterverwendet werden.
+- Next! unterstützt **QuestieDB 1.1.13**. Ältere kompatible Versionen können weiterverwendet werden.
 
 ## 1.9.4 – 09.12.2026
 

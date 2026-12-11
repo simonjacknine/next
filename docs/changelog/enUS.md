@@ -8,7 +8,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 - At login and after switching characters, Next! waits for WoW to report both world entry and the loading of Blizzard settings before writing its **character macros**.
 
 ### Compatibility
-- Next! supports **QuestieDB 1.1.12**. You can continue using an older compatible version.
+- Next! supports **QuestieDB 1.1.13**. You can continue using an older compatible version.
 
 ## 1.9.4 – Dec 9, 2026
 

@@ -8,7 +8,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - À la connexion ou après un changement de personnage, Next! attend que WoW signale l’entrée dans le monde et le chargement des paramètres Blizzard avant d’écrire ses **macros de personnage**.
 
 ### Compatibilité
-- Next! prend en charge **QuestieDB 1.1.12**. Vous pouvez continuer à utiliser une version antérieure compatible.
+- Next! prend en charge **QuestieDB 1.1.13**. Vous pouvez continuer à utiliser une version antérieure compatible.
 
 ## 1.9.4 – 9 décembre 2026
 

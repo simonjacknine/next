@@ -12,7 +12,7 @@ Source: Blizzard's version service, the `eu` row of
 `https://eu.version.battle.net/<product>/versions`. Exact URLs are preserved
 in [client-versions.json](../tools/client-versions.json). Version metadata
 remains reachable independently of game-server availability.
-The EU version feed was checked for Retail on 2026-12-10, for Forever on
+The EU version feed was checked for Retail on 2026-12-11, for Forever on
 2026-12-09 and for the other three flavors on 2026-12-07.
 The [Retail UI export comparison for 71368 to 71401](https://github.com/Gethe/wow-ui-source/compare/c6528f674dcc25b5fa914bc957059c89ee4e99de...80b603e11a77e36327fa890584004bc3eb3a6f6c)
 changes only `version.txt`.
@@ -23,12 +23,14 @@ are excluded. Client build numbers are documented pins; WoW uses the
 Interface number in the TOC to assess addon-version compatibility. A new
 build with the same Interface number does not require another Interface tag.
 
-The optional QuestieDB reference is [v1.1.12](https://github.com/Questie/QuestieDB/releases/tag/v1.1.12).
-Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.12/docs/api.md)
+The optional QuestieDB reference is [v1.1.13](https://github.com/Questie/QuestieDB/releases/tag/v1.1.13).
+Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.13/docs/api.md)
 when available and supports the legacy global on older versions. Retail bypasses
-QuestieDB. The official v1.1.12 all-flavor archive matched the published SHA-256,
-passed ZIP integrity checks, and resolved a kill objective and a ready turn-in
-on Classic Era, TBC, Mists and Forever in the Lua harness. The existing
+QuestieDB. The four official v1.1.13 flavor archives matched their published SHA-256
+digests and passed ZIP integrity checks. Each loaded in TOC order in the Lua
+harness. Next! resolved a kill objective, a spawn location, the Gordunni Orb
+drop from NPC 5239 for quest 2979, and a ready turn-in. The zone check also
+handled missing spawns for NPC 7848 on Vanilla and Forever. The existing
 checksum-pinned legacy regression fixtures use v1.0.9.
 
 The package builder checks each client's pinned Interface against the TOC.

@@ -8,7 +8,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Oturum açtığınızda veya karakter değiştirdiğinizde Next!, kendi **karakter makrolarını** yazmadan önce WoW’un dünyaya girişi ve Blizzard ayarlarının yüklendiğini bildirmesini bekler.
 
 ### Uyumluluk
-- Next!, **QuestieDB 1.1.12** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.
+- Next!, **QuestieDB 1.1.13** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.
 
 ## 1.9.4 – 9 Aralık 2026
 
