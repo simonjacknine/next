@@ -291,6 +291,7 @@ NS.Locale.ptBR = {
     masterMacroFailed = "Não foi possível salvar a macro Next! Verifique os espaços para macros do personagem.",
     actionBarMacros = "Macros da barra de ação",
     resetMacroSpace = "Não há espaços de macro de personagem suficientes para redefinir as macros. Necessários: %d. Livres: %d. Ainda é preciso liberar: %d.",
+    macroEditorOpen = "Feche a janela de macros e tente novamente.",
     characterMacrosFull = "Não há espaços livres para macros de personagem do Next!. Libere um espaço de macro de personagem. Para criar as macros que faltam, abra as opções do Next! e clique em %s → %s.",
     resetMacros = "Restaurar macros",
     resetMacrosTip = "Restaura o texto gerado das macros do Next! e recria as macros ausentes dos módulos ativos.",

@@ -289,6 +289,7 @@ NS.Locale.zhTW = {
     masterMacroFailed = "無法儲存 Next! 巨集。請檢查角色專用巨集欄位。",
     actionBarMacros = "快捷列巨集",
     resetMacroSpace = "角色專用巨集欄位不足，無法重設巨集。需要：%d。目前空位：%d。還需騰出：%d。",
+    macroEditorOpen = "請先關閉巨集視窗，然後再試一次。",
     characterMacrosFull = "沒有可供 Next! 使用的角色專用巨集欄位。請騰出一個角色巨集欄位。若要手動建立缺少的巨集，請開啟 Next! 選項，點選%s → %s。",
     resetMacros = "重設巨集",
     resetMacrosTip = "還原 Next! 巨集自動產生的內容，並為使用中的模組重新建立缺少的巨集。",

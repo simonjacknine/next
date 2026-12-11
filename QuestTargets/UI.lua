@@ -1026,6 +1026,7 @@ local function openIntroFromSettings(app)
 end
 
 local function confirmMacroReset(app)
+    if NS.MasterMacro.EditorOpen() then print(L("macroEditorOpen")); return end
     if InCombatLockdown() or not NS.MasterMacro.Available() or not StaticPopupDialogs or not StaticPopup_Show then return end
     if not NS.MasterMacro.CheckResetSlots(app) then return end
     local dialog = "NEXT_RESET_MACROS"
@@ -1033,7 +1034,8 @@ local function confirmMacroReset(app)
         text=L("resetMacrosConfirm"), button1=L("resetMacros"), button2=CANCEL,
         timeout=0, whileDead=true, hideOnEscape=true,
         OnAccept=function()
-            local failures = NS.MasterMacro.ResetAll(app)
+            local failures, reason = NS.MasterMacro.ResetAll(app)
+            if reason then print(L(reason)); return end
             if not failures then return end
             if #failures == 0 then print(L("resetMacrosDone"))
             else print(L("resetMacrosFailed"):format(table.concat(failures, ", "))) end

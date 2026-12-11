@@ -7,7 +7,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ## 1.9.6 – 11.12.2026
 
 ### Makros
-- Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten.
+- Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten. Bei manuellen Makroänderungen weist dich Next! darauf hin, das Fenster zuerst zu schließen.
 - Sind alle **Charaktermakroplätze** belegt, holt Next! die Einrichtung nach, sobald ein Platz frei ist. Ein WoW-Dialog zeigt dir, wo du fehlende Makros in den Next!-Optionen anlegen kannst. Das Makro **My Targets** wird beim ersten gespeicherten Ziel angelegt.
 - Bei Platzmangel zeigt **Makros zurücksetzen**, wie viele Charaktermakroplätze du noch freigeben musst.
 

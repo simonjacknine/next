@@ -8,7 +8,8 @@ class MacroSetupRetryTests(unittest.TestCase):
         addon.QuestTargetsTests.setUp(self)
         self.lua.execute("""
             MAX_ACCOUNT_MACROS=120
-            MAX_CHARACTER_MACROS=4
+            local characterLimit=4
+            MAX_CHARACTER_MACROS=characterLimit
             QuestTargetsDB={myTargets={'Wolf'}}
             slots, bodies, attempts={}, {}, {}
             used, nextSlot, reads=4, 121, 0
@@ -17,7 +18,7 @@ class MacroSetupRetryTests(unittest.TestCase):
             GetMacroBody=function(slot) return bodies[slot] end
             CreateMacro=function(name, icon, body, character)
                 attempts[name]=(attempts[name] or 0)+1
-                assert(character and used<MAX_CHARACTER_MACROS and not slots[name])
+                assert(character and used<characterLimit and not slots[name])
                 if transient then error('temporary API failure') end
                 local slot=nextSlot
                 slots[name], bodies[slot], nextSlot, used=slot, body, slot+1, used+1
@@ -166,25 +167,85 @@ class MacroSetupRetryTests(unittest.TestCase):
             assert(notices==1 and slots['Next!'] and slots['My Targets'])
         """)
 
-    def test_unknown_capacity_and_temporary_api_errors_do_not_report_full(self):
+    def test_unknown_capacity_defers_to_create_macro_and_retries_api_failures(self):
+        for capacity in ("GetNumMacros=nil", "GetNumMacros=function() error('unavailable') end",
+                         "GetNumMacros=function() return 100,nil end", "MAX_CHARACTER_MACROS=nil"):
+            with self.subTest(capacity=capacity):
+                self.setUp()
+                self.lua.execute(capacity)
+                self.lua.execute("""
+                    prepareBindingPopups()
+                    local show=StaticPopup_Show
+                    StaticPopup_Show=function(which,...)
+                        assert(which~='NEXT_CHARACTER_MACROS_FULL' and which~='NEXT_RESET_MACROS_SPACE')
+                        return show(which,...)
+                    end
+                    used=0; transient=true
+                    boot(); settle()
+                    assert(attempts['Next!']==1 and attempts['My Targets']==1)
+                    assert(not NS.app.db.masterMacroBody)
+                    transient=false; mockTime=5; settle()
+                    assert(NS.app.db.masterMacroEnabled and slots['My Targets'])
+                    slots['My Targets']=nil; used=1
+                    local failures=NS.MasterMacro.ResetAll(NS.app)
+                    assert(#failures==0 and slots['My Targets'])
+                """)
+
+    def test_allocated_slots_wait_for_name_lookup_across_retries_and_manual_reset(self):
+        self.lua.execute("""
+            local lookup=GetMacroIndexByName
+            GetMacroIndexByName=function() return 0 end
+            used=2
+            boot(); settle()
+            local app=NS.app
+            assert(used==4 and not app.db.masterMacroBody and not app.db.myTargetsMacroBody)
+            for _,time in ipairs({1,6,120}) do
+                used=time==1 and 3 or 4 -- a manual retry has space even before backoff expires
+                mockTime=time
+                event('UPDATE_MACROS'); settle()
+                NS.MasterMacro.Toggle(app,true)
+                NS.MasterMacro.Repair(app)
+                assert(NS.MasterMacro.CheckResetSlots(app))
+                NS.MasterMacro.ResetAll(app)
+                assert(not app.db.masterMacroBody and not app.db.myTargetsMacroBody)
+            end
+            used=2 -- capacity alone must never trigger duplicate creation
+            mockTime=180; event('UPDATE_MACROS'); settle(); NS.MasterMacro.ResetAll(app)
+            assert(attempts['Next!']==1 and attempts['My Targets']==1)
+            GetMacroIndexByName=lookup
+            assert(NS.MasterMacro.Repair(app)=='masterMacroEnabled')
+            settle()
+            assert(app.db.masterMacroBody and app.db.myTargetsMacroBody)
+            assert(attempts['Next!']==1 and attempts['My Targets']==1)
+        """)
+
+    def test_open_editor_reports_reason_before_confirmation_and_on_accept(self):
         self.lua.execute("""
             prepareBindingPopups()
-            local original=StaticPopup_Show
-            StaticPopup_Show=function(which,...)
-                assert(which~='NEXT_CHARACTER_MACROS_FULL')
-                return original(which,...)
-            end
-            local count=GetNumMacros
-            GetNumMacros=function() return 100,nil end
-            boot(); settle()
-            assert(not next(attempts))
             used=0
-            GetNumMacros=count
-            transient=true
-            event('UPDATE_MACROS'); settle()
-            assert(attempts['Next!']==1)
-            transient=false; mockTime=60; settle()
-            assert(NS.app.db.masterMacroEnabled and slots['My Targets'])
+            boot(); settle()
+            NS.UI.Settings(NS.app)
+            local click=NS.UI.settings.macroResetButton:GetScript('OnClick')
+            local hint=NS.L('macroEditorOpen')
+            local writes=0
+            local function forbid() writes=writes+1; error('macro write with open editor') end
+            CreateMacro,EditMacro=forbid,forbid
+            MacroFrame={IsShown=function() return true end}
+            local popup=bindingPopup
+            click()
+            assert(bindingPopup==popup and messages[#messages]==hint)
+            for _,cmd in ipairs({'macro','macro repair','macro off'}) do
+                local count=#messages
+                SlashCmdList.QUESTTARGETS(cmd)
+                assert(#messages==count+1 and messages[#messages]:find(hint,1,true))
+            end
+            MacroFrame=nil
+            click()
+            assert(bindingPopup.which=='NEXT_RESET_MACROS')
+            MacroFrame={IsShown=function() return true end}
+            local count=#messages
+            acceptBindingPopup()
+            assert(#messages==count+1 and messages[#messages]==hint and writes==0)
         """)
 
     def test_reset_button_reports_current_shortfall_on_every_click(self):

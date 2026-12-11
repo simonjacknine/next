@@ -4,7 +4,7 @@ NS.PatchNotesData = {
     deDE = {
         { version = "1.9.6", date = "11.12.2026", sections = {
                 { title = "Makros", items = {
-                    "Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten.",
+                    "Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten. Bei manuellen Makroänderungen weist dich Next! darauf hin, das Fenster zuerst zu schließen.",
                     "Sind alle **Charaktermakroplätze** belegt, holt Next! die Einrichtung nach, sobald ein Platz frei ist. Ein WoW-Dialog zeigt dir, wo du fehlende Makros in den Next!-Optionen anlegen kannst. Das Makro **My Targets** wird beim ersten gespeicherten Ziel angelegt.",
                     "Bei Platzmangel zeigt **Makros zurücksetzen**, wie viele Charaktermakroplätze du noch freigeben musst.",
                 }},
@@ -471,7 +471,7 @@ NS.PatchNotesData = {
     enUS = {
         { version = "1.9.6", date = "Dec 11, 2026", sections = {
                 { title = "Macros", items = {
-                    "Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft.",
+                    "Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft. Manual macro actions now remind you to close the editor first.",
                     "If all **character macro slots** are full, Next! resumes setup when a slot opens. A WoW dialog shows where to create missing macros in Next! settings. The **My Targets** macro is created when you save your first target.",
                     "When space is limited, **Reset macros** shows how many more character macro slots to free.",
                 }},
@@ -938,7 +938,7 @@ NS.PatchNotesData = {
     esES = {
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
-                    "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador.",
+                    "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.",
                     "Si todas las **casillas de macros de personaje** están ocupadas, Next! reanuda la configuración cuando se libera una. Un aviso de WoW indica dónde crear las macros que faltan en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.",
                     "Si falta espacio, al restablecer las macros verás cuántas casillas de macros de personaje más debes liberar.",
                 }},
@@ -1405,7 +1405,7 @@ NS.PatchNotesData = {
     frFR = {
         { version = "1.9.6", date = "11 décembre 2026", sections = {
                 { title = "Macros", items = {
-                    "Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon.",
+                    "Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon. Lors d’une modification manuelle, Next! vous rappelle de fermer d’abord l’éditeur de macros.",
                     "Si tous les **emplacements de macros de personnage** sont occupés, Next! reprend la configuration dès qu’une place se libère. Une fenêtre de WoW indique où créer les macros manquantes dans les options de Next!. La macro **My Targets** est créée quand vous enregistrez votre première cible.",
                     "Si la place manque, la réinitialisation indique combien d’emplacements de macros de personnage il reste à libérer.",
                 }},
@@ -1872,7 +1872,7 @@ NS.PatchNotesData = {
     trTR = {
         { version = "1.9.6", date = "11 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
-                    "**Makro penceresi** açıkken Next! kendi makrolarını güncellemeyi erteler. Böylece taslağınızı düzenlemeye devam edebilirsiniz.",
+                    "**Makro penceresi** açıkken Next! kendi makrolarını güncellemeyi erteler. Böylece taslağınızı düzenlemeye devam edebilirsiniz. Makroları elle değiştirirken Next! önce düzenleyiciyi kapatmanı hatırlatır.",
                     "Tüm **karakter makrosu yuvaları** doluysa bir yuva boşaldığında Next! kuruluma devam eder. Bir WoW penceresi, eksik makroları Next! ayarlarında nereden oluşturabileceğini gösterir. İlk hedefinizi kaydettiğinizde **My Targets** makrosu oluşturulur.",
                     "Yer yetersizse makroları sıfırlarken kaç karakter makrosu yuvası daha boşaltman gerektiğini görebilirsin.",
                 }},
@@ -2339,7 +2339,7 @@ NS.PatchNotesData = {
     zhCN = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "宏", items = {
-                    "打开**宏窗口**时，Next! 会暂缓更新自己的宏，让你可以继续编辑尚未保存的内容。",
+                    "打开**宏窗口**时，Next! 会暂缓更新自己的宏，让你可以继续编辑尚未保存的内容。 手动修改宏时，Next! 会提醒你先关闭宏编辑器。",
                     "如果**角色专用宏栏位**已满，Next! 会在有空位时继续设置。WoW 会弹出提示，告诉你如何在 Next! 设置中创建缺少的宏。保存第一个目标时会创建 **My Targets** 宏。",
                     "栏位不足时，重置宏会显示还需腾出多少个角色专用宏栏位。",
                 }},
@@ -2806,7 +2806,7 @@ NS.PatchNotesData = {
     ptBR = {
         { version = "1.9.6", date = "11 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
-                    "O Next! adia a atualização das próprias macros enquanto a **janela de macros** está aberta, para você continuar editando seu rascunho.",
+                    "O Next! adia a atualização das próprias macros enquanto a **janela de macros** está aberta, para você continuar editando seu rascunho. Ao alterar macros manualmente, o Next! lembra você de fechar o editor primeiro.",
                     "Se todos os **espaços de macros do personagem** estiverem ocupados, o Next! retoma a configuração quando um deles fica livre. Uma janela do WoW indica onde criar as macros que faltam nas opções do Next!. A macro **My Targets** é criada quando você salva o primeiro alvo.",
                     "Se faltar espaço, ao redefinir as macros você verá quantos espaços de macro de personagem ainda precisa liberar.",
                 }},
@@ -2841,7 +2841,7 @@ NS.PatchNotesData = {
     itIT = {
         { version = "1.9.6", date = "11 dicembre 2026", sections = {
                 { title = "Macro", items = {
-                    "Next! rimanda gli aggiornamenti delle proprie macro mentre la **finestra delle macro** è aperta, così puoi continuare a modificare la tua bozza.",
+                    "Next! rimanda gli aggiornamenti delle proprie macro mentre la **finestra delle macro** è aperta, così puoi continuare a modificare la tua bozza. Quando modifichi le macro manualmente, Next! ti ricorda di chiudere prima l’editor.",
                     "Se tutti gli **slot delle macro del personaggio** sono occupati, Next! riprende la configurazione quando se ne libera uno. Una finestra di WoW indica dove creare le macro mancanti nelle opzioni di Next!. La macro **My Targets** viene creata al salvataggio del primo bersaglio.",
                     "Se lo spazio è insufficiente, il ripristino indica quanti altri slot delle macro del personaggio devi liberare.",
                 }},
@@ -2876,7 +2876,7 @@ NS.PatchNotesData = {
     koKR = {
         { version = "1.9.6", date = "2026년 12월 11일", sections = {
                 { title = "매크로", items = {
-                    "**매크로 창**이 열려 있는 동안 Next!가 자체 매크로 업데이트를 미루므로 작성 중인 내용을 잃지 않고 계속 편집할 수 있습니다.",
+                    "**매크로 창**이 열려 있는 동안 Next!가 자체 매크로 업데이트를 미루므로 작성 중인 내용을 잃지 않고 계속 편집할 수 있습니다. 매크로를 직접 변경할 때는 편집기를 먼저 닫으라는 안내가 표시됩니다.",
                     "**캐릭터 전용 매크로 칸**이 모두 찼다면 빈칸이 생길 때 Next!가 설정을 재개합니다. WoW 알림 창에서 Next! 설정의 어느 항목으로 누락된 매크로를 만들 수 있는지 안내합니다. 첫 대상을 저장하면 **My Targets** 매크로가 생성됩니다.",
                     "공간이 부족하면 매크로 초기화 시 캐릭터 전용 매크로 칸을 몇 개 더 비워야 하는지 표시합니다.",
                 }},
@@ -2911,7 +2911,7 @@ NS.PatchNotesData = {
     jaJP = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "マクロ", items = {
-                    "**マクロウィンドウ**を開いている間、Next! は自身のマクロの更新を保留します。編集中の内容を保持したまま作業を続けられます。",
+                    "**マクロウィンドウ**を開いている間、Next! は自身のマクロの更新を保留します。編集中の内容を保持したまま作業を続けられます。 手動でマクロを変更するときは、先にエディターを閉じるよう案内が表示されます。",
                     "**キャラクター専用マクロの枠**がいっぱいの場合、空きができると Next! が設定を再開します。WoW のダイアログで、Next! の設定から不足しているマクロを作成する手順を案内します。最初のターゲットを保存すると **My Targets** マクロが作成されます。",
                     "空きが足りない場合、マクロのリセット時にキャラクター専用マクロ枠をあといくつ空ける必要があるか表示します。",
                 }},
@@ -2946,7 +2946,7 @@ NS.PatchNotesData = {
     zhTW = {
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "巨集", items = {
-                    "開啟**巨集視窗**時，Next! 會暫緩更新自己的巨集，讓你可以繼續編輯尚未儲存的內容。",
+                    "開啟**巨集視窗**時，Next! 會暫緩更新自己的巨集，讓你可以繼續編輯尚未儲存的內容。 手動修改巨集時，Next! 會提醒你先關閉巨集編輯器。",
                     "如果**角色專用巨集欄位**已滿，Next! 會在有空位時繼續設定。WoW 會顯示提示，告訴你如何在 Next! 選項中建立缺少的巨集。儲存第一個目標時會建立 **My Targets** 巨集。",
                     "欄位不足時，重設巨集會顯示還需騰出多少個角色專用巨集欄位。",
                 }},
@@ -2981,7 +2981,7 @@ NS.PatchNotesData = {
     ruRU = {
         { version = "1.9.6", date = "11 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
-                    "Пока открыто **окно макросов**, Next! откладывает обновление своих макросов, и вы можете продолжать редактировать черновик.",
+                    "Пока открыто **окно макросов**, Next! откладывает обновление своих макросов, и вы можете продолжать редактировать черновик. При ручном изменении макросов Next! напоминает, что сначала нужно закрыть редактор.",
                     "Если все **ячейки макросов персонажа** заняты, Next! продолжит настройку, когда освободится ячейка. Окно WoW подскажет, где в настройках Next! можно создать недостающие макросы. Макрос **My Targets** создаётся при сохранении первой цели.",
                     "Если места мало, при сбросе макросов вы увидите, сколько ещё ячеек макросов персонажа нужно освободить.",
                 }},
@@ -3016,7 +3016,7 @@ NS.PatchNotesData = {
     esMX = {
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
-                    "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador.",
+                    "Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.",
                     "Si todos los **espacios para macros de personaje** están ocupados, Next! retoma la configuración cuando se libera uno. Un aviso de WoW indica dónde crear las macros faltantes en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.",
                     "Si falta espacio, al restablecer las macros verás cuántos espacios de macros de personaje más debes liberar.",
                 }},

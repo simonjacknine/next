@@ -3,7 +3,7 @@
 ## 1.9.6 – 11 de diciembre de 2026
 
 ### Macros
-- Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador.
+- Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.
 - Si todos los **espacios para macros de personaje** están ocupados, Next! retoma la configuración cuando se libera uno. Un aviso de WoW indica dónde crear las macros faltantes en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.
 - Si falta espacio, al restablecer las macros verás cuántos espacios de macros de personaje más debes liberar.
 

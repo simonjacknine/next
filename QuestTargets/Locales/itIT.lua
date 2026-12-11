@@ -290,6 +290,7 @@ NS.Locale.itIT = {
     masterMacroFailed = "Impossibile salvare la macro Next! Controlla gli spazi disponibili per le macro del personaggio.",
     actionBarMacros = "Macro della barra delle azioni",
     resetMacroSpace = "Gli slot delle macro del personaggio non bastano per il ripristino. Necessari: %d. Liberi: %d. Ancora da liberare: %d.",
+    macroEditorOpen = "Chiudi prima la finestra delle macro, poi riprova.",
     characterMacrosFull = "Non ci sono slot liberi per le macro del personaggio di Next!. Libera uno slot del personaggio. Per creare le macro mancanti, apri le opzioni di Next! e fai clic su %s → %s.",
     resetMacros = "Ripristina le macro",
     resetMacrosTip = "Ripristina il testo generato per le macro di Next! e ricrea quelle mancanti per i moduli attivi.",

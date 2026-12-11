@@ -291,6 +291,7 @@ NS.Locale.koKR = {
     masterMacroFailed = "Next! 매크로를 저장하지 못했습니다. 캐릭터 전용 매크로 칸을 확인하세요.",
     actionBarMacros = "행동 단축바 매크로",
     resetMacroSpace = "매크로를 초기화할 캐릭터 전용 매크로 칸이 부족합니다. 필요한 칸: %d. 현재 빈 칸: %d. 추가로 비워야 할 칸: %d.",
+    macroEditorOpen = "먼저 매크로 창을 닫고 다시 시도하세요.",
     characterMacrosFull = "Next!에서 사용할 캐릭터 전용 매크로 칸이 없습니다. 캐릭터 전용 매크로 칸을 하나 비워 주세요. 누락된 매크로를 직접 만들려면 Next! 설정에서 %s → %s 항목을 클릭하세요.",
     resetMacros = "매크로 초기화",
     resetMacrosTip = "Next!가 생성한 매크로 내용을 복원하고, 활성 모듈에서 누락된 매크로를 다시 만듭니다.",

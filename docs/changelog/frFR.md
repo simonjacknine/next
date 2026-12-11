@@ -5,7 +5,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ## 1.9.6 – 11 décembre 2026
 
 ### Macros
-- Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon.
+- Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon. Lors d’une modification manuelle, Next! vous rappelle de fermer d’abord l’éditeur de macros.
 - Si tous les **emplacements de macros de personnage** sont occupés, Next! reprend la configuration dès qu’une place se libère. Une fenêtre de WoW indique où créer les macros manquantes dans les options de Next!. La macro **My Targets** est créée quand vous enregistrez votre première cible.
 - Si la place manque, la réinitialisation indique combien d’emplacements de macros de personnage il reste à libérer.
 

@@ -5,7 +5,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 ## 1.9.6 – Dec 11, 2026
 
 ### Macros
-- Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft.
+- Next! waits to update its macros while the **macro window** is open, so you can keep editing your draft. Manual macro actions now remind you to close the editor first.
 - If all **character macro slots** are full, Next! resumes setup when a slot opens. A WoW dialog shows where to create missing macros in Next! settings. The **My Targets** macro is created when you save your first target.
 - When space is limited, **Reset macros** shows how many more character macro slots to free.
 
