@@ -2,6 +2,14 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.5", date = "11.12.2026", sections = {
+                { title = "Makros", items = {
+                    "Beim Einloggen und nach einem Charakterwechsel wartet Next! mit dem Schreiben seiner **Charaktermakros**, bis WoW den Eintritt in die Spielwelt und das Laden der Blizzard-Einstellungen gemeldet hat.",
+                }},
+                { title = "Kompatibilität", items = {
+                    "Next! unterstützt **QuestieDB 1.1.13**. Ältere kompatible Versionen können weiterverwendet werden.",
+                }},
+            }},
         { version = "1.9.4", date = "09.12.2026", sections = {
                 { title = "Sprachen", items = {
                     "**Neu – Sieben zusätzliche Sprachen.** Next! ist jetzt auch auf **Brasilianisch-Portugiesisch, Italienisch, Koreanisch, Japanisch, traditionellem Chinesisch (Taiwan), Russisch und lateinamerikanischem Spanisch** verfügbar. Standardmäßig folgt Next! der Sprache von WoW. Unter **Einstellungen → Allgemein → Sprache** kannst du sie ändern.",
@@ -444,6 +452,14 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.5", date = "Dec 11, 2026", sections = {
+                { title = "Macros", items = {
+                    "At login and after switching characters, Next! waits for WoW to report both world entry and the loading of Blizzard settings before writing its **character macros**.",
+                }},
+                { title = "Compatibility", items = {
+                    "Next! supports **QuestieDB 1.1.13**. You can continue using an older compatible version.",
+                }},
+            }},
         { version = "1.9.4", date = "Dec 9, 2026", sections = {
                 { title = "Languages", items = {
                     "**New – Seven additional languages.** Next! is now available in **Brazilian Portuguese, Italian, Korean, Japanese, Traditional Chinese (Taiwan), Russian and Latin American Spanish**. Next! uses your WoW language by default. Change it under **Settings → General → Language**.",
@@ -886,6 +902,14 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.5", date = "11 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "Al iniciar sesión o cambiar de personaje, Next! espera a que WoW confirme la entrada al mundo y la carga de los ajustes de Blizzard antes de escribir sus **macros de personaje**.",
+                }},
+                { title = "Compatibilidad", items = {
+                    "Next! es compatible con **QuestieDB 1.1.13**. Puedes seguir usando una versión anterior compatible.",
+                }},
+            }},
         { version = "1.9.4", date = "9 de diciembre de 2026", sections = {
                 { title = "Idiomas", items = {
                     "**Novedad – Siete idiomas adicionales.** Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada usa el idioma de WoW. Puedes cambiarlo en **Configuración → General → Idioma**.",
@@ -1328,6 +1352,14 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.5", date = "11 décembre 2026", sections = {
+                { title = "Macros", items = {
+                    "À la connexion ou après un changement de personnage, Next! attend que WoW signale l’entrée dans le monde et le chargement des paramètres Blizzard avant d’écrire ses **macros de personnage**.",
+                }},
+                { title = "Compatibilité", items = {
+                    "Next! prend en charge **QuestieDB 1.1.13**. Vous pouvez continuer à utiliser une version antérieure compatible.",
+                }},
+            }},
         { version = "1.9.4", date = "9 décembre 2026", sections = {
                 { title = "Langues", items = {
                     "**Nouveau – Sept langues supplémentaires.** Next! est désormais disponible en **portugais brésilien, italien, coréen, japonais, chinois traditionnel (Taïwan), russe et espagnol d’Amérique latine**. Par défaut, Next! utilise la langue de WoW. Tu peux la modifier dans **Paramètres → Général → Langue**.",
@@ -1770,6 +1802,14 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.5", date = "11 Aralık 2026", sections = {
+                { title = "Makrolar", items = {
+                    "Oturum açtığınızda veya karakter değiştirdiğinizde Next!, kendi **karakter makrolarını** yazmadan önce WoW’un dünyaya girişi ve Blizzard ayarlarının yüklendiğini bildirmesini bekler.",
+                }},
+                { title = "Uyumluluk", items = {
+                    "Next!, **QuestieDB 1.1.13** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.",
+                }},
+            }},
         { version = "1.9.4", date = "9 Aralık 2026", sections = {
                 { title = "Diller", items = {
                     "**Yeni – Yedi ek dil.** Next! artık **Brezilya Portekizcesi, İtalyanca, Korece, Japonca, Geleneksel Çince (Tayvan), Rusça ve Latin Amerika İspanyolcası** olarak da kullanılabilir. Varsayılan olarak WoW dilini kullanır. Dili **Ayarlar → Genel → Dil** bölümünden değiştirebilirsin.",
@@ -2212,6 +2252,14 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.5", date = "2026年12月11日", sections = {
+                { title = "宏", items = {
+                    "登录或切换角色时，Next! 会等到 WoW 确认已进入游戏世界且暴雪设置已加载，再写入自己的**角色专用宏**。",
+                }},
+                { title = "兼容性", items = {
+                    "Next! 支持 **QuestieDB 1.1.13**，也可以继续使用兼容的旧版本。",
+                }},
+            }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
                 { title = "语言", items = {
                     "**新增：七种界面语言。** Next! 现已支持**巴西葡萄牙语、意大利语、韩语、日语、繁体中文（台湾）、俄语和拉丁美洲西班牙语**。默认使用魔兽世界的语言，也可在**设置 → 常规 → 语言**中更改。",
@@ -2654,6 +2702,14 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.5", date = "11 de dezembro de 2026", sections = {
+                { title = "Macros", items = {
+                    "Ao entrar no jogo ou trocar de personagem, o Next! espera o WoW confirmar a entrada no mundo e o carregamento das configurações da Blizzard antes de gravar suas **macros de personagem**.",
+                }},
+                { title = "Compatibilidade", items = {
+                    "O Next! é compatível com o **QuestieDB 1.1.13**. Você pode continuar usando uma versão anterior compatível.",
+                }},
+            }},
         { version = "1.9.4", date = "9 de dezembro de 2026", sections = {
                 { title = "Idiomas", items = {
                     "**Novo – Sete idiomas adicionais.** O Next! agora está disponível em **português (Brasil), italiano, coreano, japonês, chinês tradicional (Taiwan), russo e espanhol latino-americano**. Por padrão, o Next! usa o idioma do WoW. Para escolher outro, vá a **Configurações → Geral → Idioma**.",
@@ -2664,6 +2720,14 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.5", date = "11 dicembre 2026", sections = {
+                { title = "Macro", items = {
+                    "Al login o dopo un cambio di personaggio, Next! attende che WoW segnali l’ingresso nel mondo e il caricamento delle impostazioni Blizzard prima di scrivere le proprie **macro del personaggio**.",
+                }},
+                { title = "Compatibilità", items = {
+                    "Next! supporta **QuestieDB 1.1.13**. Puoi continuare a usare una versione precedente compatibile.",
+                }},
+            }},
         { version = "1.9.4", date = "9 dicembre 2026", sections = {
                 { title = "Lingue", items = {
                     "**Novità – Sette lingue aggiuntive.** Next! è ora disponibile in **portoghese brasiliano, italiano, coreano, giapponese, cinese tradizionale (Taiwan), russo e spagnolo latinoamericano**. Per impostazione predefinita usa la lingua di WoW. Puoi cambiarla in **Impostazioni → Generale → Lingua**.",
@@ -2674,6 +2738,14 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.5", date = "2026년 12월 11일", sections = {
+                { title = "매크로", items = {
+                    "로그인하거나 캐릭터를 전환하면 Next!는 WoW가 게임 세계 진입과 블리자드 설정 로드 완료를 모두 알린 뒤에 자체 **캐릭터 전용 매크로**를 저장합니다.",
+                }},
+                { title = "호환성", items = {
+                    "Next!가 **QuestieDB 1.1.13**를 지원합니다. 호환되는 이전 버전도 계속 사용할 수 있습니다.",
+                }},
+            }},
         { version = "1.9.4", date = "2026년 12월 9일", sections = {
                 { title = "언어", items = {
                     "**신규 – 7개 언어 추가.** Next!에 **포르투갈어(브라질), 이탈리아어, 한국어, 일본어, 중국어 번체(대만), 러시아어, 라틴 아메리카 스페인어**가 추가되었습니다. 기본적으로 WoW 언어를 사용하며, **설정 → 일반 → 언어**에서 변경할 수 있습니다.",
@@ -2684,6 +2756,14 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.5", date = "2026年12月11日", sections = {
+                { title = "マクロ", items = {
+                    "ログイン時やキャラクター切り替え時には、WoW がワールドへの入場と Blizzard 設定の読み込みを通知してから、Next! が自身の**キャラクター専用マクロ**を書き込みます。",
+                }},
+                { title = "互換性", items = {
+                    "Next! は **QuestieDB 1.1.13** に対応しました。互換性のある旧バージョンも引き続き使用できます。",
+                }},
+            }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
                 { title = "言語", items = {
                     "**新機能 – 7 言語に追加対応。** Next! が **ブラジルポルトガル語、イタリア語、韓国語、日本語、中国語（繁体字・台湾）、ロシア語、スペイン語（ラテンアメリカ）** に対応しました。初期設定では WoW の表示言語を使います。変更するには **設定 → 一般 → 言語** を開いてください。",
@@ -2694,6 +2774,14 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.5", date = "2026年12月11日", sections = {
+                { title = "巨集", items = {
+                    "登入或切換角色時，Next! 會等到 WoW 確認已進入遊戲世界且暴雪設定已載入，再寫入自己的**角色專用巨集**。",
+                }},
+                { title = "相容性", items = {
+                    "Next! 支援 **QuestieDB 1.1.13**，也可以繼續使用相容的舊版本。",
+                }},
+            }},
         { version = "1.9.4", date = "2026年12月9日", sections = {
                 { title = "語言", items = {
                     "**新增：七種介面語言。** Next! 現已支援**巴西葡萄牙文、義大利文、韓文、日文、繁體中文（台灣）、俄文及拉丁美洲西班牙文**。預設使用《魔獸世界》的語言，可在**設定 → 一般 → 語言**中另選語言。",
@@ -2704,6 +2792,14 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.5", date = "11 декабря 2026 г.", sections = {
+                { title = "Макросы", items = {
+                    "При входе в игру или смене персонажа Next! записывает свои **макросы персонажа** после того, как WoW сообщит о входе в мир и загрузке настроек Blizzard.",
+                }},
+                { title = "Совместимость", items = {
+                    "Next! поддерживает **QuestieDB 1.1.13**. Можно продолжать использовать совместимую версию более раннего выпуска.",
+                }},
+            }},
         { version = "1.9.4", date = "9 декабря 2026 г.", sections = {
                 { title = "Языки", items = {
                     "**Новое – Семь дополнительных языков.** В Next! добавлены **бразильский португальский, итальянский, корейский, японский, традиционный китайский (Тайвань), русский и латиноамериканский испанский**. По умолчанию Next! использует язык WoW. Выбрать другой можно в разделе **Настройки → Общие → Язык**.",
@@ -2714,6 +2810,14 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.5", date = "11 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "Al iniciar sesión o cambiar de personaje, Next! espera a que WoW confirme la entrada al mundo y la carga de los ajustes de Blizzard antes de escribir sus **macros de personaje**.",
+                }},
+                { title = "Compatibilidad", items = {
+                    "Next! es compatible con **QuestieDB 1.1.13**. Puedes seguir usando una versión anterior compatible.",
+                }},
+            }},
         { version = "1.9.4", date = "9 de diciembre de 2026", sections = {
                 { title = "Idiomas", items = {
                     "**Nuevo – Siete idiomas adicionales.** Next! ya está disponible en **portugués de Brasil, italiano, coreano, japonés, chino tradicional (Taiwán), ruso y español de Latinoamérica**. De forma predeterminada, Next! usa el idioma de WoW. Puedes elegir otro en **Configuración → General → Idioma**.",
@@ -2727,13 +2831,13 @@ NS.PatchNotesData = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 1},
-    itIT = {locale = "enUS", translated = 1},
-    koKR = {locale = "enUS", translated = 1},
-    jaJP = {locale = "enUS", translated = 1},
-    zhTW = {locale = "enUS", translated = 1},
-    ruRU = {locale = "enUS", translated = 1},
-    esMX = {locale = "esES", translated = 1},
+    ptBR = {locale = "enUS", translated = 2},
+    itIT = {locale = "enUS", translated = 2},
+    koKR = {locale = "enUS", translated = 2},
+    jaJP = {locale = "enUS", translated = 2},
+    zhTW = {locale = "enUS", translated = 2},
+    ruRU = {locale = "enUS", translated = 2},
+    esMX = {locale = "esES", translated = 2},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

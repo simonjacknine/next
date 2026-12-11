@@ -129,6 +129,37 @@ class CommandsPopupTests(unittest.TestCase):
             assert(popupCalls==0)
         ''')
 
+    def test_named_provider_controls_startup_and_diagnostics_without_legacy_global(self):
+        addon.QuestTargetsTests.database(self)
+        self.lua.execute('''
+            local provider=LibQuestieDB
+            provider.RequireContract=nil
+            LibQuestieDB=nil
+            local accept=true
+            GetLibQuestieDB=function(contract, name)
+                assert(contract==1 and name=='QuestTargets')
+                if accept then return provider end
+            end
+            StaticPopupDialogs={}
+            local invite
+            StaticPopup_Show=function(key, _, _, data)
+                if key=='NEXT_INTRO_INVITATION' then invite=data; return {} end
+                assert(key~='QUESTTARGETS_MISSING_QUESTIEDB', 'named provider was treated as missing')
+            end
+            boot()
+            StaticPopupDialogs.NEXT_INTRO_INVITATION.OnHide(nil, invite)
+            assert(NS.Database.Provider()==provider)
+            assert(NS.Diagnostics.FeedbackSnapshot(NS.app):find('QuestieDB=active',1,true))
+
+            accept=false
+            provider.RequireContract=function() return true end
+            LibQuestieDB=provider
+            assert(not NS.Database.Provider())
+            assert(NS.Database.status==NS.L('dbIncompatible'))
+            LibQuestieDB=nil
+            assert(NS.Diagnostics.FeedbackSnapshot(NS.app):find('QuestieDB=incompatible',1,true))
+        ''')
+
     def test_forever_popup_and_select_button_keep_url_available(self):
         self.lua.execute('''
             function GetBuildInfo() return '1.60.1','70170','',16001 end

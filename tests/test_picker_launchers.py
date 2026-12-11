@@ -15,7 +15,7 @@ class PickerLauncherTests(unittest.TestCase):
             local master = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
             NS.UI = {master=master}
             master:SetSize(18,18)
-            app = {db={masterMacroEnabled=true, masterMacroBody="/stopmacro"}}
+            app = {loggedIn=true, blizzardVariablesLoaded=true, enteredWorld=true, db={masterMacroEnabled=true, masterMacroBody="/stopmacro"}}
             MAX_ACCOUNT_MACROS=120
             macroIndex, macroBody = 121, "/stopmacro"
             GetMacroIndexByName = function(name) return name == "Next!" and macroIndex or 0 end

@@ -19,7 +19,7 @@ local function selectDatabaseLink(self)
     return true -- Keep the popup open for the native copy shortcut.
 end
 local function showMissingDatabase()
-    if Core.IsRetail() or LibQuestieDB or not StaticPopupDialogs or not StaticPopup_Show then return end
+    if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     if isLoaded and not isLoaded("RXPGuides")
         and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()
@@ -216,6 +216,7 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
+events:RegisterEvent("VARIABLES_LOADED")
 events:RegisterEvent("UPDATE_BINDINGS")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -277,6 +278,18 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = GetBindingKey("CLICK QuestTargetsFocused:LeftButton")
             app:Schedule()
         end
+    elseif event == "VARIABLES_LOADED" or event == "PLAYER_ENTERING_WORLD" then
+        if event == "PLAYER_ENTERING_WORLD" then
+            app.enteredWorld = true
+            app.zoneDirty = true
+        else
+            app.blizzardVariablesLoaded = true
+            events:UnregisterEvent("VARIABLES_LOADED")
+        end
+        if app.loggedIn then
+            NS.MasterMacro.Initialize(app)
+            app:Schedule()
+        end
     elseif event == "PLAYER_LOGIN" then
         app.loggedIn = true
         if C_SuperTrack and type(C_SuperTrack.GetSuperTrackedQuestID) == "function"
@@ -290,6 +303,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         NS.Preferences.Prompt(false)
         app:Schedule()
     elseif event == "PLAYER_LOGOUT" then
+        app.loggedIn = false
         Core.ReleaseDeadTargetSound()
     elseif event == "PLAYER_TARGET_CHANGED" then
         -- Observe delayed secure target results without rescanning quests or
@@ -321,8 +335,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         Scanner.Invalidate(loadedName)
         if app.db and Scanner.Available() and not InCombatLockdown() then app:Schedule(true) end
     else
-        if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED"
-            or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
+        if event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
             app.zoneDirty = true
         end
         app:Schedule()

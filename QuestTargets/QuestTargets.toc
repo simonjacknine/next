@@ -22,7 +22,7 @@
 ## Notes-ruRU: Выбор целей активных заданий одним щелчком.
 ## Notes-esMX: Selecciona objetivos de misiones activas con un clic.
 ## Author: jackNine
-## Version: 1.9.4
+## Version: 1.9.5
 ## X-AddonGazette: 1
 ## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests, QuestonForever, Bartender4
 ## SavedVariablesPerCharacter: QuestTargetsDB

@@ -86,7 +86,7 @@ local function sourceRows()
 end
 
 local function saveActionBarMacro(app, body, importing)
-    if not GetMacroIndexByName or not GetMacroBody or not CreateMacro or not EditMacro then
+    if not NS.MasterMacro.DataReady(app) or not GetMacroIndexByName or not GetMacroBody or not CreateMacro or not EditMacro then
         if importing then print(NS.L("itemTreeMacroFailed")) end
         return
     end

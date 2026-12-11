@@ -2,6 +2,14 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.5 – 11 Aralık 2026
+
+### Makrolar
+- Oturum açtığınızda veya karakter değiştirdiğinizde Next!, kendi **karakter makrolarını** yazmadan önce WoW’un dünyaya girişi ve Blizzard ayarlarının yüklendiğini bildirmesini bekler.
+
+### Uyumluluk
+- Next!, **QuestieDB 1.1.13** sürümünü destekler. Uyumlu eski bir sürümü kullanmaya devam edebilirsiniz.
+
 ## 1.9.4 – 9 Aralık 2026
 
 ### Diller

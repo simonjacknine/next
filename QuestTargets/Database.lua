@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 local Core = NS.Core
 local Database = {status = NS.L("dbMissing")}
 NS.Database = Database
@@ -75,13 +75,24 @@ local function label(text, kind)
     return clean
 end
 
+function Database.HasProvider()
+    return type(GetLibQuestieDB) == "function" or not not LibQuestieDB
+end
+
 function Database.Provider()
     if Core.IsRetail() then Database.status = NS.L("dbRetail"); return end
-    local db = LibQuestieDB
-    if type(db) ~= "table" then Database.status = NS.L("dbMissing"); return end
-    if type(db.RequireContract) ~= "function" then Database.status = NS.L("dbUpdate"); return end
-    local ok, compatible = pcall(db.RequireContract, 1)
-    if not ok or not compatible then Database.status = NS.L("dbIncompatible"); return end
+    local db
+    if type(GetLibQuestieDB) == "function" then
+        local ok, provider = pcall(GetLibQuestieDB, 1, addonName)
+        if not ok or type(provider) ~= "table" then Database.status = NS.L("dbIncompatible"); return end
+        db = provider
+    else
+        db = LibQuestieDB
+        if type(db) ~= "table" then Database.status = NS.L("dbMissing"); return end
+        if type(db.RequireContract) ~= "function" then Database.status = NS.L("dbUpdate"); return end
+        local ok, compatible = pcall(db.RequireContract, 1)
+        if not ok or not compatible then Database.status = NS.L("dbIncompatible"); return end
+    end
     for _, entity in ipairs({"Quest", "Npc", "Item"}) do
         if type(db[entity]) ~= "table" or type(db[entity].Get) ~= "function" then
             Database.status = NS.L("dbIncomplete"); return

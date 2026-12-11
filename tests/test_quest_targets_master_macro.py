@@ -1,3 +1,4 @@
+from itertools import permutations
 import unittest
 
 import test_quest_targets as addon
@@ -30,6 +31,81 @@ class MasterMacroTests(unittest.TestCase):
                 macroBody=body
                 edits=edits+1
             end
+        """)
+
+    def test_macro_setup_waits_for_login_variables_and_world_in_any_order(self):
+        for order in permutations(('PLAYER_LOGIN', 'VARIABLES_LOADED', 'PLAYER_ENTERING_WORLD')):
+            with self.subTest(order=order):
+                self.setUp()
+                self.mock_macros()
+                self.lua.execute("""
+                    local create=CreateMacro
+                    writes=0
+                    CreateMacro=function(...)
+                        writes=writes+1
+                        return create(...)
+                    end
+                    event('ADDON_LOADED','QuestTargets')
+                """)
+                for event in order[:2]:
+                    self.lua.globals().event(event)
+                    self.lua.execute("event('UPDATE_MACROS'); flush(); tick(); flush()")
+                    self.assertEqual(self.lua.globals().writes, 0)
+                self.lua.globals().event(order[2])
+                self.lua.execute("flush(); assert(macroIndex==121 and NS.app.db.masterMacroEnabled)")
+                writes = self.lua.globals().writes
+                self.lua.execute("event('PLAYER_ENTERING_WORLD'); flush()")
+                self.assertEqual(self.lua.globals().writes, writes)
+
+    def test_delayed_character_macro_load_preserves_existing_macros(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            local indices, bodies = {}, {}
+            local writes = 0
+            GetMacroIndexByName=function(name) return indices[name] or 0 end
+            GetMacroBody=function(index) return bodies[index] end
+            CreateMacro=function(name, icon, body, character)
+                writes=writes+1
+                assert(character and not indices[name])
+                local index=125+writes
+                indices[name], bodies[index]=index, body
+                return index
+            end
+            EditMacro=function(index, _, _, body)
+                writes=writes+1
+                bodies[index]=body
+            end
+            ItemTree={UI={}}
+            event('ADDON_LOADED','QuestTargets')
+            event('PLAYER_LOGIN')
+            event('UPDATE_MACROS'); event('PLAYER_ENTERING_WORLD')
+            flush(); tick(); flush()
+            local app=NS.app
+            NS.MasterMacro.Toggle(app,true)
+            NS.MasterMacro.ResetAll(app)
+            NS.ItemTree.SyncMacro(app,true)
+            NS.RareScanner.SyncMacro(app,nil,true)
+            assert(writes==0, 'wrote to the temporary empty macro list')
+            indices['My bank'], bodies[121]=121, '/say banking'
+            indices['Next!'], bodies[122]=122, '/say personal'
+            event('VARIABLES_LOADED'); flush()
+            assert(bodies[121]=='/say banking' and bodies[122]=='/say personal')
+            assert(indices['My Targets'] and indices['ItemTree Mobs'])
+            local after=writes
+            event('VARIABLES_LOADED'); event('UPDATE_MACROS'); flush()
+            assert(writes==after)
+        """)
+
+    def test_loaded_empty_macro_list_defers_setup_until_combat_ends(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            event('ADDON_LOADED','QuestTargets'); event('PLAYER_LOGIN')
+            combat=true
+            event('VARIABLES_LOADED'); event('PLAYER_ENTERING_WORLD'); flush()
+            assert(not macroIndex and not NS.app.masterMacroInitialized)
+            combat=false
+            event('PLAYER_REGEN_ENABLED'); flush()
+            assert(macroIndex==121 and NS.app.db.masterMacroEnabled)
         """)
 
     def test_module_macros_are_character_specific_and_respect_ownership(self):
