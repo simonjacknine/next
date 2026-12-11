@@ -646,19 +646,19 @@ function Picker.Toggle(app, anchor)
     panel:Show()
 end
 
-function Picker.BindLauncher(app, launcher, anchor)
+function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
     if launcher.pickerBound or InCombatLockdown() then return end
     local panel = Picker.frame or create(app)
     launcher.pickerBound = true
     launcher:SetScript("PreClick", function(self, mouse, down)
         if InCombatLockdown() or mouse ~= "LeftButton" or down then return end
         if self.isPickerSlotCurrent and not self:isPickerSlotCurrent() then return end
-        if not SecureHandlerWrapScript then Picker.Toggle(app, anchor)
+        if outOfCombatOnly or not SecureHandlerWrapScript then Picker.Toggle(app, anchor)
         elseif not panel:IsShown() then
             reset(panel, app, true)
         end
     end)
-    if SecureHandlerWrapScript then
+    if SecureHandlerWrapScript and not outOfCombatOnly then
         -- Use the protected launcher itself for anchoring, including standalone action-bar arrows.
         local position = anchor and [[
                 local screen = control:GetFrameRef("screen")

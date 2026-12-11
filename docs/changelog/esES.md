@@ -2,6 +2,23 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.6 – 11 de diciembre de 2026
+
+### Macros
+- Next! aplaza las actualizaciones de sus macros mientras la **ventana de macros** está abierta para que puedas seguir editando tu borrador. Al modificar macros manualmente, Next! te recuerda que cierres primero el editor.
+- Si todas las **casillas de macros de personaje** están ocupadas, Next! reanuda la configuración cuando se libera una. Un aviso de WoW indica dónde crear las macros que faltan en las opciones de Next!. La macro **My Targets** se crea al guardar el primer objetivo.
+- Si falta espacio, al restablecer las macros verás cuántas casillas de macros de personaje más debes liberar.
+
+### Selector de objetivos
+- La **flecha de la macro de Next!** en las barras de acción de Blizzard se oculta en combate y vuelve después a la casilla actual de la macro. El atajo del selector de objetivos sigue funcionando en combate.
+- Las **brújulas del seguimiento de Questie** se ocultan durante el combate. Al terminar, vuelven a aparecer junto a las misiones visibles.
+
+### Inicio de sesión
+- Next! lee el registro de misiones después de iniciar sesión. En la configuración inicial, el **botón principal** permanece oculto hasta que eliges cómo mostrarlo en el tutorial o cierras la invitación.
+
+### Barra de objetivos y ventana de misiones
+- El **candado de la barra** comprueba la posición del cursor solo mientras mantienes pulsada Mayús. La **ventana de misiones** solo la comprueba cuando está visible y la transparencia está activada.
+
 ## 1.9.5 – 11 de diciembre de 2026
 
 ### Macros

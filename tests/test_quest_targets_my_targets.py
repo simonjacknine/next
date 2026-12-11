@@ -309,9 +309,10 @@ class MyTargetsTests(unittest.TestCase):
             EditMacro=function(index, _, _, text) assert(#text<=255); body[index]=text end
             boot()
             local app=NS.app
-            local idx=slots['My Targets']
-            assert(idx and idx>120 and body[idx]=='/stopmacro')
+            assert(not slots['My Targets'])
             NS.MyTargets.Add(app,'Bear')
+            local idx=assert(slots['My Targets'])
+            assert(idx>120)
             assert(body[idx]:find('Bear',1,true) and not body[idx]:find('Waldwolf',1,true))
             assert(body[idx]:find('/tm ',1,true))
             app.db.targetFeedback.myTargets=1

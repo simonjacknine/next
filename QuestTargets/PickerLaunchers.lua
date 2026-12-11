@@ -9,6 +9,7 @@ for _, prefix in ipairs(prefixes) do
     for number = 1, 12 do slotNames[#slotNames + 1] = prefix .. number end
 end
 local arrows, bartenderButtons = {}, {}
+local slotBounds = {}
 local bartenderLibrary
 local events, pending, lastPickerIndex
 local expanded = false
@@ -39,7 +40,7 @@ local function pickerIndex(app)
     if macroArrowEnabled(app) and app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
 end
 
-local function matches(owner, index, bartender)
+local function matches(owner, index, bartender, mainBar)
     if not index then return false end
     local slot
     if bartender then
@@ -47,6 +48,8 @@ local function matches(owner, index, bartender)
         if not NS.Core.Readable(kind) or kind ~= "action" then return false end
         slot = owner:GetAttribute("action")
     else
+        -- A skinned override can display a different owner over the main bar.
+        if mainBar and OverrideActionBar and OverrideActionBar:IsVisible() then return false end
         slot = owner:GetPagedID()
     end
     if not NS.Core.Readable(slot) or type(slot) ~= "number" or slot < 1 then return false end
@@ -62,13 +65,13 @@ function Launchers.TutorialArrow(app, route)
     elseif route == "macro" then
         local index = pickerIndex(app)
         if not index then return end
-        local function visibleArrow(owner, bartender)
+        local function visibleArrow(owner, bartender, mainBar)
             local arrow = arrows[owner]
             if arrow and not (owner.IsForbidden and owner:IsForbidden()) and arrow:IsVisible()
-                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index, bartender) then return arrow end
+                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index, bartender, mainBar) then return arrow end
         end
-        for _, name in ipairs(slotNames) do
-            local arrow = visibleArrow(_G[name])
+        for position, name in ipairs(slotNames) do
+            local arrow = visibleArrow(_G[name], false, position <= 12)
             if arrow then return arrow end
         end
         for owner in pairs(bartenderButtons) do
@@ -77,22 +80,6 @@ function Launchers.TutorialArrow(app, route)
         end
     end
 end
-
--- Blizzard's CalculateAction uses the button ID and its bar's actionpage.
--- The restricted environment exposes GetActionInfo and GetActionBarPage.
-local secureMatch = [[
-    local index = self:GetAttribute("qtMacroIndex")
-    if not index then return false end
-    local owner = self:GetParent()
-    local slot = owner:GetID()
-    if slot > 0 then
-        local bar = self:GetFrameRef("qtBar")
-        local page = owner:GetAttribute("actionpage") or bar:GetAttribute("actionpage") or GetActionBarPage()
-        slot = slot + (page - 1) * 12
-    else
-        slot = owner:GetAttribute("action") or 1
-    end
-]]
 
 -- LibActionButton's UpdateState writes the active slot and button type. An
 -- empty or custom button can still have an action attribute from its old page.
@@ -109,13 +96,12 @@ local secureActionMatch = [[
     return kind == "macro" and id == index and subType ~= "spell" and subType ~= "item"
 ]]
 
--- All supported clients set pressAndHoldAction in ActionButton:Update(), also
--- on page changes and ACTIONBAR_SLOT_CHANGED. Only change our own child.
+-- Bartender updates only the visibility of our child.
 local secureUpdate = [[
     if control:RunAttribute("qtMatchesSlot") then control:Show() else control:Hide() end
 ]]
 
-local function createArrow(app, owner, actionBar)
+local function createArrow(app, owner, actionBar, mainBar)
     local bartender = actionBar == "bartender"
     local arrow = CreateFrame("Button", nil, owner, "SecureActionButtonTemplate")
     arrows[owner] = arrow
@@ -155,23 +141,20 @@ local function createArrow(app, owner, actionBar)
     end)
     if actionBar then
         arrow.isPickerSlotCurrent = function(self)
+            if not bartender and InCombatLockdown() then return false end
             local current = pickerIndex(app)
             -- UPDATE_MACROS can still be queued when the player clicks.
             if self:GetAttribute("qtMacroIndex") ~= current then self:SetAttribute("qtMacroIndex", current) end
-            return matches(owner, current, bartender)
+            return matches(owner, current, bartender, mainBar)
         end
     end
-    NS.TargetPicker.BindLauncher(app, arrow, arrow)
-    if actionBar and (bartender or owner.bar) and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
-        local attributeChanged
-        if bartender then
-            arrow:SetAttribute("qtMatchesSlot", secureBartenderMatch .. secureActionMatch)
-            attributeChanged = [[if name == "action" or name == "type" or name == "pressandholdaction" then return nil, true end]]
-        else
-            SecureHandlerSetFrameRef(arrow, "qtBar", owner.bar)
-            arrow:SetAttribute("qtMatchesSlot", secureMatch .. secureActionMatch)
-            attributeChanged = [[if name == "pressandholdaction" then return nil, true end]]
-        end
+    -- GetPagedID reads the native button's displayed slot. Restricted click
+    -- handlers cannot read it during lockdown, especially on override bars.
+    local native = actionBar == "blizzard"
+    NS.TargetPicker.BindLauncher(app, arrow, arrow, native)
+    if bartender and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
+        arrow:SetAttribute("qtMatchesSlot", secureBartenderMatch .. secureActionMatch)
+        local attributeChanged = [[if name == "action" or name == "type" or name == "pressandholdaction" then return nil, true end]]
         SecureHandlerWrapScript(owner, "OnAttributeChanged", arrow, attributeChanged, secureUpdate)
         SecureHandlerWrapScript(arrow, "OnClick", arrow,
             [[if not self:RunAttribute("qtMatchesSlot") then return false end]])
@@ -184,7 +167,9 @@ local function sizeArrow(arrow, width)
     if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
 end
 
-local function measureSlot(owner, arrow)
+local function measureSlot(owner)
+    local bounds = slotBounds[owner] or {}
+    slotBounds[owner] = bounds
     local left, bottom, right, top, scale
     if owner:IsVisible() then
         local x, y, width, height = owner:GetRect()
@@ -194,21 +179,22 @@ local function measureSlot(owner, arrow)
             right, top = (x + width) * scale, (y + height) * scale
         end
     end
-    if arrow.slotLeft == left and arrow.slotBottom == bottom and arrow.slotRight == right
-        and arrow.slotTop == top and arrow.slotScale == scale then return false end
-    arrow.slotLeft, arrow.slotBottom, arrow.slotRight, arrow.slotTop, arrow.slotScale = left, bottom, right, top, scale
+    if bounds.slotLeft == left and bounds.slotBottom == bottom and bounds.slotRight == right
+        and bounds.slotTop == top and bounds.slotScale == scale then return false end
+    bounds.slotLeft, bounds.slotBottom, bounds.slotRight, bounds.slotTop, bounds.slotScale = left, bottom, right, top, scale
     return true
 end
 
-local function fitsAbove(arrow, screenHeight)
-    if not arrow.slotTop then return false end
-    local bottom = arrow.slotTop + tabGap * arrow.slotScale
-    local top = bottom + arrow:GetHeight() * arrow.slotScale
+local function fitsAbove(owner, arrow, screenHeight)
+    local bounds = slotBounds[owner]
+    if not bounds or not bounds.slotTop then return false end
+    local bottom = bounds.slotTop + tabGap * bounds.slotScale
+    local top = bottom + arrow:GetHeight() * bounds.slotScale
     if top > screenHeight then return false end
-    local center = (arrow.slotLeft + arrow.slotRight) / 2
-    local halfWidth = arrow:GetWidth() * arrow.slotScale / 2
-    for _, other in pairs(arrows) do
-        if other ~= arrow and other.slotTop and other.slotTop > bottom and other.slotBottom < top
+    local center = (bounds.slotLeft + bounds.slotRight) / 2
+    local halfWidth = arrow:GetWidth() * bounds.slotScale / 2
+    for _, other in pairs(slotBounds) do
+        if other ~= bounds and other.slotTop and other.slotTop > bottom and other.slotBottom < top
             and other.slotLeft < center + halfWidth and other.slotRight > center - halfWidth then return false end
     end
     return true
@@ -230,6 +216,12 @@ local function watchBars(app)
         "UPDATE_MACROS", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED",
         "ADDON_LOADED"}) do
         events:RegisterEvent(event)
+    end
+    for _, event in ipairs({"UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_VEHICLE_ACTIONBAR", "UPDATE_POSSESS_BAR",
+        "UPDATE_SHAPESHIFT_FORM"}) do
+        if C_EventUtils and C_EventUtils.IsEventValid and C_EventUtils.IsEventValid(event) then
+            events:RegisterEvent(event)
+        end
     end
     if C_EditMode then events:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED") end
     events:SetScript("OnEvent", function(_, event, loadedName)
@@ -292,25 +284,31 @@ function Launchers.Sync(app)
     local screenHeight = UIParent:GetHeight() * UIParent:GetEffectiveScale()
     local layoutChanged = screenHeight ~= lastScreenHeight
     lastScreenHeight = index and screenHeight
-    local function syncSlot(owner, bartender)
+    local function syncSlot(owner, bartender, mainBar)
         if not owner or (owner.IsForbidden and owner:IsForbidden()) or (not bartender and not owner.GetPagedID) then return end
         local arrow = arrows[owner]
-        -- Prebuild children even on hidden pages so a secure state change
-        -- can expose a newly occupied slot during lockdown.
-        if not arrow and index then arrow = createArrow(app, owner, bartender and "bartender" or "blizzard") end
+        if index and measureSlot(owner) then layoutChanged = true end
+        local shown = matches(owner, index, bartender, mainBar)
+        if not arrow and index and (bartender or (shown and RegisterStateDriver and UnregisterStateDriver)) then
+            arrow = createArrow(app, owner, bartender and "bartender" or "blizzard", mainBar)
+            layoutChanged = true
+        end
         if not arrow then return end
         sizeArrow(arrow, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
-        if index and measureSlot(owner, arrow) then layoutChanged = true end
         if arrow:GetAttribute("qtMacroIndex") ~= index then arrow:SetAttribute("qtMacroIndex", index) end
-        local shown = matches(owner, index, bartender)
+        if not bartender and shown ~= (arrow.combatHideRegistered == true) then
+            if shown then RegisterStateDriver(arrow, "visibility", "[combat] hide")
+            else UnregisterStateDriver(arrow, "visibility") end
+            arrow.combatHideRegistered = shown
+        end
         if arrow:IsShown() ~= shown then arrow:SetShown(shown) end
     end
-    for _, name in ipairs(slotNames) do syncSlot(_G[name]) end
+    for position, name in ipairs(slotNames) do syncSlot(_G[name], false, position <= 12) end
     for owner in pairs(bartenderButtons) do syncSlot(owner, true) end
     if index and layoutChanged then
         for owner, arrow in pairs(arrows) do
             if arrow.isPickerSlotCurrent then
-                local above = fitsAbove(arrow, screenHeight)
+                local above = fitsAbove(owner, arrow, screenHeight)
                 if arrow.aboveSlot ~= above then
                     arrow:ClearAllPoints()
                     arrow:SetPoint(above and "BOTTOM" or "TOP", owner, "TOP", 0, above and tabGap or -tabGap)

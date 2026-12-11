@@ -4,6 +4,7 @@ NS.SettingsNews = SettingsNews
 
 -- List the changed setting keys for each release that introduces them.
 local changes = {
+    ["1.9.6"] = {actionBarMacros = true, showPickerMacroArrow = true},
     ["1.9.3"] = {questonTrackerButtons = true},
     ["1.9.1"] = {
         pickerBinding = true, showPickerArrow = true, showPickerMacroArrow = true, pickerCloseOutside = true,

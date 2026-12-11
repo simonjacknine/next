@@ -355,6 +355,18 @@ C_Timer = {
     After = function(_, callback) timers[#timers + 1] = callback end,
     NewTicker = function(_, callback) tickers[#tickers + 1] = callback; return {} end,
 }
+function RegisterStateDriver(frame, state, condition)
+    assert(not combat)
+    frame.drivers = frame.drivers or {}
+    frame.drivers[state] = condition
+end
+function UnregisterStateDriver(frame, state)
+    assert(not combat)
+    frame.drivers[state] = nil
+end
+MAX_CHARACTER_MACROS = 30
+function GetNumMacros() return 0, 0 end
+function GetTime() return mockTime or 0 end
 function tick() for _, callback in ipairs(tickers) do callback() end end
 function flush()
     local pending = timers; timers = {}

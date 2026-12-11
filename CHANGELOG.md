@@ -4,6 +4,23 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.6 – 11.12.2026
+
+### Makros
+- Next! wartet mit automatischen Makroänderungen, solange das **Makrofenster** geöffnet ist. So bleibt dein Entwurf beim Bearbeiten erhalten. Bei manuellen Makroänderungen weist dich Next! darauf hin, das Fenster zuerst zu schließen.
+- Sind alle **Charaktermakroplätze** belegt, holt Next! die Einrichtung nach, sobald ein Platz frei ist. Ein WoW-Dialog zeigt dir, wo du fehlende Makros in den Next!-Optionen anlegen kannst. Das Makro **My Targets** wird beim ersten gespeicherten Ziel angelegt.
+- Bei Platzmangel zeigt **Makros zurücksetzen**, wie viele Charaktermakroplätze du noch freigeben musst.
+
+### Zielauswahl
+- Der **Pfeil am Next!-Makro** auf Blizzards Aktionsleisten wird im Kampf ausgeblendet und erscheint danach wieder am aktuellen Makroplatz. Die Tastenkombination für die Zielauswahl funktioniert auch im Kampf.
+- Die **Kompassbuttons im Questie-Tracker** verschwinden im Kampf. Danach erscheinen sie wieder neben den aktuell sichtbaren Quests.
+
+### Anmeldung
+- Next! liest das Questlog erst nach der Anmeldung. Bei der Ersteinrichtung bleibt der **Masterbutton** verborgen, bis du im Tutorial eine Anzeige wählst oder die Einladung schließt.
+
+### Zielleiste und Questfenster
+- Das **Leistenschloss** prüft die Mausposition nur bei gedrückter Umschalttaste. Das **Questfenster** prüft sie nur, wenn es sichtbar und der Transparenzmodus aktiv ist.
+
 ## 1.9.5 – 11.12.2026
 
 ### Makros

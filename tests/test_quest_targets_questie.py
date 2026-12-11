@@ -192,3 +192,71 @@ class QuestieTrackerTests(unittest.TestCase):
             NS.QuestieTracker.Sync(NS.app)
             assert(not button.shown)
         ''')
+
+    def test_combat_hides_two_compasses_until_fresh_questie_sync(self):
+        self.lua.execute("""
+            quests[2].watched=true
+            plate('Fellwolf','Warme Felle','Wolfsfell: 1/4')
+            boot()
+            local lines={}
+            for i=1,2 do
+                local line=CreateFrame('Frame',nil,UIParent)
+                line.mode='quest'; line.Quest={Id=i}
+                line.expandQuest=CreateFrame('Button',nil,line)
+                line.expandQuest.centerY=400-i*30
+                lines[i]=line
+            end
+            Questie={db={profile={trackerEnabled=true}}}
+            QuestieLoader={ImportModule=function()
+                return {GetHighestIndex=function() return 2 end,
+                    GetLine=function(i) return lines[i] end}
+            end}
+            local tracker=NS.QuestieTracker
+            local driver=RegisterStateDriver
+            RegisterStateDriver=nil
+            tracker.Sync(NS.app)
+            assert(#tracker.buttons==0)
+            RegisterStateDriver=driver
+            tracker.Sync(NS.app)
+            local first,second=unpack(tracker.buttons)
+            assert(first:IsVisible() and second:IsVisible())
+            assert(first.questID==1 and second.questID==2)
+            first.scripts.PostClick(first,'RightButton',false)
+            assert(NS.app.db.focusQuestID==1 and first.focusMark:IsShown())
+
+            local function transition(state)
+                for _,button in ipairs(tracker.buttons) do
+                    assert(button.template:find('SecureHandlerStateTemplate',1,true))
+                    assert(button.drivers.combat=='[combat] combat; peace')
+                    -- Execute the installed secure snippet at the lockdown boundary.
+                    local snippet=assert(loadstring('local self,newstate=...; '..button:GetAttribute('_onstate-combat')))
+                    snippet(button,state)
+                end
+            end
+            transition('combat'); combat=true; event('PLAYER_REGEN_DISABLED')
+            lines[1].Quest={Id=2}
+            lines[1].expandQuest.centerY=240
+            lines[2]:Hide()
+            tracker.Sync(NS.app)
+            assert(not first:IsVisible() and not second:IsVisible())
+            assert(not lines[1].protected and not lines[2].protected)
+            combat=false; transition('peace')
+            assert(not first:IsVisible() and not second:IsVisible())
+            event('PLAYER_REGEN_ENABLED')
+            assert(first:IsVisible() and first.questID==2 and first.questieLine==lines[1])
+            assert(first.point[2]==UIParent and first.point[5]==240)
+            assert(not first.focusMark:IsShown())
+            assert(not second:IsVisible() and not second.entry and not second:GetAttribute('macrotext1'))
+            first.scripts.PreClick(first,'LeftButton',false)
+            local macro=first:GetAttribute('macrotext1')
+            assert(macro:find('Fellwolf',1,true) and not macro:find('Waldwolf',1,true))
+            first.scripts.PostClick(first,'LeftButton',false)
+            first.scripts.PostClick(first,'RightButton',false)
+            assert(NS.app.db.focusQuestID==2 and first.focusMark:IsShown())
+
+            transition('combat'); combat=true; event('PLAYER_REGEN_DISABLED')
+            NS.app.db.questieTrackerButtons=false
+            combat=false; transition('peace'); event('PLAYER_REGEN_ENABLED')
+            assert(not first:IsVisible() and not second:IsVisible())
+            assert(not first:GetAttribute('macrotext1') and not first.focusMark:IsShown())
+        """)

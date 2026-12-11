@@ -86,7 +86,8 @@ class PickerLauncherTests(unittest.TestCase):
             assert(not arrows[ActionButton1], "respect ownership even during the lesson")
             macroBody = "/stopmacro"
             event("UPDATE_MACROS"); flush()
-            local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
+            local first, third = arrows[ActionButton1], arrows[MultiBarLeftButton2]
+            assert(not arrows[MultiBarLeftButton1])
             assert(first and first:IsVisible(), "watch for the owned macro while its arrow option is off")
             assert(not launchers.TutorialArrow(app, "master"))
             assert(launchers.TutorialArrow(app, "macro") == first, "prefer the main bar for duplicates")
@@ -100,6 +101,7 @@ class PickerLauncherTests(unittest.TestCase):
             otherBar:Show()
             slots[25], slots[26] = {"macro",121}, nil
             event("ACTIONBAR_SLOT_CHANGED"); flush()
+            local second = assert(arrows[MultiBarLeftButton1])
             assert(launchers.TutorialArrow(app, "macro") == second)
             otherBar:SetAttribute("actionpage", 4)
             assert(not launchers.TutorialArrow(app, "macro"), "reject the previous page before repaint")
@@ -134,8 +136,9 @@ class PickerLauncherTests(unittest.TestCase):
             end
             app.db.showPickerMacroArrow=true
             NS.PickerLaunchers.Sync(app)
-            local first, second, third = arrows[ActionButton1], arrows[MultiBarLeftButton1], arrows[MultiBarLeftButton2]
-            assert(master:IsVisible() and first:IsVisible() and not second:IsVisible() and third:IsVisible())
+            local first, third = arrows[ActionButton1], arrows[MultiBarLeftButton2]
+            assert(not arrows[MultiBarLeftButton1])
+            assert(master:IsVisible() and first:IsVisible() and third:IsVisible())
             assert(first.point[1]=="BOTTOM" and first.point[2]==ActionButton1 and first.point[3]=="TOP")
             assert(first.point[4]==0 and first.point[5]>=2 and first.anchor==first)
             for _, launcher in ipairs({first, third}) do
@@ -163,6 +166,7 @@ class PickerLauncherTests(unittest.TestCase):
             assert(not third:IsVisible())
             slots[1], slots[25], slots[26] = {"spell",121}, {"macro",121}, nil
             event("ACTIONBAR_SLOT_CHANGED"); flush()
+            local second = assert(arrows[MultiBarLeftButton1])
             assert(not first:IsVisible() and not second:IsVisible() and not third:IsVisible())
             otherBar:Show()
             assert(second:IsVisible() and not third:IsVisible())
@@ -218,7 +222,118 @@ class PickerLauncherTests(unittest.TestCase):
             assert(arrow.point[1]=='BOTTOM' and arrow.point[5]>=2, 'opening must not move the tab')
         """)
 
-    def test_secure_updates_during_combat_follow_pages_and_slot_replacements(self):
+    def test_native_arrows_use_displayed_slots_and_recover_after_combat(self):
+        # Exercise the real click binding with secure wrapping available.
+        source = (ROOT / "QuestTargets/TargetPicker.lua").read_text(encoding="utf-8")
+        self.lua.execute('assert(loadstring(...))("QuestTargets", NS)', source)
+        self.lua.execute("""
+            local picker=NS.TargetPicker
+            picker.frame=CreateFrame("Frame", nil, UIParent)
+            local clicks=0
+            picker.Toggle=function() clicks=clicks+1 end
+            SecureHandlerWrapScript=function() error("native arrow installed a secure click or owner hook") end
+            local bind=picker.BindLauncher
+            picker.BindLauncher=function(app, arrow, anchor, outOfCombatOnly)
+                arrows[arrow.parent]=arrow
+                bind(app, arrow, anchor, outOfCombatOnly)
+            end
+            C_EventUtils={IsEventValid=function() return true end}
+            app.db.showPickerMacroArrow=true
+            -- Era-style owner, with a displayed slot independent of its parent page.
+            ActionButton1.bar=nil
+            local activeSlot=13
+            ActionButton1.GetPagedID=function() return activeSlot end
+            slots[1], slots[13]={"macro",121},{"spell",121}
+            NS.PickerLaunchers.Sync(app)
+            assert(not arrows[ActionButton1])
+            slots[13]={"macro",121}
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            local arrow=assert(arrows[ActionButton1])
+            local click=arrow:GetScript("PreClick")
+            assert(arrow.drivers.visibility=="[combat] hide" and arrow:IsVisible())
+            click(arrow,"LeftButton",false)
+            assert(clicks==1)
+
+            -- A separate override owner appears before the queued repaint.
+            OverrideActionBar=CreateFrame("Frame",nil,UIParent)
+            local override=newSlot("OverrideActionBarButton1", OverrideActionBar, 1)
+            click(arrow,"LeftButton",false)
+            assert(clicks==1)
+            event("UPDATE_OVERRIDE_ACTIONBAR"); flush()
+            assert(not arrow:IsShown() and not arrows[override])
+            OverrideActionBar:Hide()
+            event("UPDATE_OVERRIDE_ACTIONBAR"); flush()
+            assert(arrow:IsShown())
+
+            combat=true
+            click(arrow,"LeftButton",false) -- before the visibility driver updates
+            assert(clicks==1)
+            arrow.shown=false -- secure [combat] hide
+            for _,kind in ipairs({"spell","item","macro"}) do
+                activeSlot=25
+                slots[25]={kind,122}
+                event("ACTIONBAR_PAGE_CHANGED"); flush()
+                assert(not arrow:IsShown() and not arrow:isPickerSlotCurrent())
+            end
+            combat=false
+            event("PLAYER_REGEN_ENABLED"); flush()
+            assert(not arrow:IsShown())
+            slots[25]={"macro",121}
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            assert(arrow:IsShown())
+            for _,subtype in ipairs({"spell","item"}) do
+                slots[25]={"macro",121,subtype}
+                click(arrow,"LeftButton",false)
+                assert(clicks==1)
+            end
+            slots[25]={"macro",121}
+            macroBody="/say changed by player"
+            click(arrow,"LeftButton",false)
+            event("UPDATE_MACROS"); flush()
+            assert(clicks==1 and not arrow:IsShown())
+        """)
+
+    def test_native_creations_track_only_owned_slots_in_full_layout(self):
+        self.lua.execute("""
+            local children, wraps=0,0
+            local bind=NS.TargetPicker.BindLauncher
+            NS.TargetPicker.BindLauncher=function(...)
+                children=children+1
+                bind(...)
+            end
+            SecureHandlerWrapScript=function() wraps=wraps+1 end
+            SecureHandlerSetFrameRef=function() end
+            local prefixes={"ActionButton","MultiBarBottomLeftButton","MultiBarBottomRightButton",
+                "MultiBarRightButton","MultiBarLeftButton","MultiBar5Button","MultiBar6Button","MultiBar7Button"}
+            slots={[1]={"macro",121}}
+            for page,prefix in ipairs(prefixes) do
+                local parent=CreateFrame("Frame",nil,UIParent)
+                parent:SetAttribute("actionpage",page)
+                for number=1,12 do newSlot(prefix..number,parent,number) end
+            end
+            local sync=NS.PickerLaunchers.Sync
+            sync(app)
+            assert(children==0 and wraps==0)
+            app.db.showPickerMacroArrow=true
+            sync(app)
+            assert(children==1 and wraps==0)
+            slots[1], slots[53]=nil,{"macro",121}
+            event("ACTIONBAR_SLOT_CHANGED"); flush()
+            assert(children==2 and wraps==0)
+            event("DISPLAY_SIZE_CHANGED"); flush()
+            combat=true
+            sync(app)
+            combat=false
+            event("PLAYER_REGEN_ENABLED"); flush()
+            assert(children==2 and wraps==0)
+            app.db.showPickerMacroArrow=false
+            sync(app)
+            for _,arrow in pairs(arrows) do
+                assert(not arrow:IsShown() and not arrow.drivers.visibility)
+            end
+        """)
+
+    def test_bartender_secure_updates_during_combat_follow_pages_and_slot_replacements(self):
         self.lua.execute('''
             -- Execute the addon's restricted snippets with frame handles. Only
             -- the handles may change visibility during the mock's lockdown.
@@ -261,49 +376,10 @@ class PickerLauncherTests(unittest.TestCase):
             end
             app.db.showPickerMacroArrow=true
             NS.PickerLaunchers.Sync(app)
-            local first, second = arrows[ActionButton1], arrows[MultiBarLeftButton1]
-            assert(first:IsVisible() and not second:IsVisible())
-            app.db.showPickerMacroArrow=false
-            NS.PickerLaunchers.Sync(app)
-            assert(not first:IsShown() and not first:GetAttribute("qtMacroIndex") and not first:isPickerSlotCurrent())
-            combat=true
-            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-            assert(not first:IsShown() and first.secureHooks.OnClick()==false)
-            combat=false
-            app.db.showPickerMacroArrow=true
-            NS.PickerLaunchers.Sync(app)
-            assert(first:IsShown() and first:isPickerSlotCurrent())
-            combat = true
-            bar.attributes.actionpage=2
-            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-            assert(ActionButton1.originalCalled and not first:IsVisible() and first.secureHooks.OnClick()==false)
-            slots[13]={"macro",121}
-            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-            assert(first:IsVisible() and first.secureHooks.OnClick()==nil)
-            slots[13], slots[25]={"macro",122}, {"macro",121}
-            -- A click in the interval before Blizzard repaints must fail closed.
-            assert(first.secureHooks.OnClick()==false)
-            ActionButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-            MultiBarLeftButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-            assert(not first:IsVisible() and second:IsVisible() and second.secureHooks.OnClick()==nil)
-            for _, subtype in ipairs({"spell", "item"}) do
-                -- An unrelated macro can report the displayed spell/item's ID
-                -- in the same numeric range as our character macro index.
-                slots[25]={"macro",121,subtype}
-                assert(second.secureHooks.OnClick()==false)
-                MultiBarLeftButton1.secureHooks.OnAttributeChanged("pressandholdaction")
-                assert(not second:IsVisible())
-            end
-            local count=#frames
-            event("ACTIONBAR_SLOT_CHANGED"); flush()
-            NS.PickerLaunchers.Sync(app)
-            assert(count==#frames)
-            combat=false
-            event("PLAYER_REGEN_ENABLED"); flush()
-            assert(not second:IsShown())
+            assert(not ActionButton1.secureHooks and not MultiBarLeftButton2.secureHooks)
             slots[25]={"macro",121}
             event("ACTIONBAR_SLOT_CHANGED"); flush()
-            assert(not first:IsVisible() and second:IsVisible())
+            local second=assert(arrows[MultiBarLeftButton1])
 
             -- Bartender registers LibActionButton buttons with their own
             -- secure action/type attributes and creates more on profile edits.

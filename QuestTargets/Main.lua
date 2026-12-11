@@ -101,7 +101,7 @@ local function syncNativeQuestFocus(app, active)
 end
 
 function app:Refresh(forceResolution)
-    if not self.db then return end
+    if not self.loggedIn or not self.db then return end
     if InCombatLockdown() then self.dirty = true; UI.UpdateStatus(self); return end
     if UI.moving or UI.resizing then self.dirty = true; return end
     if not UI.frame then UI.Create(self) end
@@ -149,7 +149,7 @@ end
 
 function app:Schedule(scanOnly)
     if scanOnly then self.scanPending = true else self.dirty = true end
-    if self.scheduled then return end
+    if not self.loggedIn or self.scheduled then return end
     self.scheduled = true
     C_Timer.After(0.15, function()
         self.scheduled = false
@@ -187,7 +187,7 @@ function app:ToggleFilter()
 end
 
 function app:Scan()
-    if not self.allQuests or InCombatLockdown() or UI.moving or UI.resizing then return end
+    if not self.loggedIn or not self.allQuests or InCombatLockdown() or UI.moving or UI.resizing then return end
     self.scanPending = false
     local revision = NS.Proximity and NS.Proximity.revision
     local changed = Scanner.Scan(self.allQuests, self.learned)
@@ -201,7 +201,8 @@ function app:Scan()
 end
 
 function app:Poll()
-    if not self.db or not UI.frame or InCombatLockdown() then return end
+    if not self.loggedIn or not self.db or not UI.frame or InCombatLockdown() then return end
+    if not self.masterMacroInitialized then NS.MasterMacro.Initialize(self) end
     UI.UpdateDefaultMasterPosition(self)
     if self.dirty or self.pendingData then self:Refresh(false); return end
     sampleVisibleQuestLists(self)
@@ -218,6 +219,7 @@ events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("VARIABLES_LOADED")
 events:RegisterEvent("UPDATE_BINDINGS")
+events:RegisterEvent("UPDATE_MACROS")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("PLAYER_TARGET_CHANGED")
 events:RegisterEvent("PLAYER_LOGOUT")
@@ -261,7 +263,6 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             app.db.autoTargets = {locale = locale, entries = {}}
         end
         app.learned = app.db.autoTargets.entries
-        if not app.ticker then app.ticker = C_Timer.NewTicker(1, function() app:Poll() end) end
         if type(app.db.collapsedQuestZones) ~= "table" then app.db.collapsedQuestZones = {} end
         app.db.actionBarMode, app.db.minimapStyle = nil, nil
         app.db.masterAppearance, app.db.masterTexture, app.db.masterText = nil, nil, nil
@@ -272,6 +273,8 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         if type(app.db.focusHotkeyKey) ~= "string" then app.db.focusHotkeyKey = nil end
         if type(app.db.focusHotkeyKey2) ~= "string" then app.db.focusHotkeyKey2 = nil end
         NS.UpdateBindingLabels()
+    elseif event == "UPDATE_MACROS" then
+        NS.MasterMacro.MacrosUpdated()
     elseif event == "UPDATE_BINDINGS" then
         UI.RefreshMasterTooltip()
         if app.db and app.focusBindingsInitialized then
@@ -292,19 +295,25 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         end
     elseif event == "PLAYER_LOGIN" then
         app.loggedIn = true
+        NS.Tutorial.OnLogin(app, showMissingDatabase)
+        if not app.ticker then app.ticker = C_Timer.NewTicker(1, function() app:Poll() end) end
         if C_SuperTrack and type(C_SuperTrack.GetSuperTrackedQuestID) == "function"
             and (not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid("SUPER_TRACKING_CHANGED")) then
             events:RegisterEvent("SUPER_TRACKING_CHANGED")
         end
         UI.RegisterSettings(app)
         NS.MasterMacro.Initialize(app)
-        NS.Tutorial.OnLogin(app, showMissingDatabase)
         NS.PatchNotes.OnLogin()
         NS.Preferences.Prompt(false)
         app:Schedule()
     elseif event == "PLAYER_LOGOUT" then
         app.loggedIn = false
         Core.ReleaseDeadTargetSound()
+    elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
+        app.zoneDirty = true
+        app:Schedule()
+    elseif not app.loggedIn then
+        return
     elseif event == "PLAYER_TARGET_CHANGED" then
         -- Observe delayed secure target results without rescanning quests or
         -- writing any protected attributes from the event handler.
@@ -335,9 +344,6 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         Scanner.Invalidate(loadedName)
         if app.db and Scanner.Available() and not InCombatLockdown() then app:Schedule(true) end
     else
-        if event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
-            app.zoneDirty = true
-        end
         app:Schedule()
     end
 end)

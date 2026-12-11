@@ -15,6 +15,7 @@ class SharedPreferencesTests(unittest.TestCase):
     def setUp(self):
         self.account = {}
         self.characters = {}
+        self.macros = {}
 
     def login(self, name, key=None, mode=2, setup=''):
         # A WoW relog starts a clean Lua VM with just the selected saved files.
@@ -24,6 +25,7 @@ class SharedPreferencesTests(unittest.TestCase):
         for store, value in {**self.account, 'QuestTargetsDB': self.characters.get(name)}.items():
             if value is not None:
                 g[store] = self.lua.table_from(value, recursive=True)
+        g.characterMacros = self.lua.table_from(self.macros.get(name, {}), recursive=True)
         g.focusKey, g.bindingMode = key, mode
         self.lua.execute("""
             focus = 'CLICK QuestTargetsFocused:LeftButton'
@@ -43,8 +45,15 @@ class SharedPreferencesTests(unittest.TestCase):
                 indices[name]=nextIndex
                 nextIndex=nextIndex+1
                 bodies[indices[name]]=body
+                characterMacros[name]=body
             end
-            function EditMacro(index, _, _, body) bodies[index]=body end
+            function EditMacro(index, _, _, body)
+                bodies[index]=body
+                for name,slot in pairs(indices) do
+                    if slot==index then characterMacros[name]=body end
+                end
+            end
+            for name,body in pairs(characterMacros) do CreateMacro(name,nil,body,true) end
         """)
         self.lua.execute(setup)
         self.lua.execute("""
@@ -58,6 +67,7 @@ class SharedPreferencesTests(unittest.TestCase):
         g = self.lua.globals()
         for store in ('QuestTargetsNewsDB', 'QuestTargetsSettingsDB'):
             self.account[store] = snapshot(g[store])
+        self.macros[self.name] = snapshot(g.characterMacros)
         self.characters[self.name] = snapshot(g.QuestTargetsDB)
 
     def test_new_account_shares_edits_and_keeps_personal_targets_and_macros(self):
@@ -75,7 +85,7 @@ class SharedPreferencesTests(unittest.TestCase):
         self.lua.execute("""
             assert(db.masterSpacing==21 and not StaticPopupDialogs[dialog])
             assert(QuestTargetsNewsDB.onboarding=='done' and #db.myTargets==0)
-            assert(db.myTargetsMacroBody=='/stopmacro')
+            assert(db.myTargetsMacroBody==nil and GetMacroIndexByName('My Targets')==0)
             NS.MyTargets.Add(NS.app, 'Alt Wolf')
             db.showTooltips=false
         """)

@@ -1,5 +1,22 @@
 # Next – Note di aggiornamento
 
+## 1.9.6 – 11 dicembre 2026
+
+### Macro
+- Next! rimanda gli aggiornamenti delle proprie macro mentre la **finestra delle macro** è aperta, così puoi continuare a modificare la tua bozza. Quando modifichi le macro manualmente, Next! ti ricorda di chiudere prima l’editor.
+- Se tutti gli **slot delle macro del personaggio** sono occupati, Next! riprende la configurazione quando se ne libera uno. Una finestra di WoW indica dove creare le macro mancanti nelle opzioni di Next!. La macro **My Targets** viene creata al salvataggio del primo bersaglio.
+- Se lo spazio è insufficiente, il ripristino indica quanti altri slot delle macro del personaggio devi liberare.
+
+### Selettore bersagli
+- La **freccia della macro di Next!** sulle barre delle azioni di Blizzard si nasconde in combattimento e ricompare nello slot attuale della macro al termine dello scontro. La scorciatoia del selettore bersagli funziona anche in combattimento.
+- Le **bussole del tracciatore di Questie** si nascondono durante il combattimento. Al termine riappaiono accanto alle missioni visibili.
+
+### Accesso
+- Next! legge il registro delle missioni dopo l’accesso. Alla prima configurazione il **pulsante principale** resta nascosto finché non scegli una modalità di visualizzazione nel tutorial o chiudi l’invito.
+
+### Barra dei bersagli e finestra delle missioni
+- Il **lucchetto della barra** controlla il cursore solo mentre tieni premuto Maiusc. La **finestra delle missioni** lo controlla solo quando è visibile e la trasparenza è attiva.
+
 ## 1.9.5 – 11 dicembre 2026
 
 ### Macro
