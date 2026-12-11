@@ -152,12 +152,19 @@ class TutorialTests(unittest.TestCase):
         self.lua.execute("QuestTargetsDB={hidden=false,myTargetsButton=true}; ItemTree={UI={}}; C_Ping={SendMacroPing=function() end}")
         self.open_intro()
         self.lua.execute("""
+            local trackerOptions={'questieTrackerButtons','ellesmereTrackerButtons','flareUITrackerButtons',
+                'oneMoreQuestTrackerButtons','daylightUITrackerButtons','questonTrackerButtons'}
+            local db=NS.app.db
+            for _, key in ipairs(trackerOptions) do db[key]=true end
             click(intro.secondary)
             assert(not intro.primary.enabled)
             click(intro.key)
             intro.key:GetScript('OnKeyDown')(intro.key,'G')
             click(intro.primary)
             assert(NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha()==0)
+            for _, key in ipairs(trackerOptions) do
+                assert(not NS.Core.TrackerButtonsEnabled(db, key), key)
+            end
             assert(NS.UI.master.barWidth==0 and not NS.ItemTree.target.inBar and not NS.MyTargets.button:IsVisible())
             assert(intro.text:GetText()==NS.L('tutorialPickerOffer'))
             click(intro.primary)

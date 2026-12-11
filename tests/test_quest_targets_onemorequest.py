@@ -115,5 +115,9 @@ class OneMoreQuestTrackerTests(unittest.TestCase):
             assert(button:IsShown() and registrations==1)
             NS.app.db.hotkeysOnly=true
             NS.app:Refresh()
+            place(1)
+            assert(button:IsShown())
+            NS.app.db.oneMoreQuestTrackerButtons=nil
+            NS.app:Refresh()
             assert(not button:IsShown())
         """)

@@ -36,7 +36,7 @@ end
 local function valid(button)
     local slot, entry = button.slot, button.entry
     local app = NS.app
-    if not slot or not entry or app.db.hotkeysOnly or app.db.daylightUITrackerButtons == false
+    if not slot or not entry or not Core.TrackerButtonsEnabled(app.db, "daylightUITrackerButtons")
         or not slots[slot] or slots[slot].questID ~= entry.questID or byID[entry.questID] ~= entry then return false end
     local x, y, size = position(slot, entry.questID)
     return x and math.abs(x - button.x) < 0.12 and math.abs(y - button.y) < 0.12
@@ -101,7 +101,7 @@ end
 
 function Tracker.Sync(app, idle)
     if not app.db or InCombatLockdown() then return end
-    local wanted = not app.db.hotkeysOnly and app.db.daylightUITrackerButtons ~= false and interface() or nil
+    local wanted = Core.TrackerButtonsEnabled(app.db, "daylightUITrackerButtons") and interface() or nil
     if not registered and not wanted then return end
     local changed = updateEntries(wanted and Core.QuestEntriesFor(app, true) or nil)
     if registered and registered ~= wanted then

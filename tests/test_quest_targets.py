@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'MasterMacro.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -1212,13 +1212,14 @@ class QuestTargetsTests(unittest.TestCase):
                 native.ResetAll=function(current)
                     assert(current==app)
                     resetCalls=resetCalls+1
-                    return {}
+                    return {}, nil, {}
                 end
                 StaticPopup_Show=function(key) assert(key=='NEXT_RESET_MACROS'); shownPopup=key end
                 resetRow.data.buttonClick()
                 assert(shownPopup=='NEXT_RESET_MACROS' and resetCalls==0)
                 StaticPopupDialogs[shownPopup].OnAccept()
                 assert(resetCalls==1)
+                assert(messages[#messages]==NS.L('resetMacrosDone'))
                 native.ResetAll=reset
                 StaticPopup_Show=oldPopup
             end

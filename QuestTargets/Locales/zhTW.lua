@@ -295,6 +295,7 @@ NS.Locale.zhTW = {
     resetMacrosTip = "還原 Next! 巨集自動產生的內容，並為使用中的模組重新建立缺少的巨集。",
     resetMacrosConfirm = "要重設 Next!、My Targets、ItemTree Mobs 和 Next! Rares 嗎？Next! 會取代先前以這些名稱管理的角色專用巨集內容，包括已編輯或重新建立的巨集。",
     resetMacrosDone = "已重設 Next! 巨集。",
+    resetMacrosCreated = "已建立的巨集：%s",
     resetMacrosFailed = "無法重設 %s。請確認是否有同名巨集，或角色專用巨集欄位是否已滿。",
     masterMacroDebug = "快捷列巨集嘗試選取 %s。符合的目標：%s。",
     masterMacroPositionUnavailable = "測試位置功能需要啟用 Next! 快捷列巨集，且遊戲客戶端必須支援鍵盤輸入。",

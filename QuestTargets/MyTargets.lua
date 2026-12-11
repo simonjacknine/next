@@ -19,7 +19,6 @@ function MyTargets.StyleActionGlyph(button, asset)
 end
 
 local MACRO_NAME, MACRO_ICON, MACRO_FIELD = "My Targets", 132212, "myTargetsMacroBody"
-MyTargets.MacroName = MACRO_NAME
 local IDLE_MACRO, CALLBACK = "/stopmacro", "\n/nxt p "
 
 local function nameKey(name)
@@ -172,12 +171,11 @@ function MyTargets.TargetChanged(app)
     end)
 end
 
-function MyTargets.ResetMacro(app)
+-- An explicit reset also creates My Targets when the personal list is empty.
+NS.MasterMacro.RegisterResetMacro(MACRO_NAME, function() return true end, function(app)
     app.personalMacro = nil
-    if not NS.MasterMacro.SyncModule(app, MACRO_NAME, MACRO_ICON, MACRO_FIELD, IDLE_MACRO, true, true) then
-        return MACRO_NAME
-    end
-end
+    return NS.MasterMacro.SyncModule(app, MACRO_NAME, MACRO_ICON, MACRO_FIELD, IDLE_MACRO, true, true)
+end)
 
 local function createButton(app)
     local button = CreateFrame("Button", "QuestTargetsMyTargets", UIParent, "SecureActionButtonTemplate")

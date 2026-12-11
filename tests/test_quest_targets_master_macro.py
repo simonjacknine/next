@@ -301,12 +301,24 @@ class MasterMacroTests(unittest.TestCase):
             assert(macros[1]=='/say account' and macros[200]=='/say unrelated')
             indices['ItemTree Mobs'],macros[farm]=1,nil
             indices['Next! Rares'],macros[rare]=nil,nil
-            local failures=native.ResetAll(app)
-            assert(#failures==1 and failures[1]=='ItemTree Mobs' and macros[1]=='/say account')
+            indices['Next!'], macros[master]=nil,nil
+            native.Sync(app, nil)
+            assert(native.problem=='masterMacroMissing')
+            prepareBindingPopups()
+            NS.UI.Settings(app)
+            NS.UI.settings.macroResetButton:GetScript('OnClick')()
+            assert(bindingPopup.which=='NEXT_RESET_MACROS')
+            local before=#messages
+            acceptBindingPopup()
+            assert(#messages==before+2, 'report creations and failures without repeating the old warning')
+            assert(messages[before+1]==NS.L('resetMacrosCreated'):format('Next!, Next! Rares'))
+            assert(messages[before+2]==NS.L('resetMacrosFailed'):format('ItemTree Mobs'))
+            assert(not native.problem and macros[1]=='/say account')
+            master=indices['Next!']
             assert(indices['Next! Rares'] and macros[indices['Next! Rares']]=='/stopmacro')
             assert(native.Toggle(app,false)=='masterMacroDisabled')
             macros[master]='/say master'
-            failures=native.ResetAll(app)
+            local failures=native.ResetAll(app)
             assert(#failures==1 and failures[1]=='ItemTree Mobs')
             assert(app.db.masterMacroEnabled==false and macros[master]=='/stopmacro')
         """)

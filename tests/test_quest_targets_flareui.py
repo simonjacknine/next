@@ -73,4 +73,10 @@ class FlareUITrackerTests(unittest.TestCase):
             assert(not button:IsShown() and button.attributes.macrotext1==nil)
             toggle.scripts.OnClick()
             assert(not rowCallback)
+            NS.app.db.hotkeysOnly=true
+            toggle.scripts.OnClick()
+            assert(rowCallback and NS.app.db.flareUITrackerButtons==true)
+            NS.app.db.flareUITrackerButtons=nil
+            tracker.Sync(NS.app)
+            assert(not rowCallback)
         """)

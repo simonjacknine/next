@@ -3,7 +3,6 @@ local Integration = {}
 NS.ItemTree = Integration
 
 local MACRO = "ItemTree Mobs"
-Integration.MacroName = MACRO
 local ICON = "INV_Misc_Bag_10"
 local KEEP_TARGET = "/stopmacro [harm,nodead]"
 local SEARCH = "/stopmacro [combat,harm,nodead]\n/cleartarget [harm,nodead]"
@@ -310,12 +309,10 @@ function Integration.TargetChanged(app)
     end)
 end
 
-function Integration.ResetMacro(app)
+NS.MasterMacro.RegisterResetMacro(MACRO, function(app) return Integration.Enabled(app) end, function(app)
     macroState.start, macroState.body, macroState.commands = nil, nil, nil
-    if not NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", IDLE, Integration.Enabled(app), true) then
-        return MACRO
-    end
-end
+    return NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", IDLE, Integration.Enabled(app), true)
+end)
 
 local function syncTarget(app)
     local targets = app.db.itemTreeTargets

@@ -103,6 +103,12 @@ class QuestonTrackerTests(unittest.TestCase):
             assert(not button:IsShown() and #tracker.buttons==1)
             NS.app.db.hotkeysOnly=true
             NS.app:Refresh(false)
+            assert(spec)
+            spec.OnAttach(slot,1,{})
+            spec.OnLayout(slot,1,true)
+            assert(button:IsShown())
+            NS.app.db.questonTrackerButtons=nil
+            NS.app:Refresh(false)
             assert(not spec)
         """)
 

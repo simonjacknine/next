@@ -568,7 +568,6 @@ end
 
 local rareMacro = {}
 local rareMacroName, rareMacroIcon = "Next! Rares", "INV_Misc_Skull_01"
-Integration.MacroName = rareMacroName
 local rareGuard = "/stopmacro [combat]\n"
 local rareCallback = "\n/nxt r "
 
@@ -607,13 +606,15 @@ function Integration.CompleteMacro(app, generation)
     end)
 end
 
-function Integration.ResetMacro(app)
-    rareMacro.start, rareMacro.body, rareMacro.commands = nil, nil, nil
-    if not NS.MasterMacro.SyncModule(app, rareMacroName, rareMacroIcon, "rareMacroBody", "/stopmacro",
-        Integration.EnabledProvider(app) ~= nil, true) then
-        return rareMacroName
-    end
+local function canCreateRareMacro(app)
+    return Integration.EnabledProvider(app) ~= nil
 end
+
+NS.MasterMacro.RegisterResetMacro(rareMacroName, canCreateRareMacro, function(app)
+    rareMacro.start, rareMacro.body, rareMacro.commands = nil, nil, nil
+    return NS.MasterMacro.SyncModule(app, rareMacroName, rareMacroIcon, "rareMacroBody", "/stopmacro",
+        canCreateRareMacro(app), true)
+end)
 
 function Integration.SyncMark(app)
     if InCombatLockdown() or not NS.UI.master then return false end

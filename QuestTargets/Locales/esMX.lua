@@ -296,6 +296,7 @@ NS.Locale.esMX = {
     resetMacrosTip = "Restaura el texto generado de las macros de Next! y vuelve a crear las que falten para los módulos activos.",
     resetMacrosConfirm = "¿Restablecer Next!, My Targets, ItemTree Mobs y Next! Rares? Next! reemplaza el texto de las macros de personaje que ya administraba con esos nombres, incluso si se editaron o se volvieron a crear.",
     resetMacrosDone = "Se restablecieron las macros de Next!",
+    resetMacrosCreated = "Macros creadas: %s",
     resetMacrosFailed = "No se pudo restablecer %s. Revisa si hay macros con el mismo nombre o espacios libres para las macros de tu personaje.",
     masterMacroDebug = "La macro de la barra de acción probó %s. Coincidencia: %s.",
     masterMacroPositionUnavailable = "La prueba de posición requiere una macro Next! activa en la barra de acción y un cliente compatible con la entrada por teclado.",

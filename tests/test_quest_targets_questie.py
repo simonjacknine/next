@@ -188,6 +188,13 @@ class QuestieTrackerTests(unittest.TestCase):
             local button=NS.QuestieTracker.buttons[1]
             assert(button and button.shown)
             assert(not reloaded)
+            NS.app.db.hotkeysOnly=true
+            NS.QuestieTracker.Sync(NS.app)
+            assert(not button.shown, 'hide the default integration in hotkey-only mode')
+            NS.app.db.questieTrackerButtons=true
+            NS.QuestieTracker.Sync(NS.app)
+            assert(button.shown, 'an explicitly enabled quest compass works in hotkey-only mode')
+            assert(NS.app.db.hotkeysOnly)
             Questie=nil; QuestieLoader=nil
             NS.QuestieTracker.Sync(NS.app)
             assert(not button.shown)

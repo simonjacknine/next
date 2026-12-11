@@ -91,5 +91,9 @@ class DaylightUITrackerTests(unittest.TestCase):
             assert(tracker.buttons[1]==button and not tracker.buttons[2])
             app.db.hotkeysOnly=true
             app:Refresh(false)
+            draw(1)
+            assert(button:IsShown())
+            app.db.daylightUITrackerButtons=nil
+            app:Refresh(false)
             assert(removes==2 and not button:IsShown())
         """)
