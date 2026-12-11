@@ -208,7 +208,7 @@ end
 local function restoreBarBeforeChoice(activeApp)
     if activeApp.tutorialBarHidden then
         activeApp.tutorialBarHidden = nil
-        activeApp:Refresh(false)
+        if UI.master then activeApp:Refresh(false) end
     end
 end
 
@@ -469,6 +469,7 @@ end
 function Tutorial.Open(activeApp)
     if InCombatLockdown() or step or invitation or acceptedApp or not activeApp.db then return end
     if not StaticPopupDialogs or not StaticPopup_Show then
+        restoreBarBeforeChoice(activeApp)
         continueLogin()
         return
     end
@@ -496,19 +497,24 @@ function Tutorial.Open(activeApp)
         end,
     }
     if StaticPopup_Show(INVITATION, nil, nil, choice) then
-        activeApp.tutorialBarHidden = true
-        activeApp:Refresh(false)
+        if not activeApp.tutorialBarHidden then
+            activeApp.tutorialBarHidden = true
+            activeApp:Refresh(false)
+        end
     else
         invitation = nil
+        restoreBarBeforeChoice(activeApp)
         continueLogin()
     end
 end
 
 function Tutorial.OnLogin(activeApp, callback)
     if QuestTargetsNewsDB.onboarding == "done" then callback(); return end
+    -- The first refresh can run before the delayed invitation opens.
+    activeApp.tutorialBarHidden = true
     afterIntro = callback
     C_Timer.After(0.35, function()
-        if afterIntro then Tutorial.Open(activeApp) end
+        if activeApp.loggedIn and afterIntro then Tutorial.Open(activeApp) end
     end)
 end
 

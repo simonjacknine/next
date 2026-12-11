@@ -38,27 +38,104 @@ function Native.DataReady(app)
     return app.loggedIn and app.blizzardVariablesLoaded and app.enteredWorld
 end
 
+-- A background write can make Blizzard reload even an unrelated macro draft.
+-- Regular polling rebuilds each macro from current targets once the editor closes.
+function Native.EditorOpen()
+    return MacroFrame and MacroFrame:IsShown()
+end
+
 local function isCharacterMacro(index)
     local limit = accountLimit()
     return type(limit) == "number" and index > limit
 end
 
-local moduleSetup = {}
+-- Only verified macro bodies are persisted. Retry deadlines are session-local.
+local retry = {}
+local capacityCheckAt
+local fullNoticeShown
+
+local function showSlotNotice(dialog, text)
+    if not StaticPopupDialogs or type(StaticPopup_Show) ~= "function" then return end
+    StaticPopupDialogs[dialog] = {
+        text=text, button1=OKAY or "OK", timeout=0, whileDead=true, hideOnEscape=true,
+    }
+    return StaticPopup_Show(dialog) ~= nil
+end
+
+function Native.MacrosUpdated()
+    -- This event also fires for our own writes. Only invalidate the capacity
+    -- cache here; normal sync checks ownership, combat and the editor again.
+    capacityCheckAt = nil
+end
+
+local function freeCharacterSlots()
+    local constants = Constants and Constants.MacroConsts
+    local limit = constants and constants.MAX_CHARACTER_MACROS or MAX_CHARACTER_MACROS
+    if type(limit) ~= "number" or limit <= 0 or type(GetNumMacros) ~= "function" then return end
+    local ok, _, used = pcall(GetNumMacros)
+    if ok and type(used) == "number" and used >= 0 then return math.max(0, limit - used) end
+end
+
+local function hasCharacterSlot(now, explicit)
+    if not explicit and capacityCheckAt and now < capacityCheckAt then return false end
+    local free = freeCharacterSlots()
+    if free and free > 0 then return true end
+    -- Recheck on UPDATE_MACROS, or eventually even if a client misses it.
+    capacityCheckAt = now + 30
+    if free == 0 and not fullNoticeShown then
+        fullNoticeShown = showSlotNotice("NEXT_CHARACTER_MACROS_FULL",
+            NS.L("characterMacrosFull"):format(NS.L("buttonsBar"), NS.L("resetMacros")))
+    end
+    return false
+end
+
+function Native.SetupIndex(app, name, field)
+    local index = GetMacroIndexByName(name)
+    local pending = retry[field]
+    if pending and pending.index and index > 0 then
+        local current = bodyAt(index)
+        if index == pending.index and current == pending.body then
+            app.db[field] = current
+            retry[field] = nil
+        elseif index ~= pending.index or current ~= nil then
+            pending.index, pending.body = nil, nil
+        end
+    end
+    return index
+end
+
+local function createCharacter(app, name, icon, field, body, explicit)
+    local now = GetTime()
+    local pending = retry[field]
+    if not explicit and (app.db[field] or (pending and now < pending.after)) then return end
+    if not hasCharacterSlot(now, explicit) then return end
+
+    local delay = pending and math.min(pending.delay * 2, 60) or 5
+    pending = {after=now + delay, delay=delay}
+    retry[field] = pending
+    local ok, created = pcall(CreateMacro, name, icon, body, true)
+    if not ok then return end
+    local index = GetMacroIndexByName(name)
+    local current = isCharacterMacro(index) and bodyAt(index) or nil
+    if type(created) == "number" and isCharacterMacro(created) then
+        if index == 0 or (index == created and not current) then
+            -- The slot was allocated, but the client hasn't exposed its body yet.
+            pending.index, pending.body = created, body
+        end
+        if index ~= created then return end
+    end
+    if not current or current ~= body then return end
+    app.db[field] = body
+    retry[field] = nil
+    return true
+end
 
 function Native.SyncModule(app, name, icon, field, body, available, resetting)
-    if not Native.DataReady(app) or InCombatLockdown() or not Native.Available() then return end
-    local index = GetMacroIndexByName(name)
+    if not Native.DataReady(app) or InCombatLockdown() or Native.EditorOpen() or not Native.Available() then return end
+    local index = Native.SetupIndex(app, name, field)
     if index == 0 then
         if not available then return resetting end
-        if moduleSetup[field] and not resetting then return end
-        moduleSetup[field] = true
-        pcall(CreateMacro, name, icon, body, true)
-        index = GetMacroIndexByName(name)
-        if isCharacterMacro(index) and bodyAt(index) == body then
-            app.db[field] = body
-            return true
-        end
-        return
+        return createCharacter(app, name, icon, field, body, resetting)
     end
     if not isCharacterMacro(index) or type(app.db[field]) ~= "string" then return end
     local current = bodyAt(index)
@@ -144,6 +221,7 @@ local function edit(app, index, body, force)
 end
 
 function Native.Sync(app, entry)
+    if Native.EditorOpen() then return end
     if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
     local index = GetMacroIndexByName(NAME)
     if not ownsMacro(app, index) then
@@ -196,10 +274,11 @@ function Native.Sync(app, entry)
         nextIndex=nextIndex, nextFinisher=nextFinisher}
 end
 
-function Native.Toggle(app, enable, deferRefresh)
+function Native.Toggle(app, enable, deferRefresh, automatic)
     if not Native.DataReady(app) or not Native.Available() then return "masterMacroUnavailable" end
+    if Native.EditorOpen() then return "masterMacroFailed" end
     if InCombatLockdown() then return "commandCombat" end
-    local index = GetMacroIndexByName(NAME)
+    local index = Native.SetupIndex(app, NAME, "masterMacroBody")
     if not enable then
         if ownsMacro(app, index) and not edit(app, index, IDLE) then return "masterMacroFailed" end
         app.db.masterMacroEnabled = false
@@ -211,10 +290,9 @@ function Native.Toggle(app, enable, deferRefresh)
     end
     if index > 0 and not ownsMacro(app, index) then return ownershipProblem(app, index) end
     if index == 0 then
-        pcall(CreateMacro, NAME, Native.Icon, IDLE, true)
-        index = GetMacroIndexByName(NAME)
-        if not isCharacterMacro(index) or bodyAt(index) ~= IDLE then return "masterMacroFailed" end
-        app.db.masterMacroBody = IDLE
+        if not createCharacter(app, NAME, Native.Icon, "masterMacroBody", IDLE, not automatic) then
+            return "masterMacroFailed"
+        end
         Native.key, Native.ready = nil, nil
     end
     app.db.masterMacroEnabled = true
@@ -224,6 +302,7 @@ end
 
 function Native.Repair(app, deferRefresh)
     if not Native.DataReady(app) or not Native.Available() then return "masterMacroUnavailable" end
+    if Native.EditorOpen() then return "masterMacroFailed" end
     if InCombatLockdown() then return "commandCombat" end
     local index = GetMacroIndexByName(NAME)
     if index == 0 or ownsMacro(app, index) then return Native.Toggle(app, true, deferRefresh) end
@@ -233,8 +312,30 @@ function Native.Repair(app, deferRefresh)
     return Native.Toggle(app, true, deferRefresh)
 end
 
+local function missingSlot(name, enabled)
+    return enabled and GetMacroIndexByName(name) == 0 and 1 or 0
+end
+
+function Native.CheckResetSlots(app)
+    if not Native.DataReady(app) or not Native.Available() then return false end
+    -- An explicit reset also creates My Targets when the personal list is empty.
+    local needed = missingSlot(NAME, app.db.masterMacroEnabled ~= false)
+        + missingSlot(NS.MyTargets.MacroName, true)
+        + missingSlot(NS.ItemTree.MacroName, NS.ItemTree.Enabled(app))
+        + missingSlot(NS.RareScanner.MacroName, NS.RareScanner.EnabledProvider(app) ~= nil)
+    if needed > 0 then
+        local free = freeCharacterSlots()
+        if free and free < needed then
+            showSlotNotice("NEXT_RESET_MACROS_SPACE", NS.L("resetMacroSpace"):format(needed, free, needed - free))
+            return false
+        end
+    end
+    return true
+end
+
 function Native.ResetAll(app)
-    if not Native.DataReady(app) or not Native.Available() or InCombatLockdown() then return end
+    if not Native.DataReady(app) or not Native.Available() or InCombatLockdown() or Native.EditorOpen() then return end
+    if not Native.CheckResetSlots(app) then return end
     Native.ready, Native.pending, Native.key = nil, nil, nil
     local failures = {}
     local masterRestored
@@ -256,11 +357,16 @@ end
 
 function Native.Initialize(app)
     if not Native.DataReady(app) or not app.db or app.masterMacroInitialized or InCombatLockdown() or not Native.Available() then return end
-    app.masterMacroInitialized = true
+    if Native.EditorOpen() then return end
     if app.db.masterMacroEnabled == nil then
-        local status = Native.Toggle(app, true, true)
-        if status ~= "masterMacroEnabled" then reportProblem(status) end
+        local status = Native.Toggle(app, true, true, true)
+        if status ~= "masterMacroEnabled" then
+            reportProblem(status)
+            return
+        end
+        reportProblem(nil)
     end
+    app.masterMacroInitialized = true
     local index = Native.OwnedIndex(app)
     if not index and app.db.masterMacroEnabled and GetMacroInfo then
         local cached = GetMacroIndexByName(NAME)

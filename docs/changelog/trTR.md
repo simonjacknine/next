@@ -2,6 +2,23 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.6 – 11 Aralık 2026
+
+### Makrolar
+- **Makro penceresi** açıkken Next! kendi makrolarını güncellemeyi erteler. Böylece taslağınızı düzenlemeye devam edebilirsiniz.
+- Tüm **karakter makrosu yuvaları** doluysa bir yuva boşaldığında Next! kuruluma devam eder. Bir WoW penceresi, eksik makroları Next! ayarlarında nereden oluşturabileceğini gösterir. İlk hedefinizi kaydettiğinizde **My Targets** makrosu oluşturulur.
+- Yer yetersizse makroları sıfırlarken kaç karakter makrosu yuvası daha boşaltman gerektiğini görebilirsin.
+
+### Hedef seçici
+- Blizzard eylem çubuklarındaki **Next! makro oku** savaşta gizlenir ve savaş bitince makronun bulunduğu yuvada yeniden görünür. Hedef seçicinin kısayolu savaşta da çalışır.
+- **Questie görev takibindeki pusulalar** savaş sırasında gizlenir. Savaştan sonra o anda görünen görevlerin yanında yeniden belirir.
+
+### Oyuna giriş
+- Next! görev günlüğünü oyuna girdikten sonra okur. İlk kurulumda **ana düğme**, eğitimde bir görünüm seçeneği belirleyene veya daveti kapatana kadar gizli kalır.
+
+### Hedef çubuğu ve görev penceresi
+- **Çubuk kilidi** imlecin konumunu yalnızca Shift basılıyken kontrol eder. **Görev penceresi** ise yalnızca görünürken ve saydamlık açıkken kontrol eder.
+
 ## 1.9.5 – 11 Aralık 2026
 
 ### Makrolar

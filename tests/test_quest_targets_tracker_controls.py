@@ -246,3 +246,81 @@ class TrackerControlsTests(unittest.TestCase):
             assert(tooltip():find(NS.L('questOutsideZoneTargets') .. '|Remote Elemental',1,true))
             assert(row:GetAttribute('macrotext1')==localQuestMacro and master:GetAttribute('macrotext1')==localMasterMacro)
         """)
+
+    def test_forever_hover_callback_counts_follow_visibility_and_shift(self):
+        self.lua.execute("""
+            GetBuildInfo=function() return '', '', '', 16001 end
+            QuestTargetsDB={hidden=false,transparencyMode=false}
+            boot()
+            local ui,app=NS.UI,NS.app
+            local hover,lock,window=ui.barLockHover,ui.barLock,ui.frame
+            -- Dispatch visibility scripts as WoW does (the frame mock only sets shown).
+            local function dispatchVisibility(frame)
+                local set=frame.SetShown
+                function frame:SetShown(value)
+                    local changed=self:IsShown()~=value
+                    set(self,value)
+                    local handler=self:GetScript(value and 'OnShow' or 'OnHide')
+                    if changed and handler then handler(self) end
+                end
+            end
+            dispatchVisibility(hover)
+            dispatchVisibility(window)
+            local function countUpdates(frame)
+                local count=0
+                for i=1,600 do
+                    local handler=frame:GetScript('OnUpdate')
+                    if handler and frame:IsVisible() then handler(frame,1/60); count=count+1 end
+                end
+                return count
+            end
+            assert(countUpdates(hover)==0 and countUpdates(window)==0)
+            hover.mouseOver=true
+            shiftDown=true; event('MODIFIER_STATE_CHANGED','RSHIFT',1)
+            assert(lock:IsShown() and countUpdates(hover)==600)
+            event('MODIFIER_STATE_CHANGED','LSHIFT',1)
+            event('MODIFIER_STATE_CHANGED','RSHIFT',0)
+            assert(hover:GetScript('OnUpdate') and lock:IsShown())
+            hover.mouseOver=false; lock.mouseOver=true
+            assert(countUpdates(hover)==600 and lock:IsShown())
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            assert(not lock:IsShown() and not hover:GetScript('OnUpdate'))
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            hover.mouseOver=true; lock.mouseOver=false
+            assert(countUpdates(hover)==600 and lock:IsShown())
+            ui.master.scripts.OnDragStart(ui.master)
+            assert(not hover:GetScript('OnUpdate') and not lock:IsShown())
+            ui.master.scripts.OnDragStop(ui.master)
+            assert(hover:GetScript('OnUpdate') and lock:IsShown())
+            app.db.hotkeysOnly=true; ui.LayoutTargetButtons(app)
+            assert(not hover:GetScript('OnUpdate') and not lock:IsShown())
+            app.db.hotkeysOnly=false; ui.LayoutTargetButtons(app)
+            assert(hover:GetScript('OnUpdate') and lock:IsShown())
+            shiftDown=false; event('MODIFIER_STATE_CHANGED','LSHIFT',0)
+            assert(not lock:IsShown() and countUpdates(hover)==0)
+
+            ui.transparencyButton.scripts.OnClick()
+            assert(countUpdates(window)==600)
+            local staleHide
+            local after=C_Timer.After
+            C_Timer.After=function(delay, callback)
+                if delay==2 then staleHide=callback else after(delay,callback) end
+            end
+            window.top=700
+            local scale=window:GetEffectiveScale()
+            cursorX,cursorY=180*scale,680*scale
+            window:GetScript('OnUpdate')(window)
+            cursorY=600*scale
+            window:GetScript('OnUpdate')(window)
+            assert(staleHide and ui.transparencyControlsShown)
+            app:Toggle()
+            assert(not window:GetScript('OnUpdate') and countUpdates(window)==0)
+            app:Toggle()
+            cursorY=680*scale
+            window:GetScript('OnUpdate')(window)
+            cursorY=600*scale
+            staleHide()
+            assert(ui.transparencyControlsShown and countUpdates(window)==600)
+            ui.transparencyButton.scripts.OnClick()
+            assert(countUpdates(window)==0)
+        """)

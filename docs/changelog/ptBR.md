@@ -1,5 +1,22 @@
 # Next – Notas da atualização
 
+## 1.9.6 – 11 de dezembro de 2026
+
+### Macros
+- O Next! adia a atualização das próprias macros enquanto a **janela de macros** está aberta, para você continuar editando seu rascunho.
+- Se todos os **espaços de macros do personagem** estiverem ocupados, o Next! retoma a configuração quando um deles fica livre. Uma janela do WoW indica onde criar as macros que faltam nas opções do Next!. A macro **My Targets** é criada quando você salva o primeiro alvo.
+- Se faltar espaço, ao redefinir as macros você verá quantos espaços de macro de personagem ainda precisa liberar.
+
+### Seletor de alvos
+- A **seta da macro do Next!** nas barras de ação da Blizzard fica oculta durante o combate e depois reaparece no espaço atual da macro. O atalho do seletor de alvos continua funcionando em combate.
+- As **bússolas do rastreador do Questie** ficam ocultas durante o combate. Ao sair de combate, elas reaparecem ao lado das missões visíveis.
+
+### Login
+- O Next! lê o registro de missões após o login. Na configuração inicial, o **botão principal** fica oculto até você escolher uma opção de exibição no tutorial ou fechar o convite.
+
+### Barra de alvos e janela de missões
+- O **cadeado da barra** verifica o cursor apenas enquanto a tecla Shift está pressionada. A **janela de missões** só o verifica quando está visível e a transparência está ativada.
+
 ## 1.9.5 – 11 de dezembro de 2026
 
 ### Macros

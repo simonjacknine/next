@@ -452,11 +452,29 @@ local function scheduleTransparencyHide(app)
     end)
 end
 
+local function pollTransparency()
+    local dragAlpha = UI.drag:IsMouseOver() and 0.1 or 0
+    if UI.dragHint:GetAlpha() ~= dragAlpha then UI.dragHint:SetAlpha(dragAlpha) end
+    local resizeAlpha = UI.resizeGrip and UI.resizeGrip:IsMouseOver() and 1 or 0
+    if UI.resizeGrip and UI.resizeGrip:GetAlpha() ~= resizeAlpha then UI.resizeGrip:SetAlpha(resizeAlpha) end
+    local over = overTransparencyControls()
+    if over == UI.transparencyOver then return end
+    UI.transparencyOver = over
+    if over then
+        UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
+        setTransparencyControlsShown(true)
+    else
+        scheduleTransparencyHide(NS.app)
+    end
+end
+
 function UI.UpdateTransparency(app)
     if not UI.frame then return end
     local alpha = app.db.transparencyMode and 0 or 1
     if UI.chromeAlpha ~= alpha then setChromeAlpha(alpha) end
-    local over = overTransparencyControls()
+    local visible = UI.frame:IsVisible()
+    UI.frame:SetScript("OnUpdate", visible and app.db.transparencyMode and pollTransparency or nil)
+    local over = visible and overTransparencyControls()
     UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
     setTransparencyControlsShown(not app.db.transparencyMode or over)
     if UI.dragHint then
@@ -640,23 +658,9 @@ function UI.Create(app)
         UI.StopMoving(app.db)
         if app.dirty then app:Schedule() end
     end)
-    frame:SetScript("OnUpdate", function()
-        if not app.db.transparencyMode then return end
-        local dragAlpha = drag:IsMouseOver() and 0.1 or 0
-        if UI.dragHint:GetAlpha() ~= dragAlpha then UI.dragHint:SetAlpha(dragAlpha) end
-        local resizeAlpha = UI.resizeGrip and UI.resizeGrip:IsMouseOver() and 1 or 0
-        if UI.resizeGrip and UI.resizeGrip:GetAlpha() ~= resizeAlpha then UI.resizeGrip:SetAlpha(resizeAlpha) end
-        local over = overTransparencyControls()
-        if over == UI.transparencyOver then return end
-        UI.transparencyOver = over
-        if over then
-            UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
-            setTransparencyControlsShown(true)
-        else
-            scheduleTransparencyHide(app)
-        end
-    end)
+    frame:HookScript("OnShow", function() UI.UpdateTransparency(app) end)
     frame:HookScript("OnHide", function()
+        frame:SetScript("OnUpdate", nil)
         UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
         UI.transparencyOver = nil
         if app.db.transparencyMode then
@@ -866,8 +870,8 @@ function UI.Create(app)
     addChrome(UI.scrollbar)
     addChrome(UI.resizeGrip)
     UI.chromeAlpha = 1
-    UI.UpdateTransparency(app)
     frame:SetShown(not app.db.hidden)
+    UI.UpdateTransparency(app)
 end
 
 function UI.FeedbackLink()
@@ -1023,6 +1027,7 @@ end
 
 local function confirmMacroReset(app)
     if InCombatLockdown() or not NS.MasterMacro.Available() or not StaticPopupDialogs or not StaticPopup_Show then return end
+    if not NS.MasterMacro.CheckResetSlots(app) then return end
     local dialog = "NEXT_RESET_MACROS"
     StaticPopupDialogs[dialog] = {
         text=L("resetMacrosConfirm"), button1=L("resetMacros"), button2=CANCEL,

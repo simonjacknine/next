@@ -177,9 +177,8 @@ class QuestTargetsTests(unittest.TestCase):
             item.inBar=true; NS.ItemTree.target=item
             ui.LayoutTargetButtons(app)
             hover.mouseOver=true
-            hover.scripts.OnUpdate(hover)
-            assert(not lock:IsShown())
-            shiftDown=true; hover.scripts.OnUpdate(hover)
+            assert(not hover:GetScript("OnUpdate") and not lock:IsShown())
+            shiftDown=true; event("MODIFIER_STATE_CHANGED","LSHIFT",1)
             assert(lock:IsShown() and hover.last==item)
             assert(lock:GetWidth()==22 and lock:GetHeight()==26 and lock.point[3]=='TOPLEFT')
             hover.mouseOver=false; lock.mouseOver=true
@@ -195,8 +194,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not master.moving)
             event('ADDON_LOADED','QuestTargets')
             assert(app.db.masterLocked)
-            assert(ui.BeginMasterMove(app))
-            hover.scripts.OnUpdate(hover)
+            assert(ui.BeginMasterMove(app) and not hover:GetScript("OnUpdate"))
             assert(not lock:IsShown())
             ui.EndMasterMove(app, false)
             hover.scripts.OnUpdate(hover)
@@ -205,8 +203,8 @@ class QuestTargetsTests(unittest.TestCase):
             item.scripts.OnDragStart(item)
             assert(master.moving)
             item.scripts.OnDragStop(item)
-            combat=true; hover.scripts.OnUpdate(hover)
-            assert(not lock:IsShown())
+            combat=true; event("PLAYER_REGEN_DISABLED")
+            assert(not lock:IsShown() and not hover:GetScript("OnUpdate"))
         ''')
 
     def test_retail_uses_live_quest_objectives_without_classic_database(self):
@@ -265,7 +263,7 @@ class QuestTargetsTests(unittest.TestCase):
 
     def test_transparency_reveals_controls_over_fixed_header_and_keeps_search_usable(self):
         self.lua.execute('''
-            boot()
+            QuestTargetsDB={hidden=false}; boot()
             local ui, app = NS.UI, NS.app
             ui.frame.top=700
             ui.frame:SetScale(0.8)
@@ -354,7 +352,7 @@ class QuestTargetsTests(unittest.TestCase):
         ''')
 
     def test_transparency_icon_toggles_window_chrome_immediately(self):
-        self.lua.execute('''boot(); NS.UI.Settings(NS.app)
+        self.lua.execute('''QuestTargetsDB={hidden=false}; boot(); NS.UI.Settings(NS.app)
             local ui, app = NS.UI, NS.app
             assert(not app.db.transparencyMode)
             assert(not ui.settings.transparencyToggle:GetChecked())
@@ -367,7 +365,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.scrollbar.point[3]==-82 and ui.scrollbar.height==236)
             assert(ui.transparencyButton.normalTexture.texture:find('TransparencyEye',1,true))
             assert(ui.transparencyButton.pushedTexture.texture:find('TransparencyEye',1,true))
-            assert(type(ui.frame.scripts.OnUpdate)=='function')
+            assert(not ui.frame.scripts.OnUpdate)
             ui.frame.top=700
             cursorX, cursorY = 112*ui.frame:GetEffectiveScale(), 690*ui.frame:GetEffectiveScale()
             ui.transparencyButton.scripts.OnClick()
@@ -397,7 +395,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(ui.transparencyButton:GetAlpha() == 1)
             ui.settings.transparencyToggle.scripts.OnClick()
             flush()
-            assert(ui.chromeAlpha == 1 and not app.db.transparencyMode)
+            assert(ui.chromeAlpha == 1 and not app.db.transparencyMode and not ui.frame.scripts.OnUpdate)
             assert(ui.frame.NineSlice:GetAlpha() == 1)
             assert(ui.transparencyButton:GetNormalTexture().desaturated)
         ''')
@@ -1426,6 +1424,9 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not reloaded)
             nativeSettings.QUESTTARGETS_transparencyMode.SetValue(true)
             assert(NS.app.db.transparencyMode)
+            assert((NS.UI.frame:GetScript("OnUpdate") ~= nil) == NS.UI.frame:IsVisible())
+            nativeSettings.QUESTTARGETS_transparencyMode.SetValue(false)
+            assert(not NS.UI.frame:GetScript("OnUpdate"))
             nativeSettings.QUESTTARGETS_windowSize.SetValue(1.25)
             assert(NS.app.db.menuScale==1.25)
             assert(not nativeSettings.QUESTTARGETS_masterAppearance and not nativeSettings.QUESTTARGETS_widthLabel

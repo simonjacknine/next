@@ -1,6 +1,6 @@
 # Next
 
-Quest-targeting addon for **WoW Classic Era 1.15.9 (Interface 11509)**, **Burning Crusade Classic 2.5.6 (20506)**, **Mists of Pandaria Classic 5.5.4 (50504)**, **WoW Forever 1.60.1 (16001)**, and **Retail 12.1.5 (120105)**.
+Quest-targeting addon for **WoW Classic Era 1.15.9 (Interface 11509)**, **Burning Crusade Classic 2.5.6 (20506)**, **Mists of Pandaria Classic 5.5.4 (50504)**, **WoW Forever 1.60.1 (16001)**, and **Retail 12.1.7 (120107)**.
 
 - **Next quest target.**
 - **Next RestedXP guide target.**
@@ -53,7 +53,7 @@ keyboard/controller key requires confirmation before replacing its old action.
 - Name targeting and nearby nameplate detection.
 - Configurable target markers, hotkeys, and tooltips.
 - Compact native addon settings in every supported client, with a minimap button and a resizable, movable compass button bar.
-- Quest-specific target buttons appear automatically beside quest rows in Questie's tracker when Questie is installed and enabled.
+- Quest-specific target buttons appear automatically beside quest rows in Questie's tracker when Questie is installed and enabled. They hide in combat and return beside the current rows when combat ends.
 - Right-click a quest icon in the Target Tracker to focus it, or focus it in WoW’s tracker on clients that support native quest focus. The **Target focused quest** hotkey searches only that quest.
 - **RestedXP:** In **Buttons & Bar > Modules**, enable **Follow RestedXP guide target** and **Search all modules** to include active guide targets in the master search. The separate **Target RestedXP guide objective** hotkey searches only the guide’s targets.
 - **RareScanner:** Mark a rare on the world map, then use the purple compass or its hotkeys to search marked rares. Enable **Scan all rares in zone** under **Buttons & Bar > Modules** to include unmarked rares. On WoW Forever, click a rare icon on the minimap to look for that rare directly.
@@ -61,7 +61,7 @@ keyboard/controller key requires confirmation before replacing its old action.
 - **Guidelime on WoW Forever:** Enable **Follow Guidelime guide targets** under **Buttons & Bar > Modules** to include active NPC targets in the master search. Enable the target buttons in Guidelime.
 - Bind **Open target picker** under **Hotkeys** to open the list at the cursor, even with the Next bar and tracker hidden. The triple gold chevron on the master button opens the same list.
 - Click a quest to search its targets once, expand it to select an individual mob, or open **My Targets** for saved names. Outside combat the list updates while open and closes when a selection finds an eligible mob. A miss or a mob reserved for other players keeps it open. Click the quest again to try another available mob. Use the red × at the right edge of a saved target’s row to remove it. Hover over an icon for its tooltip. During combat you can select a target from the prepared page. The picker closes after combat if the confirmed mob is still your target and eligible.
-- Under **Buttons & Bar → Target picker**, the master arrow and the **Next!** macro arrow on standard action bars are both on by default. You can hide either arrow or turn off outside-click dismissal. An outside click during combat closes the picker when combat ends.
+- Under **Buttons & Bar → Target picker**, the master arrow and the **Next!** macro arrow on standard action bars are both on by default. You can hide either arrow or turn off outside-click dismissal. The macro arrow on Blizzard action bars hides in combat and returns to the current macro slot afterward. The picker keybind still works in combat. An outside click during combat closes the picker when combat ends.
 - In the classic tracker, use the toolbar to add a mob by name or save your current target to **My Targets**. The tracking icon turns gold when the nearby quest filter is active. Under **Target Markers → My Targets**, choose how to mark saved mobs. The default uses your preferred raid marker.
 - Use **Show/Hide Target Tracker** to toggle the window. In transparency mode, hovering over the title and search area reveals the controls, which hide two seconds after you leave that area.
 - The compact quest window has adjacent Settings and Feedback buttons; quest data also refreshes automatically or with `/qt refresh`.

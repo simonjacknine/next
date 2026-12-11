@@ -568,10 +568,12 @@ end
 
 local rareMacro = {}
 local rareMacroName, rareMacroIcon = "Next! Rares", "INV_Misc_Skull_01"
+Integration.MacroName = rareMacroName
 local rareGuard = "/stopmacro [combat]\n"
 local rareCallback = "\n/nxt r "
 
 function Integration.SyncMacro(app, entry, enabled)
+    if NS.MasterMacro.EditorOpen() then return end
     if not NS.MasterMacro.Available() then return end
     local core = NS.Core
     local key = entry and table.concat(entry.nameList, "\n") or ""

@@ -7,20 +7,20 @@ NS.QuestieTracker = Integration
 
 local function createButton(index)
     local button = CreateFrame("Button", "QuestTargetsQuestieTarget" .. index,
-        UIParent, "SecureActionButtonTemplate")
+        UIParent, "SecureActionButtonTemplate,SecureHandlerStateTemplate")
     button:SetSize(22, 22)
     button:SetFrameLevel(101) -- Questie's expand/collapse button uses level 100.
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:SetAttribute("type1", "macro")
     button:SetAttribute("useOnKeyDown", false)
+    -- Only a fresh row sync may show the button again after combat.
+    button:SetAttribute("_onstate-combat", "if newstate == 'combat' then self:Hide() end")
+    RegisterStateDriver(button, "combat", "[combat] combat; peace")
     button:SetNormalTexture(COMPASS_UP)
     button:SetPushedTexture(COMPASS_DOWN)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
     button.focusMark = UI.CreateFocusMark(button, button, 22)
     button:SetScript("PreClick", function(self, mouseButton, down)
-        if InCombatLockdown() and mouseButton == "LeftButton" and not down then
-            Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), NS.app.db)
-        end
         if down or InCombatLockdown() or not self.entry then return end
         local line = self.questieLine
         if not line or line.mode ~= "quest" or not line.Quest
@@ -64,7 +64,7 @@ local function hideFrom(index)
 end
 
 local function trackerPool()
-    if not Questie or not Questie.db or not Questie.db.profile
+    if type(RegisterStateDriver) ~= "function" or not Questie or not Questie.db or not Questie.db.profile
         or not Questie.db.profile.trackerEnabled or not QuestieLoader then return end
     local ok, pool = pcall(QuestieLoader.ImportModule, QuestieLoader, "TrackerLinePool")
     if ok and type(pool) == "table" and type(pool.GetHighestIndex) == "function"

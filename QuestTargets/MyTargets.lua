@@ -19,6 +19,7 @@ function MyTargets.StyleActionGlyph(button, asset)
 end
 
 local MACRO_NAME, MACRO_ICON, MACRO_FIELD = "My Targets", 132212, "myTargetsMacroBody"
+MyTargets.MacroName = MACRO_NAME
 local IDLE_MACRO, CALLBACK = "/stopmacro", "\n/nxt p "
 
 local function nameKey(name)
@@ -52,6 +53,7 @@ function MyTargets.Enabled(app)
 end
 
 local function refresh(app)
+    app.personalTargetSource = nil
     if NS.UI.frame then NS.UI.Render(app) end
     MyTargets.SyncButton(app)
     MyTargets.SyncMacro(app)
@@ -122,6 +124,7 @@ local function targetEntry(app)
 end
 
 function MyTargets.SyncMacro(app)
+    if NS.MasterMacro.EditorOpen() then return end
     if not app.loggedIn or InCombatLockdown() or not NS.MasterMacro.Available() then return end
     local entry = targetEntry(app)
     NS.Proximity.Order(entry)
@@ -136,7 +139,7 @@ function MyTargets.SyncMacro(app)
     if previous and previous.entry == entry and previous.key == key and previous.search == search
         and previous.nextIndex == nextIndex then generation = previous.generation end
     local body = search and (search .. CALLBACK .. generation) or IDLE_MACRO
-    if NS.MasterMacro.SyncModule(app, MACRO_NAME, MACRO_ICON, MACRO_FIELD, body, true) then
+    if NS.MasterMacro.SyncModule(app, MACRO_NAME, MACRO_ICON, MACRO_FIELD, body, entry ~= nil) then
         if not previous or previous.body ~= body or previous.entry ~= entry or previous.key ~= key then
             app.personalMacro = {entry=entry, key=key, start=start, nextIndex=nextIndex,
                 generation=generation, search=search, body=body}

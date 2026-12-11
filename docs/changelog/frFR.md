@@ -2,6 +2,23 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.6 – 11 décembre 2026
+
+### Macros
+- Next! reporte la mise à jour de ses macros tant que la **fenêtre des macros** est ouverte. Vous pouvez ainsi continuer à modifier votre brouillon.
+- Si tous les **emplacements de macros de personnage** sont occupés, Next! reprend la configuration dès qu’une place se libère. Une fenêtre de WoW indique où créer les macros manquantes dans les options de Next!. La macro **My Targets** est créée quand vous enregistrez votre première cible.
+- Si la place manque, la réinitialisation indique combien d’emplacements de macros de personnage il reste à libérer.
+
+### Sélecteur de cibles
+- La **flèche de la macro Next!** sur les barres d’action de Blizzard se masque en combat et réapparaît ensuite à l’emplacement actuel de la macro. Le raccourci du sélecteur de cibles reste disponible en combat.
+- Les **boussoles du suivi Questie** se masquent en combat. Elles réapparaissent ensuite à côté des quêtes actuellement visibles.
+
+### Connexion
+- Next! lit le journal de quêtes après la connexion. Lors de la première configuration, le **bouton principal** reste masqué jusqu’au choix du mode d’affichage dans le tutoriel ou à la fermeture de l’invitation.
+
+### Barre de cibles et fenêtre des quêtes
+- Le **cadenas de la barre** vérifie la position du pointeur uniquement lorsque la touche Maj est enfoncée. La **fenêtre des quêtes** la vérifie uniquement quand elle est visible et que la transparence est activée.
+
 ## 1.9.5 – 11 décembre 2026
 
 ### Macros

@@ -173,6 +173,25 @@ local function applyBarInput(button, locked)
     end
 end
 
+local function pollBarLock(hover)
+    local lock = UI.barLock
+    local shown = hover:IsMouseOver() or (lock:IsShown() and lock:IsMouseOver())
+    if lock:IsShown() ~= shown then lock:SetShown(shown) end
+end
+
+local function updateBarLock()
+    local hover = UI.barLockHover
+    if not hover then return end
+    if hover:IsVisible() and not InCombatLockdown() and not UI.masterMoveActive
+        and not UI.master.moving and IsShiftKeyDown() then
+        hover:SetScript("OnUpdate", pollBarLock)
+        pollBarLock(hover)
+    else
+        hover:SetScript("OnUpdate", nil)
+        UI.barLock:Hide()
+    end
+end
+
 local function layoutBarLock(app, first, last)
     local hover = UI.barLockHover
     if not first then
@@ -201,12 +220,17 @@ local function layoutBarLock(app, first, last)
             UI.SetTargetBarLocked(app, not app.db.masterLocked)
             self:GetScript("OnEnter")(self)
         end)
-        hover:SetScript("OnUpdate", function(self)
-            local shown = not InCombatLockdown() and not UI.masterMoveActive
-                and not UI.master.moving and IsShiftKeyDown()
-                and (self:IsMouseOver() or (lock:IsShown() and lock:IsMouseOver()))
-            if lock:IsShown() ~= shown then lock:SetShown(shown) end
+        hover:RegisterEvent("MODIFIER_STATE_CHANGED")
+        hover:RegisterEvent("PLAYER_REGEN_DISABLED")
+        hover:RegisterEvent("PLAYER_REGEN_ENABLED")
+        hover:SetScript("OnEvent", function(_, event, key)
+            if event ~= "MODIFIER_STATE_CHANGED" or key == "LSHIFT" or key == "RSHIFT" then
+                updateBarLock()
+            end
         end)
+        hover:SetScript("OnShow", updateBarLock)
+        hover:SetScript("OnHide", updateBarLock)
+        updateBarLock()
     end
     if hover.first ~= first or hover.last ~= last then
         hover:ClearAllPoints()
@@ -360,6 +384,7 @@ function UI.RenderMaster(app)
             if not InCombatLockdown() then
                 self.pendingStop = false
                 self:StartMoving(); self.moving = true
+                updateBarLock()
             end
         end)
         frame:SetScript("OnDragStop", function(self)
@@ -542,6 +567,7 @@ function UI.StopMaster(app)
     if not frame or not frame.moving or not frame.pendingStop or InCombatLockdown() then return end
     frame:StopMovingOrSizing()
     frame.moving = false
+    updateBarLock()
     frame.pendingStop = false
     local x, y = frame:GetCenter()
     local px, py = UIParent:GetCenter()
@@ -647,6 +673,7 @@ function UI.EndMasterMove(app, accept)
         end
     end
     UI.masterMoveActive = false
+    updateBarLock()
     moveCursor(false)
     edit:Hide()
 end
@@ -726,6 +753,7 @@ function UI.BeginMasterMove(app)
     edit.released = {x=edit.original.x, y=edit.original.y}
     placeEditor(edit.original)
     UI.masterMoveActive = true
+    updateBarLock()
     UI.UpdateMasterMove(app)
     edit:Show()
     UI.CloseSettings()

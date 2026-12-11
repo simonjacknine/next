@@ -76,6 +76,7 @@ class MasterMacroTests(unittest.TestCase):
                 bodies[index]=body
             end
             ItemTree={UI={}}
+            QuestTargetsDB={myTargets={'Bank wolf'}}
             event('ADDON_LOADED','QuestTargets')
             event('PLAYER_LOGIN')
             event('UPDATE_MACROS'); event('PLAYER_ENTERING_WORLD')
@@ -106,6 +107,104 @@ class MasterMacroTests(unittest.TestCase):
             combat=false
             event('PLAYER_REGEN_ENABLED'); flush()
             assert(macroIndex==121 and NS.app.db.masterMacroEnabled)
+        """)
+
+    def test_editor_preserves_drafts_and_poll_applies_latest_macro_bodies(self):
+        for selected in (1, 121):
+            with self.subTest(personal_macro_slot=selected):
+                self.setUp()
+                self.mock_macros()
+                self.lua.globals().selected = selected
+                self.lua.execute(r"""
+                    local shown, draft = false, nil
+                    local slots, bodies, edits = {}, {[selected]='/say saved'}, {}
+                    local count = 121
+                    MacroFrame = {IsShown=function() return shown end}
+                    local function notify()
+                        if shown then draft = bodies[selected] end
+                        event('UPDATE_MACROS')
+                    end
+                    GetMacroIndexByName=function(name) return slots[name] or 0 end
+                    GetMacroBody=function(slot) return bodies[slot] end
+                    CreateMacro=function(name, icon, body)
+                        count=count+1
+                        slots[name], bodies[count]=count, body
+                        notify()
+                    end
+                    EditMacro=function(slot, _, _, body)
+                        edits[slot]=(edits[slot] or 0)+1
+                        bodies[slot]=body
+                        notify()
+                    end
+                    GetRealZoneText=function() return 'Local zone' end
+                    ItemTree={UI={}}
+                    QuestTargetsDB={myTargets={'Initial wolf'}}
+                    quests={}
+                    boot()
+                    local app=NS.app
+                    local rare={name='Old rare',nameList={'Old rare'},names={['Old rare']=true}}
+                    NS.RareScanner.SyncMacro(app,rare,true)
+                    local before=count
+                    edits={}
+                    event('PLAYER_TARGET_CHANGED') -- callback runs after the editor opens
+                    shown, draft=true, '/say unsaved'
+                    app.db.itemTreeTargets={{name='Farm wolf',zones={['local zone']=true}}}
+                    NS.MyTargets.Remove(app,'Initial wolf')
+                    NS.MyTargets.Add(app,'First wolf')
+                    NS.MyTargets.Remove(app,'First wolf')
+                    NS.MyTargets.Add(app,'Last wolf')
+                    event('QUEST_LOG_UPDATE'); flush(); tick(); flush()
+                    assert(NS.UI.master.entry.names['Last wolf'] and NS.ItemTree.target.entry.names['Farm wolf'])
+                    assert(draft=='/say unsaved' and count==before and not next(edits))
+                    shown=false
+                    bodies[selected]=draft -- Blizzard saves on hide
+                    shown, draft=true, '/say reopened'
+                    tick(); flush()
+                    assert(draft=='/say reopened' and not next(edits))
+                    combat=true
+                    shown=false
+                    bodies[selected]=draft
+                    tick(); flush()
+                    assert(not next(edits))
+                    combat=false
+                    event('PLAYER_REGEN_ENABLED'); tick(); flush(); tick()
+                    for name,expected in pairs({['Next!']='Last wolf',['My Targets']='Last wolf',
+                            ['ItemTree Mobs']='Farm wolf',['Next! Rares']='/stopmacro'}) do
+                        local slot=assert(slots[name], name)
+                        assert(bodies[slot]:find(expected,1,true) and edits[slot]==1, name)
+                        assert(not bodies[slot]:find('First wolf',1,true))
+                    end
+                    assert(count==before and bodies[selected]=='/say reopened')
+                """)
+
+    def test_editor_defers_login_setup_and_legacy_icon_until_next_poll(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            macroIndex, macroBody, macroIcon=121,'/stopmacro',134400
+            GetMacroInfo=function() return 'Next!',macroIcon,macroBody end
+            local icons, creates=0,0
+            local slots, bodies={['Next!']=121},{[121]=macroBody}
+            GetMacroIndexByName=function(name) return slots[name] or 0 end
+            GetMacroBody=function(slot) return bodies[slot] end
+            EditMacro=function(_, _, icon) assert(icon); macroIcon=icon; icons=icons+1 end
+            CreateMacro=function(name, icon, body)
+                creates=creates+1
+                slots[name], bodies[121+creates]=121+creates, body
+            end
+            RegisterStateDriver=function() end
+            NS.RareScanner.EnabledProvider=function() return 'RareScanner' end
+            quests={}
+            QuestTargetsDB={masterMacroEnabled=true,masterMacroBody=macroBody,myTargets={"Wolf"}}
+            local shown=true
+            MacroFrame={IsShown=function() return shown end}
+            ItemTree={UI={}}
+            boot(); tick(); flush()
+            NS.RareScanner.SyncMacro(NS.app,nil,true)
+            assert(creates==0 and icons==0 and not NS.app.masterMacroInitialized)
+            shown=false
+            tick(); flush(); tick()
+            assert(icons==1 and macroIcon==NS.MasterMacro.Icon and NS.app.masterMacroInitialized)
+            assert(creates==3 and slots['My Targets'] and slots['ItemTree Mobs'] and slots['Next! Rares'])
         """)
 
     def test_module_macros_are_character_specific_and_respect_ownership(self):

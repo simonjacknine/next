@@ -3,6 +3,7 @@ local Integration = {}
 NS.ItemTree = Integration
 
 local MACRO = "ItemTree Mobs"
+Integration.MacroName = MACRO
 local ICON = "INV_Misc_Bag_10"
 local KEEP_TARGET = "/stopmacro [harm,nodead]"
 local SEARCH = "/stopmacro [combat,harm,nodead]\n/cleartarget [harm,nodead]"
@@ -90,7 +91,7 @@ local function saveActionBarMacro(app, body, importing)
         if importing then print(NS.L("itemTreeMacroFailed")) end
         return
     end
-    local index = GetMacroIndexByName(MACRO)
+    local index = NS.MasterMacro.SetupIndex(app, MACRO, "itemTreeMacroBody")
     local macroConsts = Constants and Constants.MacroConsts
     local accountSlots = macroConsts and macroConsts.MAX_ACCOUNT_MACROS or MAX_ACCOUNT_MACROS
     if index > 0 then
@@ -102,10 +103,10 @@ local function saveActionBarMacro(app, body, importing)
             return
         end
         if previous ~= body then pcall(EditMacro, index, MACRO, nil, body) end
-    elseif importing then
-        pcall(CreateMacro, MACRO, ICON, body, true)
     else
-        return NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", body, Integration.Enabled(app))
+        local saved = NS.MasterMacro.SyncModule(app, MACRO, ICON, "itemTreeMacroBody", body, Integration.Enabled(app), importing)
+        if importing and not saved then print(NS.L("itemTreeMacroFailed")) end
+        return saved
     end
     index = GetMacroIndexByName(MACRO)
     if index == 0 or normalizeMacro(GetMacroBody(index)) ~= body then
@@ -259,6 +260,12 @@ end
 
 function Integration.SyncMacro(app, importing)
     if InCombatLockdown() then return end
+    if NS.MasterMacro.EditorOpen() then
+        if importing then macroState.importPending = true end
+        return
+    end
+    importing = importing or (macroState.importPending and Integration.Enabled(app))
+    macroState.importPending = nil
     local entry = Integration.SearchEntry(app)
     NS.Proximity.Order(entry)
     local key = entry and entry.proximityKey
