@@ -18,6 +18,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 
 ### Görev takipçisi
 - Odaklandığın görev teslime hazır olduğunda **Odak görevi hedefle** kısayolu, Queston Forever entegrasyonu etkin olmasa da Next! görev teslim NPC’sini belirleyebiliyorsa onu hedefler.
+- **/qt intro** içinde yalnızca kısayol tuşlarını veya makroyu seçtiğinde **görev takipçisi düğmelerinin** ayarları artık değişmez.
 
 ### Kontroller ve tanılama
 - Arayüz yüklenirken **hedef çubuğunu** bırakırsan çubuk son konumunu korur.

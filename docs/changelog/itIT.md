@@ -16,6 +16,7 @@
 
 ### Tracker delle missioni
 - Quando puoi consegnare la missione in evidenza, **Seleziona il bersaglio della missione in evidenza** seleziona il PNG a cui consegnarla se Next! riesce a identificarlo, anche senza l’integrazione con Queston Forever.
+- Se scegli solo i tasti rapidi o la macro in **/qt intro**, le impostazioni dei **pulsanti del tracker delle missioni** restano invariate.
 
 ### Comandi e diagnostica
 - La **barra dei bersagli** mantiene l’ultima posizione se la rilasci mentre l’interfaccia si sta caricando.

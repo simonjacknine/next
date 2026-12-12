@@ -656,9 +656,8 @@ function Core.QuestEntries(entries)
 end
 
 function Core.TrackerButtonsEnabled(db, key)
-    local setting = db[key]
-    if setting ~= nil then return setting end
-    return not db.hotkeysOnly
+    -- Tracker integrations have their own switches, independent of the target bar.
+    return db[key] ~= false
 end
 
 function Core.QuestEntriesFor(app, all)

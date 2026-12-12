@@ -17,6 +17,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Quest-Tracker", items = {
                     "Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann.",
+                    "Wenn du in **/qt intro** nur Hotkeys oder das Makro wählst, bleiben deine Einstellungen für die **Quest-Tracker-Buttons** unverändert.",
                 }},
                 { title = "Bedienung und Diagnose", items = {
                     "Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt.",
@@ -513,6 +514,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Quest Tracker", items = {
                     "When your focused quest is ready to turn in, **Target focused quest** now targets its turn-in NPC if Next! can identify it, even without the Queston Forever integration.",
+                    "Choosing hotkeys only or the macro in **/qt intro** now leaves your **quest tracker button** settings unchanged.",
                 }},
                 { title = "Controls and diagnostics", items = {
                     "The **target bar** keeps its last position if the interface is still loading when you stop dragging it.",
@@ -1009,6 +1011,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Seguimiento de misiones", items = {
                     "Cuando puedas entregar la misión enfocada, **Apuntar a misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.",
+                    "Si eliges solo teclas rápidas o la macro en **/qt intro**, se conservan los ajustes de los **botones del seguimiento de misiones**.",
                 }},
                 { title = "Controles y diagnóstico", items = {
                     "La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.",
@@ -1505,6 +1508,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Suivi des quêtes", items = {
                     "Une fois la quête prête à être rendue, **Cibler la quête ciblée** sélectionne le PNJ à qui la rendre si Next! peut l’identifier, même sans l’intégration de Queston Forever.",
+                    "Choisir les raccourcis seuls ou la macro dans **/qt intro** conserve vos réglages des **boutons de suivi des quêtes**.",
                 }},
                 { title = "Commandes et diagnostic", items = {
                     "La **barre de ciblage** conserve sa dernière position si vous la relâchez pendant le chargement de l’interface.",
@@ -2001,6 +2005,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Görev takipçisi", items = {
                     "Odaklandığın görev teslime hazır olduğunda **Odak görevi hedefle** kısayolu, Queston Forever entegrasyonu etkin olmasa da Next! görev teslim NPC’sini belirleyebiliyorsa onu hedefler.",
+                    "**/qt intro** içinde yalnızca kısayol tuşlarını veya makroyu seçtiğinde **görev takipçisi düğmelerinin** ayarları artık değişmez.",
                 }},
                 { title = "Kontroller ve tanılama", items = {
                     "Arayüz yüklenirken **hedef çubuğunu** bırakırsan çubuk son konumunu korur.",
@@ -2497,6 +2502,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "任务追踪器", items = {
                     "焦点任务可以交付后，即使未启用 Queston Forever 集成，只要 Next! 能识别交任务的 NPC，按下 **选定焦点任务目标** 快捷键即可选中该 NPC。",
+                    "在 **/qt intro** 中选择仅使用快捷键或宏时，**任务追踪器按钮**的设置将保持不变。",
                 }},
                 { title = "操作与诊断", items = {
                     "界面尚未加载完毕时松开**目标栏**，目标栏会保留上次的位置。",
@@ -2993,6 +2999,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Rastreador de missões", items = {
                     "Quando a missão em foco estiver pronta para entrega, **Selecionar alvo da missão em foco** selecionará o PNJ de entrega se o Next! conseguir identificá-lo, mesmo sem a integração com o Queston Forever.",
+                    "Ao escolher apenas teclas de atalho ou a macro em **/qt intro**, suas configurações dos **botões do rastreador de missões** são mantidas.",
                 }},
                 { title = "Controles e diagnóstico", items = {
                     "A **barra de alvos** mantém a última posição se você a soltar enquanto a interface carrega.",
@@ -3057,6 +3064,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Tracker delle missioni", items = {
                     "Quando puoi consegnare la missione in evidenza, **Seleziona il bersaglio della missione in evidenza** seleziona il PNG a cui consegnarla se Next! riesce a identificarlo, anche senza l’integrazione con Queston Forever.",
+                    "Se scegli solo i tasti rapidi o la macro in **/qt intro**, le impostazioni dei **pulsanti del tracker delle missioni** restano invariate.",
                 }},
                 { title = "Comandi e diagnostica", items = {
                     "La **barra dei bersagli** mantiene l’ultima posizione se la rilasci mentre l’interfaccia si sta caricando.",
@@ -3121,6 +3129,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "퀘스트 추적기", items = {
                     "Queston Forever 연동을 사용하지 않아도 초점을 맞춘 퀘스트를 완료하고 보고할 때 Next!가 보고할 NPC를 확인할 수 있으면 **초점을 맞춘 퀘스트의 대상 지정** 단축키로 해당 NPC를 선택할 수 있습니다.",
+                    "**/qt intro**에서 단축키 전용 또는 매크로를 선택해도 **퀘스트 추적기 버튼** 설정이 유지됩니다.",
                 }},
                 { title = "조작 및 진단", items = {
                     "인터페이스가 로딩 중일 때 **대상 바**를 놓아도 마지막 위치가 유지됩니다.",
@@ -3185,6 +3194,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "クエストトラッカー", items = {
                     "フォーカス中のクエストが報告可能になると、Queston Forever との連携が無効でも、Next! が報告先の NPC を特定できれば、**フォーカス中のクエストのターゲットを選択** でその NPC を選択できます。",
+                    "**/qt intro** でホットキーのみ、またはマクロを選んでも、**クエストトラッカーのボタン**の設定が変わらなくなりました。",
                 }},
                 { title = "操作と診断", items = {
                     "画面の読み込み中に **ターゲットバー** を離しても、最後の位置が保持されます。",
@@ -3249,6 +3259,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "任務追蹤器", items = {
                     "焦點任務可交付後，即使未啟用 Queston Forever 整合，只要 Next! 能辨識交付任務的 NPC，按下 **選取焦點任務的目標** 快捷鍵即可選取該 NPC。",
+                    "在 **/qt intro** 中選擇僅使用快捷鍵或巨集時，**任務追蹤器按鈕**的設定會維持不變。",
                 }},
                 { title = "操作與診斷", items = {
                     "介面仍在載入時放開**目標列**，目標列會保留上次的位置。",
@@ -3313,6 +3324,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Трекер заданий", items = {
                     "Когда приоритетное задание можно сдать, команда **Выбрать цель приоритетного задания** выбирает в цель нужного персонажа, если Next! удалось его определить. Это работает и без интеграции с Queston Forever.",
+                    "Выбор режима «Только горячие клавиши» или макроса в **/qt intro** больше не меняет настройки **кнопок трекера заданий**.",
                 }},
                 { title = "Управление и диагностика", items = {
                     "Если отпустить **панель целей** во время загрузки интерфейса, она сохранит последнюю позицию.",
@@ -3377,6 +3389,7 @@ NS.PatchNotesData = {
                 }},
                 { title = "Seguimiento de misiones", items = {
                     "Cuando puedas entregar la misión enfocada, **Seleccionar objetivo de la misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.",
+                    "Si eliges solo atajos de teclado o la macro en **/qt intro**, se conservan los ajustes de los **botones del seguimiento de misiones**.",
                 }},
                 { title = "Controles y diagnóstico", items = {
                     "La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.",

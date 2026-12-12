@@ -117,7 +117,7 @@ class OneMoreQuestTrackerTests(unittest.TestCase):
             NS.app:Refresh()
             place(1)
             assert(button:IsShown())
-            NS.app.db.oneMoreQuestTrackerButtons=nil
+            NS.app.db.oneMoreQuestTrackerButtons=false
             NS.app:Refresh()
             assert(not button:IsShown())
         """)

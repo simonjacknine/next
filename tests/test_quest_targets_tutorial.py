@@ -175,7 +175,9 @@ class TutorialTests(unittest.TestCase):
             local trackerOptions={'questieTrackerButtons','ellesmereTrackerButtons','flareUITrackerButtons',
                 'oneMoreQuestTrackerButtons','daylightUITrackerButtons','questonTrackerButtons'}
             local db=NS.app.db
-            for _, key in ipairs(trackerOptions) do db[key]=true end
+            local settings={questieTrackerButtons=true, ellesmereTrackerButtons=false,
+                oneMoreQuestTrackerButtons=true, daylightUITrackerButtons=false}
+            for _, key in ipairs(trackerOptions) do db[key]=settings[key] end
             click(intro.secondary)
             assert(not intro.primary.enabled)
             click(intro.key)
@@ -183,7 +185,8 @@ class TutorialTests(unittest.TestCase):
             click(intro.primary)
             assert(NS.app.db.hotkeysOnly and NS.UI.master:GetAlpha()==0)
             for _, key in ipairs(trackerOptions) do
-                assert(not NS.Core.TrackerButtonsEnabled(db, key), key)
+                assert(db[key]==settings[key], key)
+                assert(NS.Core.TrackerButtonsEnabled(db, key)==(settings[key]~=false), key)
             end
             assert(NS.UI.master.barWidth==0 and not NS.ItemTree.target.inBar and not NS.MyTargets.button:IsVisible())
             assert(intro.text:GetText()==NS.L('tutorialPickerOffer'))

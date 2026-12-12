@@ -19,7 +19,7 @@ local changeTypes = {
         {"new", "fixed"}, -- Macros
         {"fixed", "fixed"}, -- Targeting
         {"fixed", "improved"}, -- RareScanner
-        {"fixed"}, -- Quest Tracker
+        {"fixed", "fixed"}, -- Quest Tracker
         {"fixed", "fixed", "improved", "important", "improved", "new"}, -- Controls and diagnostics
     },
 }

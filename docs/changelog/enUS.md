@@ -18,6 +18,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 
 ### Quest Tracker
 - When your focused quest is ready to turn in, **Target focused quest** now targets its turn-in NPC if Next! can identify it, even without the Queston Forever integration.
+- Choosing hotkeys only or the macro in **/qt intro** now leaves your **quest tracker button** settings unchanged.
 
 ### Controls and diagnostics
 - The **target bar** keeps its last position if the interface is still loading when you stop dragging it.

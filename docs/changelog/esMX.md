@@ -16,6 +16,7 @@
 
 ### Seguimiento de misiones
 - Cuando puedas entregar la misión enfocada, **Seleccionar objetivo de la misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.
+- Si eliges solo atajos de teclado o la macro en **/qt intro**, se conservan los ajustes de los **botones del seguimiento de misiones**.
 
 ### Controles y diagnóstico
 - La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.

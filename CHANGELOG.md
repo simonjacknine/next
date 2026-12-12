@@ -20,6 +20,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 ### Quest-Tracker
 - Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann.
+- Wenn du in **/qt intro** nur Hotkeys oder das Makro wählst, bleiben deine Einstellungen für die **Quest-Tracker-Buttons** unverändert.
 
 ### Bedienung und Diagnose
 - Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt.

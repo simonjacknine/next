@@ -107,7 +107,7 @@ class QuestonTrackerTests(unittest.TestCase):
             spec.OnAttach(slot,1,{})
             spec.OnLayout(slot,1,true)
             assert(button:IsShown())
-            NS.app.db.questonTrackerButtons=nil
+            NS.app.db.questonTrackerButtons=false
             NS.app:Refresh(false)
             assert(not spec)
         """)

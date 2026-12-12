@@ -151,7 +151,7 @@ class EllesmereTrackerTests(unittest.TestCase):
             NS.app.db.hotkeysOnly=true
             NS.EllesmereTracker.Sync(NS.app)
             assert(button:IsShown() and registrations==1)
-            NS.app.db.ellesmereTrackerButtons=nil
+            NS.app.db.ellesmereTrackerButtons=false
             NS.EllesmereTracker.Sync(NS.app)
             assert(not button:IsShown())
         ''')

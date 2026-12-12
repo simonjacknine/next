@@ -111,7 +111,11 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
             C_AddOns={IsAddOnLoaded=function(name) return installed and trackers[name]~=nil end}
             function capture(state)
                 installed=state~='missing'
-                app.db.hotkeysOnly=state=='disabled'
+                app.db.hotkeysOnly=true
+                for _,key in ipairs({'questieTrackerButtons','ellesmereTrackerButtons','flareUITrackerButtons',
+                    'oneMoreQuestTrackerButtons','daylightUITrackerButtons','questonTrackerButtons'}) do
+                    app.db[key]=state~='disabled'
+                end
                 combat=state=='hidden'
                 for _,key in pairs(trackers) do
                     local row={entry={name='PRIVATE NPC'}, IsShown=function() return state=='active' end}

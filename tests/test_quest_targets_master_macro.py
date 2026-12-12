@@ -523,6 +523,16 @@ class MasterMacroTests(unittest.TestCase):
                 self.mock_macros(interface)
                 self.check_first_login_macro_and_intro()
 
+    def test_macro_intro_preserves_tracker_preferences_after_hotkeys_only(self):
+        self.mock_macros(16001)
+        self.lua.execute("QuestTargetsDB={hotkeysOnly=true, questieTrackerButtons=true, flareUITrackerButtons=false}")
+        self.check_first_login_macro_and_intro()
+        self.lua.execute('''
+            assert(NS.app.db.questieTrackerButtons==true and NS.app.db.flareUITrackerButtons==false)
+            assert(NS.app.db.questonTrackerButtons==nil)
+            assert(NS.Core.TrackerButtonsEnabled(NS.app.db, 'questonTrackerButtons'))
+        ''')
+
     def check_first_login_macro_and_intro(self):
         self.lua.execute(r"""
             local picked
@@ -533,6 +543,8 @@ class MasterMacroTests(unittest.TestCase):
             assert(NS.app.db.masterMacroEnabled and macroIndex==121)
             assert(macroBody:find('/targetexact',1,true) and #macroBody<=255)
             assert(macroIcon==NS.MasterMacro.Icon)
+            local wasHotkeysOnly=NS.app.db.hotkeysOnly
+            if wasHotkeysOnly then SlashCmdList.QUESTTARGETS('intro') end
             acceptBindingPopup()
             local intro=QuestTargetsTutorial
             local master=NS.UI.master
@@ -556,7 +568,7 @@ class MasterMacroTests(unittest.TestCase):
             assert(intro.text:GetText()==NS.L('tutorialPickerMacro') and not NS.UI.frame:IsShown())
             arrow:GetScript('PreClick')(arrow,'LeftButton',false)
             assert(NS.TargetPicker.frame:IsShown() and NS.TargetPicker.frame.rows[1].entry.tutorial)
-            assert(not NS.app.db.hotkeysOnly and NS.app.db.masterMacroEnabled)
+            assert(NS.app.db.hotkeysOnly==wasHotkeysOnly and NS.app.db.masterMacroEnabled)
             intro.close.scripts.OnClick()
             NS.app:Refresh(false)
             assert(master.barWidth==0 and NS.app.db.masterHidden)

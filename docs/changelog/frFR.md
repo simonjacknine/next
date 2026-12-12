@@ -18,6 +18,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 
 ### Suivi des quêtes
 - Une fois la quête prête à être rendue, **Cibler la quête ciblée** sélectionne le PNJ à qui la rendre si Next! peut l’identifier, même sans l’intégration de Queston Forever.
+- Choisir les raccourcis seuls ou la macro dans **/qt intro** conserve vos réglages des **boutons de suivi des quêtes**.
 
 ### Commandes et diagnostic
 - La **barre de ciblage** conserve sa dernière position si vous la relâchez pendant le chargement de l’interface.

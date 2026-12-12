@@ -16,6 +16,7 @@
 
 ### Rastreador de missões
 - Quando a missão em foco estiver pronta para entrega, **Selecionar alvo da missão em foco** selecionará o PNJ de entrega se o Next! conseguir identificá-lo, mesmo sem a integração com o Queston Forever.
+- Ao escolher apenas teclas de atalho ou a macro em **/qt intro**, suas configurações dos **botões do rastreador de missões** são mantidas.
 
 ### Controles e diagnóstico
 - A **barra de alvos** mantém a última posição se você a soltar enquanto a interface carrega.
