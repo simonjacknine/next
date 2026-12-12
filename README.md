@@ -105,7 +105,7 @@ See [the detailed documentation](QuestTargets/README.md) for behavior and limita
 
 Follow the [internal patch notes guide](docs/patch-notes-guide.md) for every
 change. Maintain the German player history in [CHANGELOG.md](CHANGELOG.md)
-and its five translations under [docs/changelog](docs/changelog). Run
+and its twelve translations under [docs/changelog](docs/changelog). Run
 `./tools/update_patch_notes.ps1` before packaging. The English in-game history
 is separate from the English CurseForge notes for a specific release.
 
@@ -133,6 +133,12 @@ The result is `dist/Next-<version>.zip`, shared by all five clients.
 It contains runtime Lua, XML, TOC, and texture files only. Tests, documentation,
 and QuestieDB are excluded. Legacy `-Flavor`, `-AddonOnly`, and `-CurseForge`
 arguments remain accepted and produce the same universal archive.
+
+The [release workflow](.github/workflows/release-assets.yml) uses Addon Gazette
+to check all 13 languages against the in-game provider and verify the actual
+provider and TOC in the ZIP. A manual run checks the latest draft without
+uploading it. Only a matching release tag push can attach the verified ZIP
+and checksums to an existing GitHub draft.
 
 Build a test package with a unique version and filename:
 

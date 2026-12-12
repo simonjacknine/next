@@ -137,6 +137,32 @@ Bereits veröffentlichte Versionen behalten ihre IDs und Texte. Prüfe nach dem
 Versionswechsel mit `/gazette check QuestTargets` den Import und teste in der
 Suche einen Begriff zusammen mit dem passenden Änderungsfilter.
 
+### GitHub Actions
+
+Der Workflow [Build Next! with Addon Gazette](../.github/workflows/release-assets.yml)
+prüft bei relevanten Branch-Änderungen und Pull Requests den neuesten Eintrag
+einschließlich der Vorschau. Über **Actions → Build Next! with Addon Gazette →
+Run workflow** kannst du dieselbe Prüfung manuell starten. Die Versionsnummer
+der Vorschau gilt nur im Arbeitsverzeichnis des Runners.
+
+1. `tools/gazette_ci.py` liest die 13 Sprachfassungen aus Next! und bereitet
+   die Texte für [Gazettes Generator](https://github.com/simonjacknine/addongazette/blob/f592def4ff6ef4ae81dc661616c2d2fd21907d62/docs/GENERATION.md)
+   auf. Die ursprünglichen Markdown-Einträge stammen aus dem festgelegten
+   Release v1.9.6. Bei älteren Übersetzungen wird die tatsächliche Sprache
+   des Eintrags übernommen.
+2. Gazette erzeugt im temporären Verzeichnis eine eigenständige Referenz und
+   prüft beide Ladereihenfolgen. Der Vergleich mit Next! umfasst IDs, Versionen,
+   Sprachen, Texte und Änderungstypen. Die numerischen IDs ergeben sich aus der
+   Version. Die lokale Historie wird pro Lauf aus v1.9.6 und den aktuellen
+   Sprachdateien aufgebaut. Für spätere Releases gibt es keinen separaten
+   persistenten Stand früherer Texte.
+3. Die ZIP-Prüfung vergleicht `QuestTargets.toc` und `GazetteProvider.lua`
+   bytegenau mit den Dateien des Addons. Das Spielpaket verwendet weiter
+   den Next!-Anbieter, damit ein Sprachwechsel in den Optionen sofort greift.
+4. Nur ein Release-Tag startet nach erfolgreicher Prüfung den Upload in den
+   vorhandenen GitHub-Entwurf. Revisionen und Hotfixes behalten den vollständigen
+   Paketnamen und die Gazette-ID der Basisversion.
+
 ## Grundlagen
 
 - [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) für eine nach Version
