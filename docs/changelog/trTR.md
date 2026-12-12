@@ -25,6 +25,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Atadığın **oyun kumandası tuşu** etkin değilse Next! seni uyarır. Hedef seçici ve ana düğme atamalarını **/qt debug** ile kontrol edebilirsin.
 - Deneysel **/qt macro position** komutu kaldırıldı. Next! artık bu deneme için tuşları dinlemiyor.
 - **Tanılama** verileri devre dışı izleyicilerle savaşta gizlenen düğmeleri ayırt eder. Yerel hata raporları yedi gün sonra veya WoW derlemesi değiştiğinde silinir.
+- **Yeni – Addon Gazette 1.0.** Arşiv, yama notlarını Next! için seçtiğin dilde gösterir. 1.9.7 sürümünden itibaren değişiklikleri türe göre filtreleyebilirsin.
 
 ## 1.9.6 – 11 Aralık 2026
 

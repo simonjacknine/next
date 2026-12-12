@@ -23,6 +23,7 @@
 - Next! ti avvisa se un **tasto del controller** resta inattivo dopo l’assegnazione. Usa **/qt debug** per controllare i tasti del selettore e del pulsante principale.
 - Il comando sperimentale **/qt macro position** è stato rimosso. Next! non rileva più la pressione dei tasti per questa prova.
 - La **diagnostica** distingue i tracker disattivati dai pulsanti nascosti in combattimento. I rapporti locali scadono dopo sette giorni o al cambio della build di WoW.
+- **Novità – Addon Gazette 1.0.** L’archivio mostra le note della patch nella lingua scelta per Next! Dalla versione 1.9.7 puoi filtrare le modifiche per tipo.
 
 ## 1.9.6 – 11 dicembre 2026
 

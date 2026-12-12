@@ -123,6 +123,20 @@ prüfst du beim Schreiben.
    englischen Ingame-Fassung ab. Prüfe besonders Bezeichnungen, unterstützte
    Clients und nötige Installationsschritte.
 
+## Addon Gazette
+
+Ab 1.9.7 bekommt jeder Listenpunkt in `QuestTargets/GazetteProvider.lua`
+unter `changeTypes` einen Typ. Verwende `new` für neue Funktionen, `improved`
+für Verbesserungen, `fixed` für Fehlerkorrekturen und `important` für wichtige
+Hinweise. Jede Zeile entspricht einem Abschnitt. Die Reihenfolge gilt für
+alle Sprachen. Prüfe die Zuordnung auch beim Verschieben von Einträgen.
+
+Fehlt die Zuordnung, stimmt die Anzahl der Punkte nicht oder enthält ein
+Abschnitt einen Schlussabsatz, erhält Gazette die vollständige Markdown-Fassung.
+Bereits veröffentlichte Versionen behalten ihre IDs und Texte. Prüfe nach dem
+Versionswechsel mit `/gazette check QuestTargets` den Import und teste in der
+Suche einen Begriff zusammen mit dem passenden Änderungsfilter.
+
 ## Grundlagen
 
 - [Keep a Changelog](https://keepachangelog.com/en/2.0.0/) für eine nach Version

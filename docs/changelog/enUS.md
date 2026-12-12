@@ -25,6 +25,7 @@ Player-facing changes, newest version first. Historical installation notes apply
 - Next! warns you when a **controller button** is inactive after assignment. Use **/qt debug** to check the picker and Master bindings.
 - The experimental **/qt macro position** command no longer listens for keyboard input.
 - **Copy diagnostics** distinguishes disabled trackers from buttons hidden during combat. Local error reports expire after seven days or when the WoW build changes.
+- **New – Addon Gazette 1.0.** The archive shows patch notes in the language you chose for Next! You can filter changes by type starting with 1.9.7.
 
 ## 1.9.6 – Dec 11, 2026
 

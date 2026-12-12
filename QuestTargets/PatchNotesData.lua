@@ -24,6 +24,7 @@ NS.PatchNotesData = {
                     "Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton.",
                     "Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr.",
                     "**Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds.",
+                    "**Neu – Addon Gazette 1.0.** Das Archiv zeigt die Patchnotes in deiner Next!-Sprache. Ab 1.9.7 kannst du die Änderungen nach Typ filtern.",
                 }},
             }},
         { version = "1.9.6", date = "11.12.2026", sections = {
@@ -519,6 +520,7 @@ NS.PatchNotesData = {
                     "Next! warns you when a **controller button** is inactive after assignment. Use **/qt debug** to check the picker and Master bindings.",
                     "The experimental **/qt macro position** command no longer listens for keyboard input.",
                     "**Copy diagnostics** distinguishes disabled trackers from buttons hidden during combat. Local error reports expire after seven days or when the WoW build changes.",
+                    "**New – Addon Gazette 1.0.** The archive shows patch notes in the language you chose for Next! You can filter changes by type starting with 1.9.7.",
                 }},
             }},
         { version = "1.9.6", date = "Dec 11, 2026", sections = {
@@ -1014,6 +1016,7 @@ NS.PatchNotesData = {
                     "Next! te avisa si un **botón del mando** queda inactivo tras asignarlo. Usa **/qt debug** para comprobar los atajos del selector y del botón principal.",
                     "Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.",
                     "El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.",
+                    "**Nuevo – Addon Gazette 1.0.** El archivo muestra las notas del parche en el idioma que elegiste en Next! A partir de la versión 1.9.7 puedes filtrar los cambios por tipo.",
                 }},
             }},
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
@@ -1509,6 +1512,7 @@ NS.PatchNotesData = {
                     "Next! vous avertit si un **bouton de manette** reste inactif après son attribution. Utilisez **/qt debug** pour vérifier les raccourcis du sélecteur et du bouton principal.",
                     "La commande expérimentale **/qt macro position** a été retirée. Next! ne surveille plus les frappes pour ce test.",
                     "Le **diagnostic** distingue les suivis désactivés des boutons masqués en combat. Les rapports locaux expirent après sept jours ou lors d’un changement de build de WoW.",
+                    "**Nouveau – Addon Gazette 1.0.** Les archives affichent les notes de mise à jour dans la langue choisie pour Next! À partir de la version 1.9.7, vous pouvez filtrer les changements par type.",
                 }},
             }},
         { version = "1.9.6", date = "11 décembre 2026", sections = {
@@ -2004,6 +2008,7 @@ NS.PatchNotesData = {
                     "Atadığın **oyun kumandası tuşu** etkin değilse Next! seni uyarır. Hedef seçici ve ana düğme atamalarını **/qt debug** ile kontrol edebilirsin.",
                     "Deneysel **/qt macro position** komutu kaldırıldı. Next! artık bu deneme için tuşları dinlemiyor.",
                     "**Tanılama** verileri devre dışı izleyicilerle savaşta gizlenen düğmeleri ayırt eder. Yerel hata raporları yedi gün sonra veya WoW derlemesi değiştiğinde silinir.",
+                    "**Yeni – Addon Gazette 1.0.** Arşiv, yama notlarını Next! için seçtiğin dilde gösterir. 1.9.7 sürümünden itibaren değişiklikleri türe göre filtreleyebilirsin.",
                 }},
             }},
         { version = "1.9.6", date = "11 Aralık 2026", sections = {
@@ -2499,6 +2504,7 @@ NS.PatchNotesData = {
                     "若绑定的**手柄按键**未生效，Next! 会发出提示。可使用 **/qt debug** 检查目标选择器和主按钮的按键绑定。",
                     "已移除实验性命令 **/qt macro position**，Next! 不再为该测试监听按键。",
                     "**诊断信息**可以区分已禁用的追踪器与战斗中隐藏的按钮。本地错误报告会在七天后或 WoW 客户端版本号变更时清除。",
+                    "**新增 – Addon Gazette 1.0。** 归档中的更新说明会使用你在 Next! 中选择的语言。从 1.9.7 版起，你可以按类型筛选改动。",
                 }},
             }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
@@ -2994,6 +3000,7 @@ NS.PatchNotesData = {
                     "O Next! avisa se um **botão do controle** ficar inativo após a atribuição. Use **/qt debug** para conferir os atalhos do seletor e do botão principal.",
                     "O comando experimental **/qt macro position** foi removido. O Next! não monitora mais o teclado para esse teste.",
                     "O **diagnóstico** diferencia rastreadores desativados de botões ocultos em combate. Os relatórios locais expiram após sete dias ou quando a compilação do WoW muda.",
+                    "**Novidade – Addon Gazette 1.0.** O arquivo exibe as notas de atualização no idioma que você escolheu no Next! A partir da versão 1.9.7, você pode filtrar as mudanças por tipo.",
                 }},
             }},
         { version = "1.9.6", date = "11 de dezembro de 2026", sections = {
@@ -3057,6 +3064,7 @@ NS.PatchNotesData = {
                     "Next! ti avvisa se un **tasto del controller** resta inattivo dopo l’assegnazione. Usa **/qt debug** per controllare i tasti del selettore e del pulsante principale.",
                     "Il comando sperimentale **/qt macro position** è stato rimosso. Next! non rileva più la pressione dei tasti per questa prova.",
                     "La **diagnostica** distingue i tracker disattivati dai pulsanti nascosti in combattimento. I rapporti locali scadono dopo sette giorni o al cambio della build di WoW.",
+                    "**Novità – Addon Gazette 1.0.** L’archivio mostra le note della patch nella lingua scelta per Next! Dalla versione 1.9.7 puoi filtrare le modifiche per tipo.",
                 }},
             }},
         { version = "1.9.6", date = "11 dicembre 2026", sections = {
@@ -3120,6 +3128,7 @@ NS.PatchNotesData = {
                     "**컨트롤러 버튼**이 지정 후에도 작동하지 않으면 Next!이 알려 줍니다. **/qt debug** 명령어로 대상 선택기와 주 버튼의 단축키를 확인하세요.",
                     "실험용 **/qt macro position** 명령어가 제거되어 더 이상 이 테스트를 위해 키 입력을 감지하지 않습니다.",
                     "**진단 정보**에서 비활성화된 추적기와 전투 중 숨겨진 버튼을 구별합니다. 로컬 오류 보고서는 7일이 지나거나 WoW 빌드가 바뀌면 삭제됩니다.",
+                    "**신규 – Addon Gazette 1.0.** 보관함에서 Next!에 설정한 언어로 패치 노트를 볼 수 있습니다. 1.9.7 버전부터 변경 사항을 유형별로 필터링할 수 있습니다.",
                 }},
             }},
         { version = "1.9.6", date = "2026년 12월 11일", sections = {
@@ -3183,6 +3192,7 @@ NS.PatchNotesData = {
                     "割り当てた**コントローラーのボタン**が有効にならない場合は Next! が通知します。**/qt debug** でターゲット選択とメインボタンのキー設定を確認できます。",
                     "実験用コマンド **/qt macro position** を廃止し、このテストのためのキー入力監視を終了しました。",
                     "**診断情報** で無効なトラッカーと戦闘中に非表示になるボタンを区別できます。ローカルのエラー報告は 7 日後または WoW のビルド変更時に削除されます。",
+                    "**新機能 – Addon Gazette 1.0。** アーカイブでは Next! で選択した言語でパッチノートを表示します。バージョン 1.9.7 以降の変更点は種類別に絞り込めます。",
                 }},
             }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
@@ -3246,6 +3256,7 @@ NS.PatchNotesData = {
                     "若指定的**控制器按鍵**未生效，Next! 會顯示提示。可使用 **/qt debug** 檢查目標選擇器與主按鈕的按鍵設定。",
                     "已移除實驗性指令 **/qt macro position**，Next! 不再為此測試監聽按鍵。",
                     "**診斷資訊**可以區分已停用的追蹤器與戰鬥中隱藏的按鈕。本機錯誤報告會在七天後或 WoW 用戶端組建變更時清除。",
+                    "**新增 – Addon Gazette 1.0。** 封存區會以你在 Next! 中選擇的語言顯示更新說明。從 1.9.7 版起，你可以依類型篩選變更。",
                 }},
             }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
@@ -3309,6 +3320,7 @@ NS.PatchNotesData = {
                     "Next! предупредит, если назначенная **кнопка геймпада** не активна. Проверьте назначения для выбора цели и основной кнопки командой **/qt debug**.",
                     "Экспериментальная команда **/qt macro position** удалена. Next! больше не отслеживает нажатия клавиш для этого теста.",
                     "**Диагностика** отличает отключённые трекеры от кнопок, скрытых в бою. Локальные отчёты об ошибках удаляются через семь дней или при смене сборки WoW.",
+                    "**Новое – Addon Gazette 1.0.** В архиве описания обновлений отображаются на языке, выбранном в Next! Начиная с версии 1.9.7 изменения можно фильтровать по типу.",
                 }},
             }},
         { version = "1.9.6", date = "11 декабря 2026 г.", sections = {
@@ -3372,6 +3384,7 @@ NS.PatchNotesData = {
                     "Next! te avisa si un **botón del control** queda inactivo después de asignarlo. Usa **/qt debug** para revisar los atajos del selector y del botón principal.",
                     "Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.",
                     "El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.",
+                    "**Nuevo – Addon Gazette 1.0.** El archivo muestra las notas del parche en el idioma que elegiste en Next! A partir de la versión 1.9.7 puedes filtrar los cambios por tipo.",
                 }},
             }},
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
@@ -3427,6 +3440,7 @@ local historySources = {
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]
     for index = fallback.translated + 1, #history do
+        history[index].locale = fallback.locale
         table.insert(NS.PatchNotesData[locale], history[index])
     end
 end

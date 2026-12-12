@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -1820,6 +1820,7 @@ class QuestTargetsTests(unittest.TestCase):
     def test_options_title_uses_installed_metadata_version(self):
         self.lua.execute("""
             C_AddOns={GetAddOnMetadata=function(name,key)
+                if name=='QuestTargets' and key=='Author' then return 'jackNine' end
                 assert(name=='QuestTargets' and key=='Version'); return '1.5.1-preview' end}
             boot()
             assert(NS.UI.OptionsTitle()=='Next 1.5.1-preview')

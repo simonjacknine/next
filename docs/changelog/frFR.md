@@ -25,6 +25,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Next! vous avertit si un **bouton de manette** reste inactif après son attribution. Utilisez **/qt debug** pour vérifier les raccourcis du sélecteur et du bouton principal.
 - La commande expérimentale **/qt macro position** a été retirée. Next! ne surveille plus les frappes pour ce test.
 - Le **diagnostic** distingue les suivis désactivés des boutons masqués en combat. Les rapports locaux expirent après sept jours ou lors d’un changement de build de WoW.
+- **Nouveau – Addon Gazette 1.0.** Les archives affichent les notes de mise à jour dans la langue choisie pour Next! À partir de la version 1.9.7, vous pouvez filtrer les changements par type.
 
 ## 1.9.6 – 11 décembre 2026
 

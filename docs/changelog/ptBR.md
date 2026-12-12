@@ -23,6 +23,7 @@
 - O Next! avisa se um **botão do controle** ficar inativo após a atribuição. Use **/qt debug** para conferir os atalhos do seletor e do botão principal.
 - O comando experimental **/qt macro position** foi removido. O Next! não monitora mais o teclado para esse teste.
 - O **diagnóstico** diferencia rastreadores desativados de botões ocultos em combate. Os relatórios locais expiram após sete dias ou quando a compilação do WoW muda.
+- **Novidade – Addon Gazette 1.0.** O arquivo exibe as notas de atualização no idioma que você escolheu no Next! A partir da versão 1.9.7, você pode filtrar as mudanças por tipo.
 
 ## 1.9.6 – 11 de dezembro de 2026
 

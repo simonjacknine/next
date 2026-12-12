@@ -23,6 +23,7 @@
 - Next! te avisa si un **botón del control** queda inactivo después de asignarlo. Usa **/qt debug** para revisar los atajos del selector y del botón principal.
 - Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.
 - El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.
+- **Nuevo – Addon Gazette 1.0.** El archivo muestra las notas del parche en el idioma que elegiste en Next! A partir de la versión 1.9.7 puedes filtrar los cambios por tipo.
 
 ## 1.9.6 – 11 de diciembre de 2026
 

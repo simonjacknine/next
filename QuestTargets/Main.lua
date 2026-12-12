@@ -276,6 +276,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         if type(app.db.focusHotkeyKey) ~= "string" then app.db.focusHotkeyKey = nil end
         if type(app.db.focusHotkeyKey2) ~= "string" then app.db.focusHotkeyKey2 = nil end
         NS.UpdateBindingLabels()
+        NS.RegisterGazette()
     elseif event == "UPDATE_MACROS" then
         NS.MasterMacro.MacrosUpdated()
     elseif event == "UPDATE_BINDINGS" then

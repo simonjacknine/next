@@ -27,6 +27,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton.
 - Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr.
 - **Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds.
+- **Neu – Addon Gazette 1.0.** Das Archiv zeigt die Patchnotes in deiner Next!-Sprache. Ab 1.9.7 kannst du die Änderungen nach Typ filtern.
 
 ## 1.9.6 – 11.12.2026
 
