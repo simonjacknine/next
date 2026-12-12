@@ -216,6 +216,7 @@ local function refreshText(installedVersion)
 end
 
 function Notes.RefreshLanguage()
+    NS.RegisterGazette()
     if not frame or not frame:IsShown() then return end
     refreshText(version())
     scrollTo(frame, frame.scrollOffset or 0)

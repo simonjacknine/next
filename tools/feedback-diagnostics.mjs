@@ -25,6 +25,11 @@ for (const name of addons) {
     rules.set(name + '.version', version);
 }
 
+// Retain the legacy states. Only tracker integrations may report row visibility.
+for (const name of ['Questie', 'EllesmereUIQuestTracker', 'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests', 'QuestonForever']) {
+    rules.set(name, /^(?:missing|available|active|incompatible|disabled|enabled|hidden)$/);
+}
+
 export function decodeNextDiagnostics(input) {
     if (input == null || input === '') return null;
     if (typeof input !== 'string') throw new Error('Diagnostics must be text.');

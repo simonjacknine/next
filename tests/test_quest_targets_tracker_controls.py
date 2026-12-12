@@ -50,6 +50,113 @@ class TrackerControlsTests(unittest.TestCase):
             assert(app.db.focusQuestID==1)
         ''')
 
+    def test_focus_binding_follows_completion_with_or_without_queston(self):
+        for mode in ('absent', 'disabled', 'enabled'):
+            with self.subTest(queston=mode):
+                self.setUp()
+                self.database()
+                self.lua.execute(r"""
+                    local mode = ...
+                    GetBuildInfo=function() return '', '', '', 16001 end
+                    if mode~='absent' then
+                        QuestonForever={API={version=1,
+                            RegisterRowDecorator=function() return true end,
+                            UnregisterRowDecorator=function() end}}
+                    end
+                    QuestTargetsDB={questonTrackerButtons=mode~='disabled'}
+                    records.Quest[1].finishedBy={{42}}
+                    records.Npc[42]={name='Försterin Mira'}
+                    SetBindingClick('H','QuestTargetsFocused','LeftButton')
+                    boot()
+                    local app, ui=NS.app, NS.UI
+                    assert(NS.QuestonTracker.Available()==(mode~='absent'))
+                    assert(NS.QuestonTracker.Enabled(app)==(mode=='enabled'))
+                    local row=ui.rows[1]
+                    row.icon.mouseOver=true
+                    row.scripts.PreClick(row,'RightButton',false)
+                    row.scripts.PostClick(row,'RightButton',false)
+                    local frame, mouse=GetBindingAction('H'):match('^CLICK (%S+):(%S+)$')
+                    local button=_G[frame]
+                    assert(button==ui.focusButton and button.entry.questID==1)
+                    local before=button:GetAttribute('macrotext1')
+                    assert(before:find('Waldwolf',1,true))
+
+                    local resolve, reads=NS.Database.ResolveTurnIns, 0
+                    NS.Database.ResolveTurnIns=function(quest)
+                        reads=reads+1
+                        return resolve(quest)
+                    end
+                    combat=true
+                    event('PLAYER_REGEN_DISABLED')
+                    quests[1].ready=true
+                    quests[1].objectives[1].finished=true
+                    event('QUEST_LOG_UPDATE'); flush()
+                    assert(button:GetAttribute('macrotext1')==before and reads==0)
+                    combat=false
+                    event('PLAYER_REGEN_ENABLED')
+                    assert(button.entry and button.entry.finisherNames['Försterin Mira'])
+                    assert(ui.master.defaultEntry.nameList[1]~='Försterin Mira')
+                    assert(ui.master.defaultEntry.finisherNames['Försterin Mira'])
+                    plate('Försterin Mira','Wölfe im Wald','').friendly=true
+                    button.scripts.PreClick(button,mouse,false)
+                    assert(NS.Core.lastClick.unit=='nameplate1')
+                    local macro=button:GetAttribute('macrotext1')
+                    assert(macro:find('Försterin Mira',1,true) and not macro:find('Waldwolf',1,true))
+                    button.scripts.PostClick(button,mouse,false)
+                    assert(reads==1, 'Master and focus must reuse a single turn-in lookup')
+                """, mode)
+
+    def test_ready_focus_never_uses_another_or_stale_finisher(self):
+        self.database()
+        self.lua.execute(r"""
+            local tracked=1
+            C_SuperTrack={GetSuperTrackedQuestID=function() return tracked end}
+            records.Quest[1].finishedBy={{42}}
+            records.Quest[2].finishedBy={{43}}
+            records.Npc[42]={name='Försterin Mira'}
+            records.Npc[43]={name='Wachhauptmann Tor'}
+            boot()
+            local app, button=NS.app, NS.UI.focusButton
+            local function check(expected, forbidden)
+                button.scripts.PreClick(button,'LeftButton',false)
+                local text=button:GetAttribute('macrotext1') or ''
+                if expected then
+                    assert(button.entry.questID==tracked and text:find(expected,1,true))
+                    assert(not text:find(forbidden,1,true))
+                else
+                    assert(not button.entry and text=='')
+                end
+                button.scripts.PostClick(button,'LeftButton',false)
+            end
+            for _,quest in ipairs(quests) do
+                quest.ready=true
+                quest.objectives[1].finished=true
+            end
+            event('QUEST_LOG_UPDATE'); flush()
+            check('Försterin Mira','Wachhauptmann Tor')
+            tracked=2; event('SUPER_TRACKING_CHANGED'); flush()
+            check('Wachhauptmann Tor','Försterin Mira')
+            tracked=0; event('SUPER_TRACKING_CHANGED'); flush()
+            check()
+            tracked=1; event('SUPER_TRACKING_CHANGED'); flush()
+            check('Försterin Mira','Wachhauptmann Tor')
+            records.Quest[1].finishedBy=nil
+            event('QUEST_LOG_UPDATE'); flush()
+            assert(app.db.focusQuestID==1 and NS.UI.master.defaultEntry.names['Wachhauptmann Tor'])
+            check()
+            records.Quest[1].finishedBy={{42}}
+            event('QUEST_LOG_UPDATE'); flush()
+            check('Försterin Mira','Wachhauptmann Tor')
+            table.remove(quests,1); event('QUEST_TURNED_IN',1); flush()
+            assert(not app.db.focusQuestID)
+            check()
+            tracked=2; event('SUPER_TRACKING_CHANGED'); flush()
+            check('Wachhauptmann Tor','Försterin Mira')
+            quests={}; event('QUEST_REMOVED',2); flush()
+            assert(not app.db.focusQuestID)
+            check()
+        """)
+
     def test_tracker_keybind_uses_the_native_binding_and_defers_in_combat(self):
         self.lua.execute(r'''
             QuestTargetsDB={hidden=true}

@@ -7,10 +7,6 @@ local TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialMrrml
 local BUBBLE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialBubble"
 local INVITATION = "NEXT_INTRO_INVITATION"
 local WIDTH, HEIGHT = 414, 244
-local trackerButtonOptions = {
-    "questieTrackerButtons", "ellesmereTrackerButtons", "flareUITrackerButtons",
-    "oneMoreQuestTrackerButtons", "daylightUITrackerButtons", "questonTrackerButtons",
-}
 local panel, app, step, steps, afterIntro
 local invitation, acceptedApp
 local markingMode, pendingSelfTarget
@@ -197,8 +193,8 @@ local function endPractice()
     local route = app.tutorialPickerRoute
     app.tutorialPicker, app.tutorialMarkMacro, app.tutorialPickerRoute = nil, nil, nil
     pendingSelfTarget = nil
-    if wasDemo then
-        local picker = NS.TargetPicker.frame
+    local picker = NS.TargetPicker.frame
+    if wasDemo and picker then
         picker:Hide()
         if picker.tutorial then NS.TargetPicker.RefreshTutorial(app) end
     end
@@ -333,9 +329,6 @@ steps = {
             if not bound or InCombatLockdown() then return end
             app.tutorialBarHidden = nil
             app.db.hotkeysOnly, app.db.masterHidden = true, true
-            for _, key in ipairs(trackerButtonOptions) do
-                if app.db[key] == true then app.db[key] = nil end
-            end
             app.tutorialPickerRoute = "key"
             app:Refresh(false)
             showStep("pickerOffer")
@@ -535,7 +528,15 @@ end
 
 function Tutorial.OnRegen(activeApp)
     if step then
-        if app.tutorialPicker then Tutorial.PickerVisibilityChanged(NS.TargetPicker.frame:IsShown()) end
+        if app.tutorialPicker then
+            local picker = NS.TargetPicker.frame
+            if picker then
+                Tutorial.PickerVisibilityChanged(picker:IsShown())
+            else
+                endPractice()
+                step = "choose"
+            end
+        end
         render()
         panel:Show()
     elseif acceptedApp then

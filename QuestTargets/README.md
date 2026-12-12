@@ -187,7 +187,13 @@ führt keine HTTP-Abfragen im Spiel aus.
 - `/qt reset`: Position des Questfensters zurücksetzen.
 - `/qt rescan` oder `/qt clear`: gespeicherte automatische Beobachtungen
   zurücksetzen; QuestieDB wird nicht verändert.
-- `/qt debug`: Diagnose zum letzten Zielklick ausgeben.
+- Mit `/qt picker` öffnest du die Zielauswahl außerhalb des Kampfes. Für die
+  Aktionsleiste kannst du ein eigenes Makro mit diesem Befehl anlegen. Das
+  **Next!**-Makro sucht weiterhin ein Ziel. Nutze im Kampf den Hotkey
+  **Zielauswahl öffnen**.
+- `/qt debug` zeigt den letzten Zielklick und die Tastenbelegungen für Hauptbutton
+  und Zielauswahl an. Steigt der Zähler `PreClick` nach dem Tastendruck,
+  hat der jeweilige Button den Klick erhalten.
 - `/qt help`: Hilfe anzeigen.
 
 Englische Befehle funktionieren in jeder Sprache. Die Hilfe zeigt zusätzlich

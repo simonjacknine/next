@@ -1,27 +1,59 @@
-name: Build GitHub release assets
+name: Build Next! with Addon Gazette
 
 on:
   push:
+    branches: ['**']
     tags: ['v[0-9]*.[0-9]*.[0-9]*']
+    # GitHub applies path filters to branch pushes, never to tags.
+    paths: &gazette-paths
+      - .github/workflows/release-assets.yml
+      - CHANGELOG.md
+      - docs/changelog/**
+      - QuestTargets/*.toc
+      - QuestTargets/Locale.lua
+      - QuestTargets/Locales/**
+      - QuestTargets/GazetteProvider.lua
+      - QuestTargets/PatchNotesData.lua
+      - tools/gazette_ci.py
+      - tools/update_patch_notes.ps1
+      - tools/package_quest_targets.ps1
+      - tests/test_gazette*.py
+  pull_request:
+    paths: *gazette-paths
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-assets-${{ github.ref_name }}
+  group: release-assets-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.ref_name || '' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Load the last Markdown-only provider from Next! v1.9.6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: 48da81eaa757ea79c37685da0268ea4689c8bfed
+          path: .gazette-base
+          sparse-checkout: QuestTargets
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
       - name: Verify release tag and player notes
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
+        if: env.RELEASE_TAG != ''
         run: |
           python3 - <<'PY'
           import os
@@ -29,26 +61,76 @@ jobs:
           import sys
           sys.path.insert(0, 'tools')
           from publish_curseforge import read_changelog, release_tag_parts
-          tag = os.environ['RELEASE_TAG']
-          version, revision = release_tag_parts(tag)
+          version, revision = release_tag_parts(os.environ['RELEASE_TAG'])
           toc = Path('QuestTargets/QuestTargets.toc').read_text()
           if f'## Version: {version}' not in toc.splitlines():
               raise SystemExit('Release tag differs from addon version')
           read_changelog(Path('.'), version + revision)
           PY
+      - name: Stage localized Gazette inputs outside the game package
+        id: stage
+        run: |
+          python3 -m pip install --only-binary=:all: lupa==2.8
+          python3 -m unittest discover -s tests -p 'test_gazette*.py'
+          stage="$RUNNER_TEMP/gazette"
+          options=()
+          if [[ -z "$RELEASE_TAG" ]]; then options+=(--preview); fi
+          python3 tools/gazette_ci.py "$stage" --baseline .gazette-base/QuestTargets "${options[@]}"
+          # Only preview builds use the draft TOC in this disposable checkout.
+          if [[ -z "$RELEASE_TAG" ]]; then cp "$stage/QuestTargets.toc" QuestTargets/QuestTargets.toc; fi
+          echo "version=$(sed -n 's/^## Version: //p' "$stage/QuestTargets.toc")" >> "$GITHUB_OUTPUT"
+      - name: Generate the standalone reference and validate all translations
+        uses: simonjacknine/addongazette@f592def4ff6ef4ae81dc661616c2d2fd21907d62 # 1.0.0
+        with:
+          mode: generate
+          source: changelog
+          tag: ${{ steps.stage.outputs.version }}
+          toc: ${{ runner.temp }}/gazette/QuestTargets.toc
+          previous: ${{ runner.temp }}/gazette/previous.lua
+          state: ${{ runner.temp }}/gazette/history.json
+          init-state: 'true'
+          id-strategy: numeric
+          history-limit: all
+          content-locale: enUS
+          changelog: ${{ runner.temp }}/gazette/enUS.md
+          translations: |
+            deDE=${{ runner.temp }}/gazette/deDE.md
+            esES=${{ runner.temp }}/gazette/esES.md
+            esMX=${{ runner.temp }}/gazette/esMX.md
+            frFR=${{ runner.temp }}/gazette/frFR.md
+            itIT=${{ runner.temp }}/gazette/itIT.md
+            jaJP=${{ runner.temp }}/gazette/jaJP.md
+            koKR=${{ runner.temp }}/gazette/koKR.md
+            ptBR=${{ runner.temp }}/gazette/ptBR.md
+            ruRU=${{ runner.temp }}/gazette/ruRU.md
+            trTR=${{ runner.temp }}/gazette/trTR.md
+            zhCN=${{ runner.temp }}/gazette/zhCN.md
+            zhTW=${{ runner.temp }}/gazette/zhTW.md
+      - name: Compare release IDs, translations and change types with the in-game provider
+        run: python3 tools/gazette_ci.py "$RUNNER_TEMP/gazette"
       - name: Build universal addon-only package
         shell: pwsh
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           if ($env:RELEASE_TAG -match '(-rc?[0-9]+)$') {
             ./tools/package_quest_targets.ps1 -Revision $Matches[1]
           } else {
             ./tools/package_quest_targets.ps1
           }
+      - name: Locate the exact game ZIP
+        id: package
+        run: |
+          shopt -s nullglob
+          archives=(dist/Next-*.zip)
+          test "${#archives[@]}" -eq 1
+          echo "archive=${archives[0]}" >> "$GITHUB_OUTPUT"
+      - name: Verify the actual Next! provider and TOC in the final game ZIP
+        uses: simonjacknine/addongazette@f592def4ff6ef4ae81dc661616c2d2fd21907d62 # 1.0.0
+        with:
+          mode: verify-zip
+          toc: QuestTargets/QuestTargets.toc
+          archive: ${{ steps.package.outputs.archive }}
       - name: Verify packages and write checksums
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
+        if: env.RELEASE_TAG != ''
         run: |
           python3 - <<'PY'
           import hashlib
@@ -65,10 +147,36 @@ jobs:
           verify_asset(files[0], version, checksums, [pins[flavor]['interface'] for flavor in FLAVORS], revision)
           Path('dist/SHA256SUMS.txt').write_text(''.join(f'{checksums[p.name]}  {p.name}\n' for p in files))
           PY
+      - name: Pass only verified release assets to the upload job
+        if: env.RELEASE_TAG != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: next-release
+          path: |
+            ${{ steps.package.outputs.archive }}
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+
+  attach:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: next-release
+          path: dist
       - name: Attach packages to existing draft
+        working-directory: dist
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          sha256sum --check SHA256SUMS.txt
           test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
-          gh release upload "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" Next-*.zip SHA256SUMS.txt

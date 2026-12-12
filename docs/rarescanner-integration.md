@@ -52,16 +52,30 @@ is gray and has no targeting action. The button searches all active marked
 NPC names using the existing `Core.EntryMacro` builder (located via XERJ).
 If the list exceeds the macro budget, later clicks continue at the next name.
 
-Zone search is opt-in. It uses the player's UI map from
-`C_Map.GetBestMapForUnit("player")` and reads the NPC filter entries built by
-RareScanner's installed `RSWorldMapButtonMixin:SetupMenu`. That menu reads
-`RSNpcDB.GetActiveNpcIDsWithNamesByMapID`, including undiscovered NPCs. Quest
-Targets supplies a menu description collector and never invokes the filter
-callbacks. This bridge depends on RareScanner's menu structure and the
-client's dropdown generator. If the reader fails, the zone button stays idle
-until a successful refresh. XERJ did not locate this upstream path, so the
-references are the installed RareScanner source and
-[Blizzard's dropdown implementation](https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_Menu/DropdownButton.lua).
+Zone search is opt-in. The source review for #101 covered RareScanner
+[Forever 1.60.1.20](https://www.curseforge.com/wow/addons/rarescanner/files/10189501)
+and [Retail 12.1.7.2](https://www.curseforge.com/wow/addons/rarescanner/files/10132146).
+Neither package exposed a documented read-only catalogue or spawn API.
+`RSNpcDB` is private. In Forever, `RareScanner.private` is debug-only.
+
+The adapter uses the player's UI map from `C_Map.GetBestMapForUnit("player")`.
+It runs `RSWorldMapButtonMixin:SetupMenu` on a hidden, local dropdown. The
+Blizzard Menu source for all five clients stores the generator and skips
+immediate generation when hidden. The adapter does not call `OnLoad`.
+In the reviewed Forever package, `Core/Core.xml` loads `RSRoute.lua` before
+`Core/Plugins.xml` loads the button mixin, so the route library is available
+without opening the map.
+
+Next! matches the NPC and filter labels from RareScanner's AceLocale table,
+ignores unrelated root buttons and never invokes menu actions or hover
+callbacks. On the reviewed versions it stops at the transition to containers.
+A map with no NPCs has visibility controls and no filter section. A failed
+generator, unexpected structure or malformed row discards the read. The
+button falls back to explicitly marked rares while the catalogue is unavailable.
+Numeric placeholders are unresolved names. RareScanner's own
+`RSNpcDB.GetNpcName` can schedule tooltip lookups and populate its name cache
+while building the list. This private path cannot guarantee zero internal
+cache writes. Next! never edits RareScanner's filters, routes or marks.
 
 In party instances, the zone option merges native floor maps from
 `C_Map.GetMapGroupMembersInfo` with RareScanner's synthetic dungeon map IDs.
@@ -84,19 +98,44 @@ Before replacing the macro on a bar click, RareScanner uses
 in the active list. A valid target suppresses that click's macro and leaves
 the page cursor in place. XERJ located the shared target check in `Core.lua`.
 
-The button reads spawn markers through the installed RareScanner
-`RSExplorerRareList:OnElementSelectionChanged` on a local drawing surface.
-It also reads active overlay coordinates from `RSOverlayMixin:OnAcquired`
-and uses the last sighting when no spawn point is available. None of these
-paths opens RareScanner UI or changes its filters or marks. Map points are
-projected to world coordinates and ranked by the closest point per name.
-Unprojectable points (including synthetic dungeon maps) use the existing
-QuestieDB distance or alphabetical fallback. XERJ did not locate the current
-ordering code, so the reference is `QuestTargets/Proximity.lua` and the
-installed `Core/Plugins/ExplorerPlugin/RSExplorerMixin.lua`.
+The button reads spawn markers through `RSExplorerRareList:OnElementSelectionChanged`
+on a local drawing surface. In both upstream packages the handler enters the
+loot path after drawing the icons. `RSCollectionsDB.GetItemGroups` can create
+a default item group. The adapter stops at `lootItemsPool:ReleaseAll`, before
+that call. Only a private completion token is accepted as an intentional stop.
+A provider exception or failed projection discards all points from that read.
+A successful selection with no points can be reused for the normal 60-second
+cache window. A missing map art ID is a simulated readiness case, with no
+confirmed live reproduction.
+
+The zone catalogue refreshes every 15 seconds. Only pending or failed spawn
+reads rejoin the queue after three seconds on the existing out-of-combat poll
+or click. Each batch processes at most eight rows. A zone change, combat or
+disabling the integration stops queued work. Overlay coordinates and the last
+sighting remain usable until verified spawns replace the sighting. Synthetic
+maps retain QuestieDB distance or alphabetical ordering. Run `/qt debug` to see
+a current adapter failure at most once per 30 seconds. An empty zone produces
+no diagnostic.
+
+Marked rares use a shared limit of eight uncached Explorer reads per batch,
+including reads of a mark's last known map. This also applies when the
+zone menu fails. Names and existing sightings remain available during the
+lookup. Each continuation checks the player map, settings, provider, combat
+and current overlays. In the ten-mark simulation with two maps, twenty
+lookups ran in batches of eight, eight and four.
+
+For #101 the local Lua 5.1 simulation used Forever 1.60.1.20 menu and Explorer
+functions, NPC and map tables, prefilled names and mocked client services.
+With the map simulated closed and open, Westfall returned eight names and
+513 markers. Moving from (45.8, 18.2) to (36.4, 86.6) changed first priority
+from Master Digger to Slark. The Deadmines returned Miner Johnson and explicit
+marking selected Vultros in Westfall. Repeat in the Forever client with the
+map initially closed, then open it, change zones and test a marked rare with
+zone search off. Check cold name resolution, ordering after movement, combat
+resumption and that no default loot group appears.
 
 Only out-of-combat search clicks and bindings read the player position. After any
-movement, the next macro starts at the top of the list even if the ranking
+movement, the standalone rare button starts at the top even if the ranking
 hasn't changed. Stationary clicks continue with the next macro page. Both
 the RareScanner button and the shared click path use the position sampler.
 XERJ located the shared click path in `QuestTargets/Core.lua` and the

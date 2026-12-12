@@ -60,6 +60,8 @@ keyboard/controller key requires confirmation before replacing its old action.
 - **Polestar on WoW Forever:** Enable **Follow Polestar guide targets** under **Buttons & Bar > Modules** to use the main compass for named, open goals in the displayed Polestar step. Secure updates wait until combat ends.
 - **Guidelime on WoW Forever:** Enable **Follow Guidelime guide targets** under **Buttons & Bar > Modules** to include active NPC targets in the master search. Enable the target buttons in Guidelime.
 - Bind **Open target picker** under **Hotkeys** to open the list at the cursor, even with the Next bar and tracker hidden. The triple gold chevron on the master button opens the same list.
+- To open the picker from an action bar outside combat, put `/qt picker` in a separate macro. Keep the existing **Next!** macro for targeting. During combat, use the **Open target picker** hotkey for the prepared page.
+- If a controller key appears assigned but does nothing, run `/qt debug` before and after pressing it. The [GamePad checks](docs/issues/108-gamepad-picker.md) explain how to read the binding and click counts.
 - Click a quest to search its targets once, expand it to select an individual mob, or open **My Targets** for saved names. Outside combat the list updates while open and closes when a selection finds an eligible mob. A miss or a mob reserved for other players keeps it open. Click the quest again to try another available mob. Use the red × at the right edge of a saved target’s row to remove it. Hover over an icon for its tooltip. During combat you can select a target from the prepared page. The picker closes after combat if the confirmed mob is still your target and eligible.
 - Under **Buttons & Bar → Target picker**, the master arrow and the **Next!** macro arrow on standard action bars are both on by default. You can hide either arrow or turn off outside-click dismissal. The macro arrow on Blizzard action bars hides in combat and returns to the current macro slot afterward. The picker keybind still works in combat. An outside click during combat closes the picker when combat ends.
 - In the classic tracker, use the toolbar to add a mob by name or save your current target to **My Targets**. The tracking icon turns gold when the nearby quest filter is active. Under **Target Markers → My Targets**, choose how to mark saved mobs. The default uses your preferred raid marker.
@@ -103,7 +105,7 @@ See [the detailed documentation](QuestTargets/README.md) for behavior and limita
 
 Follow the [internal patch notes guide](docs/patch-notes-guide.md) for every
 change. Maintain the German player history in [CHANGELOG.md](CHANGELOG.md)
-and its five translations under [docs/changelog](docs/changelog). Run
+and its twelve translations under [docs/changelog](docs/changelog). Run
 `./tools/update_patch_notes.ps1` before packaging. The English in-game history
 is separate from the English CurseForge notes for a specific release.
 
@@ -131,6 +133,12 @@ The result is `dist/Next-<version>.zip`, shared by all five clients.
 It contains runtime Lua, XML, TOC, and texture files only. Tests, documentation,
 and QuestieDB are excluded. Legacy `-Flavor`, `-AddonOnly`, and `-CurseForge`
 arguments remain accepted and produce the same universal archive.
+
+The [release workflow](.github/workflows/release-assets.yml) uses Addon Gazette
+to check all 13 languages against the in-game provider and verify the actual
+provider and TOC in the ZIP. A manual run checks the latest draft without
+uploading it. Only a matching release tag push can attach the verified ZIP
+and checksums to an existing GitHub draft.
 
 Build a test package with a unique version and filename:
 

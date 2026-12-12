@@ -70,6 +70,39 @@ class SharedPreferencesTests(unittest.TestCase):
         self.macros[self.name] = snapshot(g.characterMacros)
         self.characters[self.name] = snapshot(g.QuestTargetsDB)
 
+    def test_proxy_snapshot_enumerates_effective_character_and_account_fields(self):
+        self.account['QuestTargetsSettingsDB']={'preferences':{'showTooltips':False}}
+        self.characters['Main']={'showTooltips':True,'masterPosition':{'x':1,'y':2},'privateKey':4}
+        self.login('Main')
+        self.lua.execute("""
+            assert(next(db)==nil)
+            local view=NS.Preferences.Snapshot()
+            assert(view.showTooltips==false and view.privateKey==4 and not view.masterPosition)
+            assert(view.masterSpacing==db.masterSpacing and not QuestTargetsSettingsDB.preferences.privateKey)
+            view.privateKey=5
+            assert(db.privateKey==4 and QuestTargetsDB.showTooltips==true)
+        """)
+
+    def test_missing_nested_default_is_a_difference_even_when_false(self):
+        self.characters['Main']={'masterScaleBaseline':2}
+        self.login('Main')
+        self.lua.execute("""
+            assert(not StaticPopupDialogs[dialog] and db.minimap.hide==false)
+            db.minimap.hide=nil
+            SlashCmdList.QUESTTARGETS('share')
+            assert(bindingPopup and bindingPopup.which==dialog)
+        """)
+
+    def test_fresh_install_decision_survives_news_initialization(self):
+        self.login('Main',setup="""
+            local load=NS.Preferences.Load
+            NS.Preferences.Load=function(...)
+                NS.Tutorial.Initialize(false)
+                return load(...)
+            end
+        """)
+        self.lua.execute("assert(QuestTargetsSettingsDB.preferences and QuestTargetsNewsDB.onboarding=='pending')")
+
     def test_new_account_shares_edits_and_keeps_personal_targets_and_macros(self):
         self.login('Main', 'F')
         self.lua.execute("""

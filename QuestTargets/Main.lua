@@ -251,8 +251,11 @@ events:SetScript("OnEvent", function(_, event, loadedName)
             return
         end
         local existingCharacter = type(QuestTargetsDB) == "table" and next(QuestTargetsDB) ~= nil
+        -- Capture account history before the tutorial creates its news table.
+        local freshInstall = not existingCharacter and type(QuestTargetsNewsDB) ~= "table"
         if type(QuestTargetsDB) ~= "table" then QuestTargetsDB = {} end
-        app.db = NS.Preferences.Load(QuestTargetsDB, existingCharacter)
+        app.db = NS.Preferences.Load(QuestTargetsDB, freshInstall)
+        NS.Diagnostics.Prune(app)
         NS.Tutorial.Initialize(existingCharacter)
         NS.MyTargets.Load(app.db)
         app.db.masterMacroSetupPending = nil
@@ -273,6 +276,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         if type(app.db.focusHotkeyKey) ~= "string" then app.db.focusHotkeyKey = nil end
         if type(app.db.focusHotkeyKey2) ~= "string" then app.db.focusHotkeyKey2 = nil end
         NS.UpdateBindingLabels()
+        NS.RegisterGazette()
     elseif event == "UPDATE_MACROS" then
         NS.MasterMacro.MacrosUpdated()
     elseif event == "UPDATE_BINDINGS" then
@@ -308,6 +312,7 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app:Schedule()
     elseif event == "PLAYER_LOGOUT" then
         app.loggedIn = false
+        NS.Diagnostics.Prune(app)
         Core.ReleaseDeadTargetSound()
     elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
         app.zoneDirty = true
@@ -383,12 +388,12 @@ SlashCmdList.QUESTTARGETS = function(input)
         local native = NS.MasterMacro.lastResult
         if native then message(NS.L("masterMacroDebug"):format(native.commands, boolText(native.selected))) end
         if NS.MasterMacro.problem then message(NS.L(NS.MasterMacro.problem)) end
-        if NS.MasterMacro.positionUsedNewBody ~= nil then
-            message(NS.L("masterMacroPositionDebug"):format(boolText(NS.MasterMacro.positionUsedNewBody)))
-        end
         NS.Diagnostics.Print(app)
+    elseif command == "picker" then
+        if InCombatLockdown() then message(NS.L("commandCombat")); return end
+        NS.TargetPicker.Toggle(app)
     elseif command == "macro position" and app.db then
-        message(NS.L(NS.MasterMacro.TogglePositionTrial(app)))
+        message(NS.L("masterMacroPositionRetired"))
     elseif command == "macro repair" and app.db then
         message(NS.L(NS.MasterMacro.Repair(app)))
     elseif (command == "macro" or command == "macro off") and app.db then

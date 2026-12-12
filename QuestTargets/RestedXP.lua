@@ -252,7 +252,7 @@ end
 local function sameRanking(entry, previous)
     if not previous or previous.proximityRevision ~= Proximity.revision
         or previous.sourceOrder ~= entry.sourceOrder or previous.preferredName ~= entry.preferredName
-        or previous.title ~= entry.title then return false end
+        or previous.title ~= entry.title or previous.mobCount ~= entry.mobCount then return false end
     for _, name in ipairs(entry.nameList) do
         if entry.finisherNames[name] ~= previous.finisherNames[name]
             or (entry.hostileOnlyNames and entry.hostileOnlyNames[name])
@@ -336,18 +336,30 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
         if itemTree then add(itemTree.nameList, itemTree.finisherNames, {}, itemTree.mapPoints) end
         if rareEntry then add(rareEntry.nameList, rareEntry.finisherNames, nil, rareEntry.mapPoints) end
     end
-    local personal = base and NS.MyTargets.Enabled(app) and app.db.myTargets
-    local hasPersonal = personal and #personal > 0
-    local hasModules = hasSources or hasPersonal
+    -- Deduplicate before looking up personal spawns. A second NPC with the
+    -- same name must not change the quest's registered IDs, even after toggling.
+    local personal
+    if base and NS.MyTargets.Enabled(app) then
+        for _, name in ipairs(app.db.myTargets) do
+            if not baseNames[name] and not entry.names[name] then
+                personal = personal or {}
+                personal[#personal+1] = name
+            end
+        end
+    end
+    local hasModules = hasSources or personal
     if base then
         if not hasModules and (not Proximity.position or base.noDistanceRevision == Proximity.revision) then return base end
+        if personal and not hasSources and (base.mobCount or 0) > 0 then
+            -- Without distances use the usual mob / turn-in cursor pair.
+            entry.mobCount = base.mobCount + #personal
+        end
         add(base.nameList, base.finisherNames)
     end
-    if hasPersonal then
+    if personal then
         entry.hostileOnlyNames = {}
-        for _, name in ipairs(personal) do
-            if not entry.names[name] then entry.hostileOnlyNames[name] = true end
-        end
+        for _, name in ipairs(personal) do entry.hostileOnlyNames[name] = true end
+        entry.mixedPersonal = #entry.nameList > 0
         add(personal, nil, {})
     end
     if #entry.nameList == 0 then return base end

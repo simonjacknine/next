@@ -118,6 +118,15 @@ local function setGamePadCapture(button, enabled)
     button:SetScript("OnGamePadButtonDown", enabled and button:GetScript("OnKeyDown") or nil)
 end
 
+local function gamePadKey(key)
+    -- Accept modified PAD keys without treating NUMPAD0 as a controller.
+    return key and (key:match("^PAD") or key:match("%-PAD"))
+end
+
+local function warnInactive(key)
+    print("|cffffd100" .. L("title") .. ":|r " .. L("bindingInactive"):format(bindingText(key)))
+end
+
 local function replaceBindingPair(command, target, first, second)
     local function assign(key)
         if target then return SetBindingClick(key, target, "LeftButton") end
@@ -136,7 +145,7 @@ local function replaceBindingPair(command, target, first, second)
     local keys = {first, second}
     for slot = 1, 2 do
         local key = keys[slot]
-        if key and not assign(key) then
+        if key and (not assign(key) or (gamePadKey(key) and GetBindingAction and GetBindingAction(key) ~= command)) then
             if first then SetBinding(first) end
             if second then SetBinding(second) end
             if oldFirst then assign(oldFirst) end
@@ -166,11 +175,18 @@ local function setBindingSlot(app, focused, binding, slot)
         first = binding
         if binding and second == binding then second = nil end
     end
-    if not replaceBindingPair(command, target, first, second) then return false end
+    if not replaceBindingPair(command, target, first, second) then
+        if gamePadKey(binding) then warnInactive(binding) end
+        return false
+    end
     -- A master binding can take a key from Focus. Keep its saved pair in sync
     -- so the next refresh does not steal that key back.
     app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = GetBindingKey(FOCUS_BINDING)
     SaveBindings(GetCurrentBindingSet())
+    -- A temporary gamepad override can mask a valid assignment. Leave both intact.
+    if gamePadKey(binding) and GetBindingAction and GetBindingAction(binding, true) ~= command then
+        warnInactive(binding)
+    end
     return true
 end
 
@@ -289,7 +305,9 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
         local assign = not InCombatLockdown() and key ~= "ESCAPE" and key ~= "UNKNOWN"
         local binding
         if assign then
-            if key ~= "DELETE" and key ~= "BACKSPACE" then
+            if gamePadKey(key) and type(CreateKeyChordStringUsingMetaKeyState) == "function" then
+                binding = CreateKeyChordStringUsingMetaKeyState(key)
+            elseif key ~= "DELETE" and key ~= "BACKSPACE" then
                 binding = (IsControlKeyDown() and "CTRL-" or "")
                     .. (IsAltKeyDown() and "ALT-" or "")
                     .. (IsShiftKeyDown() and "SHIFT-" or "") .. key

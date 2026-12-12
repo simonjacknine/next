@@ -83,13 +83,50 @@ local function snapshot(shallow)
     return result, probes
 end
 
-local function report(app)
-    local saved = app.db.taintDiagnostics
-    if type(saved) ~= "table" or type(saved.events) ~= "table" then
-        saved = {schema=1, events={}}
-        app.db.taintDiagnostics = saved
+local function safeCall(fn, ...)
+    if type(fn) ~= "function" then return end
+    local ok, a, b, c, d = pcall(fn, ...)
+    if ok then return a, b, c, d end
+end
+
+-- GetTime is session-relative. Use server time for expiry across logins.
+local MAX_AGE = 7 * 86400
+local function report(app, create)
+    local db = app and app.db
+    if not db then return end
+    local saved = db.taintDiagnostics
+    if not saved and not create then return end
+    local now = safeCall(GetServerTime)
+    local _, build = safeCall(GetBuildInfo)
+    if not NS.Core.Readable(now) or type(now) ~= "number" or not (now > 0 and now < math.huge)
+        or not NS.Core.Readable(build) or type(build) ~= "string" or not build:match("^%d+$") then
+        db.taintDiagnostics = nil
+        firstCaptured = false
+        return
     end
-    return saved
+    local function recent(item)
+        return type(item) == "table" and type(item.timestamp) == "number"
+            and item.timestamp <= now and now - item.timestamp < MAX_AGE
+    end
+    if type(saved) ~= "table" or saved.schema ~= 2 or saved.build ~= build or type(saved.events) ~= "table" then
+        saved = {schema=2, build=build, events={}}
+    end
+    if not recent(saved.first) then
+        saved.first = nil
+        firstCaptured = false
+    end
+    local events = saved.events
+    for i = #events, 1, -1 do
+        if not recent(events[i]) then table.remove(events, i) end
+    end
+    while #events > 5 do table.remove(events, 1) end
+    if not create and not saved.first and #events == 0 then saved = nil end
+    db.taintDiagnostics = saved
+    return saved, now
+end
+
+function D.Prune(app)
+    report(app, false)
 end
 
 function D.Sample(app, phase, shallow)
@@ -97,7 +134,9 @@ function D.Sample(app, phase, shallow)
     if firstCaptured then return end
     local values, probes = snapshot(shallow)
     if next(values) then
-        report(app).first = {phase=phase, elapsed=GetTime and GetTime() or 0,
+        local saved, now = report(app, true)
+        if not saved then return end
+        saved.first = {phase=phase, timestamp=now, elapsed=GetTime and GetTime() or 0,
             fields=values, probes=probes}
         firstCaptured = true
     end
@@ -110,15 +149,16 @@ function D.Capture(app, event, func)
         local ok, value = pcall(debugstack, 2, 20, 10)
         if ok and type(value) == "string" then stack = value:sub(1, 8000) end
     end
-    local saved = report(app)
+    local saved, now = report(app, true)
+    if not saved then return end
     local values, probes = snapshot()
-    local entry = {event=event, func=type(func) == "string" and func:sub(1, 200) or "unknown",
+    local entry = {event=event, timestamp=now, func=type(func) == "string" and func:sub(1, 200) or "unknown",
         elapsed=GetTime and GetTime() or 0, stack=stack, fields=values, probes=probes,
         restedXP=NS.RestedXP and NS.RestedXP.active == true,
         questieButtons=NS.QuestieTracker and #NS.QuestieTracker.buttons or 0,
         clickPath=NS.Core.lastClick and NS.Core.lastClick.path}
     if not firstCaptured and next(entry.fields) then
-        saved.first = {phase=event, elapsed=entry.elapsed, fields=entry.fields, probes=probes}
+        saved.first = {phase=event, timestamp=now, elapsed=entry.elapsed, fields=entry.fields, probes=probes}
         firstCaptured = true
     end
     saved.events[#saved.events + 1] = entry
@@ -137,13 +177,28 @@ local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
     Guidelime="Guidelime", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
-local trackers = {Questie="QuestieTracker", EllesmereUIQuestTracker="EllesmereTracker",
-    FlareUI="FlareUITracker", OneMoreQuest="OneMoreQuestTracker", DaylightUI_Quests="DaylightUITracker", QuestonForever="QuestonTracker"}
+local trackers = {
+    Questie={"QuestieTracker", "questieTrackerButtons"},
+    EllesmereUIQuestTracker={"EllesmereTracker", "ellesmereTrackerButtons"},
+    FlareUI={"FlareUITracker", "flareUITrackerButtons"},
+    OneMoreQuest={"OneMoreQuestTracker", "oneMoreQuestTrackerButtons"},
+    DaylightUI_Quests={"DaylightUITracker", "daylightUITrackerButtons"},
+    QuestonForever={"QuestonTracker", "questonTrackerButtons"},
+}
 
-local function safeCall(fn, ...)
-    if type(fn) ~= "function" then return end
-    local ok, a, b, c, d = pcall(fn, ...)
-    if ok then return a, b, c, d end
+local function trackerStatus(spec, db, loaded, installed, combat)
+    local tracker = NS[spec[1]]
+    local shown, assigned
+    for _, button in ipairs(tracker.buttons or {}) do
+        if button:IsShown() then shown = true end
+        -- Secure combat hiding retains the assignment. Recycling clears it.
+        if button.entry then assigned = true end
+    end
+    if not loaded and not shown and not assigned then return installed and "available" or "missing" end
+    if not NS.Core.TrackerButtonsEnabled(db, spec[2]) then return "disabled" end
+    if shown then return "active" end
+    if combat and assigned then return "hidden" end
+    return "enabled"
 end
 
 local function releaseNumber(value)
@@ -177,7 +232,8 @@ function D.FeedbackSnapshot(app)
     local locale = safeCall(GetLocale)
     if NS.Core.Readable(locale) and locales[locale] then field("locale", locale) end
     number("focusQuest", db.focusQuestID)
-    field("combat", InCombatLockdown() and "1" or "0")
+    local combat = InCombatLockdown()
+    field("combat", combat and "1" or "0")
     for _, key in ipairs({"masterAllModules", "myTargetsIntegration", "restedXPIntegration",
         "rareScannerIntegration", "itemTreeIntegration", "polestarIntegration", "followTheArrowIntegration",
         "guidelimeIntegration", "adventureGuideIntegration", "rareScannerZone", "showPickerArrow",
@@ -194,16 +250,12 @@ function D.FeedbackSnapshot(app)
     for _, name in ipairs(safeCall(NS.RestedXP.MasterModules, app) or {}) do
         if moduleIDs[name] then active[moduleIDs[name]] = true end
     end
-    for name, tracker in pairs(trackers) do
-        for _, button in ipairs(NS[tracker].buttons or {}) do
-            if button:IsShown() then active[name] = true; break end
-        end
-    end
     local provider = safeCall(NS.Database.Provider)
     for _, name in ipairs(addons) do
         local rawVersion = safeCall(metadata, name, "Version")
         local status = "missing"
-        if active[name] or (name == "QuestieDB" and provider) then status = "active"
+        if trackers[name] then status = trackerStatus(trackers[name], db, safeCall(loaded, name), rawVersion, combat)
+        elseif active[name] or (name == "QuestieDB" and provider) then status = "active"
         elseif name == "QuestieDB" and not NS.Core.IsRetail() and NS.Database.HasProvider() then status = "incompatible"
         elseif rawVersion or safeCall(loaded, name) then status = "available" end
         field(name, status)
@@ -221,12 +273,37 @@ function D.FeedbackSnapshot(app)
     return table.concat(parts, ";")
 end
 
+-- Local /qt debug only. Count button deliveries, never raw input or key history.
+local function printBindings(button, clicks)
+    local command = "CLICK " .. button .. ":LeftButton"
+    local first, second = safeCall(GetBindingKey, command)
+    if not NS.Core.Readable(first) or not NS.Core.Readable(second) or not (first or second) then return end
+    local status = {command, "PreClick=" .. (clicks or 0)}
+    for _, key in pairs({first, second}) do
+        if type(key) == "string" then
+            local active = safeCall(GetBindingAction, key, true)
+            if NS.Core.Readable(active) and type(active) == "string" then
+                status[#status + 1] = key .. "=" .. (active == command and "OK" or active ~= "" and active or "-")
+            end
+        end
+    end
+    print(table.concat(status, "  "))
+end
+
+local nextRareReport = 0
 function D.Print(app)
-    local saved = app.db and app.db.taintDiagnostics
+    printBindings("QuestTargetsMaster", app.masterClicks)
+    printBindings("QuestTargetsOpenPicker", app.pickerClicks)
+    local problem = NS.RareScanner and NS.RareScanner.AdapterProblem(app)
+    if problem and GetTime() >= nextRareReport then
+        nextRareReport = GetTime() + 30
+        print(NS.L("title") .. " " .. NS.L("rareScannerAdapterProblem"):format(problem))
+    end
+    local saved = report(app, false)
     local events = type(saved) == "table" and saved.events
     local latest = type(events) == "table" and events[#events]
     if not latest then return end
-    print(NS.L("title") .. " taint capture: " .. latest.func)
+    print(addonName .. " " .. (latest.event or "?") .. " " .. latest.func)
     if latest then
         local count = 0
         for key, owner in pairs(latest.fields or {}) do

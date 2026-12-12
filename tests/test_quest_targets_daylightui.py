@@ -93,7 +93,7 @@ class DaylightUITrackerTests(unittest.TestCase):
             app:Refresh(false)
             draw(1)
             assert(button:IsShown())
-            app.db.daylightUITrackerButtons=nil
+            app.db.daylightUITrackerButtons=false
             app:Refresh(false)
             assert(removes==2 and not button:IsShown())
         """)

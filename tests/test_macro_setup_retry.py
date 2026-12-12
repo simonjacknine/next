@@ -117,6 +117,22 @@ class MacroSetupRetryTests(unittest.TestCase):
             assert(not next(attempts))
         """)
 
+    def test_created_slot_with_blank_readback_is_verified_without_recreation(self):
+        self.lua.execute(r"""
+            used=0
+            local read=GetMacroBody
+            GetMacroBody=function() return '\r\n' end
+            boot(); settle()
+            mockTime=10; settle()
+            assert(not NS.app.db.masterMacroBody and not NS.app.db.myTargetsMacroBody)
+            GetMacroBody=read
+            event('UPDATE_MACROS'); settle()
+            assert(attempts['Next!']==1 and attempts['My Targets']==1)
+            assert(NS.app.db.masterMacroBody==bodies[slots['Next!']])
+            assert(NS.app.db.myTargetsMacroBody==bodies[slots['My Targets']])
+            assert(NS.app.masterMacroInitialized and NS.app.db.masterMacroEnabled)
+        """)
+
     def test_retry_rejects_foreign_body_after_partial_creation(self):
         self.lua.execute("""
             used=0

@@ -2,6 +2,32 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.7 – 12 de diciembre de 2026
+
+### Macros
+- **Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo **Abrir selector de objetivos**.
+- Tras usar **/reload**, Next! actualiza la **macro de la barra de acción** aunque WoW tarde en cargar los datos de las macros. Si WoW tarda en mostrar el texto nuevo, la macro se sigue actualizando cuando cambian tus misiones.
+
+### Selección de objetivos
+- En listas largas, **Mis objetivos** ya no desplaza a los objetivos de misión de la primera búsqueda del botón principal. Si se encuentra al PNJ de entrega, se mantiene seleccionado.
+- Al buscar objetivos personales y de misión a la vez, el botón principal continúa la búsqueda tras unos pasos si el orden sigue igual. Los nombres repetidos ya no alteran la prioridad de los objetivos de misión.
+
+### RareScanner
+- La **búsqueda por zona** vuelve a consultar los puntos de aparición que faltan tras unos segundos. Si no se carga la lista de la zona, puedes seguir seleccionando a los raros marcados manualmente.
+- Puedes seleccionar al instante las **criaturas poco comunes marcadas** mientras Next! carga sus puntos de aparición en pequeños grupos.
+
+### Seguimiento de misiones
+- Cuando puedas entregar la misión enfocada, **Apuntar a misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.
+- Si eliges solo teclas rápidas o la macro en **/qt intro**, se conservan los ajustes de los **botones del seguimiento de misiones**.
+
+### Controles y diagnóstico
+- La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.
+- El **selector de objetivos** puede cerrarse tras el combate si Next! confirma que el mismo objetivo sigue siendo válido. También puedes salir del tutorial antes de abrir el selector.
+- Next! te avisa si un **botón del mando** queda inactivo tras asignarlo. Usa **/qt debug** para comprobar los atajos del selector y del botón principal.
+- Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.
+- El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.
+- **Nuevo – Addon Gazette 1.0.** El archivo muestra las notas del parche en el idioma que elegiste en Next! A partir de la versión 1.9.7 puedes filtrar los cambios por tipo.
+
 ## 1.9.6 – 11 de diciembre de 2026
 
 ### Macros

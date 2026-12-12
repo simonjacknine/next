@@ -46,6 +46,42 @@ class MasterMoveTests(unittest.TestCase):
             boot()
         ''')
 
+    def test_missing_centers_preserve_saved_and_released_positions(self):
+        self.prepare()
+        self.lua.execute("""
+            local ui,app=NS.UI,NS.app
+            local master=ui.master
+            app.db.masterPosition={x=37,y=-82}
+            master.scripts.OnDragStart(master)
+            master.GetCenter=function() return 800,nil end
+            master.scripts.OnDragStop(master)
+            assert(not master.moving and not master.pendingStop)
+            assert(app.db.masterPosition.x==37 and app.db.masterPosition.y==-82)
+            master.GetCenter=nil
+            assert(ui.BeginMasterMove(app))
+            local edit=ui.masterMove
+            edit.centerX,edit.centerY=1030,550
+            ui.UpdateMasterMove(app)
+            assert(edit.released.x==130 and edit.released.y==50)
+            ui.StartMasterMoveDrag(app)
+            edit.GetCenter=function() return nil,400 end
+            edit.scripts.OnUpdate(edit,.1)
+            ui.StopMasterMoveDrag(app)
+            assert(not edit.dragging and not cursor)
+            edit.GetCenter=nil
+            UIParent.GetCenter=function() return 900,nil end
+            ui.UpdateMasterMove(app)
+            ui.StartMasterMoveDrag(app)
+            edit.scripts.OnUpdate(edit,.1)
+            ui.EndMasterMove(app,true)
+            assert(app.db.masterPosition.x==130 and app.db.masterPosition.y==50)
+            assert(master.point[4]==130 and master.point[5]==50)
+            UIParent.GetCenter=function() return nil,500 end
+            master.scripts.OnDragStart(master)
+            master.scripts.OnDragStop(master)
+            assert(app.db.masterPosition.x==130 and app.db.masterPosition.y==50)
+        """)
+
     def test_preview_accept_cancel_reset_and_old_right_drag(self):
         self.prepare()
         self.lua.execute('''

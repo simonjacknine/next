@@ -49,3 +49,22 @@ escaped dot before an addon's version suffix when copied through Markdown. It re
 repeated fields, invalid values, unsupported formats, and input longer than 4096 characters. Store the
 decoded object with the private report and exclude it from the public issue
 template. Wiring the decoder into the portal requires the portal source.
+
+## Tracker states
+
+For 1.9.7 the six existing tracker fields accept the following values. The
+decoder continues to accept older NEXT1 and NEXT2 reports. Update the form
+and submission handler with the repository decoder before releasing the
+addon. Older strict decoders reject the additional tracker values.
+
+| Value | Meaning |
+| --- | --- |
+| `missing` | No installation or active row detected |
+| `available` | Addon metadata present without a loaded tracker |
+| `disabled` | Next! tracker buttons disabled by settings |
+| `enabled` | Buttons enabled without a shown or combat-hidden assignment |
+| `active` | A button is shown |
+| `hidden` | Combat has hidden a button that still has an assigned quest |
+
+These states describe the Next! buttons. The payload includes no additional
+fields, quest titles, unit identifiers or local error reports.

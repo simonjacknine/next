@@ -8,13 +8,6 @@ local IDLE = "/stopmacro"
 local CALLBACK = "\n/nxt c "
 local CALLBACK_BYTES = #CALLBACK + 4
 Native.Icon = 135274 -- INV_Sword_04
-local keyFrame
-local nativeBars = {
-    ACTIONBUTTON="ActionButton", MULTIACTIONBAR1BUTTON="MultiBarBottomLeftButton",
-    MULTIACTIONBAR2BUTTON="MultiBarBottomRightButton", MULTIACTIONBAR3BUTTON="MultiBarRightButton",
-    MULTIACTIONBAR4BUTTON="MultiBarLeftButton", MULTIACTIONBAR5BUTTON="MultiBar5Button",
-    MULTIACTIONBAR6BUTTON="MultiBar6Button", MULTIACTIONBAR7BUTTON="MultiBar7Button",
-}
 
 local function bodyAt(index)
     local body = GetMacroBody(index)
@@ -51,6 +44,10 @@ end
 
 -- Only verified macro bodies are persisted. Retry deadlines are session-local.
 local retry = {}
+-- One unconfirmed Master write per session. Never persist an expected body
+-- until the client actually returns it from the same character slot.
+local pendingEdit
+local EDIT_RETRY_SECONDS = 5
 local resetMacros = {}
 local resetCreations
 local capacityCheckAt
@@ -97,13 +94,28 @@ end
 
 function Native.SetupIndex(app, name, field)
     local index = GetMacroIndexByName(name)
+    if name == NAME and pendingEdit then
+        local write = pendingEdit
+        pendingEdit = nil
+        if index == write.index and isCharacterMacro(index) and app.db[field] == write.previous then
+            local current = bodyAt(index)
+            if current == write.body then
+                app.db[field] = current
+            elseif not current or current == "" or (current == write.previous and GetTime() < write.retryAt) then
+                -- Wait for the next out-of-combat poll. Retry a lost write
+                -- only if the previous owned text is still there after timeout.
+                pendingEdit = write
+            end
+            -- Any other readable text invalidates the write permanently.
+        end
+    end
     local pending = retry[name]
     if pending and pending.index and index > 0 then
         local current = bodyAt(index)
         if index == pending.index and current == pending.body then
             app.db[field] = current
             retry[name] = nil
-        elseif index ~= pending.index or current ~= nil then
+        elseif index ~= pending.index or (current and current ~= "") then
             pending.index, pending.body = nil, nil
         end
     end
@@ -126,7 +138,7 @@ local function createCharacter(app, name, icon, field, body, explicit)
     local index = GetMacroIndexByName(name)
     local current = isCharacterMacro(index) and bodyAt(index) or nil
     if type(created) == "number" and isCharacterMacro(created) then
-        if index == 0 or (index == created and not current) then
+        if index == 0 or (index == created and (not current or current == "")) then
             -- The slot was allocated, but the client hasn't exposed its body yet.
             pending.index, pending.body = created, body
             if resetCreations then resetCreations[name] = true end
@@ -222,9 +234,22 @@ local function generatedRevision(body)
 end
 
 local function edit(app, index, body, force)
+    if pendingEdit then
+        -- A persistently blank slot may be an intentional manual edit.
+        -- Only an explicit repair may replace it after the readback grace period.
+        if not force or GetTime() < pendingEdit.retryAt or bodyAt(index) ~= "" then return end
+        pendingEdit = nil
+    end
     if force or body ~= app.db.masterMacroBody then
-        pcall(EditMacro, index, nil, nil, body)
-        if bodyAt(index) ~= body then return false end
+        local ok, slot = pcall(EditMacro, index, nil, nil, body)
+        if not ok or (type(slot) == "number" and slot ~= index) then return false end
+        local current = bodyAt(index)
+        if current ~= body then
+            if current and current ~= "" and current ~= app.db.masterMacroBody then return false end
+            pendingEdit = {index=index, body=body, previous=app.db.masterMacroBody,
+                retryAt=GetTime() + EDIT_RETRY_SECONDS}
+            return
+        end
         app.db.masterMacroBody = body
     end
     return true
@@ -234,6 +259,21 @@ function Native.Sync(app, entry)
     if Native.EditorOpen() then return end
     if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
     local index = Native.SetupIndex(app, NAME, "masterMacroBody")
+    if pendingEdit then
+        if GetTime() >= pendingEdit.retryAt then reportProblem("masterMacroFailed") end
+        return
+    end
+    if not app.masterMacroInitialized then
+        -- The slot may have appeared between the login events and first refresh.
+        -- Never suggest repairing an unreadable body. Confirm a missing slot twice.
+        if index > 0 then
+            Native.Initialize(app)
+            if not app.masterMacroInitialized then return end
+        elseif not Native.missingAtLogin then
+            Native.missingAtLogin = true
+            return
+        end
+    end
     if not ownsMacro(app, index) then
         Native.ready = nil
         if retry[NAME] and retry[NAME].index then return end
@@ -243,7 +283,7 @@ function Native.Sync(app, entry)
 
     NS.Proximity.Order(entry)
     local names = entry and entry.nameList or {}
-    local key = table.concat(names, "\n") .. "\0" .. (entry and entry.mobCount or 0)
+    local key = (entry and entry.proximityKey or table.concat(names, "\n")) .. "\0" .. (entry and entry.mobCount or 0)
     if Native.key ~= key then
         Native.key, Native.startIndex, Native.finisherIndex = key, nil, nil
     end
@@ -260,7 +300,7 @@ function Native.Sync(app, entry)
     local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings,
         Native.startIndex, Native.finisherIndex, Core.MACRO_BYTES - CALLBACK_BYTES - #keep)
     if not macro or #macro + CALLBACK_BYTES + #keep > Core.MACRO_BYTES then
-        reportProblem(not edit(app, index, IDLE) and "masterMacroFailed" or nil)
+        reportProblem(edit(app, index, IDLE) == false and "masterMacroFailed" or nil)
         Native.ready = nil
         return
     end
@@ -274,9 +314,10 @@ function Native.Sync(app, entry)
     end
     local generation = (Native.generation or 0) % 9999 + 1
     local body = macro .. CALLBACK .. generation
-    if not edit(app, index, body) then
+    local written = edit(app, index, body)
+    if not written then
         Native.ready = nil
-        reportProblem("masterMacroFailed")
+        reportProblem(written == false and "masterMacroFailed" or nil)
         return
     end
     reportProblem(nil)
@@ -295,7 +336,6 @@ function Native.Toggle(app, enable, deferRefresh, automatic)
         app.db.masterMacroEnabled = false
         Native.ready, Native.pending, Native.key = nil, nil, nil
         reportProblem(nil)
-        if keyFrame then keyFrame:Hide() end
         NS.PickerLaunchers.Sync(app)
         return "masterMacroDisabled"
     end
@@ -405,15 +445,19 @@ function Native.Initialize(app)
         end
         reportProblem(nil)
     end
-    app.masterMacroInitialized = true
-    local index = Native.OwnedIndex(app)
-    if not index and app.db.masterMacroEnabled and GetMacroInfo then
-        local cached = GetMacroIndexByName(NAME)
+    local cached = GetMacroIndexByName(NAME)
+    local index = ownsMacro(app, cached) and cached or nil
+    local saved = app.db.masterMacroBody
+    if not index and app.db.masterMacroEnabled and GetMacroInfo and type(saved) == "string" then
+        -- The login events can precede the restored macro cache. Let Poll retry
+        -- only until we can make the first complete ownership decision.
+        if cached == 0 then return end
         if isCharacterMacro(cached) then
             local name, icon = GetMacroInfo(cached)
-            local saved = app.db.masterMacroBody
-            if name == NAME and icon == Native.Icon and type(saved) == "string" then
+            if not name or name == "" or not icon or icon == 0 then return end
+            if name == NAME and icon == Native.Icon then
                 local current = bodyAt(cached)
+                if not current or current == "" then return end
                 local revision, previous = generatedRevision(current), generatedRevision(saved)
                 if revision and (previous or saved == IDLE) and revision ~= previous then
                     app.db.masterMacroBody = current
@@ -423,6 +467,7 @@ function Native.Initialize(app)
             end
         end
     end
+    app.masterMacroInitialized = true
     if index and GetMacroInfo and not app.db.masterMacroIconUpdated then
         local _, icon = GetMacroInfo(index)
         if icon == 134400 then
@@ -431,47 +476,6 @@ function Native.Initialize(app)
         end
         app.db.masterMacroIconUpdated = icon ~= nil and icon ~= 134400 or nil
     end
-end
-
-local modifiers = { LCTRL=true, RCTRL=true, LALT=true, RALT=true, LSHIFT=true, RSHIFT=true }
-local function keyAction(key)
-    if not key or modifiers[key] then return end
-    local binding = (IsControlKeyDown() and "CTRL-" or "") .. (IsAltKeyDown() and "ALT-" or "")
-        .. (IsShiftKeyDown() and "SHIFT-" or "") .. key
-    local action = GetBindingAction(binding, true)
-    if type(action) ~= "string" then return end
-    local bar, number = action:match("^([A-Z%d]+BUTTON)(%d+)$")
-    local prefix = nativeBars[bar]
-    local button = prefix and _G[prefix .. number]
-    if button and button:IsVisible() and button.GetPagedID then return button:GetPagedID() end
-end
-
-function Native.TogglePositionTrial(app)
-    if InCombatLockdown() then return "commandCombat" end
-    if not app.db.masterMacroEnabled or not Native.Available()
-        or not GetBindingAction or not GetActionInfo then return "masterMacroPositionUnavailable" end
-    if not keyFrame then
-        local frame = CreateFrame("Frame", nil, UIParent)
-        if not frame.SetPropagateKeyboardInput then return "masterMacroPositionUnavailable" end
-        frame:SetPropagateKeyboardInput(true)
-        frame:SetScript("OnKeyDown", function(_, key)
-            if InCombatLockdown() or app.dirty or not app.db.masterMacroEnabled
-                or (GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()) then return end
-            local slot = keyAction(key)
-            if type(slot) ~= "number" then return end
-            local kind, id = GetActionInfo(slot)
-            if kind ~= "macro" or id ~= GetMacroIndexByName(NAME) or not ownsMacro(app, id) then return end
-            local before = app.db.masterMacroBody
-            if NS.Proximity.Sample() then NS.MasterMacro.Sync(app, NS.UI.master.entry) end
-            Native.positionGeneration = before ~= app.db.masterMacroBody and Native.generation or nil
-            Native.positionUsedNewBody = nil
-        end)
-        frame:EnableKeyboard(true)
-        frame:Hide()
-        keyFrame = frame
-    end
-    keyFrame:SetShown(not keyFrame:IsShown())
-    return keyFrame:IsShown() and "masterMacroPositionOn" or "masterMacroPositionOff"
 end
 
 function Native.Confirm()
@@ -507,10 +511,6 @@ function Native.Completed(app, generation)
     local ready = Native.ready
     if not app.db or not app.db.masterMacroEnabled or not ready or InCombatLockdown()
         or not Native.Available() or not ownsMacro(app, GetMacroIndexByName(NAME)) then return end
-    if Native.positionGeneration then
-        Native.positionUsedNewBody = generation == Native.positionGeneration
-        Native.positionGeneration = nil
-    end
     if generation ~= ready.generation then return end
     local pending = {ready=ready}
     Native.pending = pending
