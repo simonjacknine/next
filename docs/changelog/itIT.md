@@ -1,5 +1,29 @@
 # Next – Note di aggiornamento
 
+## 1.9.7 – Anteprima
+
+### Macro
+- **Novità – Macro del selettore dei bersagli.** Usa **/qt picker** per aprire la lista fuori dal combattimento. In combattimento usa la scorciatoia del selettore.
+- Dopo **/reload**, Next! aggiorna la **macro sulla barra delle azioni** anche se WoW impiega più tempo a caricare i dati delle macro. Se WoW tarda a mostrare il nuovo testo, la macro continua ad aggiornarsi quando cambiano le missioni.
+
+### Ricerca dei bersagli
+- Negli elenchi lunghi, le voci di **I miei bersagli** non sostituiscono più gli obiettivi delle missioni nella prima ricerca del pulsante principale. Il PNG di consegna trovato resta selezionato.
+- Quando cerchi insieme bersagli personali e obiettivi delle missioni, il pulsante principale riprende la ricerca dopo pochi passi se l’ordine resta invariato. I nomi duplicati non cambiano più la priorità degli obiettivi delle missioni.
+
+### RareScanner
+- La **ricerca nella zona** riprova a recuperare i punti di comparsa mancanti dopo pochi secondi. Se l’elenco della zona non si carica, puoi comunque selezionare le creature rare contrassegnate manualmente.
+- Puoi selezionare subito i **rari contrassegnati** mentre Next! carica i loro punti di comparsa a piccoli gruppi.
+
+### Tracker delle missioni
+- Quando puoi consegnare la missione in evidenza, **Seleziona il bersaglio della missione in evidenza** seleziona il PNG a cui consegnarla se Next! riesce a identificarlo, anche senza l’integrazione con Queston Forever.
+
+### Comandi e diagnostica
+- La **barra dei bersagli** mantiene l’ultima posizione se la rilasci mentre l’interfaccia si sta caricando.
+- Il **selettore bersagli** può chiudersi dopo il combattimento se Next! conferma che lo stesso bersaglio è ancora valido. Puoi anche uscire dal tutorial prima di aprire il selettore.
+- Next! ti avvisa se un **tasto del controller** resta inattivo dopo l’assegnazione. Usa **/qt debug** per controllare i tasti del selettore e del pulsante principale.
+- Il comando sperimentale **/qt macro position** è stato rimosso. Next! non rileva più la pressione dei tasti per questa prova.
+- La **diagnostica** distingue i tracker disattivati dai pulsanti nascosti in combattimento. I rapporti locali scadono dopo sette giorni o al cambio della build di WoW.
+
 ## 1.9.6 – 11 dicembre 2026
 
 ### Macro

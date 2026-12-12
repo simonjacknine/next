@@ -1,5 +1,29 @@
 # Next – Notas da atualização
 
+## 1.9.7 – Prévia
+
+### Macros
+- **Novo – Macro do seletor de alvos.** Use **/qt picker** para abrir a lista fora de combate. Em combate, use o atalho do seletor de alvos.
+- Após **/reload**, o Next! atualiza a **macro na barra de ações** mesmo que o WoW demore para carregar os dados das macros. Se o WoW demorar para exibir o novo texto, a macro continuará sendo atualizada conforme as missões mudarem.
+
+### Busca de alvos
+- Em listas longas, os nomes em **Meus alvos** não ocupam mais o lugar dos objetivos de missão na primeira busca do botão principal. O PNJ de entrega encontrado permanece selecionado.
+- Ao buscar alvos pessoais e objetivos de missão juntos, o botão principal retoma a busca após alguns passos se a ordem continuar igual. Nomes repetidos não alteram mais a prioridade dos objetivos de missão.
+
+### RareScanner
+- A **busca por zona** tenta obter novamente os pontos de surgimento ausentes após alguns segundos. Se a lista da zona não carregar, você ainda pode selecionar os raros marcados manualmente.
+- Você pode selecionar os **raros marcados** imediatamente enquanto o Next! carrega os pontos de surgimento em pequenos grupos.
+
+### Rastreador de missões
+- Quando a missão em foco estiver pronta para entrega, **Selecionar alvo da missão em foco** selecionará o PNJ de entrega se o Next! conseguir identificá-lo, mesmo sem a integração com o Queston Forever.
+
+### Controles e diagnóstico
+- A **barra de alvos** mantém a última posição se você a soltar enquanto a interface carrega.
+- O **seletor de alvos** pode fechar após o combate se o Next! confirmar que o mesmo alvo continua válido. Também é possível sair do tutorial antes de abrir o seletor.
+- O Next! avisa se um **botão do controle** ficar inativo após a atribuição. Use **/qt debug** para conferir os atalhos do seletor e do botão principal.
+- O comando experimental **/qt macro position** foi removido. O Next! não monitora mais o teclado para esse teste.
+- O **diagnóstico** diferencia rastreadores desativados de botões ocultos em combate. Os relatórios locais expiram após sete dias ou quando a compilação do WoW muda.
+
 ## 1.9.6 – 11 de dezembro de 2026
 
 ### Macros

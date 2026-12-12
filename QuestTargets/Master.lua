@@ -329,7 +329,9 @@ local function actionBarBounds(bar)
     if not bar or not bar:IsVisible() then return end
     local left, right, top = bar:GetLeft(), bar:GetRight(), bar:GetTop()
     if not left or not right or not top then return end
-    local scale = bar:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local barScale, parentScale = bar:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if not barScale or barScale <= 0 or not parentScale or parentScale <= 0 then return end
+    local scale = barScale / parentScale
     return left * scale, right * scale, top * scale
 end
 
@@ -340,9 +342,11 @@ local function defaultMasterPosition()
     local gapLeft, gapRight = right, otherLeft
     if left > otherLeft then gapLeft, gapRight = otherRight, left end
     local centerX, centerY = UIParent:GetCenter()
+    local height = UI.master:GetHeight()
+    if not (centerX and centerY and height) then return end
     return {
         x = (gapLeft + gapRight) / 2 - centerX,
-        y = math.max(top, otherTop) + UI.master:GetHeight() / 2 + 6 - centerY,
+        y = math.max(top, otherTop) + height / 2 + 6 - centerY,
     }
 end
 
@@ -351,6 +355,7 @@ function UI.UpdateDefaultMasterPosition(app)
     if not master or master.moving or UI.masterMoveActive or InCombatLockdown()
         or UI.PositionOnScreen(app.db.masterPosition) then return end
     local position = defaultMasterPosition()
+    if not position then return end
     local point, parent, anchor, x, y = master:GetPoint()
     if point ~= "CENTER" or parent ~= UIParent or anchor ~= "CENTER" or x ~= position.x or y ~= position.y then
         placeMaster(position)
@@ -392,10 +397,12 @@ function UI.RenderMaster(app)
             if self.moving then self.pendingStop = true; UI.StopMaster(app) end
         end)
         frame:SetScript("PreClick", function(self, mouseButton, down)
-            if InCombatLockdown() and mouseButton == "LeftButton" and not down then
+            if mouseButton ~= "LeftButton" or down then return end
+            app.masterClicks = (app.masterClicks or 0) + 1
+            if InCombatLockdown() then
                 Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
+                return
             end
-            if mouseButton ~= "LeftButton" or down or InCombatLockdown() then return end
             if app.tutorialMarkMacro then
                 self:SetAttribute("macrotext1", app.tutorialMarkMacro)
                 return
@@ -451,11 +458,13 @@ function UI.RenderMaster(app)
     end
     table.sort(entry.nameList)
     local finishers = {}
-    app.turnInEntries = NS.QuestonTracker.Enabled(app) and {} or nil
+    -- Focus can change between refreshes. Keep each ready quest's NPCs
+    -- available to the focus binding and optional tracker rows alike.
+    app.turnInEntries = {}
     for _, quest in ipairs(app.allQuests or {}) do
         if quest.ready then
             local names = NS.Database.ResolveTurnIns(quest)
-            if app.turnInEntries and next(names) then
+            if next(names) then
                 local list = {}
                 for name in pairs(names) do list[#list + 1] = name end
                 table.sort(list)
@@ -562,6 +571,13 @@ function UI.SetMinimapShown(app, shown)
     if shown then icon:Show("QuestTargets") else icon:Hide("QuestTargets") end
 end
 
+local function relativePosition(frame)
+    local x, y = frame:GetCenter()
+    local px, py = UIParent:GetCenter()
+    if not (x and y and px and py) then return end
+    return {x=x-px, y=y-py}
+end
+
 function UI.StopMaster(app)
     local frame = UI.master
     if not frame or not frame.moving or not frame.pendingStop or InCombatLockdown() then return end
@@ -569,9 +585,8 @@ function UI.StopMaster(app)
     frame.moving = false
     updateBarLock()
     frame.pendingStop = false
-    local x, y = frame:GetCenter()
-    local px, py = UIParent:GetCenter()
-    app.db.masterPosition = {x = x - px, y = y - py}
+    local position = relativePosition(frame)
+    if position then app.db.masterPosition = position end
 end
 
 -- Editor controls have no protected children or anchors to the secure button.
@@ -594,17 +609,12 @@ local function placeEditor(position)
     UI.masterMove:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
 end
 
-local function editorPosition()
-    local x, y = UI.masterMove:GetCenter()
-    local px, py = UIParent:GetCenter()
-    return {x = x - px, y = y - py}
-end
-
 function UI.UpdateMasterMove(app)
     if not UI.masterMoveActive or InCombatLockdown() then return end
     local edit, master = UI.masterMove, UI.master
     local width = master.barWidth or master:GetWidth()
     local height = master.barHeight or master:GetHeight()
+    if not (width and height) then return end
     local offsetX, offsetY = master.barOffsetX or 0, master.barOffsetY or 0
     edit:SetSize(math.max(380, math.max(360, width) + 2 * math.abs(offsetX) + 12),
         height + 2 * math.abs(offsetY) + 112)
@@ -622,7 +632,8 @@ function UI.UpdateMasterMove(app)
     -- The editor includes its controls in its clamped bounds. Mirror any
     -- clamping to the preview as well, so an edge-positioned button never
     -- becomes detached from its grip. Cancel still restores the original.
-    local position = editorPosition()
+    local position = relativePosition(edit)
+    if not position then return end
     placeMaster(position)
     if not edit.dragging then edit.released = position end
 end
@@ -642,7 +653,7 @@ function UI.StopMasterMoveDrag(app)
     edit.dragging = false
     moveCursor(false)
     if not UI.masterMoveActive or InCombatLockdown() then return end
-    edit.released = editorPosition()
+    edit.released = relativePosition(edit) or edit.released
     placeMaster(edit.released)
 end
 
@@ -682,6 +693,7 @@ function UI.ResetMasterMove(app)
     if not UI.masterMoveActive or InCombatLockdown() then return end
     UI.StopMasterMoveDrag(app)
     local position = defaultMasterPosition()
+    if not position then return end
     UI.masterMove.released = position
     placeEditor(position)
     placeMaster(position)
@@ -723,7 +735,8 @@ local function createMasterMove(app)
     edit.reset:SetPoint("LEFT", edit.cancel, "RIGHT", 4, 0)
     edit:SetScript("OnUpdate", function()
         if UI.masterMoveActive and edit.dragging and not InCombatLockdown() then
-            placeMaster(editorPosition())
+            local position = relativePosition(edit)
+            if position then placeMaster(position) end
         end
     end)
     edit:SetScript("OnHide", function() UI.EndMasterMove(app, false); moveCursor(false) end)
@@ -750,6 +763,7 @@ function UI.BeginMasterMove(app)
     local edit = UI.masterMove
     local saved = app.db.masterPosition
     edit.original = UI.PositionOnScreen(saved) and {x=saved.x, y=saved.y} or defaultMasterPosition()
+    if not edit.original then return false end
     edit.released = {x=edit.original.x, y=edit.original.y}
     placeEditor(edit.original)
     UI.masterMoveActive = true

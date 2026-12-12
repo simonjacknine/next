@@ -74,6 +74,44 @@ class ItemTreeTests(unittest.TestCase):
             assert(not target.entry and macro=='/stopmacro')
         ''')
 
+    def test_import_uses_itemtree_instance_for_missing_spawn_maps(self):
+        self.lua.execute('''
+            boot()
+            local frame=CreateFrame('Frame',nil,UIParent)
+            local row={kind='row',depth=1,node={kind='npc',key='npc:299',name='Young Wolf'},
+                source={type='Drop'}}
+            local function groups()
+                return {
+                    {areaId=12,points={{x=25,y=75},{map=1426,x=50,y=12.5}}},
+                    {areaId=99999,points={{x=10,y=20}}},
+                }
+            end
+            local module, lookups={}, {}
+            local instance={source={zm={[12]=1429}}}
+            function module.PageCreatureId(key)
+                if key=='npc:299' then return 299 end
+            end
+            function module.MapOf(source, areaId)
+                return source.zm and source.zm[areaId]
+            end
+            function instance:MapOf(areaId)
+                lookups[areaId]=self
+                return module.MapOf(self.source,areaId)
+            end
+            ItemTree={EraSources=module,eraSources=instance,
+                UI={Frame={frame=frame,rootKey='item:2672',View=function() return 'sources' end},
+                    Tree={pane=frame,rows={row},RowPlaceGroups=groups}}}
+
+            NS.ItemTree.Import(NS.app)
+            local mob=NS.app.db.itemTreeTargets[1]
+            assert(mob.ids[299], 'creature ID must come from the module')
+            assert(lookups[12]==instance and lookups[99999]==instance, 'expected original area IDs on the instance')
+            assert(#mob.points==2, 'skip only the unmappable spawn')
+            local fallback, explicit=mob.points[1], mob.points[2]
+            assert(fallback.map==1429 and fallback.x==0.25 and fallback.y==0.75)
+            assert(explicit.map==1426 and explicit.x==0.5 and explicit.y==0.125)
+        ''')
+
     def test_import_ranks_current_zone_then_spawn_distance_without_a_macro_slot(self):
         proximity.ProximityTests.spatial(self)
         self.lua.execute('''

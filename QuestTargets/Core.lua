@@ -210,10 +210,15 @@ function Core.MarkerMacro(settings, outsideCombat, allowFriendly)
         .. "exists," .. (allowFriendly and "" or "harm,") .. "nodead] !" .. icon
 end
 
-function Core.TapAvailable(unit)
-    if type(UnitIsTapDenied) ~= "function" then return false end
+-- nil means the client cannot currently confirm either tap state.
+function Core.TapDenied(unit)
+    if type(UnitIsTapDenied) ~= "function" then return end
     local ok, denied = pcall(UnitIsTapDenied, unit)
-    return ok and readable(denied) and denied == false
+    if ok and readable(denied) and type(denied) == "boolean" then return denied end
+end
+
+function Core.TapAvailable(unit)
+    return Core.TapDenied(unit) == false
 end
 
 -- Rebuild on each hardware click: nameplate tokens can disappear or be reused.
@@ -280,6 +285,10 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
     return candidates[1] and candidates[1].unit, candidates[1] and candidates[1].friendly, closestDenied
 end
 
+-- Allow roughly two seconds of running between failed mixed Master attempts.
+-- A ranking change, map change or larger jump always starts a fresh search.
+local MIXED_STEP_YARDS = 15
+
 function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positionSampled, keepCurrent)
     Core.ConfirmSearchResult()
     Core.pendingSearch = nil -- a new hardware click supersedes the previous attempt
@@ -337,7 +346,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
             proximity.Order(entry)
             if state then
                 if state.proximityKey ~= entry.proximityKey
-                    or proximity.MovedFrom(state.fallbackPosition) then
+                    or proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then
                     state.fallbackIndex, state.fallbackFinisherIndex = nil, nil
                 end
                 state.proximityKey = entry.proximityKey
@@ -461,6 +470,49 @@ function Core.RecordClickResult()
     click.selected = readable(same) and tostring(same) or "nicht lesbar"
 end
 
+-- Reserve only the objectives that would have fit on the first click without
+-- My Targets. Keep distance order everywhere else, including visible units.
+local function macroNames(entry, room, targetLine)
+    local names = entry.nameList
+    if not entry.mixedPersonal then return names end
+    -- The hotkey and action-bar callback can have different byte budgets.
+    if entry.macroOrderKey ~= entry.proximityKey or not entry.macroOrders then
+        entry.macroOrderKey, entry.macroOrders = entry.proximityKey, {}
+    end
+    if entry.macroOrders[room] then return entry.macroOrders[room] end
+
+    local first, left, personalBytes = {}, room, 0
+    local displaced, friendly = false, false
+    for _, name in ipairs(names) do
+        if entry.hostileOnlyNames[name] then
+            -- A personal cleanup after a friendly ends the page (see below).
+            if friendly then displaced = true end
+            if personalBytes <= room then personalBytes = personalBytes + #targetLine(name) end
+        else
+            local cost = #targetLine(name)
+            -- A long first name can still use the single-name fallback.
+            if cost > left and #first > 0 then break end
+            first[#first + 1] = name
+            left = left - cost
+            if entry.finisherNames[name] then friendly = true end
+            if personalBytes > 0 and personalBytes > left then displaced = true end
+        end
+    end
+    if displaced then
+        local remaining = #first
+        for _, name in ipairs(names) do
+            if remaining > 0 and not entry.hostileOnlyNames[name] then
+                remaining = remaining - 1
+            else
+                first[#first + 1] = name
+            end
+        end
+        names = first
+    end
+    entry.macroOrders[room] = names
+    return names
+end
+
 function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     if not entry or not entry.name then return end
     if not entry.names then return Core.Macro(entry.name, settings, nil, budget, entry.personal) end
@@ -523,18 +575,22 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         return commands .. tail, mobIndex, nextFinisher
     end
     local index = type(startIndex) == "number" and ((startIndex - 1) % count + 1) or 1
-    local retryClosest = false
+    local names = macroNames(entry, budget - #commands - #tail, targetLine)
+    local retryClosest, triedFriendly = false, false
     if entry.retryClosest and index ~= 1 then
-        local closest = targetLine(entry.nameList[1])
+        local closest = targetLine(names[1])
         -- Keep at least one slot for the next candidate, even with long names.
-        if #commands + #closest + #targetLine(entry.nameList[index]) + #tail <= budget then
+        if #commands + #closest + #targetLine(names[index]) + #tail <= budget then
             commands = commands .. closest
             retryClosest = true
         end
     end
     for offset = 1, count do
         if not retryClosest or index ~= 1 then
-            local name = entry.nameList[index]
+            local name = names[index]
+            -- [noexists] guards /targetexact only. The personal [noharm]
+            -- cleanup would otherwise clear an earlier friendly quest NPC.
+            if triedFriendly and entry.hostileOnlyNames[name] then break end
             local line = targetLine(name)
             if #commands + #line + #tail > budget then
                 if offset == 1 then return Core.Macro(name, settings,
@@ -543,6 +599,7 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
                 break
             end
             commands = commands .. line
+            if entry.mixedPersonal and entry.finisherNames[name] then triedFriendly = true end
         end
         index = index % count + 1
     end

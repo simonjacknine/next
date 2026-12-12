@@ -4,6 +4,30 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.7 – Vorschau
+
+### Makros
+- **Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen.
+- Nach **/reload** und bei Queständerungen aktualisiert Next! dein **Aktionsleistenmakro** auch dann, wenn WoW den Makrotext verzögert lädt oder anzeigt.
+
+### Zielsuche
+- Bei langen Listen verdrängen Einträge aus **Meine Ziele** keine Questziele mehr aus dem ersten Suchversuch des Hauptbuttons. Ein gefundener Abgabe-NPC bleibt ausgewählt.
+- Wenn du Questziele und persönliche Ziele gemeinsam suchst, setzt der Hauptbutton die Suche nach ein paar Schritten fort, solange die Reihenfolge gleich bleibt. Doppelte Namen ändern die Priorität der Questziele nicht mehr.
+
+### RareScanner
+- Die **Gebietssuche** fragt fehlende Spawnpunkte nach wenigen Sekunden erneut ab. Wenn die Gebietsliste nicht geladen werden kann, kannst du weiterhin manuell markierte Rares anvisieren.
+- Die Namen **markierter Rares** stehen sofort zur Auswahl. Next! lädt ihre Spawnpunkte in kleinen Gruppen nach.
+
+### Quest-Tracker
+- Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann.
+
+### Bedienung und Diagnose
+- Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt.
+- Die **Zielauswahl** kann sich nach dem Kampf schließen, sobald Next! dasselbe Ziel als gültig bestätigt. Du kannst das Tutorial auch vor dem Öffnen der Zielauswahl beenden.
+- Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton.
+- Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr.
+- **Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds.
+
 ## 1.9.6 – 11.12.2026
 
 ### Makros

@@ -307,32 +307,44 @@ end
 
 -- The secure row can request a name, but only the client's resulting target
 -- tells us whether that NPC is alive and available for this player to tag.
-local function selectedTargetGUID(entry)
-    local name = Core.SafeName(UnitName("target"))
-    if not name or not (entry.names and entry.names[name] or lower(entry.name) == lower(name)) then return end
-    local exists, dead, player = UnitExists("target"), UnitIsDeadOrGhost("target"), UnitIsPlayer("target")
-    local hostile = UnitCanAttack("player", "target")
-    if not Core.Readable(exists) or exists ~= true or not Core.Readable(dead) or dead ~= false
-        or not Core.Readable(player) or player ~= false or not Core.Readable(hostile) or hostile ~= true
-        or not Core.TapAvailable("target") then return end
-    local guid = UnitGUID("target")
-    if Core.Readable(guid) and type(guid) == "string" then return guid end
+local function targetValue(fn, ...)
+    if type(fn) ~= "function" then return end
+    local ok, value = pcall(fn, ...)
+    if ok and Core.Readable(value) then return value end
 end
 
 local function confirmSelection(panel)
     local attempt = panel.selection
     if not attempt or not attempt.executed or not panel:IsVisible() then return end
-    local ok, guid = pcall(selectedTargetGUID, attempt.entry)
-    if attempt.guid and (not ok or attempt.guid ~= guid) then
+    local guid = targetValue(UnitGUID, "target")
+    if attempt.guid and attempt.guid ~= guid then
         panel.selection = nil
-    elseif ok and guid then
-        if InCombatLockdown() then
-            -- Insecure target/tap checks cannot drive a protected Hide in combat.
-            attempt.guid = guid
-        else
-            panel.selection = nil
-            panel:Hide()
-        end
+        return
+    end
+    if type(guid) ~= "string" or guid == "" then return end
+
+    local entry = attempt.entry
+    local name = Core.SafeName(targetValue(UnitName, "target"))
+    local exists = targetValue(UnitExists, "target")
+    local dead = targetValue(UnitIsDeadOrGhost, "target")
+    local player = targetValue(UnitIsPlayer, "target")
+    local hostile = targetValue(UnitCanAttack, "player", "target")
+    local denied = Core.TapDenied("target")
+    local matches = name and (entry.names and entry.names[name] or lower(entry.name) == lower(name))
+    if (name and not matches) or exists == false or dead == true or player == true or hostile == false or denied == true then
+        if attempt.guid or (matches and denied == true) then panel.selection = nil end
+        return
+    end
+
+    if InCombatLockdown() then
+        -- Pin identity, not eligibility. Revalidate every field on regen.
+        -- Never pin a different target while the secure click is still resolving.
+        if matches then attempt.guid = guid end
+        return
+    end
+    if matches and exists == true and dead == false and player == false and hostile == true and denied == false then
+        panel.selection = nil
+        panel:Hide()
     end
 end
 
@@ -556,7 +568,7 @@ local function create(app)
     panel:SetScript("OnEvent", function(_, event)
         if event == "PLAYER_TARGET_CHANGED" then confirmSelection(panel); return end
         if event == "GLOBAL_MOUSE_DOWN" then
-            if panel.selection and not panel.selection.guid then panel.selection = nil end
+            panel.selection = nil
             return
         end
         local locked = event == "PLAYER_REGEN_DISABLED"
@@ -565,8 +577,12 @@ local function create(app)
         panel.title:SetShown(not locked)
         panel.combatHint:SetShown(locked)
         if not locked then
-            if not panel:IsShown() then reset(panel, app)
-            elseif panel.selection and panel.selection.guid then confirmSelection(panel) end
+            if not panel:IsShown() then
+                reset(panel, app)
+            elseif panel.selection then
+                if panel.selection.guid then confirmSelection(panel) end
+                panel.selection = nil
+            end
         end
     end)
     local opener = CreateFrame("Button", "QuestTargetsOpenPicker", UIParent, "SecureActionButtonTemplate")
@@ -651,7 +667,9 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
     local panel = Picker.frame or create(app)
     launcher.pickerBound = true
     launcher:SetScript("PreClick", function(self, mouse, down)
-        if InCombatLockdown() or mouse ~= "LeftButton" or down then return end
+        if mouse ~= "LeftButton" or down then return end
+        if self == QuestTargetsOpenPicker then app.pickerClicks = (app.pickerClicks or 0) + 1 end
+        if InCombatLockdown() then return end
         if self.isPickerSlotCurrent and not self:isPickerSlotCurrent() then return end
         if outOfCombatOnly or not SecureHandlerWrapScript then Picker.Toggle(app, anchor)
         elseif not panel:IsShown() then
@@ -673,12 +691,15 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
                 x, y = (x or 0.5) * self:GetWidth(), (y or 0.5) * self:GetHeight()
                 local point = y + control:GetHeight() > self:GetHeight() and "TOPLEFT" or "BOTTOMLEFT"
                 control:SetPoint(point, self, "BOTTOMLEFT", x, y)]]
+        -- Toggling is the entire action. Returning false consumes the click
+        -- before the unused SecureActionButtonTemplate handler runs.
         SecureHandlerWrapScript(launcher, "OnClick", panel,
             [[if button ~= "LeftButton" or down then return end
               if control:IsShown() then control:Hide() else
                 control:ClearAllPoints()
             ]] .. position .. [[
                 control:Show()
-              end]])
+              end
+              return false]])
     end
 end

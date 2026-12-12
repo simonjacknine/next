@@ -145,6 +145,88 @@ class PickerSelectionTests(unittest.TestCase):
             assert(not panel:IsShown())
         """)
 
+    def test_restricted_tap_waits_for_same_click_and_identity(self):
+        self.lua.execute("""
+            local row=panel.rows[1]
+            local function begin(guid,denied)
+                combat=true; event('PLAYER_REGEN_DISABLED')
+                units.target={name='Silver Fox',guid=guid,denied=denied}
+                press(row); flush()
+                assert(panel:IsShown())
+            end
+            local function regen()
+                combat=false; event('PLAYER_REGEN_ENABLED')
+                assert(not panel.selection)
+            end
+            begin('A',true)
+            units.target.denied=false
+            regen(); assert(panel:IsShown(),'confirmed denial was reconsidered')
+            begin('A',SECRET)
+            units.target.guid='B'; event('PLAYER_TARGET_CHANGED')
+            units.target.guid='A'; units.target.denied=false
+            regen(); assert(panel:IsShown(),'changed away and back')
+            begin('A',SECRET)
+            regen(); assert(panel:IsShown(),'still unreadable')
+            units.target.denied=false; event('PLAYER_TARGET_CHANGED')
+            assert(panel:IsShown(),'stale attempt')
+            begin(SECRET,SECRET)
+            units.target.guid='A'; units.target.denied=false
+            regen(); assert(panel:IsShown(),'no proof of identity')
+            begin('A',SECRET)
+            units.target.denied=true
+            regen(); assert(panel:IsShown(),'denied at regen')
+            begin('A',SECRET)
+            units.target.denied=false
+            regen(); assert(not panel:IsShown(),'delayed tap status lost the verified GUID')
+        """)
+
+    def test_delayed_target_with_restricted_tap_expires_on_new_input(self):
+        self.lua.execute("""
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            NS.app.db.pickerCloseOutside=false
+            local row=panel.rows[1]
+            UnitIsTapDenied=function() error('restricted') end
+            press(row)
+            units.target={name='Silver Fox',guid='A'}
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(panel.selection and panel.selection.guid=='A')
+            event('GLOBAL_MOUSE_DOWN','LeftButton')
+            UnitIsTapDenied=function() return false end
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(panel:IsShown() and not panel.selection)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            UnitIsTapDenied=function() return nil end
+            press(row); flush()
+            press(panel.rows[2]); flush()
+            UnitIsTapDenied=function() return false end
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(panel:IsShown() and not panel.selection)
+        """)
+
+    def test_delayed_click_requires_readable_identity_and_final_validation(self):
+        self.lua.execute("""
+            local row=panel.rows[1]
+            for _,field in ipairs({'guid','name','dead','friendly','player'}) do
+                combat=true; event('PLAYER_REGEN_DISABLED')
+                units.target={name='Silver Fox',guid='A',denied=SECRET}
+                press(row); flush()
+                assert(panel.selection and panel.selection.guid=='A')
+                units.target.denied=false
+                units.target[field]=field=='guid' and 'B' or field=='name' and 'Snow Bear' or true
+                combat=false; event('PLAYER_REGEN_ENABLED')
+                assert(panel:IsShown() and not panel.selection,field)
+            end
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            units.target=nil
+            press(row)
+            units.target={name='Silver Fox',guid='B',denied=SECRET}
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(panel:IsShown() and not NS.Core.TapAvailable('target'))
+            units.target.denied=false
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(not panel:IsShown())
+        """)
+
     def test_combat_confirmation_revalidates_the_same_target_at_regen(self):
         self.lua.execute("""
             combat=true

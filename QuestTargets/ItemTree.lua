@@ -163,6 +163,7 @@ local function importLocations(tree, row, mob)
         end
         local zoneKey = type(place) == "string" and place ~= "" and place:lower() or nil
         if zoneKey then mob.zones[zoneKey] = true end
+        -- EraSources is the creature lookup module. Its installed instance eraSources supplies map data.
         local era = ItemTree.eraSources
         local groupMap
         if group.areaId and era and type(era.MapOf) == "function" then

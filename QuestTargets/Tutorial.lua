@@ -197,8 +197,8 @@ local function endPractice()
     local route = app.tutorialPickerRoute
     app.tutorialPicker, app.tutorialMarkMacro, app.tutorialPickerRoute = nil, nil, nil
     pendingSelfTarget = nil
-    if wasDemo then
-        local picker = NS.TargetPicker.frame
+    local picker = NS.TargetPicker.frame
+    if wasDemo and picker then
         picker:Hide()
         if picker.tutorial then NS.TargetPicker.RefreshTutorial(app) end
     end
@@ -535,7 +535,15 @@ end
 
 function Tutorial.OnRegen(activeApp)
     if step then
-        if app.tutorialPicker then Tutorial.PickerVisibilityChanged(NS.TargetPicker.frame:IsShown()) end
+        if app.tutorialPicker then
+            local picker = NS.TargetPicker.frame
+            if picker then
+                Tutorial.PickerVisibilityChanged(picker:IsShown())
+            else
+                endPractice()
+                step = "choose"
+            end
+        end
         render()
         panel:Show()
     elseif acceptedApp then

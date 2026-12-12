@@ -148,6 +148,257 @@ class ProximityTests(unittest.TestCase):
 
         ''')
 
+    def test_mixed_master_keeps_distant_quest_names_on_the_first_page(self):
+        for saved in (False, True):
+            for personal in (False, True):
+                for rxp in (False, True):
+                    with self.subTest(saved=saved, personal=personal, rxp=rxp):
+                        self.setUp()
+                        self.spatial()
+                        self.lua.execute(r"""
+                            local saved, personal, rxp = ...
+                            GetBuildInfo=function() return '1.60.1','71346','',16001 end
+                            local mob,other='Junger Waldwolf','Silbermähnenpirscher'
+                            records.Npc[21]={name=other,spawns={[215]={{50.2,50}}}}
+                            LibQuestieDB.Npc.IdsByName=function(name)
+                                if name==other then return {21} elseif name==mob then return {11} end
+                            end
+                            local guide={RXPFrame={activeSteps={}},GetCreatureName=function(id) return id end,
+                                targeting={GetCurrentTargets=function() return {},{mob},{} end}}
+                            local lib=LibStub
+                            LibStub=function(name,...)
+                                if name=='AceAddon-3.0' then return {GetAddon=function() return guide end} end
+                                return lib(name,...)
+                            end
+                            C_Ping={SendMacroPing=function() error('ping must be a macro command') end}
+                            QuestTargetsDB={masterAllModules=true,myTargets=saved and {other} or {},
+                                myTargetsIntegration=personal,restedXPIntegration=rxp,autoPing=true}
+                            boot()
+                            SetBindingClick('NUMPAD0','QuestTargetsMaster','LeftButton')
+                            local button=NS.UI.master
+                            local function click()
+                                assert(GetBindingAction('NUMPAD0')=='CLICK QuestTargetsMaster:LeftButton')
+                                button.scripts.PreClick(button,'LeftButton',false)
+                                local text=button.attributes.macrotext1
+                                button.scripts.PostClick(button,'LeftButton',false)
+                                assert(#text<=255)
+                                return text
+                            end
+                            assert(not UnitExists('target') and #nameplates==0)
+                            local first=click()
+                            assert(button.entry.nameList[1]==(personal and saved and other or 'Waldwolf'))
+                            assert(first:find('/targetexact [noexists] Waldwolf\n',1,true))
+                            assert(first:find('/targetexact [noexists] Junger Waldwolf\n',1,true),first)
+                            assert(first:find('/ping [@target,exists,harm,nodead]',1,true))
+                            local second=click()
+                            assert(second:find('Alter Waldwolf',1,true))
+                            if personal and saved then
+                                assert(second:find(other,1,true) and second:find('[dead][noharm]',1,true))
+                            end
+                            px=.501
+                            assert(click()==first,'movement should restart with the objective page')
+                            units.target={name=mob}
+                            local keep=click()
+                            assert(not keep:find('/targetexact',1,true) and NS.Core.lastClick.validCurrent)
+                            units.target=nil
+                            px=.69
+                            plate(mob,'Warme Felle','Wolfsfell: 1/4')
+                            assert(click():find(mob,1,true) and NS.Core.lastClick.unit=='nameplate1')
+                        """, saved, personal, rxp)
+
+    def test_mixed_master_continues_moving_until_rank_or_location_changes(self):
+        for interface, flavor in ((16001,'Forever'), (11509,'Vanilla'), (20506,'TBC'), (50504,'Mists')):
+            with self.subTest(interface=interface):
+                self.setUp()
+                self.spatial()
+                self.lua.execute(r"""
+                    local interface,flavor=...
+                    GetBuildInfo=function() return '', '', '', interface end
+                    LibQuestieDB.flavor.name=flavor
+                    local other='Silbermähnenpirscher'
+                    records.Npc[21]={name=other,spawns={[215]={{50.2,50}}}}
+                    LibQuestieDB.Npc.IdsByName=function(name) if name==other then return {21} end end
+                    C_Ping={SendMacroPing=function() end}
+                    QuestTargetsDB={myTargets={other},autoPing=true}
+                    boot()
+                    local b=NS.UI.master
+                    local function press()
+                        b.scripts.PreClick(b,'LeftButton',false)
+                        local body=b:GetAttribute('macrotext1')
+                        b.scripts.PostClick(b,'LeftButton',false)
+                        assert(#body<=255 and not NS.Core.lastClick.unit)
+                        return body
+                    end
+                    local first=press()
+                    assert(first:find('Junger Waldwolf',1,true) and not first:find(other,1,true))
+                    for i=1,10 do
+                        py=.5+.001*i
+                        local body=press()
+                        assert(b.entry.nameList[1]==other)
+                        assert((body:find(other,1,true)~=nil)==(i%2==1),body)
+                    end
+                    py=.6
+                    assert(press()==first,'a large move must restart the search')
+                    px=.51
+                    assert(press():find('Junger Waldwolf',1,true) and b.entry.name=='Waldwolf',
+                        'a new nearest candidate takes priority even on a short step')
+                """,interface,flavor)
+
+    def test_retail_mixed_guide_and_personal_search_resumes_but_restarts_on_map_change(self):
+        self.spatial()
+        self.lua.execute("""
+            GetBuildInfo=function() return '12.1.7','71423','',120107 end
+            quests={}
+            local rxp={RXPFrame={activeSteps={}},GetCreatureName=function(id) return id end,
+                targeting={GetCurrentTargets=function() return {'Dughan'},{},{} end}}
+            local lib=LibStub
+            LibStub=function(name,...)
+                if name=='AceAddon-3.0' then
+                    return {GetAddon=function(_,k) if k=='RXPGuides' then return rxp end end}
+                end
+                return lib(name,...)
+            end
+            QuestTargetsDB={myTargets={'Bear'}}
+            boot()
+            local b=NS.UI.master
+            local function press()
+                b.scripts.PreClick(b,'LeftButton',false)
+                local body=b:GetAttribute('macrotext1')
+                b.scripts.PostClick(b,'LeftButton',false)
+                return body
+            end
+            local first=press()
+            assert(first:find('Dughan',1,true) and not first:find('[noharm]',1,true))
+            px=px+.005
+            assert(press():find('Bear',1,true))
+            mapID=1413
+            assert(press()==first)
+        """)
+
+    def test_mixed_master_without_distances_keeps_visible_unit_and_turn_in(self):
+        for saved in ('Bär','Bergwolf'):
+            with self.subTest(saved=saved):
+                self.setUp()
+                self.lua.execute(r"""
+                    local saved=...
+                    quests={}
+                    for i,name in ipairs({'Bär','Dunkler Wolf','Schwarzer Eber','Waldwolf'}) do
+                        quests[i]={questID=i,title='Quest'..i,watched=true, objectives={{type='monster',
+                            text=name..' getötet: 2/8',numFulfilled=2,numRequired=8,finished=false}}}
+                    end
+                    quests[5]={questID=5,title='Rückkehr',ready=true,watched=true,objectives={}}
+                    NS.Database.ResolveTurnIns=function() return {Dughan=true} end
+                    C_Ping={SendMacroPing=function() end}
+                    QuestTargetsDB={myTargets={saved},autoPing=true}
+                    boot()
+                    local b=NS.UI.master
+                    local function press()
+                        b.scripts.PreClick(b,'LeftButton',false)
+                        local body=b:GetAttribute('macrotext1')
+                        b.scripts.PostClick(b,'LeftButton',false)
+                        return body
+                    end
+                    local body=press()
+                    assert(body:find('Dughan',1,true) and body:find('Bär',1,true),body)
+                    assert(not body:match('Dughan.-%[noharm%]'))
+                    if saved=='Bergwolf' then
+                        assert((press()..press()):find('Bergwolf',1,true))
+                    else
+                        assert(b.entry==b.defaultEntry)
+                    end
+                    plate('Waldwolf','Quest4','Waldwolf getötet: 2/8')
+                    assert(press():find('Waldwolf',1,true) and NS.Core.lastClick.unit=='nameplate1')
+                """,saved)
+
+    def test_personal_duplicate_does_not_add_unrelated_spawn_ids(self):
+        self.spatial()
+        self.lua.execute("""
+            local duplicate='Alter Waldwolf'
+            records.Npc[21]={name=duplicate,spawns={[215]={{50.2,50}}}}
+            LibQuestieDB.Npc.IdsByName=function(name)
+                if name==duplicate then return {12,21} end
+            end
+            QuestTargetsDB={myTargets={duplicate}}
+            boot()
+            local b=NS.UI.master
+            for _,enabled in ipairs({true,false,true}) do
+                NS.app.db.myTargetsIntegration=enabled
+                NS.RestedXP.Sync(NS.app)
+                b.scripts.PreClick(b,'LeftButton',false)
+                assert(b.entry.name=='Waldwolf',b.entry.name)
+                b.scripts.PostClick(b,'LeftButton',false)
+            end
+        """)
+
+    def test_mixed_master_preserves_distance_when_names_fit_and_respects_callback_budget(self):
+        self.spatial()
+        self.lua.execute(r"""
+            local other='Silbermähnenpirscher'
+            records.Npc[21]={name=other,spawns={[215]={{50.2,50}}}}
+            LibQuestieDB.Npc.IdsByName=function(name) if name==other then return {21} end end
+            quests[2]=nil
+            QuestTargetsDB={myTargets={other,'Waldwolf'}}
+            boot()
+            local b=NS.UI.master
+            b.scripts.PreClick(b,'LeftButton',false)
+            local full=b.attributes.macrotext1
+            assert(#b.entry.nameList==2 and full:find(other,1,true)<full:find('Waldwolf',1,true))
+            local first,nextIndex=NS.Core.EntryMacro(b.entry,{},nil,nil,170)
+            assert(first:find('Waldwolf',1,true) and not first:find(other,1,true) and #first<=170)
+            local second=NS.Core.EntryMacro(b.entry,{},nextIndex,nil,170)
+            assert(second:find(other,1,true) and #second<=170)
+            assert(NS.Core.EntryMacro(b.entry,{}):find(other,1,true)<full:find('Waldwolf',1,true))
+        """)
+
+    def test_mixed_master_does_not_send_nearby_personal_names_to_the_last_page(self):
+        self.spatial()
+        self.lua.execute("""
+            local other='Silbermähnenpirscher'
+            records.Npc[21]={name=other,spawns={[215]={{50.2,50}}}}
+            LibQuestieDB.Npc.IdsByName=function(name) if name==other then return {21} end end
+            QuestTargetsDB={myTargets={other}}
+            boot()
+            local b=NS.UI.master
+            for i=1,10 do
+                local name='Distant creature '..i
+                b.defaultEntry.names[name]=true
+                table.insert(b.defaultEntry.nameList,name)
+            end
+            b.scripts.PreClick(b,'LeftButton',false)
+            local first=b.attributes.macrotext1
+            assert(first:find('Waldwolf',1,true) and first:find('Junger Waldwolf',1,true))
+            b.scripts.PreClick(b,'LeftButton',false)
+            local second=b.attributes.macrotext1
+            assert(second:find(other,1,true),'restore distance order once the first page is covered')
+        """)
+
+    def test_personal_cleanup_cannot_clear_a_quest_turn_in_npc(self):
+        self.lua.execute("""
+            quests[2]=nil
+            quests[1].ready=true
+            NS.Database.ResolveTurnIns=function() return {Dughan=true} end
+            QuestTargetsDB={myTargets={'Bear'}}
+            boot()
+            local b=NS.UI.master
+            b.scripts.PreClick(b,'LeftButton',false)
+            local first=b.attributes.macrotext1
+            assert(first:find('Dughan',1,true) and not first:find('[noharm]',1,true))
+            b.scripts.PreClick(b,'LeftButton',false)
+            assert(b.attributes.macrotext1:find('Bear',1,true))
+        """)
+
+    def test_personal_cleanup_does_not_cut_off_the_next_objective(self):
+        self.lua.execute("""
+            local entry={name='Dughan',nameList={'Dughan','Bear','Wolf'},names={Dughan=true,Bear=true,Wolf=true},
+                fixedOrder=true,distanceOrder=true,finisherNames={Dughan=true},
+                hostileOnlyNames={Bear=true},mixedPersonal=true}
+            local first,nextIndex=NS.Core.EntryMacro(entry,{})
+            assert(first:find('Dughan',1,true) and first:find('Wolf',1,true))
+            assert(not first:find('[noharm]',1,true))
+            local second=NS.Core.EntryMacro(entry,{},nextIndex)
+            assert(second:find('Bear',1,true) and second:find('[dead][noharm]',1,true))
+        """)
+
     def test_serialized_maps_are_parsed_without_executing_lua(self):
         self.spatial()
         self.lua.execute("""

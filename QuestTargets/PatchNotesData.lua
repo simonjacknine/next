@@ -2,6 +2,30 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.7", date = "Vorschau", sections = {
+                { title = "Makros", items = {
+                    "**Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen.",
+                    "Nach **/reload** und bei Queständerungen aktualisiert Next! dein **Aktionsleistenmakro** auch dann, wenn WoW den Makrotext verzögert lädt oder anzeigt.",
+                }},
+                { title = "Zielsuche", items = {
+                    "Bei langen Listen verdrängen Einträge aus **Meine Ziele** keine Questziele mehr aus dem ersten Suchversuch des Hauptbuttons. Ein gefundener Abgabe-NPC bleibt ausgewählt.",
+                    "Wenn du Questziele und persönliche Ziele gemeinsam suchst, setzt der Hauptbutton die Suche nach ein paar Schritten fort, solange die Reihenfolge gleich bleibt. Doppelte Namen ändern die Priorität der Questziele nicht mehr.",
+                }},
+                { title = "RareScanner", items = {
+                    "Die **Gebietssuche** fragt fehlende Spawnpunkte nach wenigen Sekunden erneut ab. Wenn die Gebietsliste nicht geladen werden kann, kannst du weiterhin manuell markierte Rares anvisieren.",
+                    "Die Namen **markierter Rares** stehen sofort zur Auswahl. Next! lädt ihre Spawnpunkte in kleinen Gruppen nach.",
+                }},
+                { title = "Quest-Tracker", items = {
+                    "Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann.",
+                }},
+                { title = "Bedienung und Diagnose", items = {
+                    "Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt.",
+                    "Die **Zielauswahl** kann sich nach dem Kampf schließen, sobald Next! dasselbe Ziel als gültig bestätigt. Du kannst das Tutorial auch vor dem Öffnen der Zielauswahl beenden.",
+                    "Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton.",
+                    "Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr.",
+                    "**Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds.",
+                }},
+            }},
         { version = "1.9.6", date = "11.12.2026", sections = {
                 { title = "Makros", items = {
                     "**Makros zurücksetzen** nennt neu erstellte Makros im Chat.",
@@ -473,6 +497,30 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.7", date = "Preview", sections = {
+                { title = "Macros", items = {
+                    "**New – Target picker macro.** Use **/qt picker** to open the list outside combat. In combat, use the **Open target picker** hotkey.",
+                    "After **/reload**, Next! updates your existing **action bar macro** even if WoW takes longer to load the macro data. If WoW takes time to show the new text, the macro still updates as your quests change.",
+                }},
+                { title = "Targeting", items = {
+                    "With long lists, **My Targets** no longer pushes quest targets out of the Master button’s first search. A turn-in NPC found during that search stays selected.",
+                    "When searching quests and personal targets together, the Master button continues where it left off after short moves if the order stays the same. Duplicate names no longer change quest priority.",
+                }},
+                { title = "RareScanner", items = {
+                    "**Zone search** retries missing spawn locations after a few seconds. If the zone list fails to load, you can still target manually marked rares.",
+                    "You can select **marked rares** immediately while Next! loads their spawn locations in small batches.",
+                }},
+                { title = "Quest Tracker", items = {
+                    "When your focused quest is ready to turn in, **Target focused quest** now targets its turn-in NPC if Next! can identify it, even without the Queston Forever integration.",
+                }},
+                { title = "Controls and diagnostics", items = {
+                    "The **target bar** keeps its last position if the interface is still loading when you stop dragging it.",
+                    "The **target picker** can now close after combat if Next! confirms that the same target is still eligible. You can also exit the tutorial before the picker opens.",
+                    "Next! warns you when a **controller button** is inactive after assignment. Use **/qt debug** to check the picker and Master bindings.",
+                    "The experimental **/qt macro position** command no longer listens for keyboard input.",
+                    "**Copy diagnostics** distinguishes disabled trackers from buttons hidden during combat. Local error reports expire after seven days or when the WoW build changes.",
+                }},
+            }},
         { version = "1.9.6", date = "Dec 11, 2026", sections = {
                 { title = "Macros", items = {
                     "**Reset macros** lists newly created macros in chat.",
@@ -944,6 +992,30 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.7", date = "Vista previa", sections = {
+                { title = "Macros", items = {
+                    "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo **Abrir selector de objetivos**.",
+                    "Tras usar **/reload**, Next! actualiza la **macro de la barra de acción** aunque WoW tarde en cargar los datos de las macros. Si WoW tarda en mostrar el texto nuevo, la macro se sigue actualizando cuando cambian tus misiones.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "En listas largas, **Mis objetivos** ya no desplaza a los objetivos de misión de la primera búsqueda del botón principal. Si se encuentra al PNJ de entrega, se mantiene seleccionado.",
+                    "Al buscar objetivos personales y de misión a la vez, el botón principal continúa la búsqueda tras unos pasos si el orden sigue igual. Los nombres repetidos ya no alteran la prioridad de los objetivos de misión.",
+                }},
+                { title = "RareScanner", items = {
+                    "La **búsqueda por zona** vuelve a consultar los puntos de aparición que faltan tras unos segundos. Si no se carga la lista de la zona, puedes seguir seleccionando a los raros marcados manualmente.",
+                    "Puedes seleccionar al instante las **criaturas poco comunes marcadas** mientras Next! carga sus puntos de aparición en pequeños grupos.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Cuando puedas entregar la misión enfocada, **Apuntar a misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.",
+                }},
+                { title = "Controles y diagnóstico", items = {
+                    "La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.",
+                    "El **selector de objetivos** puede cerrarse tras el combate si Next! confirma que el mismo objetivo sigue siendo válido. También puedes salir del tutorial antes de abrir el selector.",
+                    "Next! te avisa si un **botón del mando** queda inactivo tras asignarlo. Usa **/qt debug** para comprobar los atajos del selector y del botón principal.",
+                    "Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.",
+                    "El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.",
+                }},
+            }},
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Restablecer macros** muestra en el chat las macros recién creadas.",
@@ -1415,6 +1487,30 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.7", date = "Aperçu", sections = {
+                { title = "Macros", items = {
+                    "**Nouveau – Macro de sélection de cibles.** Utilisez **/qt picker** pour ouvrir la liste hors combat. En combat, utilisez le raccourci de sélection de cibles.",
+                    "Après **/reload**, Next! met à jour la **macro de la barre d’action** même si WoW tarde à charger les données des macros. Si WoW tarde à afficher le nouveau texte, la macro continue de suivre les changements de tes quêtes.",
+                }},
+                { title = "Ciblage", items = {
+                    "Avec une longue liste, les entrées de **Mes cibles** ne prennent plus la place des objectifs de quête lors de la première recherche du bouton principal. Le PNJ de remise de quête trouvé reste ciblé.",
+                    "Quand la recherche inclut tes cibles personnelles et tes objectifs de quête, le bouton principal reprend la recherche après quelques pas si l’ordre reste le même. Les doublons ne modifient plus la priorité des objectifs de quête.",
+                }},
+                { title = "RareScanner", items = {
+                    "La **recherche par zone** réessaie de récupérer les points d’apparition manquants après quelques secondes. Si la liste de la zone ne se charge pas, vous pouvez toujours cibler les rares marqués manuellement.",
+                    "Tu peux cibler immédiatement les **rares marqués** pendant que Next! charge leurs points d’apparition par petits groupes.",
+                }},
+                { title = "Suivi des quêtes", items = {
+                    "Une fois la quête prête à être rendue, **Cibler la quête ciblée** sélectionne le PNJ à qui la rendre si Next! peut l’identifier, même sans l’intégration de Queston Forever.",
+                }},
+                { title = "Commandes et diagnostic", items = {
+                    "La **barre de ciblage** conserve sa dernière position si vous la relâchez pendant le chargement de l’interface.",
+                    "Le **sélecteur de cibles** peut se fermer après le combat si Next! confirme que la même cible reste valide. Vous pouvez aussi quitter le tutoriel avant l’ouverture du sélecteur.",
+                    "Next! vous avertit si un **bouton de manette** reste inactif après son attribution. Utilisez **/qt debug** pour vérifier les raccourcis du sélecteur et du bouton principal.",
+                    "La commande expérimentale **/qt macro position** a été retirée. Next! ne surveille plus les frappes pour ce test.",
+                    "Le **diagnostic** distingue les suivis désactivés des boutons masqués en combat. Les rapports locaux expirent après sept jours ou lors d’un changement de build de WoW.",
+                }},
+            }},
         { version = "1.9.6", date = "11 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "**Réinitialiser les macros** indique dans le chat quelles macros ont été créées.",
@@ -1886,6 +1982,30 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.7", date = "Ön izleme", sections = {
+                { title = "Makrolar", items = {
+                    "**Yeni – Hedef seçici makrosu.** Savaş dışında listeyi açmak için **/qt picker** komutunu kullan. Savaşta hedef seçici kısayolunu kullan.",
+                    "**/reload** sonrasında WoW makro verilerini geç yüklese bile Next! **eylem çubuğundaki makroyu** günceller. WoW yeni metni geç gösterse bile görevlerin değiştikçe makro güncellenmeye devam eder.",
+                }},
+                { title = "Hedef arama", items = {
+                    "Liste uzunsa **Hedeflerim** kayıtları artık ana düğmenin ilk aramasında görev hedeflerinin yerini almıyor. Bulunan görev teslim NPC’si seçili kalıyor.",
+                    "Kişisel hedeflerle görev hedeflerini birlikte ararken sıralama değişmezse ana düğme birkaç adım sonra aramaya kaldığı yerden devam eder. Yinelenen adlar artık görev hedeflerinin önceliğini değiştirmez.",
+                }},
+                { title = "RareScanner", items = {
+                    "**Bölge araması** eksik doğma noktalarını birkaç saniye sonra yeniden sorgular. Bölge listesi yüklenemezse elle işaretlediğin nadir yaratıkları hedeflemeye devam edebilirsin.",
+                    "Next! doğma noktalarını küçük gruplar hâlinde yüklerken **işaretli nadir yaratıkları** hemen seçebilirsin.",
+                }},
+                { title = "Görev takipçisi", items = {
+                    "Odaklandığın görev teslime hazır olduğunda **Odak görevi hedefle** kısayolu, Queston Forever entegrasyonu etkin olmasa da Next! görev teslim NPC’sini belirleyebiliyorsa onu hedefler.",
+                }},
+                { title = "Kontroller ve tanılama", items = {
+                    "Arayüz yüklenirken **hedef çubuğunu** bırakırsan çubuk son konumunu korur.",
+                    "Next! aynı hedefin hâlâ geçerli olduğunu doğrularsa **hedef seçici** savaş sonrasında kapanabilir. Seçici açılmadan da eğitimden çıkabilirsin.",
+                    "Atadığın **oyun kumandası tuşu** etkin değilse Next! seni uyarır. Hedef seçici ve ana düğme atamalarını **/qt debug** ile kontrol edebilirsin.",
+                    "Deneysel **/qt macro position** komutu kaldırıldı. Next! artık bu deneme için tuşları dinlemiyor.",
+                    "**Tanılama** verileri devre dışı izleyicilerle savaşta gizlenen düğmeleri ayırt eder. Yerel hata raporları yedi gün sonra veya WoW derlemesi değiştiğinde silinir.",
+                }},
+            }},
         { version = "1.9.6", date = "11 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "**Makroları sıfırla** yeni oluşturulan makroları sohbette listeler.",
@@ -2357,6 +2477,30 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.7", date = "预览", sections = {
+                { title = "宏", items = {
+                    "**新增 – 目标选择器宏。** 非战斗状态下可用 **/qt picker** 打开列表。战斗中请使用打开目标选择器的快捷键。",
+                    "使用 **/reload** 后，即使魔兽世界延迟加载宏数据，Next! 也会更新**动作条上已有的宏**。即使 WoW 延迟显示新文本，宏也会继续随任务变化而更新。",
+                }},
+                { title = "目标搜索", items = {
+                    "列表较长时，**我的目标**中的条目不再挤占主按钮首次搜索中的任务目标。找到交任务的 NPC 后会保持选中。",
+                    "同时搜索任务目标和个人目标时，只要顺序不变，移动几步后主按钮就会从上次的位置继续搜索。重复的名字不再影响任务目标的优先级。",
+                }},
+                { title = "RareScanner", items = {
+                    "**区域搜索**会在几秒后重新获取缺失的刷新点。如果区域列表加载失败，你仍可选中手动标记的稀有怪。",
+                    "可以立即选取**已标记的稀有怪**，Next! 会分批加载它们的刷新点。",
+                }},
+                { title = "任务追踪器", items = {
+                    "焦点任务可以交付后，即使未启用 Queston Forever 集成，只要 Next! 能识别交任务的 NPC，按下 **选定焦点任务目标** 快捷键即可选中该 NPC。",
+                }},
+                { title = "操作与诊断", items = {
+                    "界面尚未加载完毕时松开**目标栏**，目标栏会保留上次的位置。",
+                    "脱离战斗后，如果 Next! 确认同一目标仍然有效，**目标选择器**就能自动关闭。现在也可以在选择器打开前退出教程。",
+                    "若绑定的**手柄按键**未生效，Next! 会发出提示。可使用 **/qt debug** 检查目标选择器和主按钮的按键绑定。",
+                    "已移除实验性命令 **/qt macro position**，Next! 不再为该测试监听按键。",
+                    "**诊断信息**可以区分已禁用的追踪器与战斗中隐藏的按钮。本地错误报告会在七天后或 WoW 客户端版本号变更时清除。",
+                }},
+            }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "宏", items = {
                     "使用**重置宏**后，聊天窗口会列出新建的宏。",
@@ -2828,6 +2972,30 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.7", date = "Prévia", sections = {
+                { title = "Macros", items = {
+                    "**Novo – Macro do seletor de alvos.** Use **/qt picker** para abrir a lista fora de combate. Em combate, use o atalho do seletor de alvos.",
+                    "Após **/reload**, o Next! atualiza a **macro na barra de ações** mesmo que o WoW demore para carregar os dados das macros. Se o WoW demorar para exibir o novo texto, a macro continuará sendo atualizada conforme as missões mudarem.",
+                }},
+                { title = "Busca de alvos", items = {
+                    "Em listas longas, os nomes em **Meus alvos** não ocupam mais o lugar dos objetivos de missão na primeira busca do botão principal. O PNJ de entrega encontrado permanece selecionado.",
+                    "Ao buscar alvos pessoais e objetivos de missão juntos, o botão principal retoma a busca após alguns passos se a ordem continuar igual. Nomes repetidos não alteram mais a prioridade dos objetivos de missão.",
+                }},
+                { title = "RareScanner", items = {
+                    "A **busca por zona** tenta obter novamente os pontos de surgimento ausentes após alguns segundos. Se a lista da zona não carregar, você ainda pode selecionar os raros marcados manualmente.",
+                    "Você pode selecionar os **raros marcados** imediatamente enquanto o Next! carrega os pontos de surgimento em pequenos grupos.",
+                }},
+                { title = "Rastreador de missões", items = {
+                    "Quando a missão em foco estiver pronta para entrega, **Selecionar alvo da missão em foco** selecionará o PNJ de entrega se o Next! conseguir identificá-lo, mesmo sem a integração com o Queston Forever.",
+                }},
+                { title = "Controles e diagnóstico", items = {
+                    "A **barra de alvos** mantém a última posição se você a soltar enquanto a interface carrega.",
+                    "O **seletor de alvos** pode fechar após o combate se o Next! confirmar que o mesmo alvo continua válido. Também é possível sair do tutorial antes de abrir o seletor.",
+                    "O Next! avisa se um **botão do controle** ficar inativo após a atribuição. Use **/qt debug** para conferir os atalhos do seletor e do botão principal.",
+                    "O comando experimental **/qt macro position** foi removido. O Next! não monitora mais o teclado para esse teste.",
+                    "O **diagnóstico** diferencia rastreadores desativados de botões ocultos em combate. Os relatórios locais expiram após sete dias ou quando a compilação do WoW muda.",
+                }},
+            }},
         { version = "1.9.6", date = "11 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "**Restaurar macros** lista no bate-papo as macros que foram criadas.",
@@ -2867,6 +3035,30 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.7", date = "Anteprima", sections = {
+                { title = "Macro", items = {
+                    "**Novità – Macro del selettore dei bersagli.** Usa **/qt picker** per aprire la lista fuori dal combattimento. In combattimento usa la scorciatoia del selettore.",
+                    "Dopo **/reload**, Next! aggiorna la **macro sulla barra delle azioni** anche se WoW impiega più tempo a caricare i dati delle macro. Se WoW tarda a mostrare il nuovo testo, la macro continua ad aggiornarsi quando cambiano le missioni.",
+                }},
+                { title = "Ricerca dei bersagli", items = {
+                    "Negli elenchi lunghi, le voci di **I miei bersagli** non sostituiscono più gli obiettivi delle missioni nella prima ricerca del pulsante principale. Il PNG di consegna trovato resta selezionato.",
+                    "Quando cerchi insieme bersagli personali e obiettivi delle missioni, il pulsante principale riprende la ricerca dopo pochi passi se l’ordine resta invariato. I nomi duplicati non cambiano più la priorità degli obiettivi delle missioni.",
+                }},
+                { title = "RareScanner", items = {
+                    "La **ricerca nella zona** riprova a recuperare i punti di comparsa mancanti dopo pochi secondi. Se l’elenco della zona non si carica, puoi comunque selezionare le creature rare contrassegnate manualmente.",
+                    "Puoi selezionare subito i **rari contrassegnati** mentre Next! carica i loro punti di comparsa a piccoli gruppi.",
+                }},
+                { title = "Tracker delle missioni", items = {
+                    "Quando puoi consegnare la missione in evidenza, **Seleziona il bersaglio della missione in evidenza** seleziona il PNG a cui consegnarla se Next! riesce a identificarlo, anche senza l’integrazione con Queston Forever.",
+                }},
+                { title = "Comandi e diagnostica", items = {
+                    "La **barra dei bersagli** mantiene l’ultima posizione se la rilasci mentre l’interfaccia si sta caricando.",
+                    "Il **selettore bersagli** può chiudersi dopo il combattimento se Next! conferma che lo stesso bersaglio è ancora valido. Puoi anche uscire dal tutorial prima di aprire il selettore.",
+                    "Next! ti avvisa se un **tasto del controller** resta inattivo dopo l’assegnazione. Usa **/qt debug** per controllare i tasti del selettore e del pulsante principale.",
+                    "Il comando sperimentale **/qt macro position** è stato rimosso. Next! non rileva più la pressione dei tasti per questa prova.",
+                    "La **diagnostica** distingue i tracker disattivati dai pulsanti nascosti in combattimento. I rapporti locali scadono dopo sette giorni o al cambio della build di WoW.",
+                }},
+            }},
         { version = "1.9.6", date = "11 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "**Ripristina le macro** elenca nella chat le macro appena create.",
@@ -2906,6 +3098,30 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.7", date = "미리 보기", sections = {
+                { title = "매크로", items = {
+                    "**신규 – 대상 선택기 매크로.** 전투 중이 아닐 때 **/qt picker** 명령어로 목록을 열 수 있습니다. 전투 중에는 대상 선택기 단축키를 사용하세요.",
+                    "**/reload** 후 WoW에서 매크로 데이터를 늦게 불러와도 Next!이 **행동 단축바에 등록된 매크로**를 업데이트합니다. WoW에서 새 문구가 늦게 표시되어도 퀘스트 변경 사항이 매크로에 계속 반영됩니다.",
+                }},
+                { title = "대상 검색", items = {
+                    "목록이 길어도 주 버튼으로 처음 검색할 때 **내 대상** 항목 때문에 퀘스트 대상이 제외되지 않습니다. 퀘스트 완료 NPC를 찾으면 선택이 유지됩니다.",
+                    "퀘스트 대상과 개인 대상을 함께 검색할 때 순서가 그대로라면 몇 걸음 이동해도 주 버튼으로 이전 검색을 이어갈 수 있습니다. 중복된 이름이 퀘스트 대상의 우선순위에 영향을 주지 않습니다.",
+                }},
+                { title = "RareScanner", items = {
+                    "**지역 검색** 시 누락된 출현 위치를 몇 초 후에 다시 확인합니다. 지역 목록을 불러오지 못해도 직접 표시한 희귀 몬스터를 계속 대상으로 지정할 수 있습니다.",
+                    "**표시한 희귀 몬스터**는 바로 선택할 수 있습니다. Next!가 생성 위치를 조금씩 불러옵니다.",
+                }},
+                { title = "퀘스트 추적기", items = {
+                    "Queston Forever 연동을 사용하지 않아도 초점을 맞춘 퀘스트를 완료하고 보고할 때 Next!가 보고할 NPC를 확인할 수 있으면 **초점을 맞춘 퀘스트의 대상 지정** 단축키로 해당 NPC를 선택할 수 있습니다.",
+                }},
+                { title = "조작 및 진단", items = {
+                    "인터페이스가 로딩 중일 때 **대상 바**를 놓아도 마지막 위치가 유지됩니다.",
+                    "전투가 끝나고 Next!가 같은 대상이 여전히 유효함을 확인하면 **대상 선택기**가 닫힐 수 있습니다. 선택기를 열기 전에도 튜토리얼을 종료할 수 있습니다.",
+                    "**컨트롤러 버튼**이 지정 후에도 작동하지 않으면 Next!이 알려 줍니다. **/qt debug** 명령어로 대상 선택기와 주 버튼의 단축키를 확인하세요.",
+                    "실험용 **/qt macro position** 명령어가 제거되어 더 이상 이 테스트를 위해 키 입력을 감지하지 않습니다.",
+                    "**진단 정보**에서 비활성화된 추적기와 전투 중 숨겨진 버튼을 구별합니다. 로컬 오류 보고서는 7일이 지나거나 WoW 빌드가 바뀌면 삭제됩니다.",
+                }},
+            }},
         { version = "1.9.6", date = "2026년 12월 11일", sections = {
                 { title = "매크로", items = {
                     "**매크로 초기화**를 하면 새로 생성된 매크로 이름이 채팅에 표시됩니다.",
@@ -2945,6 +3161,30 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.7", date = "プレビュー", sections = {
+                { title = "マクロ", items = {
+                    "**新機能 – ターゲット選択マクロ。** 戦闘外では **/qt picker** で一覧を開けます。戦闘中はターゲット選択のホットキーを使用してください。",
+                    "**/reload** 後に WoW のマクロデータの読み込みが遅れても、Next! は**アクションバーに配置済みのマクロ**を更新します。WoW で新しいテキストの表示が遅れても、クエストの変化に合わせてマクロが更新されます。",
+                }},
+                { title = "ターゲット検索", items = {
+                    "リストが長くても、メインボタンで最初に検索する際に**マイターゲット**の項目がクエスト対象を押し出さなくなりました。見つかったクエスト報告先の NPC は選択されたままになります。",
+                    "クエスト対象と個人のターゲットを一緒に検索する際、順序が変わらなければ、数歩移動してもメインボタンで前回の続きから検索できます。名前が重複してもクエスト対象の優先順位は変わりません。",
+                }},
+                { title = "RareScanner", items = {
+                    "**ゾーン検索**で取得できなかった出現地点は、数秒後に再取得を試みます。ゾーンの一覧を読み込めない場合でも、手動でマークしたレアモブをターゲットにできます。",
+                    "**マークしたレア**はすぐに選択できます。Next! は出現地点を少しずつ読み込みます。",
+                }},
+                { title = "クエストトラッカー", items = {
+                    "フォーカス中のクエストが報告可能になると、Queston Forever との連携が無効でも、Next! が報告先の NPC を特定できれば、**フォーカス中のクエストのターゲットを選択** でその NPC を選択できます。",
+                }},
+                { title = "操作と診断", items = {
+                    "画面の読み込み中に **ターゲットバー** を離しても、最後の位置が保持されます。",
+                    "戦闘終了後に Next! が同じターゲットを有効と確認すると、**ターゲット選択** 画面が閉じます。画面が開く前でもチュートリアルを終了できます。",
+                    "割り当てた**コントローラーのボタン**が有効にならない場合は Next! が通知します。**/qt debug** でターゲット選択とメインボタンのキー設定を確認できます。",
+                    "実験用コマンド **/qt macro position** を廃止し、このテストのためのキー入力監視を終了しました。",
+                    "**診断情報** で無効なトラッカーと戦闘中に非表示になるボタンを区別できます。ローカルのエラー報告は 7 日後または WoW のビルド変更時に削除されます。",
+                }},
+            }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "マクロ", items = {
                     "**マクロをリセット**すると、新しく作成されたマクロの名前がチャットに表示されます。",
@@ -2984,6 +3224,30 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.7", date = "預覽", sections = {
+                { title = "巨集", items = {
+                    "**新增 – 目標選擇器巨集。** 非戰鬥狀態下可用 **/qt picker** 開啟清單。戰鬥中請使用開啟目標選擇器的快捷鍵。",
+                    "使用 **/reload** 後，即使魔獸世界延遲載入巨集資料，Next! 也會更新**快捷列上已有的巨集**。即使 WoW 延遲顯示新文字，巨集仍會隨任務變化而更新。",
+                }},
+                { title = "目標搜尋", items = {
+                    "清單較長時，**我的目標**中的項目不再排擠主按鈕首次搜尋中的任務目標。找到交任務的 NPC 後會保持選取。",
+                    "同時搜尋任務目標與個人目標時，只要順序不變，移動幾步後主按鈕就會接續上次的搜尋。重複的名稱不再影響任務目標的優先順序。",
+                }},
+                { title = "RareScanner", items = {
+                    "**區域搜尋**會在幾秒後重新取得缺少的重生點。即使無法載入區域清單，仍可選取手動標記的稀有怪物為目標。",
+                    "可以立即選取**已標記的稀有怪**，Next! 會分批載入牠們的重生點。",
+                }},
+                { title = "任務追蹤器", items = {
+                    "焦點任務可交付後，即使未啟用 Queston Forever 整合，只要 Next! 能辨識交付任務的 NPC，按下 **選取焦點任務的目標** 快捷鍵即可選取該 NPC。",
+                }},
+                { title = "操作與診斷", items = {
+                    "介面仍在載入時放開**目標列**，目標列會保留上次的位置。",
+                    "脫離戰鬥後，若 Next! 確認同一目標仍然有效，**目標選擇器**就會關閉。現在也可以在開啟選擇器之前離開教學。",
+                    "若指定的**控制器按鍵**未生效，Next! 會顯示提示。可使用 **/qt debug** 檢查目標選擇器與主按鈕的按鍵設定。",
+                    "已移除實驗性指令 **/qt macro position**，Next! 不再為此測試監聽按鍵。",
+                    "**診斷資訊**可以區分已停用的追蹤器與戰鬥中隱藏的按鈕。本機錯誤報告會在七天後或 WoW 用戶端組建變更時清除。",
+                }},
+            }},
         { version = "1.9.6", date = "2026年12月11日", sections = {
                 { title = "巨集", items = {
                     "使用**重設巨集**後，聊天視窗會列出新建立的巨集。",
@@ -3023,6 +3287,30 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.7", date = "Предварительная версия", sections = {
+                { title = "Макросы", items = {
+                    "**Новое – Макрос выбора цели.** Вне боя список открывается командой **/qt picker**. В бою используйте назначенную клавишу выбора цели.",
+                    "После **/reload** Next! обновляет **макрос на панели команд**, даже если WoW загружает данные макросов с задержкой. Даже если WoW показывает новый текст с задержкой, макрос продолжает обновляться при изменении заданий.",
+                }},
+                { title = "Поиск целей", items = {
+                    "В длинных списках записи из списка **Мои цели** больше не вытесняют цели заданий при первом поиске основной кнопкой. Найденный персонаж для сдачи задания остаётся выбранным.",
+                    "При совместном поиске личных целей и целей заданий главная кнопка продолжает поиск после нескольких шагов, если порядок не изменился. Повторяющиеся имена больше не влияют на приоритет целей заданий.",
+                }},
+                { title = "RareScanner", items = {
+                    "**Поиск в зоне** повторно запрашивает недостающие точки появления через несколько секунд. Если список зоны не загрузился, вы по-прежнему можете брать в цель редких существ, отмеченных вручную.",
+                    "**Отмеченных редких существ** можно выбрать сразу. Next! загружает точки их появления небольшими группами.",
+                }},
+                { title = "Трекер заданий", items = {
+                    "Когда приоритетное задание можно сдать, команда **Выбрать цель приоритетного задания** выбирает в цель нужного персонажа, если Next! удалось его определить. Это работает и без интеграции с Queston Forever.",
+                }},
+                { title = "Управление и диагностика", items = {
+                    "Если отпустить **панель целей** во время загрузки интерфейса, она сохранит последнюю позицию.",
+                    "После боя окно **выбора цели** закроется, если Next! подтвердит, что та же цель всё ещё подходит. Обучение можно завершить и до открытия окна.",
+                    "Next! предупредит, если назначенная **кнопка геймпада** не активна. Проверьте назначения для выбора цели и основной кнопки командой **/qt debug**.",
+                    "Экспериментальная команда **/qt macro position** удалена. Next! больше не отслеживает нажатия клавиш для этого теста.",
+                    "**Диагностика** отличает отключённые трекеры от кнопок, скрытых в бою. Локальные отчёты об ошибках удаляются через семь дней или при смене сборки WoW.",
+                }},
+            }},
         { version = "1.9.6", date = "11 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "При нажатии **Сбросить макросы** в чате отображаются названия вновь созданных макросов.",
@@ -3062,6 +3350,30 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.7", date = "Vista previa", sections = {
+                { title = "Macros", items = {
+                    "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo para abrir el selector de objetivos.",
+                    "Después de usar **/reload**, Next! actualiza la **macro de la barra de acción** aunque WoW tarde en cargar los datos de las macros. Si WoW tarda en mostrar el texto nuevo, la macro se sigue actualizando cuando cambian tus misiones.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "En listas largas, **Mis objetivos** ya no desplaza a los objetivos de misión de la primera búsqueda del botón principal. Si se encuentra al PNJ de entrega, se mantiene seleccionado.",
+                    "Al buscar objetivos personales y de misión a la vez, el botón principal continúa la búsqueda tras unos pasos si el orden sigue igual. Los nombres repetidos ya no alteran la prioridad de los objetivos de misión.",
+                }},
+                { title = "RareScanner", items = {
+                    "La **búsqueda por zona** vuelve a consultar los puntos de aparición faltantes después de unos segundos. Si no se carga la lista de la zona, puedes seguir seleccionando a las criaturas raras marcadas manualmente.",
+                    "Puedes seleccionar al instante las **criaturas poco comunes marcadas** mientras Next! carga sus puntos de aparición en pequeños grupos.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Cuando puedas entregar la misión enfocada, **Seleccionar objetivo de la misión enfocada** seleccionará al PNJ de entrega si Next! puede identificarlo, incluso sin la integración con Queston Forever.",
+                }},
+                { title = "Controles y diagnóstico", items = {
+                    "La **barra de objetivos** conserva su última posición si la sueltas mientras se carga la interfaz.",
+                    "El **selector de objetivos** puede cerrarse tras el combate si Next! confirma que el mismo objetivo sigue siendo válido. También puedes salir del tutorial antes de abrir el selector.",
+                    "Next! te avisa si un **botón del control** queda inactivo después de asignarlo. Usa **/qt debug** para revisar los atajos del selector y del botón principal.",
+                    "Se ha retirado el comando experimental **/qt macro position** y ya no se escuchan pulsaciones para esta prueba.",
+                    "El **diagnóstico** distingue los rastreadores desactivados de los botones ocultos en combate. Los informes locales caducan a los siete días o al cambiar la compilación de WoW.",
+                }},
+            }},
         { version = "1.9.6", date = "11 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Restablecer macros** muestra en el chat las macros que se acaban de crear.",
@@ -3104,13 +3416,13 @@ NS.PatchNotesData = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 3},
-    itIT = {locale = "enUS", translated = 3},
-    koKR = {locale = "enUS", translated = 3},
-    jaJP = {locale = "enUS", translated = 3},
-    zhTW = {locale = "enUS", translated = 3},
-    ruRU = {locale = "enUS", translated = 3},
-    esMX = {locale = "esES", translated = 3},
+    ptBR = {locale = "enUS", translated = 4},
+    itIT = {locale = "enUS", translated = 4},
+    koKR = {locale = "enUS", translated = 4},
+    jaJP = {locale = "enUS", translated = 4},
+    zhTW = {locale = "enUS", translated = 4},
+    ruRU = {locale = "enUS", translated = 4},
+    esMX = {locale = "esES", translated = 4},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

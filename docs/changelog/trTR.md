@@ -2,6 +2,30 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.7 – Ön izleme
+
+### Makrolar
+- **Yeni – Hedef seçici makrosu.** Savaş dışında listeyi açmak için **/qt picker** komutunu kullan. Savaşta hedef seçici kısayolunu kullan.
+- **/reload** sonrasında WoW makro verilerini geç yüklese bile Next! **eylem çubuğundaki makroyu** günceller. WoW yeni metni geç gösterse bile görevlerin değiştikçe makro güncellenmeye devam eder.
+
+### Hedef arama
+- Liste uzunsa **Hedeflerim** kayıtları artık ana düğmenin ilk aramasında görev hedeflerinin yerini almıyor. Bulunan görev teslim NPC’si seçili kalıyor.
+- Kişisel hedeflerle görev hedeflerini birlikte ararken sıralama değişmezse ana düğme birkaç adım sonra aramaya kaldığı yerden devam eder. Yinelenen adlar artık görev hedeflerinin önceliğini değiştirmez.
+
+### RareScanner
+- **Bölge araması** eksik doğma noktalarını birkaç saniye sonra yeniden sorgular. Bölge listesi yüklenemezse elle işaretlediğin nadir yaratıkları hedeflemeye devam edebilirsin.
+- Next! doğma noktalarını küçük gruplar hâlinde yüklerken **işaretli nadir yaratıkları** hemen seçebilirsin.
+
+### Görev takipçisi
+- Odaklandığın görev teslime hazır olduğunda **Odak görevi hedefle** kısayolu, Queston Forever entegrasyonu etkin olmasa da Next! görev teslim NPC’sini belirleyebiliyorsa onu hedefler.
+
+### Kontroller ve tanılama
+- Arayüz yüklenirken **hedef çubuğunu** bırakırsan çubuk son konumunu korur.
+- Next! aynı hedefin hâlâ geçerli olduğunu doğrularsa **hedef seçici** savaş sonrasında kapanabilir. Seçici açılmadan da eğitimden çıkabilirsin.
+- Atadığın **oyun kumandası tuşu** etkin değilse Next! seni uyarır. Hedef seçici ve ana düğme atamalarını **/qt debug** ile kontrol edebilirsin.
+- Deneysel **/qt macro position** komutu kaldırıldı. Next! artık bu deneme için tuşları dinlemiyor.
+- **Tanılama** verileri devre dışı izleyicilerle savaşta gizlenen düğmeleri ayırt eder. Yerel hata raporları yedi gün sonra veya WoW derlemesi değiştiğinde silinir.
+
 ## 1.9.6 – 11 Aralık 2026
 
 ### Makrolar

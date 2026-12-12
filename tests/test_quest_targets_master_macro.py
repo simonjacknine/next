@@ -565,6 +565,171 @@ class MasterMacroTests(unittest.TestCase):
             assert(NS.UI.settings.macroResetButton:GetText()==NS.L('resetMacros'))
         """)
 
+    def test_reload_recovers_late_owned_action_bar_macro_without_replacement(self):
+        for interface in (11509, 20506, 50504, 16001, 120107):
+            for delayed in ('index', 'body', 'info', 'icon', 'emptyBody', 'emptyInfo'):
+                with self.subTest(interface=interface, delayed=delayed):
+                    self.setUp()
+                    self.mock_macros(interface)
+                    self.lua.globals().delayed = delayed
+                    self.lua.execute(r"""
+                        local saved = "/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
+                            .. "\n/targetexact [noexists] Waldwolf\n/cleartarget [dead]\n/nxt c 8"
+                        local cached = saved:gsub('Waldwolf','Bär'):gsub('8$','6')
+                        QuestTargetsDB={masterMacroEnabled=true,masterMacroBody=saved}
+                        macroIndex,macroBody=121,cached
+                        GetActionInfo=function(slot) if slot==12 then return 'macro',121 end end
+                        GetMacroIndexByName=function(name)
+                            return name=='Next!' and delayed~='index' and macroIndex or 0
+                        end
+                        GetMacroBody=function(i)
+                            if delayed=='emptyBody' then return '' end
+                            if i==macroIndex and delayed~='body' then return macroBody end
+                        end
+                        GetMacroInfo=function(i)
+                            if delayed=='emptyInfo' then return '',0,'' end
+                            if i==macroIndex and delayed~='info' then
+                                return 'Next!', delayed~='icon' and NS.MasterMacro.Icon or nil, macroBody
+                            end
+                        end
+                        local creates=0
+                        CreateMacro=function() creates=creates+1 end
+                        boot()
+                        local app,native=NS.app,NS.MasterMacro
+                        assert(NS.UI.master:GetAttribute('macrotext1'):find('Waldwolf',1,true))
+                        assert(edits==0 and app.db.masterMacroBody==saved)
+                        assert(not native.problem,'premature repair advice')
+                        local noEvent=delayed=='body'
+                        delayed=nil
+                        if not noEvent then event('UPDATE_MACROS'); flush() end
+                        tick(); flush()
+                        local kind,index=GetActionInfo(12)
+                        assert(kind=='macro' and native.OwnedIndex(app)==index,'lost the placed macro')
+                        assert(macroBody:find('Waldwolf',1,true) and not macroBody:find('Bär',1,true))
+                        assert(not native.problem and native.ready.body==macroBody)
+                        assert(edits==1 and creates==0)
+                        -- Recovery must end with the first complete ownership decision.
+                        macroBody=cached
+                        event('UPDATE_MACROS'); event('PLAYER_ENTERING_WORLD'); tick(); flush()
+                        assert(macroBody==cached and edits==1 and native.problem=='masterMacroEdited')
+                    """)
+
+    def test_master_waits_for_its_exact_delayed_write_then_rebuilds_current_quest(self):
+        for interface in (11509,20506,50504,16001,120107):
+            for interim in ('old','empty','nil','idle'):
+                with self.subTest(interface=interface, interim=interim):
+                    self.setUp()
+                    self.mock_macros(interface)
+                    self.lua.execute(r"""
+                        local interim=...
+                        boot()
+                        local app,native=NS.app,NS.MasterMacro
+                        local before,oldEdit,queued,writes=macroBody,EditMacro,nil,0
+                        EditMacro=function(index,_,_,body)
+                            assert(index==121 and not combat and not native.EditorOpen())
+                            queued=body
+                            writes=writes+1
+                            if interim=='empty' then macroBody=''
+                            elseif interim=='nil' then macroBody=nil end
+                            event('UPDATE_MACROS')
+                            return index
+                        end
+                        local all=quests
+                        quests[1].objectives[1].text='Bär getötet: 2/8'
+                        if interim=='idle' then quests={} end
+                        event('QUEST_LOG_UPDATE'); flush()
+                        assert(queued and app.db.masterMacroBody==before and not native.ready)
+                        quests=all
+                        quests[1].objectives[1].text='Ratte getötet: 2/8'
+                        event('QUEST_LOG_UPDATE'); flush()
+                        for i=1,3 do tick(); flush() end
+                        assert(writes==1 and not native.problem and app.db.masterMacroBody==before)
+                        macroBody=queued:gsub('\n','\r\n')..'\r\n'
+                        combat=true; event('UPDATE_MACROS'); tick(); flush()
+                        combat=false; MacroFrame={IsShown=function() return true end}
+                        event('PLAYER_REGEN_ENABLED'); tick(); flush()
+                        assert(writes==1 and app.db.masterMacroBody==before)
+                        MacroFrame=nil; EditMacro=oldEdit; tick(); flush()
+                        assert(macroIndex==121 and macroBody:find('Ratte',1,true),macroBody)
+                        assert(app.db.masterMacroBody==macroBody and native.ready.body==macroBody and not native.problem)
+                    """,interim)
+
+    def test_pending_master_write_cannot_claim_an_edit_or_another_slot(self):
+        for change in ('manual','deleted','moved','account'):
+            with self.subTest(change=change):
+                self.setUp()
+                self.mock_macros()
+                self.lua.execute(r"""
+                    local change=...
+                    boot()
+                    local before,writes,queued=macroBody,0,nil
+                    EditMacro=function(index,_,_,body) writes=writes+1; queued=body; return index end
+                    quests[1].objectives[1].text='Bär getötet: 2/8'
+                    event('QUEST_LOG_UPDATE'); flush()
+                    assert(writes==1 and queued~=before)
+                    if change=='manual' then macroBody='/say private'
+                    elseif change=='deleted' then macroIndex=nil
+                    else macroIndex=change=='moved' and 122 or 1; macroBody=queued end
+                    event('UPDATE_MACROS'); tick(); flush()
+                    assert(writes==1 and NS.app.db.masterMacroBody==before and NS.MasterMacro.problem)
+                    macroIndex,macroBody=121,queued
+                    tick(); flush()
+                    assert(writes==1 and NS.app.db.masterMacroBody==before and not NS.MasterMacro.OwnedIndex(NS.app))
+                """,change)
+
+    def test_persistent_empty_readback_is_protected_but_can_be_explicitly_repaired(self):
+        self.mock_macros()
+        self.lua.execute("""
+            boot()
+            local old,write=macroBody,EditMacro
+            EditMacro=function(index) macroBody=''; return index end
+            quests[1].objectives[1].text='Bär getötet: 2/8'
+            event('QUEST_LOG_UPDATE'); flush()
+            EditMacro=write; mockTime=10; tick(); flush()
+            assert(macroBody=='' and NS.app.db.masterMacroBody==old and NS.MasterMacro.problem)
+            SlashCmdList.QUESTTARGETS('macro repair')
+            assert(macroBody:find('Bär',1,true) and not NS.MasterMacro.problem)
+        """)
+
+    def test_lost_master_write_retries_only_after_verifying_the_old_body(self):
+        self.mock_macros()
+        self.lua.execute("""
+            boot()
+            local old,write=macroBody,EditMacro
+            EditMacro=function(index) return index end
+            quests[1].objectives[1].text='Bär getötet: 2/8'
+            event('QUEST_LOG_UPDATE'); flush()
+            assert(NS.app.db.masterMacroBody==old)
+            EditMacro=write; mockTime=10; tick(); flush()
+            assert(macroBody:find('Bär',1,true) and not NS.MasterMacro.problem)
+        """)
+
+    def test_reload_reports_a_persistently_missing_macro_without_recreating_it(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            QuestTargetsDB={masterMacroEnabled=true,masterMacroBody='/stopmacro'}
+            GetMacroInfo=function() return nil end
+            boot()
+            tick(); flush()
+            assert(NS.MasterMacro.problem=='masterMacroMissing' and not macroIndex)
+        """)
+
+    def test_reload_never_claims_a_late_unverified_macro(self):
+        self.mock_macros()
+        self.lua.execute(r"""
+            local saved="/stopmacro [combat,exists,harm,nodead]\n/cleartarget"
+                .. "\n/targetexact Waldwolf\n/cleartarget [dead]\n/nxt c 8"
+            QuestTargetsDB={masterMacroEnabled=true,masterMacroBody=saved}
+            GetMacroInfo=function() return 'Next!',NS.MasterMacro.Icon,macroBody end
+            boot()
+            macroIndex,macroBody=121,'/say private'
+            event('UPDATE_MACROS'); tick(); flush()
+            assert(edits==0 and macroBody=='/say private' and NS.MasterMacro.problem=='masterMacroEdited')
+            macroBody=saved:gsub('Waldwolf','Bär'):gsub('8$','6')
+            event('UPDATE_MACROS'); tick(); flush()
+            assert(edits==0 and not NS.MasterMacro.OwnedIndex(NS.app))
+        """)
+
     def test_intro_reuses_previously_generated_macro_with_stale_saved_body(self):
         for bartender in (False, True):
             with self.subTest(bartender=bartender):
@@ -674,53 +839,24 @@ class MasterMacroTests(unittest.TestCase):
             assert(macroBody:match('^/stopmacro %[%s*combat,'))
         """)
 
-    def test_position_trial_uses_current_native_slot_and_detects_old_macro_execution(self):
+    def test_retired_position_trial_never_listens_to_the_keyboard(self):
         self.mock_macros()
-        self.lua.execute(r"""
+        self.lua.execute("""
             boot()
-            local app, native=NS.app, NS.MasterMacro
-            SlashCmdList.QUESTTARGETS('macro')
-            local entry={name='Alpha', nameList={'Alpha','Bravo'}, names={Alpha=true,Bravo=true},
-                finisherNames={}, refs={}, distanceOrder=true}
-            NS.UI.master.entry=entry
-            native.Sync(app, entry)
-            local previous=native.generation
-            local create=CreateFrame
-            local trialFrame
-            CreateFrame=function(...)
-                trialFrame=create(...)
-                trialFrame.SetPropagateKeyboardInput=function(self, value) self.propagates=value end
-                return trialFrame
-            end
-            ShowFocus=nil
-            GetCurrentKeyBoardFocus=function() return ShowFocus end
-            ActionButton12.GetPagedID=function() return 24 end
-            GetActionInfo=function(slot)
-                assert(slot==24)
-                return 'macro', 121
-            end
+            SetBinding('W','MOVEFORWARD')
             SetBinding('SHIFT-H','ACTIONBUTTON12')
-            shiftDown=true
-            local samples=0
-            NS.Proximity.Sample=function()
-                samples=samples+1
-                entry.nameList={'Bravo','Alpha'}
-                return true
+            SetBinding('J','CLICK BT4Button1:LeftButton')
+            local count, body=#frames, macroBody
+            for _,typing in ipairs({true,false}) do
+                GetCurrentKeyBoardFocus=function() if typing then return {} end end
+                SlashCmdList.QUESTTARGETS('macro position')
+                assert(messages[#messages]:find(NS.L('masterMacroPositionRetired'),1,true))
+                assert(#frames==count and macroBody==body)
+                assert(GetBindingAction('W')=='MOVEFORWARD')
+                assert(GetBindingAction('SHIFT-H')=='ACTIONBUTTON12')
+                assert(GetBindingAction('J')=='CLICK BT4Button1:LeftButton')
             end
-            SlashCmdList.QUESTTARGETS('macro position')
-            assert(trialFrame:IsShown() and trialFrame.propagates)
-            local press=trialFrame.scripts.OnKeyDown
-            ShowFocus=true
-            press(trialFrame,'H')
-            ShowFocus=nil
-            press(trialFrame,'J')
-            assert(samples==0)
-            press(trialFrame,'H')
-            assert(samples==1 and native.generation~=previous)
-            SlashCmdList.QUESTTARGETSMASTER('c '..previous)
-            assert(native.positionUsedNewBody==false and not native.pending)
-            SlashCmdList.QUESTTARGETS('macro position')
-            assert(not trialFrame:IsShown())
+            assert(NS.app.db.masterMacroEnabled and not NS.MasterMacro.TogglePositionTrial)
         """)
 
     def test_master_key_labels_appear_only_in_tooltip_and_update_without_reloading(self):

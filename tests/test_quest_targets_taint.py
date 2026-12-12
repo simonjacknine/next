@@ -4,7 +4,58 @@ import test_quest_targets as addon
 
 
 class TaintDiagnosticsTests(unittest.TestCase):
-    setUp = addon.QuestTargetsTests.setUp
+    def setUp(self):
+        addon.QuestTargetsTests.setUp(self)
+        self.lua.execute("""
+            now,build=1800000000,'71346'
+            GetServerTime=function() return now end
+            GetBuildInfo=function() return '1.60.1',build,'',16001 end
+        """)
+
+    def test_expire_individual_events_and_first_sample_on_age_and_build(self):
+        self.lua.execute("""
+            boot()
+            issecurevariable=function(_,key) return key~='SpellFlyout','Example' end
+            local function capture(name) event('ADDON_ACTION_BLOCKED','QuestTargets',name) end
+            capture('first')
+            local db=NS.app.db
+            now=now+86400
+            capture('second')
+            assert(db.taintDiagnostics.first and #db.taintDiagnostics.events==2)
+            now=now+6*86400
+            NS.Diagnostics.Print(NS.app)
+            local report=db.taintDiagnostics
+            assert(not report.first and #report.events==1 and report.events[1].func=='second')
+            capture('third')
+            assert(db.taintDiagnostics.first and #db.taintDiagnostics.events==2)
+            build='71401'
+            event('ADDON_LOADED','QuestTargets')
+            assert(not NS.app.db.taintDiagnostics)
+            capture('new build')
+            now=now+7*86400
+            event('PLAYER_LOGOUT')
+            assert(not NS.app.db.taintDiagnostics)
+        """)
+
+    def test_login_discards_unverifiable_diagnostics_and_keeps_recent_events(self):
+        self.lua.execute("""
+            QuestTargetsSettingsDB={preferences={}}
+            QuestTargetsDB={taintDiagnostics={schema=1,events={{func='old'}},first={phase='legacy'}}}
+            boot()
+            assert(not NS.app.db.taintDiagnostics)
+            event('ADDON_ACTION_BLOCKED','QuestTargets','current')
+            local saved=NS.app.db.taintDiagnostics
+            saved.first={phase='legacy'}
+            table.insert(saved.events,{func='undated'})
+            table.insert(saved.events,{func='future',timestamp=now+1})
+            event('ADDON_LOADED','QuestTargets')
+            local report=NS.app.db.taintDiagnostics
+            assert(not report.first and #report.events==1 and report.events[1].func=='current')
+            assert(not QuestTargetsSettingsDB.preferences.taintDiagnostics)
+            GetServerTime=function() error('unavailable') end
+            event('ADDON_ACTION_BLOCKED','QuestTargets','unknown age')
+            assert(not NS.app.db.taintDiagnostics)
+        """)
 
     def test_blocked_action_records_function_stack_and_tainted_fields(self):
         self.lua.execute('''

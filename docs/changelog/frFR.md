@@ -2,6 +2,30 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.7 – Aperçu
+
+### Macros
+- **Nouveau – Macro de sélection de cibles.** Utilisez **/qt picker** pour ouvrir la liste hors combat. En combat, utilisez le raccourci de sélection de cibles.
+- Après **/reload**, Next! met à jour la **macro de la barre d’action** même si WoW tarde à charger les données des macros. Si WoW tarde à afficher le nouveau texte, la macro continue de suivre les changements de tes quêtes.
+
+### Ciblage
+- Avec une longue liste, les entrées de **Mes cibles** ne prennent plus la place des objectifs de quête lors de la première recherche du bouton principal. Le PNJ de remise de quête trouvé reste ciblé.
+- Quand la recherche inclut tes cibles personnelles et tes objectifs de quête, le bouton principal reprend la recherche après quelques pas si l’ordre reste le même. Les doublons ne modifient plus la priorité des objectifs de quête.
+
+### RareScanner
+- La **recherche par zone** réessaie de récupérer les points d’apparition manquants après quelques secondes. Si la liste de la zone ne se charge pas, vous pouvez toujours cibler les rares marqués manuellement.
+- Tu peux cibler immédiatement les **rares marqués** pendant que Next! charge leurs points d’apparition par petits groupes.
+
+### Suivi des quêtes
+- Une fois la quête prête à être rendue, **Cibler la quête ciblée** sélectionne le PNJ à qui la rendre si Next! peut l’identifier, même sans l’intégration de Queston Forever.
+
+### Commandes et diagnostic
+- La **barre de ciblage** conserve sa dernière position si vous la relâchez pendant le chargement de l’interface.
+- Le **sélecteur de cibles** peut se fermer après le combat si Next! confirme que la même cible reste valide. Vous pouvez aussi quitter le tutoriel avant l’ouverture du sélecteur.
+- Next! vous avertit si un **bouton de manette** reste inactif après son attribution. Utilisez **/qt debug** pour vérifier les raccourcis du sélecteur et du bouton principal.
+- La commande expérimentale **/qt macro position** a été retirée. Next! ne surveille plus les frappes pour ce test.
+- Le **diagnostic** distingue les suivis désactivés des boutons masqués en combat. Les rapports locaux expirent après sept jours ou lors d’un changement de build de WoW.
+
 ## 1.9.6 – 11 décembre 2026
 
 ### Macros

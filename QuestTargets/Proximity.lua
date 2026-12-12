@@ -127,8 +127,13 @@ local function moved(a, b)
     return a.mapID ~= b.mapID or a.continent ~= b.continent or a.x ~= b.x or a.y ~= b.y
 end
 
-function P.MovedFrom(position)
-    return moved(position, P.position)
+function P.MovedFrom(position, tolerance)
+    local current = P.position
+    if tolerance and position and current and position.mapID == current.mapID
+        and position.continent == current.continent then
+        return (position.x-current.x)^2 + (position.y-current.y)^2 >= tolerance^2
+    end
+    return moved(position, current)
 end
 
 -- Sample from targeting clicks and opt-in action bar macro updates.
@@ -267,11 +272,16 @@ end
 
 function P.Order(entry, force)
     if not entry or entry.fixedOrder or not entry.nameList or (not force and entry.proximityRevision == P.revision) then return end
-    local distances, guideOrder = {}, {}
+    local distances, guideOrder, hasDistance = {}, {}, false
     for index, name in ipairs(entry.nameList) do
         guideOrder[name] = index
         distances[name] = P.EntryDistance(entry, name) or math.huge
+        if distances[name] < math.huge then hasDistance = true end
     end
+    -- A personal list alone is not evidence that the first mob is nearer
+    -- than a visible quest unit. Keep finishers together for the reserved slot.
+    local mixedQuests = entry.mixedPersonal and entry.mobCount
+    if mixedQuests then entry.distanceOrder = hasDistance end
     table.sort(entry.nameList, function(a, b)
         if entry.distanceOrder then
             if a == entry.preferredName then return b ~= entry.preferredName end
@@ -282,13 +292,23 @@ function P.Order(entry, force)
         local af = entry.finisherNames and entry.finisherNames[a] == true or false
         local bf = entry.finisherNames and entry.finisherNames[b] == true or false
         if af ~= bf then return not af end
+        if mixedQuests then return guideOrder[a] < guideOrder[b] end
         local az = entry.localNames and entry.localNames[a] == true or false
         local bz = entry.localNames and entry.localNames[b] == true or false
         if az ~= bz then return az end
         if distances[a] ~= distances[b] then return distances[a] < distances[b] end
         return a < b
     end)
-    if entry.distanceOrder then entry.name = entry.nameList[1] end
+    if entry.distanceOrder or mixedQuests then entry.name = entry.nameList[1] end
     entry.proximityRevision = P.revision
     entry.proximityKey = table.concat(entry.nameList, "\n")
+    if entry.mixedPersonal then
+        -- A name changing role can change the macro pages without changing
+        -- the ranked names. A saved cursor is only valid for the same layout.
+        local roles = {}
+        for i, name in ipairs(entry.nameList) do
+            roles[i] = entry.hostileOnlyNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
+        end
+        entry.proximityKey = entry.proximityKey .. "\0" .. (entry.distanceOrder and "d" or "q") .. table.concat(roles)
+    end
 end

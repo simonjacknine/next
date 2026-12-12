@@ -12,57 +12,103 @@ local zoneCache
 local spawnCache, spawnCacheExpires = {}, 0
 local SPAWN_BATCH_SIZE = 8
 
+local RETRY_DELAY = 3
+local zoneFailure, markedProblem, markedBatch
+local spawnRetries = {}
+
 local function ignoreMenuItem() end
 
-local function canReadSpawns(mapID)
+local function nativeMap(mapID)
     return type(mapID) == "number" and mapID > 0 and mapID < 100000
-        and C_Map and C_Map.GetMapArtID and RSExplorerRareList
-        and type(RSExplorerRareList.OnElementSelectionChanged) == "function"
 end
 
 local function cachedSpawns(mapID)
     local now = GetTime()
-    if now >= spawnCacheExpires then spawnCache, spawnCacheExpires = {}, now + 60 end
+    if now >= spawnCacheExpires then
+        spawnCache, spawnRetries, spawnCacheExpires = {}, {}, now + 60
+    end
     return spawnCache[mapID]
 end
 
-local function spawnPoints(npcID, mapID)
-    if not canReadSpawns(mapID) then return end
-    local pointsByNpc = cachedSpawns(mapID)
-    if not pointsByNpc then pointsByNpc = {}; spawnCache[mapID] = pointsByNpc end
-    if pointsByNpc[npcID] then return pointsByNpc[npcID] end
+-- RareScanner's private Explorer handler draws the icons before touching its
+-- loot collection. Stop at that boundary, before GetItemGroups can create a
+-- default group. Only this local token is a successful early exit.
+local iconsComplete = {}
+local function stopBeforeLoot() error(iconsComplete, 0) end
 
-    local points = {}
-    pointsByNpc[npcID] = points
-    -- The Explorer draws every known spawn in its detail map. Use a local
-    -- drawing surface of size 1 so its icon offsets are normalized map coordinates.
+local function readSpawns(npcID, mapID)
+    local selectRare = RSExplorerRareList and RSExplorerRareList.OnElementSelectionChanged
+    if type(selectRare) ~= "function" or type(C_Map and C_Map.GetMapArtID) ~= "function" then
+        return nil, "Explorer unavailable"
+    end
+    local ok, art = pcall(C_Map.GetMapArtID, mapID)
+    if not ok then return nil, "GetMapArtID" end
+    if type(art) ~= "number" or not (art > 0) then return nil, "pending" end
+
+    local points, failure, selected = {}, nil, false
     local function unitSize() return 1 end
-    local map = {mapID=mapID, GetWidth=unitSize, GetHeight=unitSize}
-    local iconTexture = {
-        SetTexture=ignoreMenuItem, SetVertexColor=ignoreMenuItem, SetDrawLayer=ignoreMenuItem,
-    }
+    local map = {mapID=mapID, mapArtID=art, GetWidth=unitSize, GetHeight=unitSize}
     local icon = {
-        Texture=iconTexture, Show=ignoreMenuItem, GetParent=function() return map end,
+        Texture={SetTexture=ignoreMenuItem, SetVertexColor=ignoreMenuItem, SetDrawLayer=ignoreMenuItem},
+        Show=ignoreMenuItem, GetParent=function() return map end,
         SetPoint=function(_, _, _, _, x, y)
-            if type(x) ~= "number" or type(y) ~= "number" or (x == 0 and y == 0) then return end
+            if type(x) ~= "number" or type(y) ~= "number" or x < 0 or x > 1 or y > 0 or y < -1 then
+                failure = "Explorer SetPoint"
+                return
+            end
+            if x == 0 and y == 0 then return end
             local point = NS.Proximity.MapPoint(map.mapID, x, -y)
-            if point then points[#points+1] = point end
+            if point then points[#points+1] = point else failure = failure or "pending" end
         end,
     }
     local pool = {ReleaseAll=ignoreMenuItem, Acquire=function() return icon end}
     map.overlayIconsPool, map.iconsPool = pool, pool
     local detail = {SetAllPoints=ignoreMenuItem, SetMapAndLayer=ignoreMenuItem, Show=ignoreMenuItem}
     map.detailLayerPool = {ReleaseAll=ignoreMenuItem, Acquire=function() return detail end}
-    local info = {Map=map, Name={SetText=ignoreMenuItem}, Custom={},
+    local info = {Map=map, Name={SetText=ignoreMenuItem},
         AchievementIcon={Show=ignoreMenuItem, Hide=ignoreMenuItem}}
-    local host = {RareInfo=info, RareLoot={Refresh=ignoreMenuItem}, lootItemsPool=pool}
-    local row = {Selected={Show=ignoreMenuItem}}
-    local explorer = {mapID=mapID, GetParent=function() return host end, AddItems=ignoreMenuItem,
+    local host = {RareInfo=info, lootItemsPool={ReleaseAll=stopBeforeLoot}}
+    local row = {Selected={Show=function() selected = true end}}
+    local explorer = {mapID=mapID, GetParent=function() return host end,
         scrollView={FindFrame=function() return row end}}
-    pcall(function()
-        map.mapArtID = C_Map.GetMapArtID(mapID)
-        RSExplorerRareList.OnElementSelectionChanged(explorer, {isNpc=true, entityID=npcID, name=""}, true)
-    end)
+    local success, result = pcall(selectRare, explorer, {isNpc=true, entityID=npcID, name=""}, true)
+    if not success and result ~= iconsComplete then return nil, "Explorer" end
+    if failure then return nil, failure end
+    if not nativeMap(map.mapID) or type(map.mapArtID) ~= "number" or not (map.mapArtID > 0) then
+        return nil, "pending"
+    end
+    -- The supported handler selects the row even when the NPC has no map data.
+    if not selected and #points == 0 then return nil, "Explorer shape" end
+    return points
+end
+
+local function spawnPoints(npcID, mapID, batch)
+    if not nativeMap(mapID) then return end
+    local cached = cachedSpawns(mapID)
+    if cached and cached[npcID] then return cached[npcID] end
+    local retries = spawnRetries[mapID]
+    local previous = retries and retries[npcID]
+    if previous and GetTime() < previous.retryAt then return nil, previous.reason end
+    -- Only cold Explorer calls consume the marked-list budget. Rebuilding
+    -- from the current overlays must still reach the next uncached NPC.
+    if batch then
+        if batch.remaining == 0 then
+            batch.deferred = true
+            return nil, "pending"
+        end
+        batch.remaining = batch.remaining - 1
+    end
+
+    local points, reason = readSpawns(npcID, mapID)
+    if not points then
+        local failure = {retryAt=GetTime()+RETRY_DELAY, reason=reason}
+        if not retries then retries = {}; spawnRetries[mapID] = retries end
+        retries[npcID] = failure
+        return nil, reason
+    end
+    if retries then retries[npcID] = nil end
+    if not cached then cached = {}; spawnCache[mapID] = cached end
+    cached[npcID] = points
     return points
 end
 
@@ -73,8 +119,10 @@ local function addPoint(entry, name, point)
     list[#list+1] = point
 end
 
-local function addSpawnPoints(entry, name, id, mapID)
-    for _, point in ipairs(spawnPoints(id, mapID) or {}) do addPoint(entry, name, point) end
+local function addSpawnPoints(entry, name, id, mapID, batch)
+    local points, reason = spawnPoints(id, mapID, batch)
+    if reason and reason ~= "pending" then markedProblem = reason end
+    for _, point in ipairs(points or {}) do addPoint(entry, name, point) end
 end
 
 local function rareMapPoint(mapID, x, y)
@@ -220,6 +268,10 @@ local function observeOverlays()
     markHooked = true
 end
 
+local function playerMap()
+    return C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+end
+
 local function markedEntry(app)
     local db = scannerDB()
     local overlays = db and db.char and db.char.overlayActive
@@ -234,7 +286,10 @@ local function markedEntry(app)
     if type(saved.maps) ~= "table" then saved.maps = {} end
     local cachedNames = global.rare_names and global.rare_names[locale]
     local entry = {nameList = {}, names = {}, refs = {}, mapPoints = {}}
-    local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local mapID = playerMap()
+    local zone = app.db.rareScannerZone
+    if markedBatch and (markedBatch.mapID ~= mapID or markedBatch.zone ~= zone) then markedBatch = nil end
+    local batch = markedBatch or {remaining=SPAWN_BATCH_SIZE, mapID=mapID, zone=zone}
     for id in pairs(saved.names) do
         if not overlays or not overlays[id] then saved.names[id], saved.maps[id] = nil, nil end
     end
@@ -260,12 +315,25 @@ local function markedEntry(app)
                     end
                     local knownMap = saved.maps[id] or (type(found) == "table" and found.mapID)
                     for _, point in pairs(seen and seen.points or {}) do addPoint(entry, candidate, point) end
-                    addSpawnPoints(entry, candidate, id, mapID)
-                    if knownMap ~= mapID then addSpawnPoints(entry, candidate, id, knownMap) end
+                    addSpawnPoints(entry, candidate, id, mapID, batch)
+                    if knownMap ~= mapID then addSpawnPoints(entry, candidate, id, knownMap, batch) end
                     if not entry.mapPoints[candidate] then addPoint(entry, candidate, sightingPoint(found)) end
                 end
             end
         end
+    end
+    if batch.deferred and not markedBatch then
+        -- Share one continuation across the Master, rare button and poll.
+        -- Re-read live marks so an unmarked or recycled overlay is never queued.
+        markedBatch = batch
+        C_Timer.After(0, function()
+            if markedBatch ~= batch then return end
+            markedBatch = nil
+            if InCombatLockdown() or app.db.rareScannerZone ~= zone
+                or Integration.EnabledProvider(app) ~= "RareScanner"
+                or scannerDB() ~= db or playerMap() ~= mapID then return end
+            markedEntry(app)
+        end)
     end
     table.sort(entry.nameList)
     entry.name = entry.nameList[1]
@@ -313,53 +381,126 @@ local function addZoneSpawns(entry, name, points)
     entry.proximityRevision = nil
 end
 
-local function readZoneRares(mapID, entry)
-    -- RareScanner builds the NPC filter from its zone catalogue, independently of visible pins.
-    -- Collect the submenu labels without opening a menu or invoking any of its actions.
+local menuComplete = {}
+local function menuLabel(text)
+    if type(text) ~= "string" then return "" end
+    return (text:gsub("|T.-|t", ""):gsub("|A.-|a", ""):match("^%s*(.-)%s*$"))
+end
+
+-- Private compatibility adapter. Match RareScanner's own translated identifiers,
+-- never root order. Do not initialize the map button or run menu callbacks.
+local function readZoneRares(mapID)
     local map = {GetMapID = function() return mapID end}
     local dropdown = {GetParent = function() return map end, IsShown = function() return false end}
-    if RSWorldMapButtonMixin.OnLoad then RSWorldMapButtonMixin.OnLoad(dropdown) end
-    RSWorldMapButtonMixin.SetupMenu(dropdown)
-    if type(dropdown.menuGenerator) ~= "function" then return end
+    if not pcall(RSWorldMapButtonMixin.SetupMenu, dropdown)
+        or type(dropdown.menuGenerator) ~= "function" then return nil, "SetupMenu" end
 
+    local available, ace = pcall(LibStub, "AceLocale-3.0", true)
+    local labels
+    if available and ace and type(ace.GetLocale) == "function" then
+        local ok, locale = pcall(ace.GetLocale, ace, "RareScanner", true)
+        if ok and type(locale) == "table" then labels = locale end
+    end
+    -- AceLocale caches missing keys on normal indexing. Read only existing keys.
+    local function localeKey(key) return labels and rawget(labels, key) end
+    local npcLabel = localeKey("MAP_MENU_RARE_NPCS") or "NPCs"
+    local filterLabel = localeKey("MAP_MENU_FILTER_NPCS") or "Filter NPCs"
+    local rows, found, filtered, hasRows, unresolved = {}
+    local showTitle, showCheckbox, filterTitle, malformed
     local filter = setmetatable({}, {__index = ignoredMenu})
     function filter:CreateCheckbox(text)
-        local label = text:gsub("|T.-|t", ""):gsub("|A.-|a", "")
-        local rawName, id = label:match("^%s*(.-)%s+%((%d+)%)$")
+        local label = menuLabel(text)
+        local rawName, id = label:match("^(.-)%s+%((%d+)%)$")
+        -- Unresolved NPC names are displayed as just the numeric ID.
+        hasRows = true
+        if not id then
+            if label:match("^%d+$") then unresolved = true else malformed = true end
+            return ignoredMenu
+        end
         local name = NS.Core.SafeName(rawName)
-        if name then
-            id = tonumber(id)
-            if not entry.names[name] then
-                entry.names[name] = true
-                entry.nameList[#entry.nameList + 1] = name
-            end
-            if canReadSpawns(mapID) then
-                local cached = cachedSpawns(mapID)
-                local points = cached and cached[id]
-                if points then
-                    addZoneSpawns(entry, name, points)
-                else
-                    local pending = entry.pendingSpawns
-                    pending[#pending + 1] = {id=id, name=name, mapID=mapID}
-                end
-            end
-            if not entry.mapPoints[name] then
-                local point = sightingPoint(entry.sightings[id])
-                if point then
-                    addPoint(entry, name, point)
-                    entry.fallbackPoints[name] = true
-                end
-            end
+        if name then rows[#rows+1] = {id=tonumber(id), name=name, mapID=mapID} end
+        return ignoredMenu
+    end
+    local npcs = setmetatable({}, {__index = ignoredMenu})
+    function npcs:CreateTitle(text)
+        if text and text == localeKey("MAP_MENU_SHOW") then showTitle = true end
+        if text and text == localeKey("MAP_MENU_FILTER") then filterTitle = true end
+        return ignoredMenu
+    end
+    function npcs:CreateCheckbox(text)
+        if text and text == localeKey("MAP_MENU_SHOW_RARE_NPCS") then showCheckbox = true end
+        return ignoredMenu
+    end
+    local other = setmetatable({}, {__index = ignoredMenu})
+    function other:CreateCheckbox()
+        -- Route buttons have no child filters. A renamed or relocated NPC
+        -- filter must not masquerade as an empty map.
+        malformed = true
+        return ignoredMenu
+    end
+    function npcs:CreateButton(text)
+        if text == filterLabel or (not labels and text == "Filter") then
+            if filtered then malformed = true end
+            filtered = true
+            return filter
+        end
+        return other
+    end
+    local root = setmetatable({}, {__index = ignoredMenu})
+    function root:CreateButton(text)
+        local title = menuLabel(text)
+        -- Do not request unrelated container, event or map catalogues.
+        if found and title == localeKey("MAP_MENU_CONTAINERS") then error(menuComplete, 0) end
+        if title == npcLabel then
+            if found then malformed = true end
+            found = true
+            return npcs
         end
         return ignoredMenu
     end
-    local npcs = setmetatable({CreateButton = function() return filter end}, {__index = ignoredMenu})
-    local root = setmetatable({}, {__index = ignoredMenu})
-    function root:CreateButton()
-        self.CreateButton = ignoredMenu.CreateButton
-        return npcs
+    local ok, result = pcall(dropdown.menuGenerator, dropdown, root)
+    if not ok and result ~= menuComplete then return nil, "menuGenerator" end
+    -- Empty maps have the NPC visibility controls but no filter section.
+    local empty = showTitle and showCheckbox and not filterTitle
+    if not found or malformed or not (filtered or empty) or (filterTitle and not hasRows) then
+        return nil, "NPC menu"
     end
-    dropdown.menuGenerator(dropdown, root)
+    if #rows == 0 then
+        if unresolved then return nil, "pending" end
+        -- RareScanner looks up native catalogues by map art. A missing art ID
+        -- can look exactly like an empty zone. Synthetic dungeon IDs use art 0.
+        if nativeMap(mapID) and type(C_Map.GetMapArtID) == "function" then
+            local ready, art = pcall(C_Map.GetMapArtID, mapID)
+            if not ready then return nil, "GetMapArtID" end
+            if type(art) ~= "number" or not (art > 0) then return nil, "pending" end
+        end
+    end
+    return rows, unresolved and "pending" or nil
+end
+
+local function addZoneRare(entry, row)
+    local name, id, mapID = row.name, row.id, row.mapID
+    if not entry.names[name] then
+        entry.names[name] = true
+        entry.nameList[#entry.nameList + 1] = name
+    end
+    if nativeMap(mapID) then
+        local cached = cachedSpawns(mapID)
+        local points = cached and cached[id]
+        if points then
+            addZoneSpawns(entry, name, points)
+        else
+            local pending = entry.pendingSpawns
+            pending[#pending + 1] = row
+        end
+    end
+    if not entry.mapPoints[name] then
+        local point = sightingPoint(entry.sightings[id])
+        if point then
+            addPoint(entry, name, point)
+            entry.fallbackPoints[name] = true
+        end
+    end
 end
 
 local function collectZoneRares(mapID, instanceID)
@@ -367,11 +508,21 @@ local function collectZoneRares(mapID, instanceID)
     local sightings = db and db.global and db.global.rares_found
     local entry = {nameList = {}, names = {}, refs = {}, mapPoints = {}, sightings = sightings or {},
         fallbackPoints = {}, pendingSpawns = {}, scope = instanceID and ("dungeon:" .. instanceID) or mapID}
-    local seen = {}
+    local seen, failure = {}
     local function read(id)
-        if not id or seen[id] then return end
+        if failure or not id or seen[id] then return end
         seen[id] = true
-        pcall(readZoneRares, id, entry)
+        local rows, reason = readZoneRares(id)
+        if reason == "pending" then
+            -- A native floor may have no art while the synthetic dungeon
+            -- catalogue is already usable. Retry just as for unresolved names.
+            entry.unresolved = true
+            if not rows then return end
+        elseif not rows then
+            failure = reason
+            return
+        end
+        for _, row in ipairs(rows) do addZoneRare(entry, row) end
     end
     local mapInfo = instanceID and mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
     local dungeonType = Enum and Enum.UIMapType and Enum.UIMapType.Dungeon
@@ -388,6 +539,9 @@ local function collectZoneRares(mapID, instanceID)
     if not NS.Core.IsRetail() then
         for _, id in ipairs(instanceID and dungeonMaps[instanceID] or {}) do read(id) end
     end
+    if failure then return nil, failure end
+    if entry.unresolved and #entry.nameList == 0 then return nil, "pending" end
+    entry.sightings = nil
     table.sort(entry.nameList)
     entry.name = entry.nameList[1]
     return entry
@@ -406,15 +560,30 @@ end
 local function loadZoneSpawnBatch(app, cache)
     local entry = cache.entry
     local pending = entry.pendingSpawns
-    if not pending or cache.scheduled or InCombatLockdown() then return end
+    if not pending or cache.scheduled or InCombatLockdown()
+        or (cache.retryAt and GetTime() < cache.retryAt) then return end
+    if cache.cursor == 1 then cache.spawnProblem = nil end
     local last = math.min(cache.cursor + SPAWN_BATCH_SIZE - 1, #pending)
     for i = cache.cursor, last do
         local row = pending[i]
-        addZoneSpawns(entry, row.name, spawnPoints(row.id, row.mapID))
+        local points, reason = spawnPoints(row.id, row.mapID)
+        if points then
+            addZoneSpawns(entry, row.name, points)
+        else
+            if reason ~= "pending" then cache.spawnProblem = reason end
+            cache.retry = cache.retry or {}
+            cache.retry[#cache.retry+1] = row
+        end
     end
     cache.cursor = last + 1
     if cache.cursor > #pending then
-        entry.pendingSpawns, entry.fallbackPoints, entry.sightings = nil, nil, nil
+        -- Resume on the next out-of-combat poll or click after the cooldown.
+        entry.pendingSpawns, cache.retry, cache.cursor = cache.retry, nil, 1
+        if entry.pendingSpawns then
+            cache.retryAt = GetTime() + RETRY_DELAY
+        else
+            entry.fallbackPoints = nil
+        end
         return
     end
     cache.scheduled = true
@@ -428,33 +597,55 @@ local function loadZoneSpawnBatch(app, cache)
 end
 
 local function searchEntry(app)
+    if InCombatLockdown() then return end
+    markedProblem = nil
     local source = provider()
-    if source == "SilverDragon" then
-        zoneCache = nil
-        return silverDragonEntry(app.db.rareScannerZone == true and Integration.ZoneAvailable())
+    if source ~= "RareScanner" then
+        markedBatch = nil
+        zoneCache, zoneFailure = nil, nil
+        if source == "SilverDragon" then
+            return silverDragonEntry(app.db.rareScannerZone == true and Integration.ZoneAvailable())
+        end
+        return
     end
     silverZoneCache = nil
-    if source ~= "RareScanner" then return end
     if app.db.rareScannerZone ~= true or not Integration.ZoneAvailable() then
-        zoneCache = nil
+        zoneCache, zoneFailure = nil, nil
+        if app.db.rareScannerZone == true then zoneFailure = {reason="SetupMenu unavailable"} end
         return markedEntry(app)
     end
     local mapID, instanceID = zoneLocation()
     if not mapID and not instanceID then
-        zoneCache = nil
-        return
+        zoneCache, zoneFailure = nil, nil
+        return markedEntry(app)
     end
     local now = GetTime()
+    if zoneFailure and zoneFailure.mapID == mapID and zoneFailure.instanceID == instanceID
+        and now < zoneFailure.retryAt then return markedEntry(app) end
+    zoneFailure = nil
     if not zoneCache or zoneCache.mapID ~= mapID or zoneCache.instanceID ~= instanceID
         or now >= zoneCache.refreshAt then
+        local entry, reason = collectZoneRares(mapID, instanceID)
+        if not entry then
+            zoneCache = nil
+            zoneFailure = {mapID=mapID, instanceID=instanceID, retryAt=now+RETRY_DELAY, reason=reason}
+            return markedEntry(app)
+        end
         zoneCache = {
-            mapID = mapID, instanceID = instanceID, refreshAt = now + 15,
-            entry = collectZoneRares(mapID, instanceID), cursor = 1,
+            mapID = mapID, instanceID = instanceID, refreshAt = now + (entry.unresolved and RETRY_DELAY or 15),
+            entry = entry, cursor = 1,
         }
     end
+    markedBatch = nil
     loadZoneSpawnBatch(app, zoneCache)
     local entry = zoneCache.entry
-    if entry and entry.name then return entry end
+    if entry.name then return entry end
+end
+
+function Integration.AdapterProblem(app)
+    if Integration.EnabledProvider(app) ~= "RareScanner" then return end
+    if zoneFailure and zoneFailure.reason ~= "pending" then return zoneFailure.reason end
+    return zoneCache and zoneCache.spawnProblem or markedProblem
 end
 
 function Integration.SearchEntry(app)
@@ -624,7 +815,7 @@ function Integration.SyncMark(app)
     local created = not target and enabled
     if created then target = createMarkButton(app) end
     if not target then Integration.SyncMacro(app, nil, false); return false end
-    if not enabled then zoneCache, silverZoneCache = nil, nil end
+    if not enabled then zoneCache, silverZoneCache, zoneFailure, markedProblem = nil, nil, nil, nil end
     local entry = enabled and searchEntry(app) or nil
     Integration.SyncMacro(app, entry, enabled)
     local inBar = enabled and app.db.rareScannerButton ~= false and NS.UI.TargetBarEnabled(app)

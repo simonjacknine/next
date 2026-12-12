@@ -93,6 +93,26 @@ class TutorialTests(unittest.TestCase):
             assert(app.db.myTargetsButton and app.db.itemTreeButton==false and app.db.masterHidden)
         """)
 
+    def test_practice_cleanup_without_a_created_picker(self):
+        self.open_intro()
+        self.lua.execute("""
+            local app=NS.app
+            click(intro.primary)
+            NS.TargetPicker.frame=nil
+            NS.TargetPicker.RefreshTutorial=function() end
+            NS.TargetPicker.Prepare=function() end
+            click(intro.secondary)
+            assert(app.tutorialPicker)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(intro:IsShown() and not app.tutorialPicker and not app.tutorialPickerRoute)
+            click(intro.primary); click(intro.secondary)
+            assert(app.tutorialPicker)
+            click(intro.close); click(intro.close)
+            assert(not intro:IsShown() and not app.tutorialPicker and not app.tutorialPickerRoute)
+            assert(not app.tutorialMarkMacro and QuestTargetsNewsDB.onboarding=='done')
+        """)
+
     def test_master_arrow_demo_and_marker_keep_classic_tracker_hidden(self):
         self.lua.execute("quests={}; QuestTargetsDB={hidden=true,showPickerArrow=false}")
         self.open_intro()

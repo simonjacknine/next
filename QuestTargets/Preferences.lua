@@ -111,15 +111,31 @@ local function differs(values, defaults)
             return true
         end
     end
+    -- A missing key differs even if the default is false or a nested table.
+    for key in pairs(defaults) do
+        if values[key] == nil then return true end
+    end
     return false
 end
 
 local character, active, eligible
-function Preferences.Load(saved, existingCharacter)
+
+-- app.db is an empty Lua 5.1 proxy. pairs/next only see its raw keys.
+-- Enumerate this shallow view instead. Nested values still belong to their
+-- original stores. Never persist or export the merged view.
+function Preferences.Snapshot()
+    local result = {}
+    for key, value in pairs(character) do
+        if not schema[key] then result[key] = value end
+    end
+    for key, value in pairs(active) do result[key] = value end
+    return result
+end
+
+function Preferences.Load(saved, freshInstall)
     character = saved
     if type(QuestTargetsSettingsDB) ~= "table" then
-        local fresh = not existingCharacter and type(QuestTargetsNewsDB) ~= "table"
-        QuestTargetsSettingsDB = {preferences=fresh and {} or nil}
+        QuestTargetsSettingsDB = {preferences=freshInstall and {} or nil}
     end
     local account = QuestTargetsSettingsDB
     if type(account.preferences) == "table" then

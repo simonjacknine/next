@@ -82,6 +82,14 @@ two-second sampler preserves the first observed contaminated fields in the
 current session. The last five failure reports persist in the existing
 per-character SavedVariables under `taintDiagnostics`.
 
+Starting with 1.9.7, schema 2 uses the WoW build number and server timestamps.
+Each event and the separate first snapshot expire after seven days. The addon
+checks retention when loading character data, recording or displaying a report,
+and logging out. It discards legacy records without reliable dates, future
+timestamps and other builds. If build or server time cannot be verified, it
+clears the local report and skips persistence. The five-event and 8,000-byte
+per-stack limits remain in place.
+
 Captures now also record probe availability/failures, Settings methods, bounded
 shared registry slots and relevant `lockActionBars` fields. They never invoke
 setting getters or callbacks, and tolerate unavailable introspection APIs.

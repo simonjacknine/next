@@ -2,6 +2,30 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.7 – Preview
+
+### Macros
+- **New – Target picker macro.** Use **/qt picker** to open the list outside combat. In combat, use the **Open target picker** hotkey.
+- After **/reload**, Next! updates your existing **action bar macro** even if WoW takes longer to load the macro data. If WoW takes time to show the new text, the macro still updates as your quests change.
+
+### Targeting
+- With long lists, **My Targets** no longer pushes quest targets out of the Master button’s first search. A turn-in NPC found during that search stays selected.
+- When searching quests and personal targets together, the Master button continues where it left off after short moves if the order stays the same. Duplicate names no longer change quest priority.
+
+### RareScanner
+- **Zone search** retries missing spawn locations after a few seconds. If the zone list fails to load, you can still target manually marked rares.
+- You can select **marked rares** immediately while Next! loads their spawn locations in small batches.
+
+### Quest Tracker
+- When your focused quest is ready to turn in, **Target focused quest** now targets its turn-in NPC if Next! can identify it, even without the Queston Forever integration.
+
+### Controls and diagnostics
+- The **target bar** keeps its last position if the interface is still loading when you stop dragging it.
+- The **target picker** can now close after combat if Next! confirms that the same target is still eligible. You can also exit the tutorial before the picker opens.
+- Next! warns you when a **controller button** is inactive after assignment. Use **/qt debug** to check the picker and Master bindings.
+- The experimental **/qt macro position** command no longer listens for keyboard input.
+- **Copy diagnostics** distinguishes disabled trackers from buttons hidden during combat. Local error reports expire after seven days or when the WoW build changes.
+
 ## 1.9.6 – Dec 11, 2026
 
 ### Macros

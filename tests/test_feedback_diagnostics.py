@@ -69,12 +69,81 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                 if guided:
                     self.assertEqual(values['RXPGuides.version'], '4.8.2')
 
+    def test_questie_real_assignment_survives_combat_hide_but_not_row_recycling(self):
+        self.lua.execute("""
+            boot()
+            local line=CreateFrame('Button',nil,UIParent)
+            line.mode='quest'
+            line.Quest={Id=1}
+            line.expandQuest=CreateFrame('Button',nil,line)
+            Questie={db={profile={trackerEnabled=true}}}
+            QuestieLoader={ImportModule=function()
+                return {GetHighestIndex=function() return 1 end,GetLine=function() return line end}
+            end}
+            IsAddOnLoaded=function(name) return name=='Questie' end
+            local function state()
+                return NS.Diagnostics.FeedbackSnapshot(NS.app):match(';Questie=(%a+)')
+            end
+            NS.QuestieTracker.Sync(NS.app)
+            local button=NS.QuestieTracker.buttons[1]
+            assert(button.entry and state()=='active')
+            button:Hide() -- simulate the secure combat state driver
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            assert(state()=='hidden')
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(state()=='active')
+            line:Hide(); NS.QuestieTracker.Sync(NS.app)
+            assert(state()=='enabled' and not button.entry)
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            assert(state()=='enabled')
+            NS.app.db.questieTrackerButtons=false
+            assert(state()=='disabled')
+        """)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js required for the feedback portal decoder')
+    def test_tracker_states_survive_secure_combat_hiding_and_decode(self):
+        self.lua.execute("""
+            boot()
+            local app=NS.app
+            local trackers={Questie='QuestieTracker',EllesmereUIQuestTracker='EllesmereTracker',
+                FlareUI='FlareUITracker',OneMoreQuest='OneMoreQuestTracker',
+                DaylightUI_Quests='DaylightUITracker',QuestonForever='QuestonTracker'}
+            C_AddOns={IsAddOnLoaded=function(name) return installed and trackers[name]~=nil end}
+            function capture(state)
+                installed=state~='missing'
+                app.db.hotkeysOnly=state=='disabled'
+                combat=state=='hidden'
+                for _,key in pairs(trackers) do
+                    local row={entry={name='PRIVATE NPC'}, IsShown=function() return state=='active' end}
+                    NS[key].buttons=(state=='active' or combat) and {row} or {}
+                end
+                return NS.Diagnostics.FeedbackSnapshot(app)
+            end
+        """)
+        for state in ('missing', 'disabled', 'enabled', 'active', 'hidden', 'active'):
+            with self.subTest(state=state):
+                snapshot = self.lua.globals().capture(state)
+                self.assertNotIn('PRIVATE', snapshot)
+                run = subprocess.run(
+                    ['node', '--input-type=module', '-e',
+                     "import {decodeNextDiagnostics as decode} from './tools/feedback-diagnostics.mjs';"
+                     "console.log(JSON.stringify(decode(process.argv[1])));", snapshot],
+                    cwd=addon.ROOT, capture_output=True, text=True, check=True)
+                values = json.loads(run.stdout)
+                for tracker in ('Questie', 'EllesmereUIQuestTracker', 'FlareUI', 'OneMoreQuest',
+                                'DaylightUI_Quests', 'QuestonForever'):
+                    self.assertEqual(values[tracker], state)
+                self.assertEqual(values['combat'], '1' if state == 'hidden' else '0')
+
     @unittest.skipUnless(shutil.which('node'), 'Node.js required for the feedback portal decoder')
     def test_optional_and_invalid_input(self):
         subprocess.run(['node', '--input-type=module', '-e', """
             import assert from 'node:assert/strict';
             import {decodeNextDiagnostics as decode} from './tools/feedback-diagnostics.mjs';
             assert.equal(decode(''), null);
+            assert.deepEqual(decode('NEXT1|Questie=available'), {Questie:'available'});
+            assert.throws(() => decode('NEXT2;RXPGuides=hidden'));
+            assert.throws(() => decode('NEXT2;Questie=custom'));
             assert.deepEqual(decode('NEXT1|combat=1'), {combat:'1'});
             assert.deepEqual(decode('NEXT2;combat=1;hidden=0'), {combat:'1', hidden:'0'});
             const escaped = 'FollowTheArrow\\\\.version';

@@ -185,6 +185,7 @@ class RareScannerTests(unittest.TestCase):
             local reads=0
             RSExplorerRareList={OnElementSelectionChanged=function(self,data,selected)
                 assert(selected and self.mapID==20 and data.isNpc)
+                self.scrollView:FindFrame(data).Selected:Show()
                 local map=self:GetParent().RareInfo.Map
                 assert(map.mapArtID==42 and map:GetWidth()==1)
                 reads=reads+1
@@ -257,6 +258,306 @@ class RareScannerTests(unittest.TestCase):
 
         ''')
 
+    def run_zone(self, scenario):
+        addon.QuestTargetsTests.setUp(self)
+        self.lua.execute("""
+            GetBuildInfo=function() return '1.60.1','','',16001 end
+            local now, mapID, reads, menus = 0, 20, 0, 0
+            GetTime=function() return now end
+            RegisterStateDriver=function() end
+            RSOverlayMixin={OnAcquired=function() end}
+            local rs={db={char={overlayActive={}},global={rare_names={deDE={[7]='Marked'}},
+                rares_found={[1]={mapID=20,coordX=8000,coordY=5000},[7]={mapID=20}}}}}
+            local lib, labels=LibStub, nil
+            LibStub=function(name,silent)
+                if name=='AceAddon-3.0' then return {GetAddon=function() return rs end} end
+                if name=='AceLocale-3.0' then return {GetLocale=function() return labels end} end
+                return lib(name,silent)
+            end
+            CreateVector2D=function(x,y) return {x=x,y=y} end
+            C_Map={GetBestMapForUnit=function() return mapID end, GetMapArtID=function() return 42 end,
+                GetWorldPosFromMapPos=function(_,pos) return 1,pos end}
+            DropdownButtonMixin={SetupMenu=function(self,gen) self.menuGenerator=gen end}
+            local menu=function(root)
+                root:CreateButton('NPCs'):CreateButton('Filter'):CreateCheckbox('Rare (1)')
+            end
+            RSWorldMapButtonMixin={SetupMenu=function(self)
+                self.menuGenerator=function(_,root) menus=menus+1; menu(root) end
+            end}
+            local draw=function() end
+            RSExplorerRareList={OnElementSelectionChanged=function(self,data)
+                assert(not combat)
+                reads=reads+1
+                self.scrollView:FindFrame(data).Selected:Show()
+                draw(self:GetParent(), data.entityID)
+            end}
+            local function point(host,x)
+                local map=host.RareInfo.Map
+                map.iconsPool:Acquire():SetPoint('CENTER',map,'TOPLEFT',x,-.5)
+            end
+            local function search() return NS.RareScanner.SearchEntry(NS.app) end
+            QuestTargetsDB={rareScannerZone=true}
+        """ + scenario)
+
+    def test_failed_or_unprojectable_spawn_is_discarded_and_retried_in_place(self):
+        for failure in ("error('provider failed')", "point(host,1.5)", "point(host,nil)", "point(host,.4)"):
+            with self.subTest(failure=failure):
+                self.run_zone("""
+                    C_Map.GetWorldPosFromMapPos=function(_,pos)
+                        if pos.x~=.4 then return 1,pos end
+                    end
+                    draw=function(host)
+                        if reads==1 then point(host,.1); """ + failure + """ end
+                        point(host,.3)
+                    end
+                    boot()
+                    local entry=search()
+                    assert(#entry.mapPoints.Rare==1 and entry.mapPoints.Rare[1].x==.8)
+                    for i=1,20 do search() end
+                    assert(reads==1)
+                    combat=true; now=4; tick(); search()
+                    assert(reads==1)
+                    combat=false; tick()
+                    assert(search()==entry and menus==1 and reads==2)
+                    assert(#entry.mapPoints.Rare==1 and entry.mapPoints.Rare[1].x==.3)
+                    now=17; tick()
+                    assert(menus==2 and reads==2)
+                """)
+
+    def test_spawn_prerequisites_and_empty_reads(self):
+        self.run_zone("""
+            local ready=false
+            C_Map.GetMapArtID=function() if ready then return 42 end end
+            boot()
+            assert(reads==0 and search().names.Rare)
+            ready=true; now=4; tick()
+            assert(reads==1 and menus==1)
+            for i=5,59 do now=i; tick() end
+            assert(reads==1 and search().mapPoints.Rare[1].x==.8)
+            messages={}; NS.Diagnostics.Print(NS.app); assert(#messages==0)
+        """)
+
+    def test_localized_menu_skips_unrelated_roots_actions_and_loot(self):
+        self.run_zone("""
+            local writes=0
+            local function mutate() writes=writes+1 end
+            labels={MAP_MENU_RARE_NPCS='Seltene Gegner',MAP_MENU_FILTER_NPCS='In diesem Gebiet'}
+            RSWorldMapButtonMixin.OnLoad=mutate
+            menu=function(root)
+                root:CreateButton('Events'):CreateButton('Filter'):CreateCheckbox('Other (2)')
+                local npcs=root:CreateButton('|Ticon:18|t Seltene Gegner')
+                npcs:CreateButton('Route',mutate):SetEnabled(mutate)
+                npcs:CreateButton('In diesem Gebiet'):CreateCheckbox('Rare (1)',mutate,mutate)
+            end
+            draw=function(host)
+                point(host,.2)
+                host.lootItemsPool:ReleaseAll()
+                mutate()
+            end
+            boot()
+            local entry=search()
+            assert(entry.names.Rare and not entry.names.Other and #entry.nameList==1)
+            assert(entry.mapPoints.Rare[1].x==.2 and writes==0)
+        """)
+
+    def test_broken_menu_falls_back_to_marks_and_diagnoses_only_on_request(self):
+        self.run_zone("""
+            rs.db.char.overlayActive[7]={}
+            menu=function(root)
+                if menus==1 then root:CreateButton('Events'):CreateButton('Filter'):CreateCheckbox('Trap (8)')
+                elseif menus==2 then root:CreateButton('NPCs'):CreateButton('Unexpected')
+                elseif menus==3 then
+                    root:CreateButton('NPCs'):CreateButton('Filter'):CreateCheckbox('Partial (2)')
+                    error('broken')
+                else root:CreateButton('NPCs'):CreateButton('Filter'):CreateCheckbox('Rare (1)') end
+            end
+            boot()
+            assert(search().name=='Marked' and menus==1)
+            messages={}
+            for i=1,12 do search() end
+            assert(#messages==0 and menus==1)
+            SlashCmdList.QUESTTARGETS('debug'); SlashCmdList.QUESTTARGETS('debug')
+            local reports=0
+            for _,msg in ipairs(messages) do
+                if msg:find('RareScanner') then reports=reports+1 end
+            end
+            assert(reports==1)
+            messages={}
+            now=4; tick(); assert(search().name=='Marked' and menus==2)
+            now=8; tick(); assert(search().name=='Marked' and menus==3)
+            now=12; tick(); assert(search().name=='Rare' and menus==4)
+            now=44; tick(); NS.Diagnostics.Print(NS.app); assert(#messages==0)
+        """)
+
+    def test_empty_zone_is_quiet_and_does_not_retry_or_target_marks(self):
+        self.run_zone("""
+            rs.db.char.overlayActive[7]={}
+            labels={MAP_MENU_RARE_NPCS='Rare NPC icons',MAP_MENU_SHOW_RARE_NPCS='Show NPCs',
+                MAP_MENU_SHOW='Show',MAP_MENU_FILTER_NPCS='Filter NPCs'}
+            menu=function(root)
+                local npcs=root:CreateButton('Rare NPC icons')
+                npcs:CreateTitle('Show')
+                npcs:CreateCheckbox('Show NPCs')
+            end
+            boot(); messages={}
+            for i=1,14 do now=i; tick(); assert(not search()) end
+            NS.Diagnostics.Print(NS.app)
+            assert(#messages==0 and reads==0 and menus==1)
+        """)
+
+    def test_marked_spawns_share_the_batch_limit_across_maps_and_repeated_searches(self):
+        for mode in ('marked','failedZone'):
+            with self.subTest(mode=mode):
+                self.run_zone("""
+                    QuestTargetsDB.rareScannerZone=%s
+                    menu=function() error('zone unavailable') end
+                    local frames,after={},C_Timer.After
+                    C_Timer.After=function(delay,fn)
+                        if delay==0 then frames[#frames+1]=fn else after(delay,fn) end
+                    end
+                    for i=1,10 do
+                        rs.db.char.overlayActive[i]={}
+                        rs.db.global.rare_names.deDE[i]='Marked '..i
+                        rs.db.global.rares_found[i]={mapID=19,coordX=8000,coordY=5000}
+                    end
+                    draw=function(host) point(host,.2) end
+                    boot()
+                    for i=1,4 do
+                        local e=search()
+                        assert(#e.nameList==10)
+                        for _,name in ipairs(e.nameList) do assert(e.mapPoints[name]) end
+                    end
+                    assert(reads==8 and #frames==1,'cold marked reads: '..reads)
+                    table.remove(frames,1)()
+                    assert(reads==16 and #frames==1)
+                    combat=true; table.remove(frames,1)()
+                    assert(reads==16 and #frames==0)
+                    combat=false; tick()
+                    local e=search()
+                    assert(reads==20 and #frames==0)
+                    for _,name in ipairs(e.nameList) do
+                        local points=e.mapPoints[name]
+                        assert(#points==2 and points[1].x==.2 and points[2].x==.2)
+                    end
+                    mapID=22; search()
+                    assert(reads==28 and #frames==1)
+                    mapID=23; table.remove(frames,1)()
+                    assert(reads==28 and #frames==0,'stale map read')
+                    search(); assert(reads==36 and #frames==1)
+                    rs.db.char.overlayActive={}
+                    table.remove(frames,1)()
+                    assert(reads==36 and #frames==0 and not search(),'removed marks read again')
+                """ % ('true' if mode=='failedZone' else 'false'))
+
+    def test_failed_marked_reads_do_not_starve_later_marks_or_bypass_cooldown(self):
+        self.run_zone("""
+            menu=function() error('zone unavailable') end
+            for i=1,10 do
+                rs.db.char.overlayActive[i]={}
+                rs.db.global.rare_names.deDE[i]='Marked '..i
+                rs.db.global.rares_found[i]={mapID=20}
+            end
+            draw=function(host) if now<3 then error('not ready') end; point(host,.2) end
+            boot()
+            assert(reads==8)
+            flush(); flush()
+            assert(reads==10 and #search().nameList==10)
+            now=2; tick(); assert(reads==10)
+            now=3; tick(); assert(reads==18)
+            flush(); assert(reads==20 and search().mapPoints['Marked 10'][1].x==.2)
+        """)
+
+    def test_only_misses_reenter_the_batch_and_leaving_the_zone_cancels_them(self):
+        self.run_zone("""
+            local frames, calls={},{}
+            local after=C_Timer.After
+            C_Timer.After=function(delay,fn)
+                if delay==0 then frames[#frames+1]=fn else after(delay,fn) end
+            end
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter NPCs')
+                if mapID==20 then
+                    for i=1,18 do filter:CreateCheckbox('Rare '..i..' ('..i..')') end
+                end
+            end
+            draw=function(host,id)
+                calls[id]=(calls[id] or 0)+1
+                if id%2==0 and calls[id]==1 then error('unavailable') end
+                point(host,.2)
+            end
+            boot()
+            assert(reads==8 and #frames==1)
+            table.remove(frames,1)(); assert(reads==16 and #frames==1)
+            table.remove(frames,1)(); assert(reads==18 and #frames==0)
+            now=4; tick(); assert(reads==26 and #frames==1)
+            for i=1,17 do assert(calls[i]==(i%2==0 and 2 or 1)) end
+            mapID=21; table.remove(frames,1)()
+            now=10; tick()
+            assert(calls[18]==1 and #frames==0 and not search())
+        """)
+
+    def test_unavailable_explorer_recovers_and_silverdragon_ignores_menu_errors(self):
+        self.run_zone("""
+            local explorer=RSExplorerRareList
+            RSExplorerRareList=nil
+            boot(); messages={}
+            assert(search().mapPoints.Rare[1].x==.8)
+            NS.Diagnostics.Print(NS.app)
+            assert(#messages==1 and messages[1]:find('Explorer'))
+            RSExplorerRareList=explorer
+            draw=function(host) point(host,.2) end
+            now=4; tick()
+            assert(search().mapPoints.Rare[1].x==.2 and reads==1)
+            RSWorldMapButtonMixin=nil
+            rs.db.char.overlayActive[7]={}
+            now=32; tick()
+            assert(search().name=='Marked')
+            NS.Diagnostics.Print(NS.app)
+            assert(#messages==2 and messages[2]:find('SetupMenu'))
+            rs.db=nil
+            SilverDragon={
+                db={}, GetModule=function() end, NameForMob=function() return 'Dragon' end,
+                IterateRelevantMobs=function() return coroutine.wrap(function() coroutine.yield(9) end) end,
+                ShouldIgnoreMob=function() return false end, GetData=function() return {} end,
+                GetXY=function() end,
+            }
+            now=68; tick()
+            assert(search().name=='Dragon')
+            NS.Diagnostics.Print(NS.app); assert(#messages==2)
+        """)
+
+    def test_not_ready_catalogue_is_retried_without_debug_warning(self):
+        self.run_zone("""
+            local generate=menu
+            menu=function(root)
+                if menus==1 then root:CreateButton('NPCs'):CreateButton('Filter')
+                elseif menus==2 then root:CreateButton('NPCs'):CreateButton('Filter'):CreateCheckbox('1')
+                else generate(root) end
+            end
+            C_Map.GetMapArtID=function() if menus>1 then return 42 end end
+            boot(); messages={}
+            assert(not search() and menus==1)
+            NS.Diagnostics.Print(NS.app)
+            now=4; tick(); assert(not search() and menus==2)
+            NS.Diagnostics.Print(NS.app)
+            now=8; tick(); assert(search().name=='Rare' and menus==3 and #messages==0)
+        """)
+
+    def test_dungeon_catalogue_survives_pending_floor_art(self):
+        self.run_zone("""
+            GetInstanceInfo=function() return 'Deadmines','party',1,'Normal',5,0,false,36 end
+            C_Map.GetMapArtID=function() if now>=3 then return 42 end end
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter NPCs')
+                if menus%2==0 then filter:CreateCheckbox('Miner Johnson (3586)')
+                elseif now>=3 then filter:CreateCheckbox('Floor rare (1)') end
+            end
+            boot()
+            assert(search().name=='Miner Johnson' and menus==2 and reads==0)
+            now=4; tick()
+            assert(#search().nameList==2 and menus==4 and reads==1)
+        """)
+
     def test_cold_zone_spawn_queries_are_batched_without_hiding_targets(self):
         addon.QuestTargetsTests.setUp(self)
         self.lua.execute('''
@@ -287,6 +588,7 @@ class RareScannerTests(unittest.TestCase):
             local reads, nextFrame=0,{}
             RSExplorerRareList={OnElementSelectionChanged=function(self)
                 assert(not combat and self.mapID==mapID)
+                self.scrollView:FindFrame().Selected:Show()
                 reads=reads+1
             end}
             local after=C_Timer.After
