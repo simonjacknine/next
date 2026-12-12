@@ -1,6 +1,6 @@
 # Next – Notas da atualização
 
-## 1.9.7 – Prévia
+## 1.9.7 – 12 de dezembro de 2026
 
 ### Macros
 - **Novo – Macro do seletor de alvos.** Use **/qt picker** para abrir a lista fora de combate. Em combate, use o atalho do seletor de alvos.

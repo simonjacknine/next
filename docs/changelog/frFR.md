@@ -2,7 +2,7 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.7 – Aperçu
+## 1.9.7 – 12 décembre 2026
 
 ### Macros
 - **Nouveau – Macro de sélection de cibles.** Utilisez **/qt picker** pour ouvrir la liste hors combat. En combat, utilisez le raccourci de sélection de cibles.

@@ -2,7 +2,7 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.7 – Ön izleme
+## 1.9.7 – 12 Aralık 2026
 
 ### Makrolar
 - **Yeni – Hedef seçici makrosu.** Savaş dışında listeyi açmak için **/qt picker** komutunu kullan. Savaşta hedef seçici kısayolunu kullan.

@@ -2,7 +2,7 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.7", date = "Vorschau", sections = {
+        { version = "1.9.7", date = "12.12.2026", sections = {
                 { title = "Makros", items = {
                     "**Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen.",
                     "Nach **/reload** und bei Queständerungen aktualisiert Next! dein **Aktionsleistenmakro** auch dann, wenn WoW den Makrotext verzögert lädt oder anzeigt.",
@@ -499,7 +499,7 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.7", date = "Preview", sections = {
+        { version = "1.9.7", date = "Dec 12, 2026", sections = {
                 { title = "Macros", items = {
                     "**New – Target picker macro.** Use **/qt picker** to open the list outside combat. In combat, use the **Open target picker** hotkey.",
                     "After **/reload**, Next! updates your existing **action bar macro** even if WoW takes longer to load the macro data. If WoW takes time to show the new text, the macro still updates as your quests change.",
@@ -996,7 +996,7 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.7", date = "Vista previa", sections = {
+        { version = "1.9.7", date = "12 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo **Abrir selector de objetivos**.",
                     "Tras usar **/reload**, Next! actualiza la **macro de la barra de acción** aunque WoW tarde en cargar los datos de las macros. Si WoW tarda en mostrar el texto nuevo, la macro se sigue actualizando cuando cambian tus misiones.",
@@ -1493,7 +1493,7 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.7", date = "Aperçu", sections = {
+        { version = "1.9.7", date = "12 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "**Nouveau – Macro de sélection de cibles.** Utilisez **/qt picker** pour ouvrir la liste hors combat. En combat, utilisez le raccourci de sélection de cibles.",
                     "Après **/reload**, Next! met à jour la **macro de la barre d’action** même si WoW tarde à charger les données des macros. Si WoW tarde à afficher le nouveau texte, la macro continue de suivre les changements de tes quêtes.",
@@ -1990,7 +1990,7 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.7", date = "Ön izleme", sections = {
+        { version = "1.9.7", date = "12 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "**Yeni – Hedef seçici makrosu.** Savaş dışında listeyi açmak için **/qt picker** komutunu kullan. Savaşta hedef seçici kısayolunu kullan.",
                     "**/reload** sonrasında WoW makro verilerini geç yüklese bile Next! **eylem çubuğundaki makroyu** günceller. WoW yeni metni geç gösterse bile görevlerin değiştikçe makro güncellenmeye devam eder.",
@@ -2487,7 +2487,7 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.7", date = "预览", sections = {
+        { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "宏", items = {
                     "**新增 – 目标选择器宏。** 非战斗状态下可用 **/qt picker** 打开列表。战斗中请使用打开目标选择器的快捷键。",
                     "使用 **/reload** 后，即使魔兽世界延迟加载宏数据，Next! 也会更新**动作条上已有的宏**。即使 WoW 延迟显示新文本，宏也会继续随任务变化而更新。",
@@ -2984,7 +2984,7 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.7", date = "Prévia", sections = {
+        { version = "1.9.7", date = "12 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "**Novo – Macro do seletor de alvos.** Use **/qt picker** para abrir a lista fora de combate. Em combate, use o atalho do seletor de alvos.",
                     "Após **/reload**, o Next! atualiza a **macro na barra de ações** mesmo que o WoW demore para carregar os dados das macros. Se o WoW demorar para exibir o novo texto, a macro continuará sendo atualizada conforme as missões mudarem.",
@@ -3049,7 +3049,7 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.7", date = "Anteprima", sections = {
+        { version = "1.9.7", date = "12 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "**Novità – Macro del selettore dei bersagli.** Usa **/qt picker** per aprire la lista fuori dal combattimento. In combattimento usa la scorciatoia del selettore.",
                     "Dopo **/reload**, Next! aggiorna la **macro sulla barra delle azioni** anche se WoW impiega più tempo a caricare i dati delle macro. Se WoW tarda a mostrare il nuovo testo, la macro continua ad aggiornarsi quando cambiano le missioni.",
@@ -3114,7 +3114,7 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.7", date = "미리 보기", sections = {
+        { version = "1.9.7", date = "2026년 12월 12일", sections = {
                 { title = "매크로", items = {
                     "**신규 – 대상 선택기 매크로.** 전투 중이 아닐 때 **/qt picker** 명령어로 목록을 열 수 있습니다. 전투 중에는 대상 선택기 단축키를 사용하세요.",
                     "**/reload** 후 WoW에서 매크로 데이터를 늦게 불러와도 Next!이 **행동 단축바에 등록된 매크로**를 업데이트합니다. WoW에서 새 문구가 늦게 표시되어도 퀘스트 변경 사항이 매크로에 계속 반영됩니다.",
@@ -3179,7 +3179,7 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.7", date = "プレビュー", sections = {
+        { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "マクロ", items = {
                     "**新機能 – ターゲット選択マクロ。** 戦闘外では **/qt picker** で一覧を開けます。戦闘中はターゲット選択のホットキーを使用してください。",
                     "**/reload** 後に WoW のマクロデータの読み込みが遅れても、Next! は**アクションバーに配置済みのマクロ**を更新します。WoW で新しいテキストの表示が遅れても、クエストの変化に合わせてマクロが更新されます。",
@@ -3244,7 +3244,7 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.7", date = "預覽", sections = {
+        { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "巨集", items = {
                     "**新增 – 目標選擇器巨集。** 非戰鬥狀態下可用 **/qt picker** 開啟清單。戰鬥中請使用開啟目標選擇器的快捷鍵。",
                     "使用 **/reload** 後，即使魔獸世界延遲載入巨集資料，Next! 也會更新**快捷列上已有的巨集**。即使 WoW 延遲顯示新文字，巨集仍會隨任務變化而更新。",
@@ -3309,7 +3309,7 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.7", date = "Предварительная версия", sections = {
+        { version = "1.9.7", date = "12 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "**Новое – Макрос выбора цели.** Вне боя список открывается командой **/qt picker**. В бою используйте назначенную клавишу выбора цели.",
                     "После **/reload** Next! обновляет **макрос на панели команд**, даже если WoW загружает данные макросов с задержкой. Даже если WoW показывает новый текст с задержкой, макрос продолжает обновляться при изменении заданий.",
@@ -3374,7 +3374,7 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.7", date = "Vista previa", sections = {
+        { version = "1.9.7", date = "12 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo para abrir el selector de objetivos.",
                     "Después de usar **/reload**, Next! actualiza la **macro de la barra de acción** aunque WoW tarde en cargar los datos de las macros. Si WoW tarda en mostrar el texto nuevo, la macro se sigue actualizando cuando cambian tus misiones.",

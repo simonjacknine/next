@@ -2,7 +2,7 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.7 – Preview
+## 1.9.7 – Dec 12, 2026
 
 ### Macros
 - **New – Target picker macro.** Use **/qt picker** to open the list outside combat. In combat, use the **Open target picker** hotkey.

@@ -1,6 +1,6 @@
 # Next – Note di aggiornamento
 
-## 1.9.7 – Anteprima
+## 1.9.7 – 12 dicembre 2026
 
 ### Macro
 - **Novità – Macro del selettore dei bersagli.** Usa **/qt picker** per aprire la lista fuori dal combattimento. In combattimento usa la scorciatoia del selettore.
