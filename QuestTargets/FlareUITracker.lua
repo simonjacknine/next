@@ -57,7 +57,7 @@ end
 local function render(app, rows)
     if InCombatLockdown() then return end
     local used = 0
-    if rows and #rows > 0 then
+    if type(rows) == "table" and #rows > 0 then
         local entries = Core.QuestEntriesFor(app, true)
         if entries ~= Tracker.entries then
             Tracker.entries, Tracker.byID = entries, {}
@@ -66,7 +66,9 @@ local function render(app, rows)
         local settings = Core.TargetFeedbackSettings(app.db, "questList")
         for _, row in ipairs(rows) do
             local entry = Tracker.byID[row.questID]
-            if entry and entry.name then
+            local number = NS.TrackerOverlay.Number
+            if entry and entry.name and number(row.x) and number(row.y)
+                and number(row.size) and row.size > 0 and type(row.point) == "string" then
                 used = used + 1
                 local button = Tracker.buttons[used] or createButton(used)
                 if button.size ~= row.size then
@@ -106,16 +108,19 @@ function Tracker.Sync(app, idle)
     local api = Core.TrackerButtonsEnabled(app.db, "flareUITrackerButtons")
         and Tracker.Available() and _G.FlareUI_QuestTrackerAPI or nil
     if Tracker.api and Tracker.api ~= api then
-        Tracker.api:UnregisterCallback(Tracker)
+        NS.TrackerOverlay.Call("flareUI", Tracker.api.UnregisterCallback, Tracker.api, Tracker)
         Tracker.api = nil
         render(app)
     end
     if not api then return end
     if Tracker.api ~= api then
-        api:RegisterCallback(Tracker, function(rows) render(app, rows) end)
+        local _, ok = NS.TrackerOverlay.Call("flareUI", api.RegisterCallback, api, Tracker,
+            function(rows) render(app, rows) end)
+        if not ok then render(app); return end
         Tracker.api = api
     elseif idle then
         return
     end
-    render(app, api:IsActive() and api:GetRows() or nil)
+    local active = NS.TrackerOverlay.Call("flareUI", api.IsActive, api)
+    render(app, active and NS.TrackerOverlay.Call("flareUI", api.GetRows, api) or nil)
 end

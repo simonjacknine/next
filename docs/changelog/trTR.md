@@ -2,6 +2,24 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.8 – 13 Aralık 2026
+
+### Makrolar
+- **Hedeflerim**, **ItemTree** ve **Next! Rares**, WoW değişiklikleri geç onaylasa bile makrolarını günceller. Hedef bulunamadığında arama, sığmayan uzun adları atlayarak devam eder.
+- **Makroları sıfırla**, oluşturulan makroları ve onay bekleyenleri sohbette ayrı ayrı gösterir.
+
+### Hedef arama
+- Bir görev geç yüklenirse **odak**, öğrenilen adlar ve bilinen son hedefler korunur.
+- Bölge değiştirdiğinde diğer bölgelerdeki hedefler listede kalır ve yerel aramanın dışında tutulur. Next! eksik konum bilgilerini yeniden sorgular.
+- **ItemTree**, aksanlı ve Kiril harflerinin büyük veya küçük yazılmasına bakmadan yinelenen adları tanır.
+
+### Görev takipçisi
+- **Görev takipçisi** entegrasyonundaki bir hata artık makro güncellemelerini kesintiye uğratmaz.
+- Hareket ederken veya görev günlüğü değişmediğinde Next! gizli listeleri ve isim plakalarını daha seyrek günceller.
+
+### Yama Notları
+- **Yama Notları** penceresini başlık çubuğundan sürükleyebilirsin. Seçenekleri kapattığında pencere açık kalır. Kapatmak için **X** düğmesine tıkla.
+
 ## 1.9.7 – 12 Aralık 2026
 
 ### Makrolar

@@ -262,6 +262,7 @@ function D.FeedbackSnapshot(app)
         field(name .. ".version", releaseNumber(rawVersion))
     end
     local click = NS.Core.lastClick or {}
+    if app.trackerError then field("trackerError", app.trackerError) end
     field("last.path", clickPaths[click.path])
     if click.selected == "true" or click.selected == "false" then
         field("last.result", click.selected == "true" and "matched" or "missed")

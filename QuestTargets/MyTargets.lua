@@ -21,9 +21,7 @@ end
 local MACRO_NAME, MACRO_ICON, MACRO_FIELD = "My Targets", 132212, "myTargetsMacroBody"
 local IDLE_MACRO, CALLBACK = "/stopmacro", "\n/nxt p "
 
-local function nameKey(name)
-    return (strlower or string.lower)(name)
-end
+local nameKey = Core.NameKey
 
 local function safeName(input)
     local name = Core.SafeName(input)
@@ -143,7 +141,8 @@ function MyTargets.SyncMacro(app)
             app.personalMacro = {entry=entry, key=key, start=start, nextIndex=nextIndex,
                 generation=generation, search=search, body=body}
         end
-    else
+    elseif not NS.MasterMacro.EditPending(MACRO_NAME) then
+        -- Retain the requested page until its exact text has been read back.
         app.personalMacro = nil
     end
 end
@@ -151,13 +150,13 @@ end
 function MyTargets.CompleteMacro(app, generation)
     local state = app.personalMacro
     if InCombatLockdown() or not state or state.generation ~= generation or not state.nextIndex
-        or state.pending then return end
+        or state.pending or NS.MasterMacro.EditPending(MACRO_NAME) then return end
     state.pending = true
     C_Timer.After(0, function()
         state.pending = nil
         if InCombatLockdown() or app.personalMacro ~= state or targetEntry(app) ~= state.entry then return end
         local index = GetMacroIndexByName(MACRO_NAME)
-        if index == 0 or GetMacroBody(index) ~= state.body then return end
+        if index == 0 or NS.MasterMacro.BodyAt(index) ~= state.body then return end
         local matched = Core.SearchMacroMatches(state.entry, state.search)
         state.start = not matched and state.nextIndex or nil
         MyTargets.SyncMacro(app)

@@ -36,13 +36,21 @@ local function clear(button)
     button:Hide()
 end
 
+local function validSlot(slot)
+    local number = NS.TrackerOverlay.Number
+    return type(slot) == "table" and slot.frame and number(slot.x) and number(slot.y)
+        and number(slot.width) and slot.width > 0 and number(slot.height) and slot.height > 0
+        and number(slot.scale) and slot.scale > 0 and number(slot.frame:GetFrameLevel())
+end
+
 local function valid(button)
     local slot = button.slot
-    if not Tracker.enabled or Tracker.awaitingPlacement or not slot or not slot.frame:IsVisible() then return false end
+    if not Tracker.enabled or Tracker.awaitingPlacement or not validSlot(slot) or not slot.frame:IsVisible() then return false end
     local x, y = slot.frame:GetLeft(), slot.frame:GetTop()
-    return type(x) == "number" and type(y) == "number"
+    local scale = NS.TrackerOverlay.Scale(slot.frame)
+    return scale and NS.TrackerOverlay.Number(x) and NS.TrackerOverlay.Number(y)
         and math.abs(x - slot.x) < 0.12 and math.abs(y - slot.y) < 0.12
-        and math.abs(slot.frame:GetEffectiveScale() / UIParent:GetEffectiveScale() - slot.scale) < 0.001
+        and math.abs(scale - slot.scale) < 0.001
 end
 
 local function createButton(index)
@@ -91,7 +99,7 @@ local function render(app)
         local settings = Core.TargetFeedbackSettings(app.db, "questList")
         for _, slot in ipairs(Tracker.slots) do
             local entry = Tracker.byID[slot.questId]
-            if entry and slot.frame:IsVisible() then
+            if entry and validSlot(slot) and slot.frame:IsVisible() then
                 used = used + 1
                 local button = Tracker.buttons[used] or createButton(used)
                 local size = math.min(slot.width, slot.height)
@@ -141,7 +149,7 @@ local function wants(row)
 end
 
 local function register(app, api)
-    return api.RegisterIntegration({
+    return NS.TrackerOverlay.Call("oneMoreQuest", api.RegisterIntegration, {
         id = addonName,
         label = "Next!",
         about = NS.L("oneMoreQuestTrackerTip"),
@@ -183,7 +191,8 @@ function Tracker.Sync(app, idle)
         Tracker.attempted = api
         if register(app, api) then Tracker.registered = api end
     elseif Tracker.registered == api and changed then
-        api.NotifyChanged()
+        local _, ok = NS.TrackerOverlay.Call("oneMoreQuest", api.NotifyChanged)
+        if not ok then Tracker.slots, Tracker.afterCombat = nil, true end
     end
     if not idle or changed then render(app) end
 end

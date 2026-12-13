@@ -15,6 +15,12 @@ end
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
 local changeTypes = {
+    ["1.9.8"] = {
+        {"fixed", "improved"}, -- Macros
+        {"fixed", "fixed", "fixed"}, -- Targeting
+        {"fixed", "improved"}, -- Quest Tracker
+        {"improved"}, -- Patch Notes
+    },
     ["1.9.7"] = {
         {"new", "fixed"}, -- Macros
         {"fixed", "fixed"}, -- Targeting

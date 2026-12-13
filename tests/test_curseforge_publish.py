@@ -15,6 +15,20 @@ SPEC.loader.exec_module(cf)
 
 
 class CurseForgeTests(unittest.TestCase):
+    def test_discord_and_curseforge_accept_the_same_release_revisions(self):
+        import re
+        workflow = (ROOT / '.github/workflows/discord-patchnotes.yml').read_text(encoding='utf-8')
+        pattern = re.search(r'if not re.fullmatch\(r"([^"]+)", tag\)', workflow)[1]
+        for tag in ('v1.9.8', 'v1.9.8-r2', 'v1.9.8-r10', 'v1.9.8-rc2', 'v1.9.8-hotfix-r2',
+                    'v1.9.8-r1', 'v1.9.8-rc0', 'v1.9.8-beta', 'main'):
+            with self.subTest(tag=tag):
+                try:
+                    cf.release_tag_parts(tag)
+                    valid = True
+                except cf.PublishError:
+                    valid = False
+                self.assertEqual(bool(re.fullmatch(pattern, tag)), valid)
+
     def test_only_published_stable_version_tags(self):
         self.assertEqual(cf.release_version('v1.4.1', {'isDraft': False, 'isPrerelease': False}), '1.4.1')
         self.assertEqual(cf.release_tag_parts('v1.9.0-r2'), ('1.9.0', '-r2'))

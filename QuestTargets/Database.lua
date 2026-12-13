@@ -18,6 +18,9 @@ local function zoneNames()
             if type(mapID) ~= "number" or mapID <= 0 then break end
             local info = C_Map.GetMapInfo(mapID)
             if type(info) ~= "table" then break end
+            local types = Enum and Enum.UIMapType
+            if types and info.mapType and (info.mapType == types.Continent
+                or info.mapType == types.World or info.mapType == types.Cosmic) then break end
             add(info.name)
             if info.parentMapID == mapID then break end
             mapID = info.parentMapID
@@ -27,7 +30,12 @@ local function zoneNames()
 end
 
 function Database.RefreshZone()
-    Database.currentZoneNames = zoneNames()
+    local old, current = Database.currentZoneNames or {}, zoneNames()
+    local changed = false
+    for name in pairs(old) do if not current or not current[name] then changed = true end end
+    for name in pairs(current or {}) do if not old[name] then changed = true end end
+    if changed then NS.Scanner.ZoneChanged() end
+    Database.currentZoneNames = current
     Database.zoneBlocked = {}
     Database.zoneEligibility = {}
 end
@@ -40,7 +48,8 @@ function Database.InZone(db, npcID)
     local spawns
     if NS.Proximity then spawns = NS.Proximity.Spawns(db, npcID)
     else spawns = db.Npc.Get(npcID, "spawns") end
-    if type(spawns) ~= "table" or not next(spawns) then
+    if type(spawns) ~= "table" then return true end
+    if not next(spawns) then
         Database.zoneEligibility[npcID] = true
         return true
     end
@@ -219,7 +228,11 @@ function Database.Resolve(quest)
     -- A broken/new provider must not break the rest of the UI. Expose the failure
     -- instead of silently claiming that the database answered an empty query.
     local ok, result, outsideZoneNames = pcall(resolveQuest, db, quest)
-    if not ok then Database.status = NS.L("dbRead"); return {} end
+    if not ok then
+        Database.status = NS.L("dbRead")
+        NS.Proximity.RetryLater()
+        return {}
+    end
     return result, outsideZoneNames
 end
 
@@ -249,7 +262,11 @@ local function resolveQuestNPCs(questID, field, title)
         end
         return result
     end)
-    if not ok then Database.status = NS.L("dbRead"); return {} end
+    if not ok then
+        Database.status = NS.L("dbRead")
+        NS.Proximity.RetryLater()
+        return {}
+    end
     return names
 end
 

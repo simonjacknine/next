@@ -8,9 +8,7 @@ local HEADER_HEIGHT = 31
 local ICON_BUTTON_SIZE, HEADER_GAP = 23, 4
 local BUTTONS = "Interface\\Buttons\\"
 
-local function lower(text)
-    return (strlower or string.lower)(text or "")
-end
+local lower = Core.NameKey
 
 local function label(parent, font)
     local text = parent:CreateFontString(nil, "OVERLAY", font)
@@ -188,7 +186,8 @@ local function render(panel, app)
         end
         row.entry = entry
         row.feedback = entry and entry.personal and "myTargets" or "questList"
-        row:SetAttribute("macrotext1", preparedMacro(app, row))
+        local macro = preparedMacro(app, row)
+        if row:GetAttribute("macrotext1") ~= macro then row:SetAttribute("macrotext1", macro) end
         row:SetShown(entry ~= nil)
         row.arrow:SetShown(entry ~= nil and entry.questID ~= nil)
         row.remove:SetShown(entry ~= nil and entry.personal == true)
@@ -269,11 +268,15 @@ local function retainOrder(previous, fresh, questRows)
     return ordered
 end
 
+local function viewRevision(panel)
+    return panel:IsShown() and NS.Proximity.revision or NS.Proximity.QuestRevision()
+end
+
 local function updateQuests(panel, app, retain)
     local fresh = NS.PickerModel.Quests(app, panel.otherAreas)
     panel.quests = retain and retainOrder(panel.quests, fresh, true) or fresh
     panel.orderHeld = retain
-    panel.source, panel.revision = app.allEntries, NS.Proximity.revision
+    panel.source, panel.revision = app.allEntries, viewRevision(panel)
     panel.language = NS.Language()
 end
 
@@ -606,6 +609,18 @@ function Picker.RefreshTutorial(app)
     reset(Picker.frame or create(app), app)
 end
 
+local function sameOrder(previous, current)
+    if #previous ~= #current then return false end
+    for i, old in ipairs(previous) do
+        local entry = current[i]
+        if old.questID ~= entry.questID or #old.nameList ~= #entry.nameList then return false end
+        for j, name in ipairs(old.nameList) do
+            if name ~= entry.nameList[j] then return false end
+        end
+    end
+    return true
+end
+
 function Picker.Prepare(app)
     if InCombatLockdown() or not app.db or not NS.PickerModel then return end
     local panel = Picker.frame or create(app)
@@ -614,10 +629,21 @@ function Picker.Prepare(app)
         if panel.language ~= NS.Language() or panel.tutorialMacro ~= app.tutorialMarkMacro then reset(panel, app) end
         return
     end
-    local changed = not panel.quests or panel.source ~= app.allEntries
-        or panel.revision ~= NS.Proximity.revision or panel.language ~= NS.Language()
+    local newContent = not panel.quests or panel.source ~= app.allEntries or panel.language ~= NS.Language()
+    local changed = newContent or panel.revision ~= viewRevision(panel)
     if not changed and not panel.orderHeld then return end
-    if not panel:IsShown() then reset(panel, app); return end
+    if not panel:IsShown() then
+        if newContent or panel.orderHeld then reset(panel, app); return end
+        -- Keep the hidden combat page ready, without resetting controls or
+        -- touching protected rows when movement left their order unchanged.
+        local old = panel.quests
+        updateQuests(panel, app)
+        if not sameOrder(old, panel.quests) then
+            panel.personal = #app.db.myTargets > 0 and (panel.preferPersonal == true or #panel.quests == 0)
+            render(panel, app)
+        end
+        return
+    end
     local retain
     if not panel.personal and panel.quests then
         for _, row in ipairs(panel.rows) do

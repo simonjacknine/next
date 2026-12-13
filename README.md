@@ -9,7 +9,7 @@ Quest-targeting addon for **WoW Classic Era 1.15.9 (Interface 11509)**, **Burnin
 
 **Your next target, one button away.**
 
-**[Download the latest release](https://github.com/simonrath/next/releases/latest)**
+**[Download the latest release](https://github.com/simonjacknine/next/releases/latest)**
 
 The master button can also target the current guide step from Follow The Arrow.
 Enable **Follow The Arrow guide targets** under **Buttons & Bar** and keep the
@@ -66,10 +66,10 @@ keyboard/controller key requires confirmation before replacing its old action.
 - Under **Buttons & Bar → Target picker**, the master arrow and the **Next!** macro arrow on standard action bars are both on by default. You can hide either arrow or turn off outside-click dismissal. The macro arrow on Blizzard action bars hides in combat and returns to the current macro slot afterward. The picker keybind still works in combat. An outside click during combat closes the picker when combat ends.
 - In the classic tracker, use the toolbar to add a mob by name or save your current target to **My Targets**. The tracking icon turns gold when the nearby quest filter is active. Under **Target Markers → My Targets**, choose how to mark saved mobs. The default uses your preferred raid marker.
 - Use **Show/Hide Target Tracker** to toggle the window. In transparency mode, hovering over the title and search area reveals the controls, which hide two seconds after you leave that area.
-- The compact quest window has adjacent Settings and Feedback buttons; quest data also refreshes automatically or with `/qt refresh`.
+- Open Settings from the Target Tracker. Quest data refreshes automatically or with `/qt refresh`.
 - Under **Buttons & Bar**, choose the visible compasses in **Display**. In **Targeting Bar: Appearance & Position**, the default button spacing is 10 px. The translucent, round-ended backing and its fine bronze rim are both on by default. You can hide them independently. Its **Divider style** menu offers Compass rose (default), Brass pin, Bronze chain and the original Vanilla design. **Show dividers** controls visibility independently.
-- English, German, Spanish, French, Turkish, and Simplified Chinese.
-- In-game feedback button with a copyable link and a QR code for
+- Choose from 13 language variants including English, German, Spanish (Spain and Latin America), French, Turkish, Portuguese (Brazil), Italian, Korean, Japanese, Russian, and Simplified and Traditional Chinese.
+- The Feedback button in the addon options provides a link and a QR code for
   [the public feedback form](https://feedback.jacknine.org/). Scan the code with
   your phone to submit feedback; no GitHub account is needed.
 

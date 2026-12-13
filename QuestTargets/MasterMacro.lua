@@ -9,10 +9,15 @@ local CALLBACK = "\n/nxt c "
 local CALLBACK_BYTES = #CALLBACK + 4
 Native.Icon = 135274 -- INV_Sword_04
 
-local function bodyAt(index)
-    local body = GetMacroBody(index)
-    return type(body) == "string" and body:gsub("\r\n", "\n"):gsub("\n+$", "") or nil
+function Native.NormalizeBody(body)
+    if not Core.Readable(body) or type(body) ~= "string" then return nil end
+    return (body:gsub("\r\n", "\n"):gsub("\n+$", ""))
 end
+
+local function bodyAt(index)
+    return Native.NormalizeBody(GetMacroBody(index))
+end
+Native.BodyAt = bodyAt
 
 local function accountLimit()
     local constants = Constants and Constants.MacroConsts
@@ -43,10 +48,9 @@ local function isCharacterMacro(index)
 end
 
 -- Only verified macro bodies are persisted. Retry deadlines are session-local.
-local retry = {}
--- One unconfirmed Master write per session. Never persist an expected body
--- until the client actually returns it from the same character slot.
-local pendingEdit
+local retry, macroRevision = {}, 0
+-- Confirm each module independently, in the same character slot.
+local pendingEdits = {}
 local EDIT_RETRY_SECONDS = 5
 local resetMacros = {}
 local resetCreations
@@ -62,9 +66,10 @@ local function showSlotNotice(dialog, text)
 end
 
 function Native.MacrosUpdated()
-    -- This event also fires for our own writes. Only invalidate the capacity
-    -- cache here; normal sync checks ownership, combat and the editor again.
+    -- Our own writes also fire this event. Record it without triggering
+    -- another write; the next sync checks ownership, combat and the editor.
     capacityCheckAt = nil
+    macroRevision = macroRevision + 1
 end
 
 local function freeCharacterSlots()
@@ -94,9 +99,9 @@ end
 
 function Native.SetupIndex(app, name, field)
     local index = GetMacroIndexByName(name)
-    if name == NAME and pendingEdit then
-        local write = pendingEdit
-        pendingEdit = nil
+    local write = pendingEdits[name]
+    if write then
+        pendingEdits[name] = nil
         if index == write.index and isCharacterMacro(index) and app.db[field] == write.previous then
             local current = bodyAt(index)
             if current == write.body then
@@ -104,7 +109,7 @@ function Native.SetupIndex(app, name, field)
             elseif not current or current == "" or (current == write.previous and GetTime() < write.retryAt) then
                 -- Wait for the next out-of-combat poll. Retry a lost write
                 -- only if the previous owned text is still there after timeout.
-                pendingEdit = write
+                pendingEdits[name] = write
             end
             -- Any other readable text invalidates the write permanently.
         end
@@ -115,8 +120,11 @@ function Native.SetupIndex(app, name, field)
         if index == pending.index and current == pending.body then
             app.db[field] = current
             retry[name] = nil
+            if resetCreations then resetCreations[name] = true end
         elseif index ~= pending.index or (current and current ~= "") then
             pending.index, pending.body = nil, nil
+        else
+            pending.seen, pending.revision = true, macroRevision
         end
     end
     return index
@@ -141,7 +149,7 @@ local function createCharacter(app, name, icon, field, body, explicit)
         if index == 0 or (index == created and (not current or current == "")) then
             -- The slot was allocated, but the client hasn't exposed its body yet.
             pending.index, pending.body = created, body
-            if resetCreations then resetCreations[name] = true end
+            pending.seen, pending.revision = index == created, macroRevision
         end
         if index ~= created then return end
     end
@@ -149,6 +157,34 @@ local function createCharacter(app, name, icon, field, body, explicit)
     app.db[field] = body
     retry[name] = nil
     if resetCreations then resetCreations[name] = true end
+    return true
+end
+
+function Native.EditPending(name)
+    return pendingEdits[name] ~= nil
+end
+
+function Native.WriteOwned(app, name, field, index, body, force)
+    local pendingEdit = pendingEdits[name]
+    if pendingEdit then
+        -- A persistently blank slot may be an intentional manual edit.
+        -- Only an explicit repair may replace it after the readback grace period.
+        if not force or GetTime() < pendingEdit.retryAt or bodyAt(index) ~= "" then return end
+        pendingEdits[name] = nil
+    end
+    if force or body ~= app.db[field] then
+        local ok, slot = pcall(EditMacro, index, nil, nil, body)
+        if not ok or GetMacroIndexByName(name) ~= index
+            or (type(slot) == "number" and slot ~= index and (name == NAME or isCharacterMacro(slot))) then return false end
+        local current = bodyAt(index)
+        if current ~= body then
+            if current and current ~= "" and current ~= app.db[field] then return false end
+            pendingEdits[name] = {index=index, body=body, previous=app.db[field],
+                retryAt=GetTime() + EDIT_RETRY_SECONDS}
+            return
+        end
+        app.db[field] = body
+    end
     return true
 end
 
@@ -162,12 +198,7 @@ function Native.SyncModule(app, name, icon, field, body, available, resetting)
     if not isCharacterMacro(index) or type(app.db[field]) ~= "string" then return end
     local current = bodyAt(index)
     if not current or (not resetting and current ~= app.db[field]) then return end
-    if current ~= body then
-        pcall(EditMacro, index, nil, nil, body)
-        if bodyAt(index) ~= body then return end
-    end
-    app.db[field] = body
-    return true
+    return Native.WriteOwned(app, name, field, index, body, resetting and current ~= body)
 end
 
 local function ownsMacro(app, index)
@@ -234,31 +265,14 @@ local function generatedRevision(body)
 end
 
 local function edit(app, index, body, force)
-    if pendingEdit then
-        -- A persistently blank slot may be an intentional manual edit.
-        -- Only an explicit repair may replace it after the readback grace period.
-        if not force or GetTime() < pendingEdit.retryAt or bodyAt(index) ~= "" then return end
-        pendingEdit = nil
-    end
-    if force or body ~= app.db.masterMacroBody then
-        local ok, slot = pcall(EditMacro, index, nil, nil, body)
-        if not ok or (type(slot) == "number" and slot ~= index) then return false end
-        local current = bodyAt(index)
-        if current ~= body then
-            if current and current ~= "" and current ~= app.db.masterMacroBody then return false end
-            pendingEdit = {index=index, body=body, previous=app.db.masterMacroBody,
-                retryAt=GetTime() + EDIT_RETRY_SECONDS}
-            return
-        end
-        app.db.masterMacroBody = body
-    end
-    return true
+    return Native.WriteOwned(app, NAME, "masterMacroBody", index, body, force)
 end
 
 function Native.Sync(app, entry)
     if Native.EditorOpen() then return end
     if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
     local index = Native.SetupIndex(app, NAME, "masterMacroBody")
+    local pendingEdit = pendingEdits[NAME]
     if pendingEdit then
         if GetTime() >= pendingEdit.retryAt then reportProblem("masterMacroFailed") end
         return
@@ -363,6 +377,17 @@ function Native.Repair(app, deferRefresh)
     return Native.Toggle(app, true, deferRefresh)
 end
 
+-- A timeout or spare capacity alone is not proof of deletion. Only an
+-- explicit reset may release an allocation that was actually seen and
+-- subsequently disappeared from both the name and slot APIs.
+local function allocationGone(name, pending)
+    if not pending.index or not pending.seen or pending.revision == macroRevision
+        or GetMacroIndexByName(name) ~= 0 or type(GetMacroInfo) ~= "function" then return false end
+    local ok, slotName = pcall(GetMacroInfo, pending.index)
+    if not ok or not Core.Readable(slotName) or slotName == name then return false end
+    return (type(slotName) == "string" and slotName ~= "") or (slotName == nil and bodyAt(pending.index) == nil)
+end
+
 local function missingSlot(name, enabled)
     local pending = retry[name]
     if not enabled or (pending and pending.index) then return 0 end
@@ -412,6 +437,9 @@ end
 function Native.ResetAll(app)
     if Native.EditorOpen() then return nil, "macroEditorOpen" end
     if not Native.DataReady(app) or not Native.Available() or InCombatLockdown() then return end
+    for name, pending in pairs(retry) do
+        if allocationGone(name, pending) then retry[name] = nil end
+    end
     if not Native.CheckResetSlots(app) then return end
     Native.ready, Native.pending, Native.key = nil, nil, nil
     local failures, created = {}, {}
@@ -426,12 +454,19 @@ function Native.ResetAll(app)
         if b == NAME then return false end
         return a < b
     end)
-    for _, name in ipairs(failed) do
-        if not creations[name] and not (retry[name] and retry[name].index) then
-            failures[#failures + 1] = name
-        end
+    local waiting, unconfirmed = {}, {}
+    for name, request in pairs(retry) do
+        if request.index then unconfirmed[name] = true end
     end
-    return failures, nil, created
+    for name in pairs(pendingEdits) do
+        if not creations[name] then unconfirmed[name] = true end
+    end
+    for name in pairs(unconfirmed) do waiting[#waiting + 1] = name end
+    table.sort(waiting)
+    for _, name in ipairs(failed) do
+        if not creations[name] and not unconfirmed[name] then failures[#failures + 1] = name end
+    end
+    return failures, nil, created, waiting
 end
 
 function Native.Initialize(app)
@@ -440,6 +475,7 @@ function Native.Initialize(app)
     if app.db.masterMacroEnabled == nil then
         local status = Native.Toggle(app, true, true, true)
         if status ~= "masterMacroEnabled" then
+            if retry[NAME] and retry[NAME].index then return end
             reportProblem(status)
             return
         end

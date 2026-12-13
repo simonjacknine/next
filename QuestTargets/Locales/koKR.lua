@@ -301,6 +301,7 @@ NS.Locale.koKR = {
     resetMacrosConfirm = "Next!, My Targets, ItemTree Mobs, Next! Rares 매크로를 초기화하시겠습니까? Next!가 이전에 이 이름으로 관리한 캐릭터 전용 매크로의 내용이 교체됩니다. 수정하거나 다시 만든 매크로도 교체됩니다.",
     resetMacrosDone = "Next! 매크로를 초기화했습니다.",
     resetMacrosCreated = "생성된 매크로: %s",
+    resetMacrosPending = "확인 대기 중인 매크로: %s",
     resetMacrosFailed = "%s 초기화에 실패했습니다. 이름이 같은 매크로가 있는지, 캐릭터 전용 매크로에 빈 칸이 있는지 확인하세요.",
     masterMacroDebug = "행동 단축바 매크로의 검색 대상: %s. 일치한 대상: %s.",
     masterMacroPositionRetired = "블리자드 행동 단축바 위치 테스트가 제거되었습니다. 기존 단축키는 그대로 유지됩니다.",

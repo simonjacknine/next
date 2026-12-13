@@ -13,16 +13,45 @@ local function reset(db)
         and P.converter == db.EraToForever then return end
     P.provider, P.flavor, P.support, P.converter = db, flavor, db.Support, db.EraToForever
     P.spawns, P.names, P.points, P.distances, P.maps, P.lookedUpNames = {}, {}, {}, {}, nil, nil
+    P.failedSpawns, P.retryAt, P.retryDelay, P.mapsPending = {}, nil, nil, nil
+    P.revision = P.revision + 1
+end
+
+-- Failed lookups are not empty results. Suppress duplicate requests from
+-- zoning, ranking and the picker until the next retry or manual refresh.
+function P.RetryLater()
+    if not P.retryAt then
+        P.retryDelay = math.min(60, (P.retryDelay or 1) * 2)
+        P.retryAt = (GetTime and GetTime() or 0) + P.retryDelay
+    end
+end
+
+function P.RetryDue()
+    return P.retryAt and GetTime and GetTime() >= P.retryAt
+end
+
+function P.BeginRefresh()
+    if not P.retryAt then P.retryDelay = nil; return end
+    P.retryAt = nil
+    if P.mapsPending then P.points, P.mapsPending = {}, nil end
+    for id in pairs(P.failedSpawns or {}) do P.points[id] = nil end
+    P.failedSpawns, P.distances = {}, {}
     P.revision = P.revision + 1
 end
 
 function P.Spawns(db, npcID)
     reset(db)
-    if P.spawns[npcID] == nil then
+    if P.failedSpawns[npcID] then return nil end
+    if not P.spawns[npcID] then
         local ok, value = pcall(db.Npc.Get, npcID, "spawns")
-        P.spawns[npcID] = ok and type(value) == "table" and value or false
+        if not ok or type(value) ~= "table" then
+            P.failedSpawns[npcID] = true
+            P.RetryLater()
+            return
+        end
+        P.spawns[npcID] = value
     end
-    return P.spawns[npcID] or nil
+    return P.spawns[npcID]
 end
 
 function P.Register(db, npcID, name)
@@ -62,12 +91,16 @@ end
 
 local function maps()
     if P.maps then return P.maps end
-    P.maps = {}
     local support = P.support
-    if not support or type(support.Get) ~= "function" then return P.maps end
+    if P.mapsPending or not support or type(support.Get) ~= "function" then return {} end
     local ok, zone = pcall(support.Get, "ZoneDB")
     local data = ok and type(zone) == "table" and zone.private
-    if type(data) ~= "table" then return P.maps end
+    if type(data) ~= "table" or data.areaIdToUiMapId == nil then
+        P.mapsPending = true
+        P.RetryLater()
+        return {}
+    end
+    P.maps = {}
     for area, uiMap in pairs(mapTable(data.areaIdToUiMapId)) do P.maps[area] = uiMap end
     for area, uiMap in pairs(mapTable(data.areaIdToUiMapIdOverride)) do P.maps[area] = uiMap end
     return P.maps
@@ -85,7 +118,7 @@ function P.SpawnLocality(db, name, currentMap, zones)
                 local mapID = mapping and mapping[areaID]
                 local area = NS.Core.Clean(C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID))
                 if (number(mapID) and mapID > 0 and mapID == currentMap)
-                    or zones[(strlower or string.lower)(area)] then
+                    or zones[NS.Core.NameKey(area)] then
                     localAreas = localAreas or {}
                     localAreas[areaID] = true
                 elseif (area ~= "" and next(zones)) or (number(mapID) and mapID > 0) then
@@ -136,6 +169,13 @@ function P.MovedFrom(position, tolerance)
     return moved(position, current)
 end
 
+-- Without registered spawn data, movement cannot reorder the quest views.
+-- Guide and rare targets still use the full position revision.
+function P.QuestRevision()
+    if P.names and next(P.names) then return P.revision end
+    return P.mapRevision or 0
+end
+
 -- Sample from targeting clicks and opt-in action bar macro updates.
 function P.Sample()
     local ok, position = pcall(playerPosition)
@@ -148,6 +188,8 @@ function P.Sample()
         P.points = {}
         P.mapContinents = {[position.mapID] = position.continent}
     end
+    if not previous or not position or position.mapID ~= previous.mapID
+        or position.continent ~= previous.continent then P.mapRevision = P.revision + 1 end
     P.position, P.distances = position, {}
     P.revision = P.revision + 1
     return true
@@ -198,7 +240,7 @@ local function npcPoints(npcID)
             end
         end
     end
-    P.points[npcID] = result
+    if not P.failedSpawns[npcID] and not P.mapsPending then P.points[npcID] = result end
     return result
 end
 

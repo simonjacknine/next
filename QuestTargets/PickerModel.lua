@@ -2,7 +2,7 @@ local _, NS = ...
 local Core, Proximity = NS.Core, NS.Proximity
 local PickerModel = {}
 NS.PickerModel = PickerModel
-local lower = strlower or string.lower
+local lower = Core.NameKey
 
 local function currentArea()
     local zones = {}

@@ -4,6 +4,24 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.8 – 13.12.2026
+
+### Makros
+- **Meine Ziele**, **ItemTree** und **Next! Rares** aktualisieren ihre Makros auch bei verzögerter Bestätigung durch WoW. Bei langen Listen läuft die Suche nach einem Fehlschlag weiter, auch wenn ein Name zu lang ist.
+- **Makros zurücksetzen** zeigt im Chat getrennt an, welche Makros erstellt wurden und welche noch auf Bestätigung warten.
+
+### Zielsuche
+- Lädt eine Quest kurzzeitig nicht, bleiben **Fokus**, gelernte Namen und die letzten bekannten Ziele erhalten.
+- Nach einem Gebietswechsel bleiben auswärtige Ziele in der Übersicht, ohne die lokale Suche zu stören. Fehlende Ortsdaten werden erneut abgefragt.
+- **ItemTree** erkennt gleiche Namen auch bei unterschiedlicher Großschreibung von Umlauten und kyrillischen Buchstaben.
+
+### Quest-Tracker
+- Fehler einer **Questtracker-Integration** unterbrechen die Aktualisierung deiner Makros nicht mehr.
+- Bei Bewegung und unverändertem Questlog aktualisiert Next! ausgeblendete Listen und Namensplaketten seltener.
+
+### Patchnotes
+- Ziehe das **Patchnotes-Fenster** an der Titelleiste. Es bleibt offen, wenn du die Optionen schließt. Mit **X** schließt du die Patchnotes.
+
 ## 1.9.7 – 12.12.2026
 
 ### Makros

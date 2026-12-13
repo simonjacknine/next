@@ -77,6 +77,24 @@ function Core.Clean(text)
     return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):match("^%s*(.-)%s*$"))
 end
 
+-- Preserve display spelling and exact targeting names. Some clients and
+-- Lua 5.1 hosts lowercase ASCII only. Never lowercase individual UTF-8 bytes.
+local fold = strlower
+local lowerPairs = {}
+if not fold or fold("ÄЯ") ~= "äя" then
+    fold = nil
+    local upper = "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŸŒŠŽĞŞİЁАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+    local lower = "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿœšžğşiёабвгдежзийклмнопрстуфхцчшщъыьэюя"
+    local nextLower = lower:gmatch("[^\128-\191][\128-\191]*")
+    for letter in upper:gmatch("[^\128-\191][\128-\191]*") do lowerPairs[letter] = nextLower() end
+end
+
+function Core.NameKey(text)
+    if not readable(text) or type(text) ~= "string" then return "" end
+    if fold then return fold(text) end
+    return (text:gsub("[A-Z]", string.lower):gsub("[\194-\223][\128-\191]", lowerPairs))
+end
+
 function Core.SafeName(name)
     if not readable(name) or type(name) ~= "string" then return end
     name = Core.Clean(name)
@@ -158,6 +176,7 @@ function Core.Macro(name, settings, allowFriendly, budget, hostileOnly)
         -- An unusually long name gets a complete command of its own. Preserve
         -- the previous target on a miss instead of clearing it beforehand.
         text = combatTargetGuard(settings, true) .. "/targetexact " .. name .. cleanup
+        if #text > budget then return nil end
     end
     local ping = Core.PingEnabled(settings)
     local marker = (clearsBeforeSearch or (not ping and not allowFriendly))
@@ -379,7 +398,8 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     if requireTap or entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
         Core.lastClick.name = name
         local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
-        return Core.Macro(name, settings, nil, Core.MACRO_BYTES - #restore, true) .. restore
+        local macro = Core.Macro(name, settings, nil, Core.MACRO_BYTES - #restore, true)
+        return macro and macro .. restore or nil
     end
     Core.lastClick.path = "Namenssuche aus Namensplakette"
     Core.lastClick.name = name
@@ -513,7 +533,7 @@ local function macroNames(entry, room, targetLine)
     return names
 end
 
-function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
+local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     if not entry or not entry.name then return end
     if not entry.names then return Core.Macro(entry.name, settings, nil, budget, entry.personal) end
     budget = budget or Core.MACRO_BYTES
@@ -531,8 +551,8 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         local cleanup = entry.hostileOnlyNames and entry.hostileOnlyNames[name] and "[dead][noharm]" or "[dead]"
         return "\n/targetexact [noexists] " .. name .. "\n/cleartarget " .. cleanup
     end
-    if allowFriendly and not entry.distanceOrder then
-        local mobCount = entry.mobCount or 0
+    local mobCount = entry.mobCount or 0
+    if allowFriendly and not entry.distanceOrder and mobCount >= 0 and mobCount < count then
         local finisherCount = count - mobCount
         local firstFinisher = type(finisherIndex) == "number"
             and ((math.abs(finisherIndex) - 1) % finisherCount + 1) or 1
@@ -548,9 +568,19 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         end
         if mobCount > 0 and #commands + #targetLine(entry.nameList[mobIndex])
             + #reserved + #tail > budget then
-            local name = entry.nameList[mobIndex]
-            return Core.Macro(name, settings, nil, budget, entry.hostileOnlyNames and entry.hostileOnlyNames[name]),
-                mobIndex % mobCount + 1, -firstFinisher
+            for _ = 1, mobCount do
+                local name = entry.nameList[mobIndex]
+                local macro = Core.Macro(name, settings, nil, budget, entry.hostileOnlyNames and entry.hostileOnlyNames[name])
+                mobIndex = mobIndex % mobCount + 1
+                if macro then return macro, mobIndex, -firstFinisher end
+            end
+            -- No objective fits. Try each remaining NPC once, then stop.
+            for _ = 1, finisherCount do
+                local macro = Core.Macro(entry.nameList[mobCount + firstFinisher], settings, true, budget)
+                firstFinisher = firstFinisher % finisherCount + 1
+                if macro then return macro, mobIndex, firstFinisher end
+            end
+            return nil
         end
         -- Always leave room for a ready quest NPC. Otherwise many mob names
         -- push every finisher past the 255-byte secure macro limit.
@@ -604,6 +634,20 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         index = index % count + 1
     end
     return commands .. tail, index
+end
+
+function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
+    -- A single name can exceed the remaining bytes even in compact mode.
+    -- Follow the same cursors as a missed page, including alternating roles.
+    -- Bound retries when no complete candidate fits; never split a UTF-8 name.
+    local remaining
+    repeat
+        local macro, nextIndex, nextFinisher = entryPage(entry, settings, startIndex, finisherIndex, budget)
+        if macro or not nextIndex then return macro, nextIndex, nextFinisher end
+        remaining = (remaining or #entry.nameList * (nextFinisher and 2 or 1)) - 1
+        startIndex, finisherIndex = nextIndex, nextFinisher
+    until remaining <= 0
+    return nil
 end
 
 -- Preserve objective-level source data, but display each quest exactly once.
@@ -680,7 +724,7 @@ function Core.Signature(objective)
     return tostring(objective.type) .. ":" .. Core.ObjectiveLabel(objective.text)
 end
 
-function Core.ReadQuests(watchedOnly, includeAll)
+function Core.ReadQuests(watchedOnly, includeAll, previous, removed)
     local api = C_QuestLog
     local modern = api and type(api.GetNumQuestLogEntries) == "function" and type(api.GetInfo) == "function"
     local classic = type(GetNumQuestLogEntries) == "function" and type(GetQuestLogTitle) == "function"
@@ -696,6 +740,8 @@ function Core.ReadQuests(watchedOnly, includeAll)
         if not all then return {}, filterError end
     end
     local result, seen, pending = {}, {}, false
+    local byID, missing = {}, 0
+    for _, old in ipairs(previous or {}) do byID[old.id] = old end
     local count
     if modern then count = api.GetNumQuestLogEntries()
     else count = GetNumQuestLogEntries() end
@@ -709,11 +755,17 @@ function Core.ReadQuests(watchedOnly, includeAll)
             local title, _, _, isHeader, _, complete, _, questID = GetQuestLogTitle(index)
             info = {title = title, isHeader = isHeader, questID = questID, complete = complete}
         end
-        if info and readable(info.isHeader) and info.isHeader then
+        if not readable(info) or not info or not readable(info.isHeader)
+            or (not info.isHeader and (not readable(info.questID) or not info.questID)) then
+            pending, missing = true, missing + 1
+        elseif info.isHeader then
             local heading = Core.Clean(info.title)
             zone = heading ~= "" and heading or nil
-        elseif info and readable(info.questID) and readable(info.isHeader) and not info.isHeader
-            and type(info.questID) == "number" and info.questID > 0 and not seen[info.questID] then
+        elseif removed and removed[info.questID] then
+            -- The removal event can precede multiple stale quest log updates.
+            -- Wait for the row to disappear or for an explicit new acceptance.
+            pending = true
+        elseif type(info.questID) == "number" and info.questID > 0 and not seen[info.questID] then
             seen[info.questID] = true
             local included = not filterError
             if watchedOnly and included then
@@ -738,12 +790,13 @@ function Core.ReadQuests(watchedOnly, includeAll)
                 local quest = {id = info.questID, title = Core.Clean(info.title), zone = zone,
                     objectives = {}, typeCounts = {}, ready = ready}
                 if quest.title == "" then quest.title = "Quest " .. info.questID end
-                if type(objectives) == "table" then
+                local incomplete = not readable(objectives) or type(objectives) ~= "table"
+                if not incomplete then
                     for objectiveIndex, source in ipairs(objectives) do
                         if readable(source.type) and type(source.type) == "string" then
                             quest.typeCounts[source.type] = (quest.typeCounts[source.type] or 0) + 1
                         end
-                        if readable(source.text) and source.text == nil then pending = true end
+                        if readable(source.text) and source.text == nil then incomplete = true end
                         if readable(source.finished) and readable(source.type) and readable(source.text)
                             and readable(source.numFulfilled) and readable(source.numRequired)
                             and not ready and not source.finished and type(source.type) == "string"
@@ -758,18 +811,39 @@ function Core.ReadQuests(watchedOnly, includeAll)
                             end
                         end
                     end
-                else
-                    pending = true
                 end
+                if incomplete and not ready then
+                    pending = true
+                    -- Preserve this quest alone. Other quests can still advance.
+                    quest = byID[quest.id] or quest
+                end
+                quest.included = watchedOnly and included or nil
                 if included then result[#result + 1] = quest end
                 if all then all[#all + 1] = quest end
+            end
+        end
+    end
+    -- A missing row can also be a header. Never duplicate a moved quest or
+    -- resurrect a confirmed turn-in while Blizzard is rebuilding the log.
+    if missing > 0 then
+        for _, old in ipairs(previous or {}) do
+            if not seen[old.id] and not (removed and removed[old.id]) then
+                local included = not watchedOnly or old.included
+                if watchedOnly and modern and type(api.GetQuestWatchType) == "function" then
+                    local watch = api.GetQuestWatchType(old.id)
+                    included = readable(watch) and watch ~= nil
+                end
+                if not filterError and included then result[#result + 1] = old end
+                if all then all[#all + 1] = old end
+                missing = missing - 1
+                if missing == 0 then break end
             end
         end
     end
     return result, filterError, pending, all
 end
 
-local function sameResolutionInput(snapshot, quest)
+function Core.SameQuestInput(snapshot, quest)
     if not snapshot or snapshot.title ~= quest.title or snapshot.id ~= quest.id
         or #snapshot.objectives ~= #quest.objectives then return false end
     for index, objective in ipairs(quest.objectives) do
@@ -778,9 +852,9 @@ local function sameResolutionInput(snapshot, quest)
             or previous.text ~= objective.text then return false end
     end
     for kind, count in pairs(quest.typeCounts or {}) do
-        if snapshot.typeCounts[kind] ~= count then return false end
+        if (snapshot.typeCounts or {})[kind] ~= count then return false end
     end
-    for kind, count in pairs(snapshot.typeCounts) do
+    for kind, count in pairs(snapshot.typeCounts or {}) do
         if (quest.typeCounts or {})[kind] ~= count then return false end
     end
     return true
@@ -802,7 +876,7 @@ function Core.BuildEntries(quests, learned, resolutionCache)
     for _, quest in ipairs(quests) do
         local cached = resolutionCache and resolutionCache[quest.id]
         local databaseNames, outsideZoneNames
-        if sameResolutionInput(cached, quest) then
+        if Core.SameQuestInput(cached, quest) then
             databaseNames, outsideZoneNames = cached.names, cached.outsideZoneNames
         else
             local resolve = NS.Resolvers and NS.Resolvers.Resolve or NS.Database and NS.Database.Resolve
@@ -824,7 +898,11 @@ function Core.BuildEntries(quests, learned, resolutionCache)
             end
             if type(saved) == "table" and saved.signature == signature and type(saved.names) == "table" then
                 for name, confirmed in pairs(saved.names) do
-                    if confirmed == true and Core.SafeName(name) == name then unique[name] = true; observed[name] = true end
+                    local outside = outsideZoneNames and outsideZoneNames[objective.index]
+                    if confirmed == true and Core.SafeName(name) == name
+                        and (not (outside and outside[name]) or NS.Scanner.ObservedHere(saved, name)) then
+                        unique[name], observed[name] = true, true
+                    end
                 end
             end
             for name in pairs(unique) do names[#names + 1] = name end

@@ -235,7 +235,7 @@ class MacroSetupRetryTests(unittest.TestCase):
             assert(attempts['Next!']==1 and attempts['My Targets']==1)
         """)
 
-    def test_reset_reports_allocated_and_refresh_created_macros_once(self):
+    def test_reset_separates_allocated_and_confirmed_macros(self):
         self.lua.execute("""
             prepareBindingPopups()
             used=0
@@ -258,14 +258,15 @@ class MacroSetupRetryTests(unittest.TestCase):
             NS.UI.settings.macroResetButton:GetScript('OnClick')()
             local before=#messages
             acceptBindingPopup()
-            assert(#messages==before+1, 'show one creation report without a false failure')
-            local report=messages[#messages]
+            assert(#messages==before+2, 'separate allocated slots from confirmed creations')
+            local report=messages[before+1]
             assert(report:find('Next!',1,true) and report:find('My Targets',1,true))
-            assert(report:find('ItemTree Mobs',1,true) and report:find('Future Macro',1,true), report)
+            assert(not report:find('ItemTree Mobs',1,true) and report:find('Future Macro',1,true), report)
+            assert(messages[before+2]==NS.L('resetMacrosPending'):format('ItemTree Mobs'))
             assert(attempts['ItemTree Mobs']==1 and not app.db.itemTreeMacroBody)
             itemTreeVisible=true
             settle()
-            assert(attempts['ItemTree Mobs']==1 and app.db.itemTreeMacroBody and #messages==before+1)
+            assert(attempts['ItemTree Mobs']==1 and app.db.itemTreeMacroBody and #messages==before+2)
         """)
 
     def test_open_editor_reports_reason_before_confirmation_and_on_accept(self):
