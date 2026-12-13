@@ -301,6 +301,7 @@ NS.Locale.jaJP = {
     resetMacrosConfirm = "Next!、My Targets、ItemTree Mobs、Next! Rares をリセットしますか？ Next! は、以前にこれらの名前で管理していたキャラクター専用マクロの本文を置き換えます。編集または再作成したマクロも対象です。",
     resetMacrosDone = "Next! のマクロをリセットしました。",
     resetMacrosCreated = "作成したマクロ：%s",
+    resetMacrosPending = "確認待ちのマクロ：%s",
     resetMacrosFailed = "%s をリセットできませんでした。同名のマクロがないか、キャラクター専用マクロに空きスロットがあるかを確認してください。",
     masterMacroDebug = "アクションバーのマクロが試したコマンド: %s。ターゲット選択の成功: %s。",
     masterMacroPositionRetired = "Blizzard アクションバーの位置テストを廃止しました。キー設定は変わりません。",

@@ -1,5 +1,23 @@
 # Next – Notas da atualização
 
+## 1.9.8 – 13 de dezembro de 2026
+
+### Macros
+- **Meus alvos**, **ItemTree** e **Next! Rares** atualizam as macros mesmo quando o WoW demora para confirmar as mudanças. Após uma tentativa sem sucesso, a busca pula nomes longos demais.
+- **Restaurar macros** mostra separadamente no bate-papo as macros criadas e as que aguardam confirmação.
+
+### Busca de alvos
+- Se uma missão demorar para carregar, o **foco**, os nomes aprendidos e os últimos alvos conhecidos serão mantidos.
+- Ao mudar de área, os alvos de outras áreas continuam na lista e ficam fora da busca local. O Next! consulta novamente os locais que faltam.
+- O **ItemTree** reconhece nomes duplicados mesmo com diferenças entre maiúsculas e minúsculas em letras acentuadas ou cirílicas.
+
+### Rastreador de missões
+- Erros na integração do **rastreador de missões** não interrompem mais as atualizações de macros.
+- O Next! atualiza as listas ocultas e as placas de identificação com menos frequência durante o movimento ou quando o registro de missões permanece igual.
+
+### Notas da atualização
+- Arraste a janela de **Notas da atualização** pela barra de título. Ela continua aberta quando você fecha as opções. Clique no **X** para fechá-la.
+
 ## 1.9.7 – 12 de dezembro de 2026
 
 ### Macros

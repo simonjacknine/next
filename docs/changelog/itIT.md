@@ -1,5 +1,23 @@
 # Next – Note di aggiornamento
 
+## 1.9.8 – 13 dicembre 2026
+
+### Macro
+- **I miei bersagli**, **ItemTree** e **Next! Rares** aggiornano le macro anche se WoW tarda a confermare le modifiche. Dopo un tentativo fallito, la ricerca salta i nomi troppo lunghi.
+- **Ripristina le macro** elenca separatamente in chat le macro create e quelle in attesa di conferma.
+
+### Ricerca dei bersagli
+- Se una missione tarda a caricarsi, mantiene il **focus**, i nomi appresi e gli ultimi bersagli noti.
+- Quando cambi zona, i bersagli delle altre zone restano in elenco e sono esclusi dalla ricerca locale. Next! riprova a ottenere le posizioni mancanti.
+- **ItemTree** riconosce i duplicati anche se cambia la maiuscola di una lettera accentata o cirillica.
+
+### Tracker delle missioni
+- Un errore di integrazione del **tracciamento delle missioni** non interrompe più gli aggiornamenti delle macro.
+- Next! aggiorna meno spesso gli elenchi nascosti e le barre dei nomi quando ti muovi o il registro delle missioni rimane invariato.
+
+### Note di aggiornamento
+- Trascina la finestra delle **Note di aggiornamento** dalla barra del titolo. Rimane aperta quando chiudi le opzioni. Fai clic sulla **X** per chiuderla.
+
 ## 1.9.7 – 12 dicembre 2026
 
 ### Macro

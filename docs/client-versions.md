@@ -23,15 +23,24 @@ are excluded. Client build numbers are documented pins; WoW uses the
 Interface number in the TOC to assess addon-version compatibility. A new
 build with the same Interface number does not require another Interface tag.
 
-The optional QuestieDB reference is [v1.1.13](https://github.com/Questie/QuestieDB/releases/tag/v1.1.13).
-Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.13/docs/api.md)
+The optional QuestieDB reference is [v1.1.14](https://github.com/Questie/QuestieDB/releases/tag/v1.1.14).
+Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.14/docs/api.md)
 when available and supports the legacy global on older versions. Retail bypasses
-QuestieDB. The four official v1.1.13 flavor archives matched their published SHA-256
-digests and passed ZIP integrity checks. Each loaded in TOC order in the Lua
-harness. Next! resolved a kill objective, a spawn location, the Gordunni Orb
-drop from NPC 5239 for quest 2979, and a ready turn-in. The zone check also
-handled missing spawns for NPC 7848 on Vanilla and Forever. The existing
-checksum-pinned legacy regression fixtures use v1.0.9.
+QuestieDB. Next! ships without the database. The checksum-pinned legacy
+regression fixtures still use v1.0.9.
+
+For [#113](https://github.com/simonjacknine/next/issues/113), all four archives
+(Vanilla, TBC, Mists and Forever) matched their release sizes, SHA-256 digests
+and interface metadata and passed ZIP integrity checks. The Lua 5.1 harness
+loaded each archive in TOC order with deDE and exercised both provider paths,
+quest objectives, NPC spawns and item drops.
+
+On Forever, What We Lost (94829) references object 621813 and required source
+item 266148. With a simulated open objective, the tracker model showed 0/1
+and the picker offered no unit. When ready, the turn-in lookup returned NPC
+258697 and the macro builder included its localized name. Before shipping,
+check the objective in WoW Forever with QuestieDB 1.1.14 and use Master on
+a nearby valid quest mob or turn-in NPC.
 
 The package builder checks each client's pinned Interface against the TOC.
 Automated checks cover version/Interface consistency and package metadata.

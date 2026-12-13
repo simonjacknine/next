@@ -2,6 +2,24 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.8 – Dec 13, 2026
+
+### Macros
+- **My Targets**, **ItemTree** and **Next! Rares** keep their macros up to date even when WoW takes longer to confirm a change. After a miss, the search continues past names that are too long to fit.
+- **Reset macros** now lists created macros and macros awaiting confirmation separately in chat.
+
+### Targeting
+- If a quest takes time to load, its **focus**, learned names and last known targets are preserved.
+- After you change zones, targets elsewhere stay in the overview and out of local searches. Next! retries missing location data.
+- **ItemTree** recognizes duplicate names even when accented or Cyrillic letters differ in case.
+
+### Quest Tracker
+- A **quest tracker integration** error no longer interrupts macro updates.
+- Next! does less work on hidden lists and nameplates while you move or the quest log stays unchanged.
+
+### Patch Notes
+- Drag the **Patch Notes** window by its title bar. It stays open when you close Options. Click **X** to close the notes.
+
 ## 1.9.7 – Dec 12, 2026
 
 ### Macros

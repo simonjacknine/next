@@ -553,7 +553,7 @@ local function trackerIcon(parent, key, atlas, fallback, callback, pressedAtlas)
 end
 
 local function questSearchText(text)
-    return (strlower or string.lower)(NS.Core.Clean(text))
+    return NS.Core.NameKey(NS.Core.Clean(text))
 end
 
 local function questNamesMatch(names, query)
@@ -676,7 +676,17 @@ function UI.Create(app)
         UI.StopMoving(app.db)
         if app.dirty then app:Schedule() end
     end)
-    frame:HookScript("OnShow", function() UI.UpdateTransparency(app) end)
+    frame:HookScript("OnShow", function()
+        UI.UpdateTransparency(app)
+        if app.renderedProximityRevision and app.db.trackerNearbyOnly and not InCombatLockdown() then
+            NS.Proximity.Sample()
+            local revision = NS.Proximity.QuestRevision()
+            if app.renderedProximityRevision ~= revision then
+                UI.Render(app)
+                app.renderedProximityRevision = revision
+            end
+        end
+    end)
     frame:HookScript("OnHide", function()
         frame:SetScript("OnUpdate", nil)
         UI.transparencyTimer = (UI.transparencyTimer or 0) + 1
@@ -1052,13 +1062,14 @@ local function confirmMacroReset(app)
         text=L("resetMacrosConfirm"), button1=L("resetMacros"), button2=CANCEL,
         timeout=0, whileDead=true, hideOnEscape=true,
         OnAccept=function()
-            local failures, reason, created = NS.MasterMacro.ResetAll(app)
+            local failures, reason, created, waiting = NS.MasterMacro.ResetAll(app)
             if reason then print(L(reason)); return end
             if not failures then return end
             if #created > 0 then print(L("resetMacrosCreated"):format(table.concat(created, ", "))) end
+            if #waiting > 0 then print(L("resetMacrosPending"):format(table.concat(waiting, ", "))) end
             if #failures > 0 then
                 print(L("resetMacrosFailed"):format(table.concat(failures, ", ")))
-            elseif #created == 0 then
+            elseif #created == 0 and #waiting == 0 then
                 print(L("resetMacrosDone"))
             end
         end,
@@ -2678,7 +2689,7 @@ local function questListRows(quests, entries, collapsed)
         if b == priority then return false end
         if a == "" then return false end
         if b == "" then return true end
-        local lowerA, lowerB = a:lower(), b:lower()
+        local lowerA, lowerB = NS.Core.NameKey(a), NS.Core.NameKey(b)
         if lowerA == lowerB then return a < b end
         return lowerA < lowerB
     end)
@@ -2835,7 +2846,6 @@ function UI.RenderRows(app)
             header.contrastBackground:SetAlpha(opacity)
         end
         header:SetShown(not not showHeader)
-        row:SetAttribute("macrotext1", nil)
         local identity = entry and (entry.personal and entry.name or entry.questID)
         if row.fallbackQuestID ~= identity then row.fallbackIndex, row.fallbackFinisherIndex = nil, nil end
         row.fallbackQuestID = identity
@@ -2843,8 +2853,9 @@ function UI.RenderRows(app)
         row.feedback = entry and entry.personal and "myTargets" or "questList"
         local showRemove = entry and entry.personal or false
         row.removePersonal:SetShown(showRemove)
+        local macro = entry and NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, row.feedback))
+        if row:GetAttribute("macrotext1") ~= macro then row:SetAttribute("macrotext1", macro) end
         if entry then
-            row:SetAttribute("macrotext1", (NS.Core.EntryMacro(entry, NS.Core.TargetFeedbackSettings(app.db, row.feedback))))
             row.nameText:SetText(entry.title)
             if entry.name then
                 row.nameText:SetTextColor(1, contrast and 0.9 or 0.82, contrast and 0.48 or 0)

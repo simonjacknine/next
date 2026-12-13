@@ -300,6 +300,7 @@ NS.Locale.ruRU = {
     resetMacrosConfirm = "Сбросить Next!, My Targets, ItemTree Mobs и Next! Rares? Next! заменит текст макросов персонажа, которыми аддон ранее управлял под этими именами, включая изменённые или созданные заново макросы.",
     resetMacrosDone = "Макросы Next! сброшены.",
     resetMacrosCreated = "Созданы макросы: %s",
+    resetMacrosPending = "Ожидается подтверждение макросов: %s",
     resetMacrosFailed = "Не удалось сбросить %s. Проверьте, нет ли макросов с таким же именем и есть ли свободные ячейки макросов персонажа.",
     masterMacroDebug = "Макрос на панели команд искал: %s. Совпадение: %s.",
     masterMacroPositionRetired = "Тест позиции для панелей команд Blizzard удалён. Назначения клавиш не изменились.",

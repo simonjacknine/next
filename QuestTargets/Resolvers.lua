@@ -29,6 +29,8 @@ function Resolvers.Resolve(quest)
         if ok then
             merge(result, resolved)
             merge(outsideZoneNames, outsideZone)
+        else
+            NS.Proximity.RetryLater()
         end
     end
     return result, outsideZoneNames

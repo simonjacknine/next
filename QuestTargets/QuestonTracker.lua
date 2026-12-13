@@ -117,7 +117,7 @@ function Tracker.Sync(app, idle)
     if not app.db or InCombatLockdown() then return end
     local api = Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons") and interface() or nil
     if registered and registered ~= api then
-        registered:UnregisterRowDecorator(addonName)
+        Overlay.Call("queston", registered.UnregisterRowDecorator, registered, addonName)
         registered = nil
         for slot, binding in pairs(slots) do decorator.OnDetach(slot, binding.id) end
     end
@@ -129,6 +129,6 @@ function Tracker.Sync(app, idle)
             if entry.name then byID[entry.questID] = entry end
         end
     end
-    if not registered and api:RegisterRowDecorator(addonName, decorator) then registered = api end
+    if not registered and Overlay.Call("queston", api.RegisterRowDecorator, api, addonName, decorator) then registered = api end
     for slot, binding in pairs(slots) do render(slot, binding, idle) end
 end

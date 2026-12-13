@@ -15,7 +15,7 @@ local function interface()
         or public.major ~= 1 or type(public.minor) ~= "number" or public.minor < 22
         or type(public.For) ~= "function" or type(public.GetQuestRow) ~= "function" then return end
     if api ~= public or not view then
-        local scoped = public.For(addonName)
+        local scoped = NS.TrackerOverlay.Call("daylightUI", public.For, addonName)
         if type(scoped) ~= "table" or type(scoped.AddQuestSlot) ~= "function"
             or type(scoped.RemoveQuestSlot) ~= "function" or type(scoped.RefreshQuestSlots) ~= "function" then return end
         api, view = public, scoped
@@ -29,7 +29,7 @@ end
 
 local Overlay = NS.TrackerOverlay
 local function position(slot, questID)
-    if not registered or not slot:IsVisible() or api.GetQuestRow(questID) ~= slot:GetParent() then return end
+    if not registered or not slot:IsVisible() or Overlay.Call("daylightUI", api.GetQuestRow, questID) ~= slot:GetParent() then return end
     return Overlay.Position(slot, SLOT_WIDTH)
 end
 
@@ -105,12 +105,12 @@ function Tracker.Sync(app, idle)
     if not registered and not wanted then return end
     local changed = updateEntries(wanted and Core.QuestEntriesFor(app, true) or nil)
     if registered and registered ~= wanted then
-        registered.RemoveQuestSlot(SLOT_KEY)
+        Overlay.Call("daylightUI", registered.RemoveQuestSlot, SLOT_KEY)
         registered = nil
     end
     if wanted and registered ~= wanted then
         registered = wanted
-        if not wanted.AddQuestSlot(SLOT_KEY, {
+        if not Overlay.Call("daylightUI", wanted.AddQuestSlot, SLOT_KEY, {
             width = SLOT_WIDTH,
             show = function(quest) return registered == wanted and byID[quest.questID] ~= nil end,
             draw = function(slot, quest)
@@ -125,7 +125,7 @@ function Tracker.Sync(app, idle)
             end,
         }) then registered = nil end
     elseif wanted and changed then
-        wanted.RefreshQuestSlots()
+        Overlay.Call("daylightUI", wanted.RefreshQuestSlots)
     end
     render(app, idle)
 end

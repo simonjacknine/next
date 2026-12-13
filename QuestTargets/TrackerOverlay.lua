@@ -14,12 +14,33 @@ function Overlay.Clear(button)
     button:Hide()
 end
 
+-- Keep exceptions at individual provider calls. Only the integration ID
+-- enters diagnostics, never the provider's error text.
+function Overlay.Call(provider, fn, ...)
+    local ok, value = pcall(fn, ...)
+    if ok then return value, true end
+    NS.app.trackerError = provider
+    return nil, false
+end
+
+function Overlay.Number(n)
+    return Core.Readable(n) and type(n) == "number" and n == n and math.abs(n) < math.huge
+end
+
+function Overlay.Scale(slot)
+    local scale, parent = slot:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if Overlay.Number(scale) and scale > 0 and Overlay.Number(parent) and parent > 0 then
+        return scale / parent
+    end
+end
+
 function Overlay.Position(slot, width)
     local x, y = slot:GetCenter()
-    if not Core.Readable(x) or not Core.Readable(y) or type(x) ~= "number" or type(y) ~= "number" then return end
-    local scale = slot:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local size = math.min(width, slot:GetHeight())
-    if size > 0 and scale > 0 then return x * scale, y * scale, size * scale end
+    local scale, height = Overlay.Scale(slot), slot:GetHeight()
+    if not scale or not Overlay.Number(x) or not Overlay.Number(y)
+        or not Overlay.Number(width) or not Overlay.Number(height) then return end
+    local size = math.min(width, height)
+    if size > 0 then return x * scale, y * scale, size * scale end
 end
 
 function Overlay.Create(name, width, valid)
@@ -61,6 +82,8 @@ function Overlay.UpdateFocusMarks(buttons, app)
 end
 
 function Overlay.Place(button, slot, entry, x, y, size, settings, idle)
+    local frameLevel = slot:GetFrameLevel()
+    if not Overlay.Number(frameLevel) then Overlay.Clear(button); return end
     if button.entry and button.entry.questID ~= entry.questID then Overlay.Clear(button) end
     if size ~= button.size then button:SetSize(size, size); button.size = size end
     if x ~= button.x or y ~= button.y then
@@ -68,7 +91,7 @@ function Overlay.Place(button, slot, entry, x, y, size, settings, idle)
         button:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
         button.x, button.y = x, y
     end
-    local strata, level = slot:GetFrameStrata(), slot:GetFrameLevel() + 1
+    local strata, level = slot:GetFrameStrata(), frameLevel + 1
     if button:GetFrameStrata() ~= strata then button:SetFrameStrata(strata) end
     if button:GetFrameLevel() ~= level then button:SetFrameLevel(level) end
     if not idle or button.entry ~= entry then

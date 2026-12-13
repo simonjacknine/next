@@ -19,8 +19,9 @@ class QuestTargetsTests(unittest.TestCase):
             local core = NS.Core
             local selected = {explicitTarget=true}
             local quest = {name='Wolf', names={Wolf=true}, nameList={'Wolf'}}
-            for _,macro in ipairs({core.Macro('Wolf',selected), core.EntryMacro(quest,selected),
-                core.Macro('Wolf',selected,false,32)}) do
+            local short=core.Macro('Wolf',selected,false,40)
+            assert(short and #short<=40 and not core.Macro('Wolf',selected,false,32))
+            for _,macro in ipairs({core.Macro('Wolf',selected), core.EntryMacro(quest,selected), short}) do
                 assert(not macro:find('/stopmacro',1,true))
                 assert(macro:find('/targetexact',1,true))
             end
@@ -1212,7 +1213,7 @@ class QuestTargetsTests(unittest.TestCase):
                 native.ResetAll=function(current)
                     assert(current==app)
                     resetCalls=resetCalls+1
-                    return {}, nil, {}
+                    return {}, nil, {}, {}
                 end
                 StaticPopup_Show=function(key) assert(key=='NEXT_RESET_MACROS'); shownPopup=key end
                 resetRow.data.buttonClick()
@@ -2705,6 +2706,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(tooltipCalls==1)
             event('NAME_PLATE_UNIT_ADDED','nameplate1'); flush()
             assert(tooltipCalls==2, 'recycled nameplate must be rescanned')
+            quests[1].objectives[1].finished=true
             event('QUEST_LOG_UPDATE'); flush()
             assert(tooltipCalls==3, 'changed quest snapshot must be rescanned')
             now=4

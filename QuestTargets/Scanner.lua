@@ -4,6 +4,18 @@ local Scanner = {cursor = 1}
 NS.Scanner = Scanner
 local tooltipReads, tooltipQuests = {}, nil
 local TOOLTIP_RECHECK = 3
+-- Live evidence can overrule stale spawn data only in the observed zone.
+-- Keep it separate from the character's persistent learned names.
+local sightings = setmetatable({}, {__mode="k"})
+
+function Scanner.ZoneChanged()
+    sightings = setmetatable({}, {__mode="k"})
+    tooltipReads = {}
+end
+
+function Scanner.ObservedHere(saved, name)
+    return sightings[saved] and sightings[saved][name]
+end
 
 function Scanner.Invalidate(unit)
     if Core.Readable(unit) and type(unit) == "string" then tooltipReads[unit] = nil end
@@ -111,14 +123,28 @@ function Scanner.Unit(unit, quests, learned, titles, now)
             saved = {signature = ref.signature, names = {}}
             learned[ref.key] = saved
         end
-        if not saved.names[name] then saved.names[name] = true; changed = true end
+        if not Scanner.ObservedHere(saved, name) then
+            sightings[saved] = sightings[saved] or {}
+            sightings[saved][name] = true
+            saved.names[name] = true
+            changed = true
+        end
     end
     return changed
 end
 
 function Scanner.Scan(quests, learned)
     if InCombatLockdown() then return false end
-    if tooltipQuests ~= quests then tooltipReads, tooltipQuests = {}, quests end
+    if tooltipQuests ~= quests then
+        local same = tooltipQuests and #quests == #tooltipQuests
+        if same then
+            for index, quest in ipairs(quests) do
+                if not Core.SameQuestInput(tooltipQuests[index], quest) then same = false; break end
+            end
+        end
+        if not same then tooltipReads = {} end
+        tooltipQuests = quests
+    end
     if #quests == 0 then Scanner.status = nil; return false end
     if not Scanner.Available() then
         Scanner.status = NS.L("scannerUnavailable")

@@ -2,6 +2,24 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.8", date = "13.12.2026", sections = {
+                { title = "Makros", items = {
+                    "**Meine Ziele**, **ItemTree** und **Next! Rares** aktualisieren ihre Makros auch bei verzögerter Bestätigung durch WoW. Bei langen Listen läuft die Suche nach einem Fehlschlag weiter, auch wenn ein Name zu lang ist.",
+                    "**Makros zurücksetzen** zeigt im Chat getrennt an, welche Makros erstellt wurden und welche noch auf Bestätigung warten.",
+                }},
+                { title = "Zielsuche", items = {
+                    "Lädt eine Quest kurzzeitig nicht, bleiben **Fokus**, gelernte Namen und die letzten bekannten Ziele erhalten.",
+                    "Nach einem Gebietswechsel bleiben auswärtige Ziele in der Übersicht, ohne die lokale Suche zu stören. Fehlende Ortsdaten werden erneut abgefragt.",
+                    "**ItemTree** erkennt gleiche Namen auch bei unterschiedlicher Großschreibung von Umlauten und kyrillischen Buchstaben.",
+                }},
+                { title = "Quest-Tracker", items = {
+                    "Fehler einer **Questtracker-Integration** unterbrechen die Aktualisierung deiner Makros nicht mehr.",
+                    "Bei Bewegung und unverändertem Questlog aktualisiert Next! ausgeblendete Listen und Namensplaketten seltener.",
+                }},
+                { title = "Patchnotes", items = {
+                    "Ziehe das **Patchnotes-Fenster** an der Titelleiste. Es bleibt offen, wenn du die Optionen schließt. Mit **X** schließt du die Patchnotes.",
+                }},
+            }},
         { version = "1.9.7", date = "12.12.2026", sections = {
                 { title = "Makros", items = {
                     "**Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen.",
@@ -499,6 +517,24 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.8", date = "Dec 13, 2026", sections = {
+                { title = "Macros", items = {
+                    "**My Targets**, **ItemTree** and **Next! Rares** keep their macros up to date even when WoW takes longer to confirm a change. After a miss, the search continues past names that are too long to fit.",
+                    "**Reset macros** now lists created macros and macros awaiting confirmation separately in chat.",
+                }},
+                { title = "Targeting", items = {
+                    "If a quest takes time to load, its **focus**, learned names and last known targets are preserved.",
+                    "After you change zones, targets elsewhere stay in the overview and out of local searches. Next! retries missing location data.",
+                    "**ItemTree** recognizes duplicate names even when accented or Cyrillic letters differ in case.",
+                }},
+                { title = "Quest Tracker", items = {
+                    "A **quest tracker integration** error no longer interrupts macro updates.",
+                    "Next! does less work on hidden lists and nameplates while you move or the quest log stays unchanged.",
+                }},
+                { title = "Patch Notes", items = {
+                    "Drag the **Patch Notes** window by its title bar. It stays open when you close Options. Click **X** to close the notes.",
+                }},
+            }},
         { version = "1.9.7", date = "Dec 12, 2026", sections = {
                 { title = "Macros", items = {
                     "**New – Target picker macro.** Use **/qt picker** to open the list outside combat. In combat, use the **Open target picker** hotkey.",
@@ -996,6 +1032,24 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.8", date = "13 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "**Mis objetivos**, **ItemTree** y **Next! Rares** actualizan sus macros aunque WoW tarde en confirmar los cambios. Si la búsqueda falla, continúa aunque un nombre sea demasiado largo.",
+                    "**Restablecer macros** muestra por separado en el chat las macros creadas y las pendientes de confirmación.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "Si una misión tarda en cargar, conserva el **foco**, los nombres aprendidos y los últimos objetivos conocidos.",
+                    "Al cambiar de zona, los objetivos de otras zonas siguen en la lista, pero se excluyen de la búsqueda local. Next! vuelve a consultar las ubicaciones que faltan.",
+                    "**ItemTree** reconoce nombres duplicados aunque cambien las mayúsculas de las letras acentuadas o cirílicas.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Un error de integración del **seguimiento de misiones** ya no interrumpe la actualización de las macros.",
+                    "Next! actualiza con menos frecuencia las listas ocultas y las placas de nombre al moverte o si el registro de misiones no cambia.",
+                }},
+                { title = "Notas del parche", items = {
+                    "Arrastra la ventana de **Notas del parche** por la barra de título. Seguirá abierta al cerrar las opciones. Pulsa **X** para cerrarla.",
+                }},
+            }},
         { version = "1.9.7", date = "12 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo **Abrir selector de objetivos**.",
@@ -1493,6 +1547,24 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.8", date = "13 décembre 2026", sections = {
+                { title = "Macros", items = {
+                    "**Mes cibles**, **ItemTree** et **Next! Rares** mettent leurs macros à jour même si WoW tarde à confirmer les modifications. Après un échec, la recherche passe les noms trop longs.",
+                    "**Réinitialiser les macros** distingue dans la discussion les macros créées de celles en attente de confirmation.",
+                }},
+                { title = "Ciblage", items = {
+                    "Si une quête tarde à charger, son **focus**, les noms appris et les dernières cibles connues sont conservés.",
+                    "Après un changement de zone, les cibles éloignées restent dans la liste et sont exclues de la recherche locale. Next! redemande les emplacements manquants.",
+                    "**ItemTree** reconnaît les doublons malgré les différences de casse des lettres accentuées ou cyrilliques.",
+                }},
+                { title = "Suivi des quêtes", items = {
+                    "Une erreur d’intégration du **suivi de quêtes** n’interrompt plus la mise à jour des macros.",
+                    "Next! actualise moins souvent les listes masquées et les barres de nom quand tu te déplaces ou si le journal de quêtes reste inchangé.",
+                }},
+                { title = "Notes de mise à jour", items = {
+                    "Déplacez la fenêtre des **Notes de mise à jour** en faisant glisser sa barre de titre. Elle reste ouverte quand vous fermez les options. Cliquez sur **X** pour la fermer.",
+                }},
+            }},
         { version = "1.9.7", date = "12 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "**Nouveau – Macro de sélection de cibles.** Utilisez **/qt picker** pour ouvrir la liste hors combat. En combat, utilisez le raccourci de sélection de cibles.",
@@ -1990,6 +2062,24 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.8", date = "13 Aralık 2026", sections = {
+                { title = "Makrolar", items = {
+                    "**Hedeflerim**, **ItemTree** ve **Next! Rares**, WoW değişiklikleri geç onaylasa bile makrolarını günceller. Hedef bulunamadığında arama, sığmayan uzun adları atlayarak devam eder.",
+                    "**Makroları sıfırla**, oluşturulan makroları ve onay bekleyenleri sohbette ayrı ayrı gösterir.",
+                }},
+                { title = "Hedef arama", items = {
+                    "Bir görev geç yüklenirse **odak**, öğrenilen adlar ve bilinen son hedefler korunur.",
+                    "Bölge değiştirdiğinde diğer bölgelerdeki hedefler listede kalır ve yerel aramanın dışında tutulur. Next! eksik konum bilgilerini yeniden sorgular.",
+                    "**ItemTree**, aksanlı ve Kiril harflerinin büyük veya küçük yazılmasına bakmadan yinelenen adları tanır.",
+                }},
+                { title = "Görev takipçisi", items = {
+                    "**Görev takipçisi** entegrasyonundaki bir hata artık makro güncellemelerini kesintiye uğratmaz.",
+                    "Hareket ederken veya görev günlüğü değişmediğinde Next! gizli listeleri ve isim plakalarını daha seyrek günceller.",
+                }},
+                { title = "Yama Notları", items = {
+                    "**Yama Notları** penceresini başlık çubuğundan sürükleyebilirsin. Seçenekleri kapattığında pencere açık kalır. Kapatmak için **X** düğmesine tıkla.",
+                }},
+            }},
         { version = "1.9.7", date = "12 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "**Yeni – Hedef seçici makrosu.** Savaş dışında listeyi açmak için **/qt picker** komutunu kullan. Savaşta hedef seçici kısayolunu kullan.",
@@ -2487,6 +2577,24 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.8", date = "2026年12月13日", sections = {
+                { title = "宏", items = {
+                    "即使 WoW 延迟确认更改，**我的目标**、**ItemTree** 和 **Next! Rares** 的宏也会持续更新。未找到目标时，搜索会跳过过长的名称并继续。",
+                    "**重置宏**后，聊天窗口会分别列出已创建和等待确认的宏。",
+                }},
+                { title = "目标搜索", items = {
+                    "任务加载延迟时，会保留**焦点**、已记住的名称和上次确认的目标。",
+                    "切换区域后，其他区域的目标仍会显示在总览中，但不会参与本地搜索。Next! 会重新请求缺失的位置信息。",
+                    "**ItemTree** 能识别仅在带重音字母或西里尔字母大小写上有差异的重复名称。",
+                }},
+                { title = "任务追踪器", items = {
+                    "**任务追踪器**集成出错时，宏仍会更新。",
+                    "移动或任务日志未发生变化时，Next! 减少了对隐藏列表和姓名板的不必要刷新。",
+                }},
+                { title = "更新说明", items = {
+                    "拖动标题栏即可移动**更新说明**窗口。关闭选项后，窗口仍会保持打开。点击 **X** 即可关闭。",
+                }},
+            }},
         { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "宏", items = {
                     "**新增 – 目标选择器宏。** 非战斗状态下可用 **/qt picker** 打开列表。战斗中请使用打开目标选择器的快捷键。",
@@ -2984,6 +3092,24 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.8", date = "13 de dezembro de 2026", sections = {
+                { title = "Macros", items = {
+                    "**Meus alvos**, **ItemTree** e **Next! Rares** atualizam as macros mesmo quando o WoW demora para confirmar as mudanças. Após uma tentativa sem sucesso, a busca pula nomes longos demais.",
+                    "**Restaurar macros** mostra separadamente no bate-papo as macros criadas e as que aguardam confirmação.",
+                }},
+                { title = "Busca de alvos", items = {
+                    "Se uma missão demorar para carregar, o **foco**, os nomes aprendidos e os últimos alvos conhecidos serão mantidos.",
+                    "Ao mudar de área, os alvos de outras áreas continuam na lista e ficam fora da busca local. O Next! consulta novamente os locais que faltam.",
+                    "O **ItemTree** reconhece nomes duplicados mesmo com diferenças entre maiúsculas e minúsculas em letras acentuadas ou cirílicas.",
+                }},
+                { title = "Rastreador de missões", items = {
+                    "Erros na integração do **rastreador de missões** não interrompem mais as atualizações de macros.",
+                    "O Next! atualiza as listas ocultas e as placas de identificação com menos frequência durante o movimento ou quando o registro de missões permanece igual.",
+                }},
+                { title = "Notas da atualização", items = {
+                    "Arraste a janela de **Notas da atualização** pela barra de título. Ela continua aberta quando você fecha as opções. Clique no **X** para fechá-la.",
+                }},
+            }},
         { version = "1.9.7", date = "12 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "**Novo – Macro do seletor de alvos.** Use **/qt picker** para abrir a lista fora de combate. Em combate, use o atalho do seletor de alvos.",
@@ -3049,6 +3175,24 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.8", date = "13 dicembre 2026", sections = {
+                { title = "Macro", items = {
+                    "**I miei bersagli**, **ItemTree** e **Next! Rares** aggiornano le macro anche se WoW tarda a confermare le modifiche. Dopo un tentativo fallito, la ricerca salta i nomi troppo lunghi.",
+                    "**Ripristina le macro** elenca separatamente in chat le macro create e quelle in attesa di conferma.",
+                }},
+                { title = "Ricerca dei bersagli", items = {
+                    "Se una missione tarda a caricarsi, mantiene il **focus**, i nomi appresi e gli ultimi bersagli noti.",
+                    "Quando cambi zona, i bersagli delle altre zone restano in elenco e sono esclusi dalla ricerca locale. Next! riprova a ottenere le posizioni mancanti.",
+                    "**ItemTree** riconosce i duplicati anche se cambia la maiuscola di una lettera accentata o cirillica.",
+                }},
+                { title = "Tracker delle missioni", items = {
+                    "Un errore di integrazione del **tracciamento delle missioni** non interrompe più gli aggiornamenti delle macro.",
+                    "Next! aggiorna meno spesso gli elenchi nascosti e le barre dei nomi quando ti muovi o il registro delle missioni rimane invariato.",
+                }},
+                { title = "Note di aggiornamento", items = {
+                    "Trascina la finestra delle **Note di aggiornamento** dalla barra del titolo. Rimane aperta quando chiudi le opzioni. Fai clic sulla **X** per chiuderla.",
+                }},
+            }},
         { version = "1.9.7", date = "12 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "**Novità – Macro del selettore dei bersagli.** Usa **/qt picker** per aprire la lista fuori dal combattimento. In combattimento usa la scorciatoia del selettore.",
@@ -3114,6 +3258,24 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.8", date = "2026년 12월 13일", sections = {
+                { title = "매크로", items = {
+                    "WoW의 변경 확인이 늦어져도 **내 대상**, **ItemTree**, **Next! Rares** 매크로가 계속 갱신됩니다. 대상을 찾지 못하면 너무 긴 이름을 건너뛰고 검색을 이어갑니다.",
+                    "**매크로 초기화**를 누르면 생성된 매크로와 확인 대기 중인 매크로가 대화창에 따로 표시됩니다.",
+                }},
+                { title = "대상 검색", items = {
+                    "퀘스트 로딩이 늦어져도 **집중 대상** 설정과 기억한 이름, 마지막으로 확인된 대상이 유지됩니다.",
+                    "지역을 옮기면 다른 지역의 대상은 목록에 남지만 현재 지역 검색에서는 제외됩니다. 누락된 위치 정보는 다시 요청합니다.",
+                    "**ItemTree**가 악센트가 있는 문자나 키릴 문자의 대소문자가 달라도 중복된 이름을 인식합니다.",
+                }},
+                { title = "퀘스트 추적기", items = {
+                    "**퀘스트 추적기** 연동 오류가 발생해도 매크로 갱신이 중단되지 않습니다.",
+                    "이동 중이거나 퀘스트 목록에 변화가 없을 때 숨겨진 목록과 이름표의 불필요한 갱신을 줄였습니다.",
+                }},
+                { title = "패치 노트", items = {
+                    "제목 표시줄을 드래그해 **패치 노트** 창을 옮길 수 있습니다. 설정을 닫아도 창은 그대로 열려 있습니다. **X**를 클릭하면 닫힙니다.",
+                }},
+            }},
         { version = "1.9.7", date = "2026년 12월 12일", sections = {
                 { title = "매크로", items = {
                     "**신규 – 대상 선택기 매크로.** 전투 중이 아닐 때 **/qt picker** 명령어로 목록을 열 수 있습니다. 전투 중에는 대상 선택기 단축키를 사용하세요.",
@@ -3179,6 +3341,24 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.8", date = "2026年12月13日", sections = {
+                { title = "マクロ", items = {
+                    "WoWの変更確認が遅れても、**マイターゲット**、**ItemTree**、**Next! Rares** のマクロが更新されます。対象が見つからなかった場合は長すぎる名前を飛ばして検索を続けます。",
+                    "**マクロをリセット**すると、作成済みのマクロと確認待ちのマクロがチャットに分けて表示されます。",
+                }},
+                { title = "ターゲット検索", items = {
+                    "クエストの読み込みが遅れても、**フォーカス**、記憶した名前、最後に確認したターゲットが維持されます。",
+                    "エリアを移動しても他のエリアのターゲットは一覧に残り、現在地の検索からは除外されます。取得できなかった位置情報は再度問い合わせます。",
+                    "**ItemTree** はアクセント付きの文字やキリル文字の大文字と小文字が異なる場合も、名前の重複を認識します。",
+                }},
+                { title = "クエストトラッカー", items = {
+                    "**クエストトラッカー**の連携でエラーが発生してもマクロの更新は続きます。",
+                    "移動中やクエストログに変更がないとき、非表示のリストとネームプレートの不要な更新を減らしました。",
+                }},
+                { title = "パッチノート", items = {
+                    "タイトルバーをドラッグして**パッチノート**のウィンドウを移動できます。オプションを閉じても表示されたままです。閉じるには **X** をクリックしてください。",
+                }},
+            }},
         { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "マクロ", items = {
                     "**新機能 – ターゲット選択マクロ。** 戦闘外では **/qt picker** で一覧を開けます。戦闘中はターゲット選択のホットキーを使用してください。",
@@ -3244,6 +3424,24 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.8", date = "2026年12月13日", sections = {
+                { title = "巨集", items = {
+                    "即使 WoW 延遲確認變更，**我的目標**、**ItemTree** 和 **Next! Rares** 的巨集仍會更新。找不到目標時，搜尋會略過太長的名稱並繼續。",
+                    "**重設巨集**後，聊天視窗會分別列出已建立及等待確認的巨集。",
+                }},
+                { title = "目標搜尋", items = {
+                    "任務載入延遲時，會保留**焦點**、已記住的名稱和上次確認的目標。",
+                    "切換區域後，其他區域的目標仍會顯示在總覽中，但不會納入目前區域的搜尋。Next! 會重新取得缺少的位置資訊。",
+                    "**ItemTree** 能辨識只有重音字母或西里爾字母大小寫不同的重複名稱。",
+                }},
+                { title = "任務追蹤器", items = {
+                    "**任務追蹤器**整合發生錯誤時，巨集仍會更新。",
+                    "移動或任務紀錄沒有變化時，Next! 減少了隱藏清單及名條不必要的更新。",
+                }},
+                { title = "更新說明", items = {
+                    "拖曳標題列即可移動**更新說明**視窗。關閉選項後，視窗仍會保持開啟。按一下 **X** 即可關閉。",
+                }},
+            }},
         { version = "1.9.7", date = "2026年12月12日", sections = {
                 { title = "巨集", items = {
                     "**新增 – 目標選擇器巨集。** 非戰鬥狀態下可用 **/qt picker** 開啟清單。戰鬥中請使用開啟目標選擇器的快捷鍵。",
@@ -3309,6 +3507,24 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.8", date = "13 декабря 2026 г.", sections = {
+                { title = "Макросы", items = {
+                    "**Мои цели**, **ItemTree** и **Next! Rares** обновляют макросы, даже если WoW подтверждает изменения с задержкой. После неудачной попытки поиск пропускает слишком длинные имена.",
+                    "Команда **Сбросить макросы** выводит в чат отдельные списки созданных макросов и тех, для которых ещё нет подтверждения.",
+                }},
+                { title = "Поиск целей", items = {
+                    "Если задание загружается с задержкой, сохраняются **фокус**, запомненные имена и последние известные цели.",
+                    "При смене зоны цели из других зон остаются в списке, но исключаются из местного поиска. Next! повторно запрашивает недостающие данные о местоположении.",
+                    "**ItemTree** распознаёт повторяющиеся имена независимо от регистра кириллицы и латинских букв с диакритическими знаками.",
+                }},
+                { title = "Трекер заданий", items = {
+                    "Ошибка интеграции с **трекером заданий** больше не мешает обновлению макросов.",
+                    "При движении или неизменном журнале заданий Next! реже обновляет скрытые списки и индикаторы имён.",
+                }},
+                { title = "Список изменений", items = {
+                    "Перетащите окно **Список изменений** за строку заголовка. Оно останется открытым после закрытия настроек. Чтобы закрыть окно, нажмите **X**.",
+                }},
+            }},
         { version = "1.9.7", date = "12 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "**Новое – Макрос выбора цели.** Вне боя список открывается командой **/qt picker**. В бою используйте назначенную клавишу выбора цели.",
@@ -3374,6 +3590,24 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.8", date = "13 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "**Mis objetivos**, **ItemTree** y **Next! Rares** actualizan sus macros aunque WoW tarde en confirmar los cambios. Si la búsqueda falla, continúa aunque un nombre sea demasiado largo.",
+                    "**Restablecer macros** muestra por separado en el chat las macros creadas y las pendientes de confirmación.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "Si una misión tarda en cargar, conserva el **foco**, los nombres aprendidos y los últimos objetivos conocidos.",
+                    "Al cambiar de zona, los objetivos de otras zonas siguen en la lista, pero se excluyen de la búsqueda local. Next! vuelve a consultar las ubicaciones que faltan.",
+                    "**ItemTree** reconoce nombres duplicados aunque cambien las mayúsculas de las letras acentuadas o cirílicas.",
+                }},
+                { title = "Seguimiento de misiones", items = {
+                    "Un error de integración del **seguimiento de misiones** ya no interrumpe la actualización de las macros.",
+                    "Next! actualiza con menos frecuencia las listas ocultas y las placas de nombre al moverte o si el registro de misiones no cambia.",
+                }},
+                { title = "Notas del parche", items = {
+                    "Arrastra la ventana de **Notas del parche** desde la barra de título. Seguirá abierta al cerrar las opciones. Haz clic en **X** para cerrarla.",
+                }},
+            }},
         { version = "1.9.7", date = "12 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Nuevo – Macro del selector de objetivos.** Usa **/qt picker** para abrir la lista fuera de combate. En combate, usa el atajo para abrir el selector de objetivos.",
@@ -3442,13 +3676,13 @@ NS.PatchNotesData = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 4},
-    itIT = {locale = "enUS", translated = 4},
-    koKR = {locale = "enUS", translated = 4},
-    jaJP = {locale = "enUS", translated = 4},
-    zhTW = {locale = "enUS", translated = 4},
-    ruRU = {locale = "enUS", translated = 4},
-    esMX = {locale = "esES", translated = 4},
+    ptBR = {locale = "enUS", translated = 5},
+    itIT = {locale = "enUS", translated = 5},
+    koKR = {locale = "enUS", translated = 5},
+    jaJP = {locale = "enUS", translated = 5},
+    zhTW = {locale = "enUS", translated = 5},
+    ruRU = {locale = "enUS", translated = 5},
+    esMX = {locale = "esES", translated = 5},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

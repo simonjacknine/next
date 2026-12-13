@@ -35,7 +35,7 @@ class LocaleCatalogTests(unittest.TestCase):
 
     def test_new_locales_have_current_notes_and_fallback_history(self):
         self.lua.execute('''
-            GetAddOnMetadata=function() return '1.9.7-preview' end
+            GetAddOnMetadata=function() return '1.9.8-preview' end
             boot()
             NS.PatchNotes.Open()
         ''')
@@ -45,10 +45,12 @@ class LocaleCatalogTests(unittest.TestCase):
                 g.NS.app.db.language = code
                 g.NS.UI.ApplyLanguage(g.NS.app)
                 entries = g.NS.PatchNotesData[code]
-                for index, version in enumerate(('1.9.7', '1.9.6', '1.9.5', '1.9.4', '1.9.3'), 1):
+                versions = ('1.9.8', '1.9.7', '1.9.6', '1.9.5', '1.9.4', '1.9.3')
+                for index, version in enumerate(versions, 1):
                     self.assertEqual(entries[index].version, version)
                 history = 'esES' if code == 'esMX' else 'enUS'
-                fallback = g.NS.PatchNotesData[history][5].sections[1]['items'][1]
-                self.assertEqual(entries[5].sections[1]['items'][1], fallback)
+                legacy = len(versions)
+                fallback = g.NS.PatchNotesData[history][legacy].sections[1]['items'][1]
+                self.assertEqual(entries[legacy].sections[1]['items'][1], fallback)
                 heading = g.QuestTargetsPatchNotes.cards[1].sections[1].heading
                 self.assertEqual(heading.GetText(heading), entries[1].sections[1].title)

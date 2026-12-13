@@ -1,5 +1,23 @@
 # Next – Notas del parche
 
+## 1.9.8 – 13 de diciembre de 2026
+
+### Macros
+- **Mis objetivos**, **ItemTree** y **Next! Rares** actualizan sus macros aunque WoW tarde en confirmar los cambios. Si la búsqueda falla, continúa aunque un nombre sea demasiado largo.
+- **Restablecer macros** muestra por separado en el chat las macros creadas y las pendientes de confirmación.
+
+### Selección de objetivos
+- Si una misión tarda en cargar, conserva el **foco**, los nombres aprendidos y los últimos objetivos conocidos.
+- Al cambiar de zona, los objetivos de otras zonas siguen en la lista, pero se excluyen de la búsqueda local. Next! vuelve a consultar las ubicaciones que faltan.
+- **ItemTree** reconoce nombres duplicados aunque cambien las mayúsculas de las letras acentuadas o cirílicas.
+
+### Seguimiento de misiones
+- Un error de integración del **seguimiento de misiones** ya no interrumpe la actualización de las macros.
+- Next! actualiza con menos frecuencia las listas ocultas y las placas de nombre al moverte o si el registro de misiones no cambia.
+
+### Notas del parche
+- Arrastra la ventana de **Notas del parche** desde la barra de título. Seguirá abierta al cerrar las opciones. Haz clic en **X** para cerrarla.
+
 ## 1.9.7 – 12 de diciembre de 2026
 
 ### Macros

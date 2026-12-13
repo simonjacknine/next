@@ -5,6 +5,47 @@ import test_quest_targets as addon
 class PatchNotesTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    def test_notes_stay_visible_and_keep_scroll_when_options_close(self):
+        self.lua.execute('''
+            UISpecialFrames={}
+            boot()
+            local options=NS.UI.settings
+            options:Show()
+            options.patchNotesButton.scripts.OnClick()
+            local panel=QuestTargetsPatchNotes
+            assert(panel:IsVisible() and panel.parent==UIParent)
+            panel.scroll.scripts.OnMouseWheel(panel.scroll,-1)
+            local offset=panel.scrollOffset
+            assert(offset>0)
+            options:Hide()
+            -- Simulate WoW closing the other special windows alongside Options.
+            for _,name in ipairs(UISpecialFrames) do
+                local frame=_G[name]
+                if frame and frame:IsShown() then frame:Hide() end
+            end
+            assert(panel:IsVisible() and panel.scrollOffset==offset)
+            panel.close.scripts.OnClick()
+            assert(not panel:IsShown())
+        ''')
+
+    def test_only_the_title_bar_drags_notes_and_hiding_stops_the_drag(self):
+        self.lua.execute('''
+            NS.PatchNotes.Open()
+            local panel=QuestTargetsPatchNotes
+            local title=panel.TitleContainer
+            assert(panel.movable and panel.clampedToScreen)
+            assert(title.mouseEnabled and title.dragButton=='LeftButton')
+            assert(not panel.scripts.OnDragStart and not panel.scroll.scripts.OnDragStart)
+            title.scripts.OnDragStart(title)
+            assert(panel.moving)
+            title.scripts.OnDragStop(title)
+            assert(not panel.moving)
+            title.scripts.OnDragStart(title)
+            panel:Hide()
+            title.scripts.OnHide(title)
+            assert(not panel.moving)
+        ''')
+
     def test_automatic_notes_default_off_and_allow_opt_in(self):
         self.lua.execute('''
             local version='1.7.3'

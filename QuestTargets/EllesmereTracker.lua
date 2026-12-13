@@ -91,7 +91,7 @@ function Integration.Sync(app, periodic)
     Integration.nextSync = now and now + 3
     if Integration.Available() and not Integration.registered then
         Integration.bySlot = {}
-        Integration.registered = EllesmereUI.RegisterQuestTrackerRow("QuestTargets", function(slot, questID)
+        Integration.registered = NS.TrackerOverlay.Call("ellesmere", EllesmereUI.RegisterQuestTrackerRow, "QuestTargets", function(slot, questID)
             Integration.slots[slot] = questID
             queueSync()
         end, 26) == true
@@ -105,16 +105,17 @@ function Integration.Sync(app, periodic)
         local entry = slot:IsVisible() and byID[questID]
         local button = Integration.bySlot and Integration.bySlot[slot]
         local x, y = slot:GetCenter()
-        if entry and entry.name and x and y then
+        local scale, frameLevel = NS.TrackerOverlay.Scale(slot), slot:GetFrameLevel()
+        if entry and entry.name and scale and NS.TrackerOverlay.Number(frameLevel)
+            and NS.TrackerOverlay.Number(x) and NS.TrackerOverlay.Number(y) then
             button = button or createButton(slot)
-            local scale = slot:GetEffectiveScale() / UIParent:GetEffectiveScale()
             x, y = (x + (app.db.ellesmereTrackerOffset or 0)) * scale, y * scale
             if button.positionX ~= x or button.positionY ~= y then
                 button:ClearAllPoints()
                 button:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
                 button.positionX, button.positionY = x, y
             end
-            local strata, level = slot:GetFrameStrata(), slot:GetFrameLevel() + 1
+            local strata, level = slot:GetFrameStrata(), frameLevel + 1
             if button:GetFrameStrata() ~= strata then button:SetFrameStrata(strata) end
             if button:GetFrameLevel() ~= level then button:SetFrameLevel(level) end
             if button.questID ~= questID then

@@ -2,6 +2,24 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.8 – 13 décembre 2026
+
+### Macros
+- **Mes cibles**, **ItemTree** et **Next! Rares** mettent leurs macros à jour même si WoW tarde à confirmer les modifications. Après un échec, la recherche passe les noms trop longs.
+- **Réinitialiser les macros** distingue dans la discussion les macros créées de celles en attente de confirmation.
+
+### Ciblage
+- Si une quête tarde à charger, son **focus**, les noms appris et les dernières cibles connues sont conservés.
+- Après un changement de zone, les cibles éloignées restent dans la liste et sont exclues de la recherche locale. Next! redemande les emplacements manquants.
+- **ItemTree** reconnaît les doublons malgré les différences de casse des lettres accentuées ou cyrilliques.
+
+### Suivi des quêtes
+- Une erreur d’intégration du **suivi de quêtes** n’interrompt plus la mise à jour des macros.
+- Next! actualise moins souvent les listes masquées et les barres de nom quand tu te déplaces ou si le journal de quêtes reste inchangé.
+
+### Notes de mise à jour
+- Déplacez la fenêtre des **Notes de mise à jour** en faisant glisser sa barre de titre. Elle reste ouverte quand vous fermez les options. Cliquez sur **X** pour la fermer.
+
 ## 1.9.7 – 12 décembre 2026
 
 ### Macros

@@ -66,7 +66,7 @@ end
 local function renderEntries(app)
     UI.Render(app)
     UI.RenderMaster(app)
-    app.renderedProximityRevision = NS.Proximity and NS.Proximity.revision
+    app.renderedProximityRevision = NS.Proximity.QuestRevision()
 end
 
 local function syncIntegrations(app, idle)
@@ -106,13 +106,22 @@ function app:Refresh(forceResolution)
     if UI.moving or UI.resizing then self.dirty = true; return end
     if not UI.frame then UI.Create(self) end
     sampleVisibleQuestLists(self)
-    local quests, err, pending, allQuests = Core.ReadQuests(self.db.watchedOnly, true)
+    local quests, err, pending, allQuests = Core.ReadQuests(self.db.watchedOnly, true,
+        self.lastQuests, self.removedQuests)
+    if not pending or not err or allQuests then self.lastQuests = allQuests or quests end
+    if pending then
+        self.readDelay = math.min((self.readDelay or 0) * 2 + 1, 15)
+        self.retryReadAt = self.readDelay > 1 and GetTime() + self.readDelay or nil
+    else
+        self.removedQuests, self.readDelay, self.retryReadAt = nil, nil, nil
+    end
     allQuests = allQuests or quests
     self.allQuests = allQuests
     self.pendingData = pending
     self.quests = quests
     local provider = NS.Database and NS.Database.Provider()
     if forceResolution ~= false or self.zoneDirty or provider ~= self.resolutionProvider then
+        NS.Proximity.BeginRefresh()
         if NS.Database then NS.Database.RefreshZone() end
         self.resolutionCache = {}
         self.zoneDirty = false
@@ -189,12 +198,16 @@ end
 function app:Scan()
     if not self.loggedIn or not self.allQuests or InCombatLockdown() or UI.moving or UI.resizing then return end
     self.scanPending = false
-    local revision = NS.Proximity and NS.Proximity.revision
+    local revision = NS.Proximity.QuestRevision()
     local changed = Scanner.Scan(self.allQuests, self.learned)
-    if changed then rebuildEntries(self) end
-    if changed or self.renderedProximityRevision ~= revision then
+    if changed then
+        rebuildEntries(self)
         renderEntries(self)
         return true
+    end
+    if self.db.trackerNearbyOnly and UI.frame:IsVisible() and self.renderedProximityRevision ~= revision then
+        UI.Render(self)
+        self.renderedProximityRevision = revision
     end
     UI.UpdateStatus(self)
     return false
@@ -204,7 +217,11 @@ function app:Poll()
     if not self.loggedIn or not self.db or not UI.frame or InCombatLockdown() then return end
     if not self.masterMacroInitialized then NS.MasterMacro.Initialize(self) end
     UI.UpdateDefaultMasterPosition(self)
-    if self.dirty or self.pendingData then self:Refresh(false); return end
+    if NS.Proximity.RetryDue() then self:Refresh(true); return end
+    if self.dirty or (self.pendingData and (not self.retryReadAt or GetTime() >= self.retryReadAt)) then
+        self:Refresh(false)
+        return
+    end
     sampleVisibleQuestLists(self)
     local rendered = self:Scan()
     if rendered ~= nil then syncIntegrations(self, not rendered) end
@@ -236,7 +253,7 @@ events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 events:RegisterEvent("ZONE_CHANGED")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("ZONE_CHANGED_INDOORS")
-events:SetScript("OnEvent", function(_, event, loadedName)
+events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
     if event == "ADDON_LOADED" then
         if loadedName ~= addonName then
             if app.loggedIn then UI.RegisterSettings(app) end
@@ -319,6 +336,17 @@ events:SetScript("OnEvent", function(_, event, loadedName)
         app:Schedule()
     elseif not app.loggedIn then
         return
+    elseif event == "QUEST_REMOVED" or event == "QUEST_TURNED_IN" then
+        if Core.Readable(loadedName) and type(loadedName) == "number" then
+            app.removedQuests = app.removedQuests or {}
+            app.removedQuests[loadedName] = true
+            if app.db.focusQuestID == loadedName then app.db.focusQuestID = nil end
+        end
+        app:Schedule()
+    elseif event == "QUEST_ACCEPTED" then
+        local id = Core.Readable(acceptedID) and type(acceptedID) == "number" and acceptedID or loadedName
+        if app.removedQuests and Core.Readable(id) and id then app.removedQuests[id] = nil end
+        app:Schedule()
     elseif event == "PLAYER_TARGET_CHANGED" then
         -- Observe delayed secure target results without rescanning quests or
         -- writing any protected attributes from the event handler.

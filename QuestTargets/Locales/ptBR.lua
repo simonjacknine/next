@@ -301,6 +301,7 @@ NS.Locale.ptBR = {
     resetMacrosConfirm = "Restaurar Next!, My Targets, ItemTree Mobs e Next! Rares? O Next! substitui o texto das macros de personagem que já gerenciou com esses nomes, inclusive as que foram editadas ou recriadas.",
     resetMacrosDone = "Macros do Next! restauradas.",
     resetMacrosCreated = "Macros criadas: %s",
+    resetMacrosPending = "Aguardando confirmação das macros: %s",
     resetMacrosFailed = "Não foi possível restaurar %s. Verifique se há macros com o mesmo nome ou espaços livres para macros do personagem.",
     masterMacroDebug = "A macro da barra de ação tentou executar %s. Selecionou um alvo: %s.",
     masterMacroPositionRetired = "O teste de posição nas barras de ação da Blizzard foi removido. Seus atalhos continuam iguais.",

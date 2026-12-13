@@ -91,7 +91,16 @@ local function createWindow()
     window:SetClampedToScreen(true)
     NineSliceUtil.ApplyLayoutByName(window.NineSlice, "ButtonFrameTemplateNoPortrait")
     window:Hide()
-    if UISpecialFrames then table.insert(UISpecialFrames, "QuestTargetsPatchNotes") end
+
+    -- Keep the notes out of UISpecialFrames so closing Options leaves them open.
+    window:SetMovable(true)
+    local title = window.TitleContainer
+    title:EnableMouse(true)
+    title:RegisterForDrag("LeftButton")
+    title:SetScript("OnDragStart", function() window:StartMoving() end)
+    local function stopMoving() window:StopMovingOrSizing() end
+    title:SetScript("OnDragStop", stopMoving)
+    title:SetScript("OnHide", stopMoving)
 
     window.dwarfGreeting = createGreeting(window, "TOPLEFT", 1, 0, 0.5)
     window.murlocGreeting = createGreeting(window, "TOPRIGHT", -1, 0.5, 1)

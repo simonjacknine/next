@@ -92,14 +92,21 @@ function Integration.Sync(app, periodic)
     end
     local used = 0
     local settings = Core.TargetFeedbackSettings(app.db, "questie")
-    for i = 1, math.min(pool.GetHighestIndex() or 0, 250) do
-        local line = pool.GetLine(i)
-        if line and line.mode == "quest" and line.Quest and line.expandQuest
-            and line:IsVisible() then
+    local overlay = NS.TrackerOverlay
+    local highest = overlay.Call("questie", pool.GetHighestIndex)
+    if not overlay.Number(highest) then hideFrom(1); return end
+    for i = 1, math.min(highest, 250) do
+        local line, ok = overlay.Call("questie", pool.GetLine, i)
+        if not ok then hideFrom(1); return end
+        if type(line) == "table" and line.mode == "quest" and type(line.Quest) == "table"
+            and line.expandQuest and line:IsVisible() then
             local entry = byID[line.Quest.Id]
             local anchorX = line.expandQuest:GetLeft()
             local _, anchorY = line.expandQuest:GetCenter()
-            if entry and entry.name and anchorX and anchorY then
+            local scale = overlay.Scale(line.expandQuest)
+            local parentLevel, childLevel = line:GetFrameLevel(), line.expandQuest:GetFrameLevel()
+            if entry and entry.name and scale and overlay.Number(anchorX) and overlay.Number(anchorY)
+                and overlay.Number(parentLevel) and overlay.Number(childLevel) then
                 used = used + 1
                 local button = Integration.buttons[used]
                 if not button then
@@ -111,9 +118,8 @@ function Integration.Sync(app, periodic)
                 -- frame and taint Questie's later action-bar updates.
                 local strata = line:GetFrameStrata()
                 if button:GetFrameStrata() ~= strata then button:SetFrameStrata(strata) end
-                local level = math.max(line:GetFrameLevel(), line.expandQuest:GetFrameLevel()) + 1
+                local level = math.max(parentLevel, childLevel) + 1
                 if button:GetFrameLevel() ~= level then button:SetFrameLevel(level) end
-                local scale = line.expandQuest:GetEffectiveScale() / UIParent:GetEffectiveScale()
                 local x, y = (anchorX - 1 - (app.db.questieTrackerOffset or 35)) * scale, anchorY * scale
                 if button.positionX ~= x or button.positionY ~= y then
                     button:ClearAllPoints()
