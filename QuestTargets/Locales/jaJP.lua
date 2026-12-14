@@ -286,6 +286,7 @@ NS.Locale.jaJP = {
     masterModulesTooltip = "有効なモジュール: %s",
     masterBindingsTooltip = "キー割り当て: %s",
     masterMacroEnabled = "/macro で開いた一覧から Next! マクロをアクションバーのスロットにドラッグしてください。",
+    masterMacroPending = "WoW による Next! マクロの変更確認を待っています。",
     masterMacroDisabled = "アクションバー用の Next! マクロは無効です。",
     masterMacroUnavailable = "このクライアントでは、必要なマクロ機能を利用できません。",
     masterMacroConflict = "Next! という名前のマクロがすでに存在します。この機能を有効にするには、そのマクロの名前を変更してください。",

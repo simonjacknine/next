@@ -9,6 +9,8 @@ $locales = @('deDE', 'enUS', 'esES', 'frFR', 'trTR', 'zhCN', 'ptBR', 'itIT', 'ko
 $translationStart = @{ptBR = '1.9.4'; itIT = '1.9.4'; koKR = '1.9.4'; jaJP = '1.9.4'; zhTW = '1.9.4'; ruRU = '1.9.4'; esMX = '1.9.4'}
 $historySources = @{esMX = 'esES'}
 $lines = [System.Collections.Generic.List[string]]::new()
+$gazette = [System.Collections.Generic.List[string]]::new()
+$withdrawals = 0
 $lines.Add('-- Generated from CHANGELOG.md and docs/changelog/*.md by tools/update_patch_notes.ps1.')
 $lines.Add('local _, NS = ...')
 $lines.Add('NS.PatchNotesData = {')
@@ -32,6 +34,27 @@ foreach ($locale in $locales) {
         if ($line -match '^## (\d+\.\d+\.\d+) . (.+)$') {
             $number = $Matches[1]
             $date = $Matches[2]
+            # Gazette needs one calendar date and withdrawal status across all
+            # languages. The in-game journal keeps its translated display dates.
+            $yanked = $date -match ' \[YANKED\]$'
+            if ($yanked) {
+                if ($locale -ne 'deDE') { throw "Mark withdrawals in CHANGELOG.md only ($relativePath)." }
+                if ($null -eq $previous -or ($Version -and $Version.Split('-')[0] -eq $number)) {
+                    throw "Cannot withdraw the current or packaged version $number."
+                }
+                if (++$withdrawals -gt 256) { throw 'Gazette supports at most 256 withdrawals.' }
+                $date = $date -replace ' \[YANKED\]$', ''
+            }
+            if ($locale -eq 'deDE') {
+                $fields = @()
+                if ($date -ne 'Vorschau' -or $null -ne $previous) {
+                    $culture = [cultureinfo]::InvariantCulture
+                    $iso = [datetime]::ParseExact($date, 'dd.MM.yyyy', $culture).ToString('yyyy-MM-dd', $culture)
+                    $fields += 'date=' + (LuaString $iso)
+                }
+                if ($yanked) { $fields += 'yanked=true' }
+                $gazette.Add(('    [{0}] = {{{1}}},' -f (LuaString $number), ($fields -join ', ')))
+            }
             if ($null -ne $previous) {
                 if ([version]$number -ge $previous -or $items -eq 0) {
                     throw "$($relativePath): expected a nonempty entry and descending versions near $line"
@@ -97,6 +120,10 @@ foreach ($locale in $locales) {
         }
     }
 }
+$lines.Add('}')
+$lines.Add('')
+$lines.Add('NS.GazetteReleases = {')
+$lines.AddRange($gazette)
 $lines.Add('}')
 $lines.Add('')
 $lines.Add('-- Reuse entries published before these translations were added.')

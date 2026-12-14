@@ -218,7 +218,8 @@ function app:Poll()
     if not self.masterMacroInitialized then NS.MasterMacro.Initialize(self) end
     UI.UpdateDefaultMasterPosition(self)
     if NS.Proximity.RetryDue() then self:Refresh(true); return end
-    if self.dirty or (self.pendingData and (not self.retryReadAt or GetTime() >= self.retryReadAt)) then
+    if NS.Database.RetryAreas(self.resolutionCache) or self.dirty
+        or (self.pendingData and (not self.retryReadAt or GetTime() >= self.retryReadAt)) then
         self:Refresh(false)
         return
     end

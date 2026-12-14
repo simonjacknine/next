@@ -286,6 +286,7 @@ NS.Locale.ptBR = {
     masterModulesTooltip = "Módulos ativos: %s",
     masterBindingsTooltip = "Atalhos: %s",
     masterMacroEnabled = "Arraste a macro Next! de /macro para um espaço na barra de ação.",
+    masterMacroPending = "Aguardando a confirmação da alteração da macro Next! pelo WoW.",
     masterMacroDisabled = "A macro Next! da barra de ação está desativada.",
     masterMacroUnavailable = "Este cliente não oferece as funções de macro necessárias.",
     masterMacroConflict = "Para ativar o recurso, renomeie a macro Next! que já existe.",

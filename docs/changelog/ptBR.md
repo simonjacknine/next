@@ -1,5 +1,17 @@
 # Next – Notas da atualização
 
+## 1.9.9 – 14 de dezembro de 2026
+
+### Macros
+- As macros do **Next!** continuam atualizando os alvos mesmo que o WoW demore a encontrar uma macro pelo nome após uma alteração.
+- Ao usar **/qt macro off** e depois **/qt macro**, a macro volta a funcionar mesmo que o WoW demore a confirmar a alteração e o alvo continue o mesmo.
+
+### Busca de alvos
+- Se faltarem nomes de áreas, a busca local mantém os alvos de missão que podem estar na área atual. O Next! verifica as áreas novamente e exclui da busca local os alvos confirmados em outras áreas.
+
+### Addon Gazette
+- No **Addon Gazette 1.1.1**, você pode filtrar as notas de atualização do Next! pelas novas categorias. As entradas recém-importadas mostram a data de lançamento correta em todos os idiomas.
+
 ## 1.9.8 – 13 de dezembro de 2026
 
 ### Macros

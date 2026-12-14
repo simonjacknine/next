@@ -2,6 +2,18 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.9 – Dec 14, 2026
+
+### Macros
+- **Next!** macros keep updating their targets if WoW briefly loses track of a macro by name after an edit.
+- Using **/qt macro off** followed by **/qt macro** restores targeting even if WoW confirms the change late and your target stays the same.
+
+### Targeting
+- When area names are missing, possible local quest targets stay in the search. Next! checks again and removes confirmed out-of-area targets from local searches.
+
+### Addon Gazette
+- In **Addon Gazette 1.1.1**, you can filter Next! patch notes by the new categories. Newly imported entries show the correct release date in every language.
+
 ## 1.9.8 – Dec 13, 2026
 
 ### Macros

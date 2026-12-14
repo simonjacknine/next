@@ -4,6 +4,18 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.9 – 14.12.2026
+
+### Makros
+- Die Makros von **Next!** aktualisieren ihre Ziele weiter, wenn WoW ein Makro nach einer Änderung kurzzeitig nicht unter seinem Namen findet.
+- Nach **/qt macro off** und **/qt macro** funktioniert das Makro auch dann wieder, wenn WoW die Änderung verzögert bestätigt und dein Ziel gleich bleibt.
+
+### Zielsuche
+- Fehlen noch Gebietsnamen, bleiben mögliche lokale Questziele vorerst in der Suche. Next! prüft die Gebiete erneut und entfernt bestätigte auswärtige Ziele aus der lokalen Suche.
+
+### Addon Gazette
+- In **Addon Gazette 1.1.1** kannst du die Patchnotes von Next! nach den neuen Kategorien filtern. Neu importierte Einträge zeigen in jeder Sprache das richtige Veröffentlichungsdatum.
+
 ## 1.9.8 – 13.12.2026
 
 ### Makros

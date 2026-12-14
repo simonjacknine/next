@@ -1,5 +1,17 @@
 # Next – Note di aggiornamento
 
+## 1.9.9 – 14 dicembre 2026
+
+### Macro
+- Le macro di **Next!** continuano ad aggiornare i bersagli anche se, dopo una modifica, WoW non trova subito una macro per nome.
+- Dopo **/qt macro off** e **/qt macro**, la macro riprende a funzionare anche se WoW conferma la modifica in ritardo e il bersaglio rimane lo stesso.
+
+### Ricerca dei bersagli
+- Se mancano i nomi di alcune zone, la ricerca locale mantiene i bersagli delle missioni che potrebbero trovarsi nella zona attuale. Next! ricontrolla le zone ed esclude dalla ricerca locale i bersagli confermati altrove.
+
+### Addon Gazette
+- In **Addon Gazette 1.1.1** puoi filtrare le note di aggiornamento di Next! per le nuove categorie. Le voci appena importate mostrano la data di pubblicazione corretta in tutte le lingue.
+
 ## 1.9.8 – 13 dicembre 2026
 
 ### Macro

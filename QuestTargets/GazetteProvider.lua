@@ -14,25 +14,35 @@ end
 
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
-local changeTypes = {
-    ["1.9.8"] = {
-        {"fixed", "improved"}, -- Macros
-        {"fixed", "fixed", "fixed"}, -- Targeting
-        {"fixed", "improved"}, -- Quest Tracker
-        {"improved"}, -- Patch Notes
-    },
-    ["1.9.7"] = {
-        {"new", "fixed"}, -- Macros
-        {"fixed", "fixed"}, -- Targeting
-        {"fixed", "improved"}, -- RareScanner
-        {"fixed", "fixed"}, -- Quest Tracker
-        {"fixed", "fixed", "improved", "important", "improved", "new"}, -- Controls and diagnostics
-    },
+local metadata = NS.GazetteReleases
+metadata["1.9.9"].types = {
+    {"fixed", "fixed"}, -- Macros
+    {"fixed"}, -- Targeting
+    {"changed"}, -- Addon Gazette
+}
+metadata["1.9.8"].types = {
+    {"fixed", "changed"}, -- Macros
+    {"fixed", "fixed", "fixed"}, -- Targeting
+    {"fixed", "changed"}, -- Quest Tracker
+    {"changed"}, -- Patch Notes
+}
+metadata["1.9.7"].types = {
+    {"added", "fixed"}, -- Macros
+    {"fixed", "fixed"}, -- Targeting
+    {"fixed", "changed"}, -- RareScanner
+    {"fixed", "fixed"}, -- Quest Tracker
+    {"fixed", "fixed", "changed", "important", "changed", "added"}, -- Controls and diagnostics
 }
 
-local function makeRelease(entry, id, locale)
+local legacyTypes = {
+    added = "new", changed = "improved", fixed = "fixed", important = "important",
+    deprecated = "important", removed = "important", security = "important",
+}
+
+local function makeRelease(entry, id, locale, modern, withdrawals)
     local lines, markdown = {}, {}
-    local types = changeTypes[entry.version]
+    local info = metadata[entry.version]
+    local types = info.types
     local changes = types and #types == #entry.sections and {} or nil
     for i, section in ipairs(entry.sections) do
         local title = plainText(section.title)
@@ -45,7 +55,8 @@ local function makeRelease(entry, id, locale)
             lines[#lines + 1] = "• " .. text
             markdown[#markdown + 1] = "- " .. item
             if changes then
-                changes[#changes + 1] = {type = types[i][j], text = title .. " – " .. text}
+                local kind = types[i][j]
+                changes[#changes + 1] = {type = modern and kind or legacyTypes[kind], text = title .. " – " .. text}
             end
         end
         if section.items.paragraph then
@@ -55,17 +66,29 @@ local function makeRelease(entry, id, locale)
         end
     end
     return {
-        id = id, version = entry.version, date = entry.date, locale = entry.locale or locale,
+        id = id, version = entry.version, date = info.date, locale = entry.locale or locale,
+        yanked = withdrawals and info.yanked or nil,
         lines = lines, markdown = table.concat(markdown, "\n"), changes = changes,
     }
 end
 
-local function getReleases(entries, locale, current, after)
+local function supportsV11(api)
+    return type(api) == "table" and api.apiVersion == 1
+        and type(api.apiMinorVersion) == "number" and api.apiMinorVersion >= 1
+end
+
+local function supports(api, feature)
+    return supportsV11(api) and (type(api.features) ~= "table" or api.features[feature] ~= false)
+end
+
+local function getReleases(entries, locale, current, after, api)
     local releases = {}
+    local modern = supports(api, "keepAChangelog")
+    local withdrawals = supports(api, "yankedReleases")
     for _, entry in ipairs(entries) do
         local id = releaseId(entry.version)
         if id and id <= current and (not after or id > after) then
-            releases[#releases + 1] = makeRelease(entry, id, locale)
+            releases[#releases + 1] = makeRelease(entry, id, locale, modern, withdrawals)
         end
     end
     return releases
@@ -90,23 +113,37 @@ function NS.RegisterGazette()
     if not current or current == 0 then return end
     local locale = NS.LANGUAGES[NS.Language()]
     local entries = NS.PatchNotesData[locale]
-    local found = false
+    if not metadata[version] or metadata[version].yanked then return end
+    local found, yankedIds = false, {}
     for _, entry in ipairs(entries) do
-        if entry.version == version then found = true; break end
+        if entry.version == version then found = true end
+        if metadata[entry.version].yanked then
+            local id = releaseId(entry.version)
+            if id and id < current then yankedIds[#yankedIds + 1] = id end
+        end
     end
     if not found then return end
 
     local provider = {
-        schemaVersion = 1,
+        -- Both generations accept a v1 queue entry. The receiver is available
+        -- by the time it asks for the body, even if Next! loaded first.
+        schemaVersion = supportsV11(receiver) and 1.1 or 1,
         currentReleaseId = current,
         currentVersion = version,
-        getReleases = function(after) return getReleases(entries, locale, current, after) end,
+        getReleases = function(after)
+            return getReleases(entries, locale, current, after, receiver or _G.AddonGazette)
+        end,
         profile = {
             title = "Next!", category = "quests", logo = "Textures/QuestCompassUp.tga",
             author = getMetadata(addonName, "Author"), description = NS.L("masterTip1"),
             locale = locale, refreshLocale = true,
         },
     }
+    -- Cached imports may never ask for the withdrawn row. v1 ignores this
+    -- optional field when it drains the shared queue.
+    if #yankedIds > 0 and (receiver == nil or supports(receiver, "yankedReleases")) then
+        provider.yankedIds = yankedIds
+    end
     if receiver ~= nil then
         queued = nil
         if type(receiver) == "table" and receiver.apiVersion == 1 and type(receiver.Register) == "function" then

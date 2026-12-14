@@ -29,6 +29,12 @@ local function zoneNames()
     return next(names) and names or nil
 end
 
+-- A single area can occur in many spawn lists. Share its retry budget
+-- and remember which quest snapshots used the provisional result.
+local areaNames, missingAreas, nextAreaCheck = {}, {}, nil
+local retryDelays = {1, 2, 4, 8, 16}
+local PLAYER_ZONE = "player" -- spawn areas use numeric IDs
+
 function Database.RefreshZone()
     local old, current = Database.currentZoneNames or {}, zoneNames()
     local changed = false
@@ -38,11 +44,80 @@ function Database.RefreshZone()
     Database.currentZoneNames = current
     Database.zoneBlocked = {}
     Database.zoneEligibility = {}
+    areaNames, missingAreas, nextAreaCheck = {}, {}, nil
 end
 
-function Database.InZone(db, npcID)
+local function readArea(areaID)
+    if not C_Map or type(C_Map.GetAreaInfo) ~= "function" then return end
+    local ok, name = pcall(C_Map.GetAreaInfo, areaID)
+    if ok and Core.Readable(name) and type(name) == "string" and name ~= "" then
+        areaNames[areaID] = name
+        return name
+    end
+end
+
+local function trackDeadline(request)
+    if request.due and (not nextAreaCheck or request.due < nextAreaCheck) then nextAreaCheck = request.due end
+end
+
+local function retryArea(areaID, questID)
+    local request = missingAreas[areaID]
+    if not request then
+        request = {attempt=1, due=GetTime() + retryDelays[1], quests={}}
+        missingAreas[areaID] = request
+        trackDeadline(request)
+    end
+    if questID and request.due then request.quests[questID] = true end
+end
+
+function Database.AreaName(areaID, questID)
+    if areaNames[areaID] then return areaNames[areaID] end
+    if not C_Map or type(C_Map.GetAreaInfo) ~= "function" then return end
+    if not missingAreas[areaID] then
+        local name = readArea(areaID)
+        if name then return name end
+    end
+    retryArea(areaID, questID)
+end
+
+local function recoveredArea(areaID)
+    if areaID ~= PLAYER_ZONE then return readArea(areaID) end
+    local current = zoneNames()
+    if not current then return end
+    NS.Scanner.ZoneChanged()
+    Database.currentZoneNames = current
+    return true
+end
+
+function Database.RetryAreas(resolutionCache)
+    if not nextAreaCheck or not resolutionCache then return end
+    local now, recovered = GetTime(), false
+    if now < nextAreaCheck then return end
+    nextAreaCheck = nil
+    for areaID, request in pairs(missingAreas) do
+        if request.due and request.due <= now then
+            if recoveredArea(areaID) then
+                missingAreas[areaID] = nil
+                for id in pairs(request.quests) do resolutionCache[id] = nil end
+                recovered = true
+            else
+                request.attempt = request.attempt + 1
+                local delay = retryDelays[request.attempt]
+                request.due = delay and now + delay
+                if not delay then request.quests = nil end
+            end
+        end
+        if missingAreas[areaID] then trackDeadline(request) end
+    end
+    return recovered
+end
+
+function Database.InZone(db, npcID, questID)
     local current = Database.currentZoneNames
-    if current == nil then return true end
+    if current == nil then
+        if C_Map and type(C_Map.GetAreaInfo) == "function" then retryArea(PLAYER_ZONE, questID) end
+        return true
+    end
     local cached = Database.zoneEligibility and Database.zoneEligibility[npcID]
     if cached ~= nil then return cached end
     local spawns
@@ -53,19 +128,19 @@ function Database.InZone(db, npcID)
         Database.zoneEligibility[npcID] = true
         return true
     end
-    local known = false
+    local incomplete = false
     for areaID in pairs(spawns) do
-        local areaName = C_Map.GetAreaInfo(areaID)
-        if type(areaName) == "string" and areaName ~= "" then
-            known = true
-            if current[areaName] then
-                Database.zoneEligibility[npcID] = true
-                return true
-            end
+        local areaName = Database.AreaName(areaID, questID)
+        if not areaName then
+            incomplete = true
+        elseif current[areaName] then
+            Database.zoneEligibility[npcID] = true
+            return true
         end
     end
-    Database.zoneEligibility[npcID] = not known
-    return not known
+    if incomplete then return true end
+    Database.zoneEligibility[npcID] = false
+    return false
 end
 
 function Database.BlockedByZone(questID, objectiveIndex)
@@ -202,7 +277,7 @@ local function resolveQuest(db, quest)
                     local name = Core.SafeName(db.Npc.Get(npcID, "name"))
                     if name then
                         if NS.Proximity then NS.Proximity.Register(db, npcID, name) end
-                        if Database.InZone(db, npcID) then
+                        if Database.InZone(db, npcID, quest.id) then
                             names[name] = true
                         else
                             outsideZone = outsideZone or {}

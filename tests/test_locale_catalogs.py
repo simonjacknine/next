@@ -35,7 +35,7 @@ class LocaleCatalogTests(unittest.TestCase):
 
     def test_new_locales_have_current_notes_and_fallback_history(self):
         self.lua.execute('''
-            GetAddOnMetadata=function() return '1.9.8-preview' end
+            GetAddOnMetadata=function() return '1.9.9-preview' end
             boot()
             NS.PatchNotes.Open()
         ''')
@@ -45,7 +45,7 @@ class LocaleCatalogTests(unittest.TestCase):
                 g.NS.app.db.language = code
                 g.NS.UI.ApplyLanguage(g.NS.app)
                 entries = g.NS.PatchNotesData[code]
-                versions = ('1.9.8', '1.9.7', '1.9.6', '1.9.5', '1.9.4', '1.9.3')
+                versions = ('1.9.9', '1.9.8', '1.9.7', '1.9.6', '1.9.5', '1.9.4', '1.9.3')
                 for index, version in enumerate(versions, 1):
                     self.assertEqual(entries[index].version, version)
                 history = 'esES' if code == 'esMX' else 'enUS'

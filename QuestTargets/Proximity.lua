@@ -111,24 +111,26 @@ end
 function P.SpawnLocality(db, name, currentMap, zones)
     if not db or db ~= P.provider or not P.names[name] then return end
     local mapping = currentMap and maps()
-    local localAreas, knownOther
+    local localAreas, knownOther, incomplete
     for npcID in pairs(P.names[name]) do
         for areaID, coords in pairs(P.Spawns(db, npcID) or {}) do
             if number(areaID) and type(coords) == "table" and next(coords) then
                 local mapID = mapping and mapping[areaID]
-                local area = NS.Core.Clean(C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(areaID))
+                local area = NS.Core.Clean(NS.Database.AreaName(areaID))
                 if (number(mapID) and mapID > 0 and mapID == currentMap)
                     or zones[NS.Core.NameKey(area)] then
                     localAreas = localAreas or {}
                     localAreas[areaID] = true
                 elseif (area ~= "" and next(zones)) or (number(mapID) and mapID > 0) then
                     knownOther = true
+                elseif area == "" then
+                    incomplete = true
                 end
             end
         end
     end
     if localAreas then return localAreas end
-    if knownOther then return false end
+    if knownOther and not incomplete then return false end
 end
 
 local function world(mapID, position)

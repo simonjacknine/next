@@ -285,6 +285,7 @@ NS.Locale.ruRU = {
     masterModulesTooltip = "Активные модули: %s",
     masterBindingsTooltip = "Назначенные клавиши: %s",
     masterMacroEnabled = "Перетащите макрос Next! из окна /macro в ячейку на панели команд.",
+    masterMacroPending = "Ожидание подтверждения изменения макроса Next! от WoW.",
     masterMacroDisabled = "Макрос Next! для панели команд отключён.",
     masterMacroUnavailable = "Этот клиент не поддерживает необходимые функции макросов.",
     masterMacroConflict = "Макрос с именем Next! уже существует. Переименуйте его, чтобы включить эту функцию.",

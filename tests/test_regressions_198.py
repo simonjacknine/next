@@ -84,6 +84,121 @@ class RegressionTests(unittest.TestCase):
         quests[1].objectives[1].finished=true
     """
 
+    def test_missing_index_during_edit_recovers_master_and_personal_targets(self):
+        self.simulate(r"""
+            QuestTargetsDB={myTargets={'First'}}
+            boot();flush()
+            local lookup=GetMacroIndexByName
+            delayed=true
+            NS.MyTargets.Add(app,'Second')
+            quests[1].objectives[1].text='Sandwolf getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            local master, personal=slots['Next!'],slots['My Targets']
+            assert(pending[master] and pending[personal])
+            GetMacroIndexByName=function() return 0 end
+            mockTime=1;tick();flush()
+            confirm();delayed=false
+            mockTime=2;tick();flush()
+            GetMacroIndexByName=lookup
+            tick();flush()
+            NS.MyTargets.Remove(app,'First')
+            quests[1].objectives[1].text='Eiswolf getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            assert(body('Next!'):find('Eiswolf',1,true) and not NS.MasterMacro.problem)
+            assert(body('My Targets'):find('Second') and not body('My Targets'):find('First'))
+            assert(slots['Next!']==master and slots['My Targets']==personal)
+        """)
+
+    def test_named_slot_with_delayed_index_and_text_survives_macro_event(self):
+        self.simulate(r"""
+            boot();flush()
+            local slot,lookup,read=slots['Next!'],GetMacroIndexByName,GetMacroBody
+            delayed=true
+            quests[1].objectives[1].text='Bär getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            GetMacroInfo=function(i) if i==slot then return 'Next!',icons[i] end end
+            GetMacroIndexByName=function() return 0 end
+            GetMacroBody=function() return nil end
+            confirm();mockTime=1;tick();flush()
+            GetMacroIndexByName,GetMacroBody=lookup,read
+            delayed=false;mockTime=2;tick();flush()
+            assert(NS.MasterMacro.OwnedIndex(app)==slot and body('Next!'):find('Bär',1,true))
+        """)
+
+    def test_index_missing_on_first_readback_does_not_duplicate_or_adopt_manual_edits(self):
+        self.simulate(r"""
+            boot();flush()
+            local lookup,write=GetMacroIndexByName,EditMacro
+            EditMacro=function(...)
+                local slot=write(...)
+                GetMacroIndexByName=function() return 0 end
+                return slot
+            end
+            local created=nextSlot
+            quests[1].objectives[1].text='Bär getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            SlashCmdList.QUESTTARGETS('macro repair')
+            assert(nextSlot==created and NS.MasterMacro.EditPending('Next!'))
+            GetMacroIndexByName,EditMacro=lookup,write
+            tick();flush()
+            assert(app.db.masterMacroBody==body('Next!') and not NS.MasterMacro.problem)
+            delayed=true
+            quests[1].objectives[1].text='Eiswolf getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            GetMacroIndexByName=function() return 0 end
+            tick();flush()
+            confirm();delayed=false
+            bodies[slots['Next!']]='/say private'
+            GetMacroIndexByName=lookup
+            mockTime=10;tick();flush()
+            assert(body('Next!')=='/say private' and NS.MasterMacro.problem=='masterMacroEdited')
+        """)
+
+    def test_delayed_macro_off_and_on_restore_unchanged_target(self):
+        self.simulate(r"""
+            boot();flush()
+            assert(body('Next!'):find('Waldwolf',1,true))
+            delayed=true
+            SlashCmdList.QUESTTARGETS('macro off')
+            assert(not app.db.masterMacroEnabled and not NS.MasterMacro.ready)
+            local waiting=NS.L('masterMacroPending')
+            assert(waiting~='masterMacroPending' and messages[#messages]:find(waiting,1,true))
+            confirm();mockTime=1;tick();flush()
+            assert(body('Next!')=='/stopmacro' and app.db.masterMacroBody=='/stopmacro')
+            SlashCmdList.QUESTTARGETS('macro')
+            assert(messages[#messages]:find(waiting,1,true))
+            confirm();delayed=false;mockTime=2;tick();flush()
+            assert(body('Next!'):find('Waldwolf',1,true) and app.db.masterMacroEnabled)
+            assert(NS.MasterMacro.ready.body==body('Next!') and not NS.MasterMacro.problem)
+        """)
+
+    def test_reenable_before_delayed_off_confirmation_honors_last_command(self):
+        self.simulate(r"""
+            boot();flush()
+            delayed=true
+            SlashCmdList.QUESTTARGETS('macro off')
+            SlashCmdList.QUESTTARGETS('macro')
+            confirm();delayed=false
+            mockTime=1;tick();flush()
+            assert(body('Next!'):find('Waldwolf',1,true) and app.db.masterMacroEnabled)
+        """)
+
+    def test_off_during_pending_target_write_waits_for_editor_and_combat(self):
+        self.simulate(r"""
+            boot();flush();delayed=true
+            quests[1].objectives[1].text='Bär getötet: 2/8'
+            event('QUEST_LOG_UPDATE');flush()
+            SlashCmdList.QUESTTARGETS('macro off')
+            confirm();delayed=false
+            combat=true;tick();flush()
+            assert(body('Next!'):find('Bär',1,true))
+            combat=false;MacroFrame={IsShown=function() return true end}
+            tick();flush()
+            assert(body('Next!'):find('Bär',1,true))
+            MacroFrame=nil;tick();flush()
+            assert(not app.db.masterMacroEnabled and body('Next!')=='/stopmacro')
+        """)
+
     def test_my_targets_accept_late_readback_and_protect_manual_changes(self):
         self.simulate(r"""
             QuestTargetsDB={myTargets={'First'}}
@@ -242,6 +357,71 @@ class RegressionTests(unittest.TestCase):
             plate('Waldwolf',quest.title,quest.objectives[1].text).guid='B'
             event('NAME_PLATE_UNIT_ADDED','nameplate1');flush()
             assert(body('Next!'):find('Waldwolf',1,true))
+        """, database=True)
+
+    def test_partial_area_data_keeps_possible_local_mob_in_macro_and_picker(self):
+        self.simulate(r"""
+            where='Sand'
+            db.Npc.Get=function(id,field)
+                if field=='name' then return 'Waldwolf' end
+                if field=='spawns' then return {[55]={{10,20}},[56]={{50,50}}} end
+            end
+            local loaded=false
+            C_Map.GetAreaInfo=function(id)
+                if id==55 then return 'Forest' end
+                if loaded then return 'Sand' end
+            end
+            boot();flush()
+            assert(body('Next!'):find('Waldwolf',1,true) and not NS.Database.BlockedByZone(1,1))
+            assert(NS.PickerModel.Quests(app)[1].name=='Waldwolf')
+            loaded=true;mockTime=3;tick();flush()
+            assert(body('Next!'):find('Waldwolf',1,true) and NS.Database.zoneEligibility[123]==true)
+        """, database=True)
+
+    def test_late_area_name_removes_remote_mob_without_resolving_other_quests(self):
+        self.simulate(r"""
+            where='Sand'
+            local name=''
+            C_Map.GetAreaInfo=function() return name end
+            boot();flush()
+            assert(body('Next!'):find('Waldwolf',1,true))
+            local other=app.resolutionCache[2]
+            assert(other)
+            name='Forest'
+            combat=true;mockTime=3;tick();flush()
+            assert(body('Next!'):find('Waldwolf',1,true))
+            combat=false;tick();flush()
+            assertOutside()
+            assert(other==app.resolutionCache[2] and calls==1)
+        """, database=True)
+
+    def test_player_zone_becomes_available_after_login_without_zone_event(self):
+        self.simulate(r"""
+            where=''
+            boot();flush()
+            assert(body('Next!'):find('Waldwolf',1,true))
+            where='Sand'
+            mockTime=3;tick();flush()
+            assertOutside()
+        """, database=True)
+
+    def test_unknown_area_retries_stop_and_zone_change_refreshes_data(self):
+        self.simulate(r"""
+            where='Sand'
+            local reads,loaded=0,false
+            C_Map.GetAreaInfo=function()
+                reads=reads+1
+                if loaded then return 'Forest' end
+            end
+            boot();flush()
+            local initial=reads
+            for n=1,90 do mockTime=n;tick();flush() end
+            assert(reads>initial and reads<=initial+6 and body('Next!'):find('Waldwolf',1,true))
+            local stopped=reads
+            for n=91,190 do mockTime=n;tick();flush() end
+            assert(reads==stopped)
+            loaded=true;event('ZONE_CHANGED_NEW_AREA');flush()
+            assertOutside()
         """, database=True)
 
     def test_spawn_cache_recovers_after_provider_exception(self):
