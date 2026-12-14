@@ -286,6 +286,7 @@ NS.Locale.koKR = {
     masterModulesTooltip = "활성 모듈: %s",
     masterBindingsTooltip = "단축키: %s",
     masterMacroEnabled = "/macro에서 Next! 매크로를 행동 단축바의 칸으로 끌어다 놓으세요.",
+    masterMacroPending = "WoW에서 Next! 매크로 변경을 확인하기를 기다리는 중입니다.",
     masterMacroDisabled = "Next! 행동 단축바 매크로가 비활성화되어 있습니다.",
     masterMacroUnavailable = "이 클라이언트에서는 필요한 매크로 기능을 사용할 수 없습니다.",
     masterMacroConflict = "Next!라는 매크로가 이미 있습니다. 이 기능을 사용하려면 기존 매크로의 이름을 바꾸세요.",

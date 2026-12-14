@@ -285,6 +285,7 @@ NS.Locale.esMX = {
     masterModulesTooltip = "Módulos activos: %s",
     masterBindingsTooltip = "Atajos: %s",
     masterMacroEnabled = "Arrastra la macro Next! desde /macro a un espacio en la barra de acción.",
+    masterMacroPending = "Esperando a que WoW confirme el cambio en la macro de Next!.",
     masterMacroDisabled = "La macro Next! de la barra de acción está desactivada.",
     masterMacroUnavailable = "Este cliente no ofrece las funciones de macro necesarias.",
     masterMacroConflict = "Ya existe una macro llamada Next!. Cámbiale el nombre para activar esta función.",

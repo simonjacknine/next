@@ -284,6 +284,7 @@ NS.Locale.zhTW = {
     masterModulesTooltip = "使用中的模組：%s",
     masterBindingsTooltip = "按鍵綁定：%s",
     masterMacroEnabled = "將 Next! 巨集從 /macro 拖到快捷列欄位。",
+    masterMacroPending = "正在等待《魔獸世界》確認 Next! 巨集的變更。",
     masterMacroDisabled = "Next! 快捷列巨集已停用。",
     masterMacroUnavailable = "這個遊戲客戶端未提供所需的巨集功能。",
     masterMacroConflict = "名為 Next! 的巨集已存在。請重新命名該巨集以啟用這項功能。",

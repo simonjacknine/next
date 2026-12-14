@@ -2,6 +2,18 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.9 – 14 décembre 2026
+
+### Macros
+- Les macros de **Next!** continuent de mettre à jour leurs cibles même si WoW ne retrouve pas tout de suite une macro par son nom après une modification.
+- Après **/qt macro off** puis **/qt macro**, la macro fonctionne à nouveau même si WoW confirme la modification en retard et que la cible reste la même.
+
+### Ciblage
+- Si des noms de zones manquent, la recherche locale conserve les cibles de quête susceptibles de se trouver à proximité. Next! vérifie à nouveau les zones et exclut les cibles situées ailleurs.
+
+### Addon Gazette
+- Dans **Addon Gazette 1.1.1**, vous pouvez filtrer les notes de mise à jour de Next! par nouvelle catégorie. Les entrées nouvellement importées affichent la bonne date de publication dans toutes les langues.
+
 ## 1.9.8 – 13 décembre 2026
 
 ### Macros

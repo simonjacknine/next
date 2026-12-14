@@ -2,6 +2,18 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.9", date = "14.12.2026", sections = {
+                { title = "Makros", items = {
+                    "Die Makros von **Next!** aktualisieren ihre Ziele weiter, wenn WoW ein Makro nach einer Änderung kurzzeitig nicht unter seinem Namen findet.",
+                    "Nach **/qt macro off** und **/qt macro** funktioniert das Makro auch dann wieder, wenn WoW die Änderung verzögert bestätigt und dein Ziel gleich bleibt.",
+                }},
+                { title = "Zielsuche", items = {
+                    "Fehlen noch Gebietsnamen, bleiben mögliche lokale Questziele vorerst in der Suche. Next! prüft die Gebiete erneut und entfernt bestätigte auswärtige Ziele aus der lokalen Suche.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "In **Addon Gazette 1.1.1** kannst du die Patchnotes von Next! nach den neuen Kategorien filtern. Neu importierte Einträge zeigen in jeder Sprache das richtige Veröffentlichungsdatum.",
+                }},
+            }},
         { version = "1.9.8", date = "13.12.2026", sections = {
                 { title = "Makros", items = {
                     "**Meine Ziele**, **ItemTree** und **Next! Rares** aktualisieren ihre Makros auch bei verzögerter Bestätigung durch WoW. Bei langen Listen läuft die Suche nach einem Fehlschlag weiter, auch wenn ein Name zu lang ist.",
@@ -517,6 +529,18 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.9", date = "Dec 14, 2026", sections = {
+                { title = "Macros", items = {
+                    "**Next!** macros keep updating their targets if WoW briefly loses track of a macro by name after an edit.",
+                    "Using **/qt macro off** followed by **/qt macro** restores targeting even if WoW confirms the change late and your target stays the same.",
+                }},
+                { title = "Targeting", items = {
+                    "When area names are missing, possible local quest targets stay in the search. Next! checks again and removes confirmed out-of-area targets from local searches.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "In **Addon Gazette 1.1.1**, you can filter Next! patch notes by the new categories. Newly imported entries show the correct release date in every language.",
+                }},
+            }},
         { version = "1.9.8", date = "Dec 13, 2026", sections = {
                 { title = "Macros", items = {
                     "**My Targets**, **ItemTree** and **Next! Rares** keep their macros up to date even when WoW takes longer to confirm a change. After a miss, the search continues past names that are too long to fit.",
@@ -1032,6 +1056,18 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.9", date = "14 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "Las macros de **Next!** siguen actualizando sus objetivos si WoW tarda en encontrar una macro por su nombre tras un cambio.",
+                    "Al usar **/qt macro off** y luego **/qt macro**, la macro vuelve a funcionar aunque WoW tarde en confirmar el cambio y el objetivo siga siendo el mismo.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "Si faltan nombres de zonas, la búsqueda local mantiene los posibles objetivos de misión de la zona. Next! vuelve a comprobarlos y excluye los que están en otras zonas.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "En **Addon Gazette 1.1.1** puedes filtrar las notas de parche de Next! por las nuevas categorías. Las entradas recién importadas muestran la fecha de publicación correcta en todos los idiomas.",
+                }},
+            }},
         { version = "1.9.8", date = "13 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Mis objetivos**, **ItemTree** y **Next! Rares** actualizan sus macros aunque WoW tarde en confirmar los cambios. Si la búsqueda falla, continúa aunque un nombre sea demasiado largo.",
@@ -1547,6 +1583,18 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.9", date = "14 décembre 2026", sections = {
+                { title = "Macros", items = {
+                    "Les macros de **Next!** continuent de mettre à jour leurs cibles même si WoW ne retrouve pas tout de suite une macro par son nom après une modification.",
+                    "Après **/qt macro off** puis **/qt macro**, la macro fonctionne à nouveau même si WoW confirme la modification en retard et que la cible reste la même.",
+                }},
+                { title = "Ciblage", items = {
+                    "Si des noms de zones manquent, la recherche locale conserve les cibles de quête susceptibles de se trouver à proximité. Next! vérifie à nouveau les zones et exclut les cibles situées ailleurs.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "Dans **Addon Gazette 1.1.1**, vous pouvez filtrer les notes de mise à jour de Next! par nouvelle catégorie. Les entrées nouvellement importées affichent la bonne date de publication dans toutes les langues.",
+                }},
+            }},
         { version = "1.9.8", date = "13 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "**Mes cibles**, **ItemTree** et **Next! Rares** mettent leurs macros à jour même si WoW tarde à confirmer les modifications. Après un échec, la recherche passe les noms trop longs.",
@@ -2062,6 +2110,18 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.9", date = "14 Aralık 2026", sections = {
+                { title = "Makrolar", items = {
+                    "WoW bir değişiklikten sonra makroyu kısa süreliğine adıyla bulamasa bile **Next!** makroları hedeflerini güncellemeye devam eder.",
+                    "**/qt macro off** ve ardından **/qt macro** komutlarını kullandığında, WoW değişikliği geç onaylasa ve hedefin aynı kalsa bile makro yeniden çalışır.",
+                }},
+                { title = "Hedef arama", items = {
+                    "Bölge adları eksikse bulunduğun bölgede olabilecek görev hedefleri aramada kalır. Next! bölgeleri tekrar kontrol eder ve başka bölgelerde olduğu doğrulanan hedefleri yerel aramadan çıkarır.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "**Addon Gazette 1.1.1** ile Next! yama notlarını yeni kategorilere göre filtreleyebilirsin. Yeni içe aktarılan kayıtlar tüm dillerde doğru yayın tarihini gösterir.",
+                }},
+            }},
         { version = "1.9.8", date = "13 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "**Hedeflerim**, **ItemTree** ve **Next! Rares**, WoW değişiklikleri geç onaylasa bile makrolarını günceller. Hedef bulunamadığında arama, sığmayan uzun adları atlayarak devam eder.",
@@ -2577,6 +2637,18 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.9", date = "2026年12月14日", sections = {
+                { title = "宏", items = {
+                    "修改宏后，即使 WoW 暂时无法按名称找到该宏，**Next!** 的宏也会继续更新目标。",
+                    "先输入 **/qt macro off**，再输入 **/qt macro**，即使 WoW 延迟确认更改且目标未变，宏也能恢复工作。",
+                }},
+                { title = "目标搜索", items = {
+                    "区域名称尚未加载时，本地搜索会暂时保留可能位于当前区域的任务目标。Next! 会重新检查，并从本地搜索中移除确认位于其他区域的目标。",
+                }},
+                { title = "Addon Gazette", items = {
+                    "在 **Addon Gazette 1.1.1** 中，你可以按新类别筛选 Next! 的更新说明。新导入的条目会在所有语言下显示正确的发布日期。",
+                }},
+            }},
         { version = "1.9.8", date = "2026年12月13日", sections = {
                 { title = "宏", items = {
                     "即使 WoW 延迟确认更改，**我的目标**、**ItemTree** 和 **Next! Rares** 的宏也会持续更新。未找到目标时，搜索会跳过过长的名称并继续。",
@@ -3092,6 +3164,18 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.9", date = "14 de dezembro de 2026", sections = {
+                { title = "Macros", items = {
+                    "As macros do **Next!** continuam atualizando os alvos mesmo que o WoW demore a encontrar uma macro pelo nome após uma alteração.",
+                    "Ao usar **/qt macro off** e depois **/qt macro**, a macro volta a funcionar mesmo que o WoW demore a confirmar a alteração e o alvo continue o mesmo.",
+                }},
+                { title = "Busca de alvos", items = {
+                    "Se faltarem nomes de áreas, a busca local mantém os alvos de missão que podem estar na área atual. O Next! verifica as áreas novamente e exclui da busca local os alvos confirmados em outras áreas.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "No **Addon Gazette 1.1.1**, você pode filtrar as notas de atualização do Next! pelas novas categorias. As entradas recém-importadas mostram a data de lançamento correta em todos os idiomas.",
+                }},
+            }},
         { version = "1.9.8", date = "13 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "**Meus alvos**, **ItemTree** e **Next! Rares** atualizam as macros mesmo quando o WoW demora para confirmar as mudanças. Após uma tentativa sem sucesso, a busca pula nomes longos demais.",
@@ -3175,6 +3259,18 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.9", date = "14 dicembre 2026", sections = {
+                { title = "Macro", items = {
+                    "Le macro di **Next!** continuano ad aggiornare i bersagli anche se, dopo una modifica, WoW non trova subito una macro per nome.",
+                    "Dopo **/qt macro off** e **/qt macro**, la macro riprende a funzionare anche se WoW conferma la modifica in ritardo e il bersaglio rimane lo stesso.",
+                }},
+                { title = "Ricerca dei bersagli", items = {
+                    "Se mancano i nomi di alcune zone, la ricerca locale mantiene i bersagli delle missioni che potrebbero trovarsi nella zona attuale. Next! ricontrolla le zone ed esclude dalla ricerca locale i bersagli confermati altrove.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "In **Addon Gazette 1.1.1** puoi filtrare le note di aggiornamento di Next! per le nuove categorie. Le voci appena importate mostrano la data di pubblicazione corretta in tutte le lingue.",
+                }},
+            }},
         { version = "1.9.8", date = "13 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "**I miei bersagli**, **ItemTree** e **Next! Rares** aggiornano le macro anche se WoW tarda a confermare le modifiche. Dopo un tentativo fallito, la ricerca salta i nomi troppo lunghi.",
@@ -3258,6 +3354,18 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.9", date = "2026년 12월 14일", sections = {
+                { title = "매크로", items = {
+                    "매크로를 수정한 뒤 WoW에서 잠시 이름으로 매크로를 찾지 못해도 **Next!** 매크로는 계속 대상을 갱신합니다.",
+                    "**/qt macro off**를 입력한 다음 **/qt macro**를 입력하면 WoW의 변경 확인이 늦어지고 대상이 그대로여도 매크로가 다시 작동합니다.",
+                }},
+                { title = "대상 검색", items = {
+                    "지역 이름이 아직 로드되지 않은 경우 현재 지역에 있을 수 있는 퀘스트 대상은 검색에 남습니다. Next!가 지역을 다시 확인하고 다른 지역에 있는 것으로 확인된 대상을 현재 지역 검색에서 제외합니다.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "**Addon Gazette 1.1.1**에서 새로운 분류로 Next! 패치 노트를 필터링할 수 있습니다. 새로 가져온 항목은 모든 언어에서 올바른 출시일을 표시합니다.",
+                }},
+            }},
         { version = "1.9.8", date = "2026년 12월 13일", sections = {
                 { title = "매크로", items = {
                     "WoW의 변경 확인이 늦어져도 **내 대상**, **ItemTree**, **Next! Rares** 매크로가 계속 갱신됩니다. 대상을 찾지 못하면 너무 긴 이름을 건너뛰고 검색을 이어갑니다.",
@@ -3341,6 +3449,18 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.9", date = "2026年12月14日", sections = {
+                { title = "マクロ", items = {
+                    "マクロの編集後に WoW が一時的に名前でマクロを見つけられなくても、**Next!** のマクロはターゲットの更新を続けます。",
+                    "**/qt macro off** に続けて **/qt macro** を入力すると、WoW の変更確認が遅れても、ターゲットを変えずにマクロを再び使えます。",
+                }},
+                { title = "ターゲット検索", items = {
+                    "エリア名が未取得の場合、現在のエリアにいる可能性があるクエスト対象は検索に残ります。Next! がエリアを再確認し、別のエリアにいると判明した対象を現在のエリアの検索から除外します。",
+                }},
+                { title = "Addon Gazette", items = {
+                    "**Addon Gazette 1.1.1** では、Next! のパッチノートを新しいカテゴリーで絞り込めます。新たに取り込んだ項目には、どの言語でも正しいリリース日が表示されます。",
+                }},
+            }},
         { version = "1.9.8", date = "2026年12月13日", sections = {
                 { title = "マクロ", items = {
                     "WoWの変更確認が遅れても、**マイターゲット**、**ItemTree**、**Next! Rares** のマクロが更新されます。対象が見つからなかった場合は長すぎる名前を飛ばして検索を続けます。",
@@ -3424,6 +3544,18 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.9", date = "2026年12月14日", sections = {
+                { title = "巨集", items = {
+                    "編輯巨集後，即使 WoW 暫時無法依名稱找到該巨集，**Next!** 的巨集仍會持續更新目標。",
+                    "先輸入 **/qt macro off**，再輸入 **/qt macro**，即使 WoW 延遲確認變更且目標未變，巨集也能恢復運作。",
+                }},
+                { title = "目標搜尋", items = {
+                    "區域名稱尚未載入時，搜尋會暫時保留可能位於目前區域的任務目標。Next! 會重新檢查，並從目前區域的搜尋結果中移除確認位於其他區域的目標。",
+                }},
+                { title = "Addon Gazette", items = {
+                    "在 **Addon Gazette 1.1.1** 中，你可以依照新類別篩選 Next! 的更新說明。新匯入的項目會在所有語言下顯示正確的發布日期。",
+                }},
+            }},
         { version = "1.9.8", date = "2026年12月13日", sections = {
                 { title = "巨集", items = {
                     "即使 WoW 延遲確認變更，**我的目標**、**ItemTree** 和 **Next! Rares** 的巨集仍會更新。找不到目標時，搜尋會略過太長的名稱並繼續。",
@@ -3507,6 +3639,18 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.9", date = "14 декабря 2026 г.", sections = {
+                { title = "Макросы", items = {
+                    "Макросы **Next!** продолжают обновлять цели, даже если после изменения WoW некоторое время не находит макрос по имени.",
+                    "После команд **/qt macro off** и **/qt macro** макрос снова работает, даже если WoW подтверждает изменение с задержкой, а цель остаётся прежней.",
+                }},
+                { title = "Поиск целей", items = {
+                    "Если названия зон ещё не загрузились, в поиске остаются цели заданий, которые могут находиться в текущей зоне. Next! повторно проверяет зоны и исключает из местного поиска цели, которые точно находятся в других зонах.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "В **Addon Gazette 1.1.1** можно фильтровать описания обновлений Next! по новым категориям. Для новых импортированных записей на всех языках отображается правильная дата выпуска.",
+                }},
+            }},
         { version = "1.9.8", date = "13 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "**Мои цели**, **ItemTree** и **Next! Rares** обновляют макросы, даже если WoW подтверждает изменения с задержкой. После неудачной попытки поиск пропускает слишком длинные имена.",
@@ -3590,6 +3734,18 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.9", date = "14 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "Las macros de **Next!** siguen actualizando sus objetivos si WoW tarda en encontrar una macro por su nombre tras un cambio.",
+                    "Al usar **/qt macro off** y luego **/qt macro**, la macro vuelve a funcionar aunque WoW tarde en confirmar el cambio y el objetivo siga siendo el mismo.",
+                }},
+                { title = "Selección de objetivos", items = {
+                    "Si faltan nombres de zonas, la búsqueda local mantiene los posibles objetivos de misión de la zona. Next! vuelve a comprobarlos y excluye los que están en otras zonas.",
+                }},
+                { title = "Addon Gazette", items = {
+                    "En **Addon Gazette 1.1.1** puedes filtrar las notas del parche de Next! por las nuevas categorías. Las entradas recién importadas muestran la fecha de lanzamiento correcta en todos los idiomas.",
+                }},
+            }},
         { version = "1.9.8", date = "13 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "**Mis objetivos**, **ItemTree** y **Next! Rares** actualizan sus macros aunque WoW tarde en confirmar los cambios. Si la búsqueda falla, continúa aunque un nombre sea demasiado largo.",
@@ -3674,15 +3830,67 @@ NS.PatchNotesData = {
     },
 }
 
+NS.GazetteReleases = {
+    ["1.9.9"] = {date="2026-12-14"},
+    ["1.9.8"] = {date="2026-12-13"},
+    ["1.9.7"] = {date="2026-12-12"},
+    ["1.9.6"] = {date="2026-12-11"},
+    ["1.9.5"] = {date="2026-12-11"},
+    ["1.9.4"] = {date="2026-12-09"},
+    ["1.9.3"] = {date="2026-12-07"},
+    ["1.9.2"] = {date="2026-12-07"},
+    ["1.9.1"] = {date="2026-12-04"},
+    ["1.9.0"] = {date="2026-12-03"},
+    ["1.8.7"] = {date="2026-11-30"},
+    ["1.8.6"] = {date="2026-11-30"},
+    ["1.8.5"] = {date="2026-11-28"},
+    ["1.8.4"] = {date="2026-11-27"},
+    ["1.8.3"] = {date="2026-11-26"},
+    ["1.8.2"] = {date="2026-11-25"},
+    ["1.8.1"] = {date="2026-11-24"},
+    ["1.8.0"] = {date="2026-11-24"},
+    ["1.7.5"] = {date="2026-11-22"},
+    ["1.7.4"] = {date="2026-11-21"},
+    ["1.7.3"] = {date="2026-11-20"},
+    ["1.7.2"] = {date="2026-11-19"},
+    ["1.7.1"] = {date="2026-11-19"},
+    ["1.7.0"] = {date="2026-11-19"},
+    ["1.6.1"] = {date="2026-11-15"},
+    ["1.6.0"] = {date="2026-11-10"},
+    ["1.5.1"] = {date="2026-11-03"},
+    ["1.5.0"] = {date="2026-11-03"},
+    ["1.4.2"] = {date="2026-11-03"},
+    ["1.4.1"] = {date="2026-11-02"},
+    ["1.4.0"] = {date="2026-10-30"},
+    ["1.3.0"] = {date="2026-10-29"},
+    ["1.2.9"] = {date="2026-10-28"},
+    ["1.2.8"] = {date="2026-10-16"},
+    ["1.2.7"] = {date="2026-10-15"},
+    ["1.2.6"] = {date="2026-10-12"},
+    ["1.2.5"] = {date="2026-10-09"},
+    ["1.2.4"] = {date="2026-10-04"},
+    ["1.2.3"] = {date="2026-10-03"},
+    ["1.2.2"] = {date="2026-10-03"},
+    ["1.2.1"] = {date="2026-10-02"},
+    ["1.2.0"] = {date="2026-09-30"},
+    ["1.1.0"] = {date="2026-09-28"},
+    ["1.0.22"] = {date="2026-09-28"},
+    ["1.0.16"] = {date="2026-09-27"},
+    ["1.0.15"] = {date="2026-09-27"},
+    ["1.0.13"] = {date="2026-09-25"},
+    ["1.0.12"] = {date="2026-09-25"},
+    ["1.0.11"] = {date="2026-09-25"},
+}
+
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 5},
-    itIT = {locale = "enUS", translated = 5},
-    koKR = {locale = "enUS", translated = 5},
-    jaJP = {locale = "enUS", translated = 5},
-    zhTW = {locale = "enUS", translated = 5},
-    ruRU = {locale = "enUS", translated = 5},
-    esMX = {locale = "esES", translated = 5},
+    ptBR = {locale = "enUS", translated = 6},
+    itIT = {locale = "enUS", translated = 6},
+    koKR = {locale = "enUS", translated = 6},
+    jaJP = {locale = "enUS", translated = 6},
+    zhTW = {locale = "enUS", translated = 6},
+    ruRU = {locale = "enUS", translated = 6},
+    esMX = {locale = "esES", translated = 6},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

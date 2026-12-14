@@ -285,6 +285,7 @@ NS.Locale.itIT = {
     masterModulesTooltip = "Moduli attivi: %s",
     masterBindingsTooltip = "Tasti assegnati: %s",
     masterMacroEnabled = "Trascina la macro Next! da /macro in uno spazio sulla barra delle azioni.",
+    masterMacroPending = "In attesa che WoW confermi la modifica alla macro Next!.",
     masterMacroDisabled = "La macro Next! della barra delle azioni è disattivata.",
     masterMacroUnavailable = "Questo client non dispone delle funzioni necessarie per le macro.",
     masterMacroConflict = "Esiste già una macro chiamata Next! Rinominala per attivare questa funzione.",

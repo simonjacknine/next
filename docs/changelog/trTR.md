@@ -2,6 +2,18 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.9 – 14 Aralık 2026
+
+### Makrolar
+- WoW bir değişiklikten sonra makroyu kısa süreliğine adıyla bulamasa bile **Next!** makroları hedeflerini güncellemeye devam eder.
+- **/qt macro off** ve ardından **/qt macro** komutlarını kullandığında, WoW değişikliği geç onaylasa ve hedefin aynı kalsa bile makro yeniden çalışır.
+
+### Hedef arama
+- Bölge adları eksikse bulunduğun bölgede olabilecek görev hedefleri aramada kalır. Next! bölgeleri tekrar kontrol eder ve başka bölgelerde olduğu doğrulanan hedefleri yerel aramadan çıkarır.
+
+### Addon Gazette
+- **Addon Gazette 1.1.1** ile Next! yama notlarını yeni kategorilere göre filtreleyebilirsin. Yeni içe aktarılan kayıtlar tüm dillerde doğru yayın tarihini gösterir.
+
 ## 1.9.8 – 13 Aralık 2026
 
 ### Makrolar

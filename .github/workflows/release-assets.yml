@@ -80,7 +80,7 @@ jobs:
           if [[ -z "$RELEASE_TAG" ]]; then cp "$stage/QuestTargets.toc" QuestTargets/QuestTargets.toc; fi
           echo "version=$(sed -n 's/^## Version: //p' "$stage/QuestTargets.toc")" >> "$GITHUB_OUTPUT"
       - name: Generate the standalone reference and validate all translations
-        uses: simonjacknine/addongazette@f592def4ff6ef4ae81dc661616c2d2fd21907d62 # 1.0.0
+        uses: simonjacknine/addongazette@f92144d2eaa6a222468584cb36dfe5edba3088dd # 1.1.1
         with:
           mode: generate
           source: changelog
@@ -92,6 +92,9 @@ jobs:
           id-strategy: numeric
           history-limit: all
           content-locale: enUS
+          locale-aliases: |
+            enGB=enUS
+            ptPT=ptBR
           changelog: ${{ runner.temp }}/gazette/enUS.md
           translations: |
             deDE=${{ runner.temp }}/gazette/deDE.md
@@ -106,7 +109,7 @@ jobs:
             trTR=${{ runner.temp }}/gazette/trTR.md
             zhCN=${{ runner.temp }}/gazette/zhCN.md
             zhTW=${{ runner.temp }}/gazette/zhTW.md
-      - name: Compare release IDs, translations and change types with the in-game provider
+      - name: Compare releases, dates, withdrawals and translations with the in-game provider
         run: python3 tools/gazette_ci.py "$RUNNER_TEMP/gazette"
       - name: Build universal addon-only package
         shell: pwsh
@@ -124,7 +127,7 @@ jobs:
           test "${#archives[@]}" -eq 1
           echo "archive=${archives[0]}" >> "$GITHUB_OUTPUT"
       - name: Verify the actual Next! provider and TOC in the final game ZIP
-        uses: simonjacknine/addongazette@f592def4ff6ef4ae81dc661616c2d2fd21907d62 # 1.0.0
+        uses: simonjacknine/addongazette@f92144d2eaa6a222468584cb36dfe5edba3088dd # 1.1.1
         with:
           mode: verify-zip
           toc: QuestTargets/QuestTargets.toc

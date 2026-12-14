@@ -126,16 +126,45 @@ prüfst du beim Schreiben.
 ## Addon Gazette
 
 Ab 1.9.7 bekommt jeder Listenpunkt in `QuestTargets/GazetteProvider.lua`
-unter `changeTypes` einen Typ. Verwende `new` für neue Funktionen, `improved`
-für Verbesserungen, `fixed` für Fehlerkorrekturen und `important` für wichtige
-Hinweise. Jede Zeile entspricht einem Abschnitt. Die Reihenfolge gilt für
-alle Sprachen. Prüfe die Zuordnung auch beim Verschieben von Einträgen.
+unter `metadata["x.y.z"].types` einen Typ. Jede Zeile entspricht einem
+Abschnitt. Die Reihenfolge gilt für alle Sprachen. Prüfe die Zuordnung auch
+beim Verschieben von Einträgen.
+
+| Änderung | Gazette API 1.1 ab Addon Gazette 1.1.1 | Ältere API 1 |
+| --- | --- | --- |
+| Neue Funktion | `added` | `new` |
+| Geändertes Verhalten | `changed` | `improved` |
+| Auslaufende Funktion | `deprecated` | `important` |
+| Entfernte Funktion | `removed` | `important` |
+| Fehlerkorrektur | `fixed` | `fixed` |
+| Sicherheitskorrektur | `security` | `important` |
+| Wichtiger Hinweis | `important` | `important` |
+
+Wenn Next! zuerst lädt, bleibt der Eintrag in `AddonGazettePendingV1` für
+beide API-Versionen lesbar. Beim Abruf erkennt Next! die unterstützten Typen.
+Das Datum aus der deutschen Überschrift wird für Gazette einmalig beim
+Generieren in `JJJJ-MM-TT` umgewandelt. Nur die Vorschau darf ohne Datum
+bleiben. Die Prüfung für einen Release-Tag verlangt ein gültiges Datum.
+Das Patchnotes-Fenster von Next! behält die lokalisierten Datumsangaben.
 
 Fehlt die Zuordnung, stimmt die Anzahl der Punkte nicht oder enthält ein
 Abschnitt einen Schlussabsatz, erhält Gazette die vollständige Markdown-Fassung.
 Bereits veröffentlichte Versionen behalten ihre IDs und Texte. Prüfe nach dem
 Versionswechsel mit `/gazette check QuestTargets` den Import und teste in der
 Suche einen Begriff zusammen mit dem passenden Änderungsfilter.
+
+### Ein Release zurückziehen
+
+Veröffentliche zuerst die Korrektur unter einer höheren Versionsnummer oder
+bereite sie im selben Änderungssatz vor. Hänge nur in `CHANGELOG.md` an die
+Überschrift der betroffenen älteren Version ` [YANKED]` an, etwa
+`## x.y.z – TT.MM.JJJJ [YANKED]`. Behalte Versionsnummer, Datum, Texte und
+die Markierung dauerhaft bei. Führe `./tools/update_patch_notes.ps1` erneut aus.
+
+Ab API 1.1 erhalten alle Sprachen den Status `yanked`. Die Liste `yankedIds`
+erreicht auch bereits importierte Archive. Gazette behält den Eintrag und
+markiert ihn als gelesen. Ältere Gazette-Versionen zeigen den bisherigen
+Eintrag weiter an. Maximal 256 ältere Versionen können zurückgezogen werden.
 
 ### GitHub Actions
 
@@ -146,14 +175,15 @@ Run workflow** kannst du dieselbe Prüfung manuell starten. Die Versionsnummer
 der Vorschau gilt nur im Arbeitsverzeichnis des Runners.
 
 1. `tools/gazette_ci.py` liest die 13 Sprachfassungen aus Next! und bereitet
-   die Texte für [Gazettes Generator](https://github.com/simonjacknine/addongazette/blob/f592def4ff6ef4ae81dc661616c2d2fd21907d62/docs/GENERATION.md)
+   die Texte für [Gazettes Generator 1.1.1](https://github.com/simonjacknine/addongazette/blob/f92144d2eaa6a222468584cb36dfe5edba3088dd/docs/GENERATION.md)
    auf. Die ursprünglichen Markdown-Einträge stammen aus dem festgelegten
    Release v1.9.6. Bei älteren Übersetzungen wird die tatsächliche Sprache
    des Eintrags übernommen.
 2. Gazette erzeugt im temporären Verzeichnis eine eigenständige Referenz und
    prüft beide Ladereihenfolgen. Der Vergleich mit Next! umfasst IDs, Versionen,
-   Sprachen, Texte und Änderungstypen. Die numerischen IDs ergeben sich aus der
-   Version. Die lokale Historie wird pro Lauf aus v1.9.6 und den aktuellen
+   Sprachen, Texte, Änderungstypen, ISO-Daten und Rückzüge. Er prüft auch
+   die Sprachzuordnungen `enGB → enUS` und `ptPT → ptBR`. Die numerischen IDs
+   ergeben sich aus der Version. Die lokale Historie wird pro Lauf aus v1.9.6 und den aktuellen
    Sprachdateien aufgebaut. Für spätere Releases gibt es keinen separaten
    persistenten Stand früherer Texte.
 3. Die ZIP-Prüfung vergleicht `QuestTargets.toc` und `GazetteProvider.lua`

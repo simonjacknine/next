@@ -97,12 +97,31 @@ local function hasCharacterSlot(now, explicit)
     return false
 end
 
+-- The name index can disappear during an edit. Evidence from the old slot
+-- can keep a write pending, but never establishes ownership by itself.
+local function waitingForIndex(name, write)
+    local named
+    if type(GetMacroInfo) == "function" then
+        local ok, slotName = pcall(GetMacroInfo, write.index)
+        if ok and Core.Readable(slotName) and slotName and slotName ~= "" then
+            if slotName ~= name then return false end
+            named = true
+        end
+    end
+    local current = bodyAt(write.index)
+    if current and current ~= "" then return current == write.body or current == write.previous end
+    -- If all slot evidence disappeared after an update, respect the deletion.
+    return named or (macroRevision == write.revision and GetTime() < write.retryAt)
+end
+
 function Native.SetupIndex(app, name, field)
     local index = GetMacroIndexByName(name)
     local write = pendingEdits[name]
     if write then
         pendingEdits[name] = nil
-        if index == write.index and isCharacterMacro(index) and app.db[field] == write.previous then
+        if index == 0 and app.db[field] == write.previous and waitingForIndex(name, write) then
+            pendingEdits[name] = write
+        elseif index == write.index and isCharacterMacro(index) and app.db[field] == write.previous then
             local current = bodyAt(index)
             if current == write.body then
                 app.db[field] = current
@@ -134,7 +153,7 @@ local function createCharacter(app, name, icon, field, body, explicit)
     local now = GetTime()
     local pending = retry[name]
     -- A returned slot is already allocated, even before name lookup sees it.
-    if pending and pending.index then return end
+    if pendingEdits[name] or (pending and pending.index) then return end
     if not explicit and (app.db[field] or (pending and now < pending.after)) then return end
     if not hasCharacterSlot(now, explicit) then return end
 
@@ -174,13 +193,14 @@ function Native.WriteOwned(app, name, field, index, body, force)
     end
     if force or body ~= app.db[field] then
         local ok, slot = pcall(EditMacro, index, nil, nil, body)
-        if not ok or GetMacroIndexByName(name) ~= index
-            or (type(slot) == "number" and slot ~= index and (name == NAME or isCharacterMacro(slot))) then return false end
+        if not ok or (type(slot) == "number" and slot ~= index and (name == NAME or isCharacterMacro(slot))) then return false end
+        local lookup = GetMacroIndexByName(name)
+        if lookup ~= 0 and lookup ~= index then return false end
         local current = bodyAt(index)
-        if current ~= body then
-            if current and current ~= "" and current ~= app.db[field] then return false end
+        if lookup == 0 or current ~= body then
+            if current and current ~= "" and current ~= body and current ~= app.db[field] then return false end
             pendingEdits[name] = {index=index, body=body, previous=app.db[field],
-                retryAt=GetTime() + EDIT_RETRY_SECONDS}
+                revision=macroRevision, retryAt=GetTime() + EDIT_RETRY_SECONDS}
             return
         end
         app.db[field] = body
@@ -270,11 +290,20 @@ end
 
 function Native.Sync(app, entry)
     if Native.EditorOpen() then return end
-    if not Native.DataReady(app) or InCombatLockdown() or not app.db.masterMacroEnabled or not Native.Available() then return end
+    if not Native.DataReady(app) or InCombatLockdown() or not Native.Available() then return end
+    if not app.db.masterMacroEnabled and not pendingEdits[NAME] then return end
     local index = Native.SetupIndex(app, NAME, "masterMacroBody")
     local pendingEdit = pendingEdits[NAME]
     if pendingEdit then
         if GetTime() >= pendingEdit.retryAt then reportProblem("masterMacroFailed") end
+        return
+    end
+    if not app.db.masterMacroEnabled then
+        -- An earlier target edit may have been in flight when the player
+        -- switched off. Finish disabling only after verifying that edit.
+        if ownsMacro(app, index) then
+            reportProblem(edit(app, index, IDLE) == false and "masterMacroFailed" or nil)
+        end
         return
     end
     if not app.masterMacroInitialized then
@@ -320,7 +349,7 @@ function Native.Sync(app, entry)
     end
     macro = keep .. macro
     local ready = Native.ready
-    if ready and ready.macro == macro and ready.key == key
+    if ready and ready.body == app.db.masterMacroBody and ready.macro == macro and ready.key == key
         and ready.nextIndex == nextIndex and ready.nextFinisher == nextFinisher then
         ready.entry = entry
         reportProblem(nil)
@@ -346,15 +375,15 @@ function Native.Toggle(app, enable, deferRefresh, automatic)
     if InCombatLockdown() then return "commandCombat" end
     local index = Native.SetupIndex(app, NAME, "masterMacroBody")
     if not enable then
-        if ownsMacro(app, index) and not edit(app, index, IDLE) then return "masterMacroFailed" end
+        if ownsMacro(app, index) and edit(app, index, IDLE) == false then return "masterMacroFailed" end
         app.db.masterMacroEnabled = false
         Native.ready, Native.pending, Native.key = nil, nil, nil
         reportProblem(nil)
         NS.PickerLaunchers.Sync(app)
-        return "masterMacroDisabled"
+        return pendingEdits[NAME] and "masterMacroPending" or "masterMacroDisabled"
     end
-    if index > 0 and not ownsMacro(app, index) then return ownershipProblem(app, index) end
-    if index == 0 then
+    if not pendingEdits[NAME] and index > 0 and not ownsMacro(app, index) then return ownershipProblem(app, index) end
+    if not pendingEdits[NAME] and index == 0 then
         if not createCharacter(app, NAME, Native.Icon, "masterMacroBody", IDLE, not automatic) then
             return "masterMacroFailed"
         end
@@ -362,7 +391,7 @@ function Native.Toggle(app, enable, deferRefresh, automatic)
     end
     app.db.masterMacroEnabled = true
     if not deferRefresh then app:Refresh(false) end
-    return "masterMacroEnabled"
+    return pendingEdits[NAME] and "masterMacroPending" or "masterMacroEnabled"
 end
 
 function Native.Repair(app, deferRefresh)
@@ -390,8 +419,9 @@ end
 
 local function missingSlot(name, enabled)
     local pending = retry[name]
-    if not enabled or (pending and pending.index) then return 0 end
-    return GetMacroIndexByName(name) == 0 and 1 or 0
+    if not enabled or (pending and pending.index) or GetMacroIndexByName(name) ~= 0 then return 0 end
+    local write = pendingEdits[name]
+    return write and waitingForIndex(name, write) and 0 or 1
 end
 
 function Native.RegisterResetMacro(name, canCreate, restore)

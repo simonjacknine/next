@@ -71,7 +71,7 @@ local function conversionSources(quest, resolved)
                     local name = Core.SafeName(db.Npc.Get(npcID, "name"))
                     if name then
                         if NS.Proximity then NS.Proximity.Register(db, npcID, name) end
-                        if Database.InZone(db, npcID) then
+                        if Database.InZone(db, npcID, quest.id) then
                             names[name] = true
                         else
                             outsideZone = outsideZone or {}

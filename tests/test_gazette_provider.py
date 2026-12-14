@@ -1,4 +1,4 @@
-"""Exercise the API v1 contract without requiring an installed Addon Gazette."""
+"""Exercise the v1 and v1.1 receivers without an installed Addon Gazette."""
 import unittest
 
 import test_quest_targets as addon
@@ -8,6 +8,8 @@ class GazetteProviderTests(unittest.TestCase):
     def setUp(self):
         addon.QuestTargetsTests.setUp(self)
         self.lua.execute('''
+            -- Replay old installations before any simulated withdrawals.
+            for _, info in pairs(NS.GazetteReleases) do info.yanked=nil end
             metadata = {Version="1.9.7", Author="jackNine"}
             GetAddOnMetadata = function(name, key)
                 if name == "QuestTargets" then return metadata[key] end
@@ -18,6 +20,107 @@ class GazetteProviderTests(unittest.TestCase):
                 end
                 error("Missing notes for " .. version)
             end
+            function receiver(minor)
+                AddonGazette = {apiVersion=1, apiMinorVersion=minor, Register=function(name, value)
+                    assert(name=="QuestTargets")
+                    provider=value
+                    return true
+                end}
+            end
+        ''')
+
+    def test_api_11_preserves_ids_and_uses_iso_dates_for_all_languages(self):
+        self.lua.execute('''
+            metadata.Version="1.9.9-preview"
+            receiver(1)
+            boot()
+            for _, lang in ipairs(NS.LANGUAGES) do
+                NS.app.db.language=lang
+                NS.RegisterGazette()
+                assert(provider.schemaVersion==1.1 and provider.currentReleaseId==1009009)
+                local rows=provider.getReleases(1009006)
+                assert(#rows==3 and rows[1].id==1009009 and rows[1].locale==lang)
+                local found
+                for _, item in ipairs(rows[1].changes) do
+                    if item.type=="changed" and item.text:find("Addon Gazette",1,true) then found=true end
+                end
+                assert(found)
+                assert(rows[2].id==1009008 and rows[2].date=="2026-12-13")
+                assert(rows[3].id==1009007 and rows[3].date=="2026-12-12")
+                assert(rows[2].changes[2].type=="changed" and rows[3].changes[1].type=="added")
+                for _, row in ipairs(provider.getReleases()) do
+                    if row.id<1009009 then assert(row.date:match("^%d%d%d%d%-%d%d%-%d%d$")) end
+                end
+            end
+            assert(notesFor("deDE","1.9.8").date=="13.12.2026")
+            assert(notesFor("enUS","1.9.8").date=="Dec 13, 2026")
+        ''')
+
+    def test_pending_header_works_before_either_receiver_loads(self):
+        self.lua.execute('''
+            boot()
+            local queued=AddonGazettePendingV1[1][2]
+            assert(queued.schemaVersion==1)
+            receiver(0)
+            assert(queued.getReleases(1009006)[1].changes[1].type=="new")
+            receiver(1)
+            assert(queued.getReleases(1009006)[1].changes[1].type=="added")
+        ''')
+
+    def test_all_change_types_and_explicit_feature_fallbacks(self):
+        self.lua.execute('''
+            receiver(1)
+            boot()
+            local kinds={"added","changed","deprecated","removed","fixed","security","important"}
+            local legacy={"new","improved","important","important","fixed","important","important"}
+            local items={"A","B","C","D","E","F","G"}
+            notesFor("deDE","1.9.7").sections={{title="Test",items=items}}
+            NS.GazetteReleases["1.9.7"].types={kinds}
+            local function check(expected)
+                NS.RegisterGazette()
+                local row=provider.getReleases(1009006)[1]
+                for i, kind in ipairs(expected) do
+                    assert(row.changes[i].type==kind and row.changes[i].text=="Test – "..items[i])
+                end
+            end
+            check(kinds)
+            AddonGazette.features={keepAChangelog=false}
+            check(legacy)
+            receiver(0)
+            check(legacy)
+            assert(provider.schemaVersion==1)
+        ''')
+
+    def test_withdrawals_reach_full_cached_and_queued_imports(self):
+        self.lua.execute('''
+            metadata.Version="1.9.9"
+            NS.GazetteReleases["1.9.7"].yanked=true
+            boot()
+            local queued=AddonGazettePendingV1[1][2]
+            receiver(1)
+            NS.RegisterGazette()
+            for _, p in ipairs({queued,provider}) do
+                assert(#p.yankedIds==1 and p.yankedIds[1]==1009007)
+                local full=p.getReleases()
+                assert(full[3].id==1009007 and full[3].yanked and full[3].date=="2026-12-12")
+                assert(not full[1].yanked and not full[2].yanked)
+                local delta=p.getReleases(1009008)
+                assert(#delta==1 and delta[1].id==1009009)
+            end
+            AddonGazette.features={yankedReleases=false}
+            NS.RegisterGazette()
+            assert(not provider.yankedIds and not provider.getReleases()[3].yanked)
+            receiver(0)
+            NS.RegisterGazette()
+            assert(not provider.yankedIds and not provider.getReleases()[3].yanked)
+            provider=nil
+            metadata.Version="1.9.7"
+            NS.RegisterGazette()
+            assert(not provider, "never announce a withdrawn installed version")
+            metadata.Version="1.9.6"
+            receiver(1)
+            NS.RegisterGazette()
+            assert(not provider.yankedIds or #provider.yankedIds==0)
         ''')
 
     def test_installed_version_controls_history_and_legacy_fallbacks(self):
