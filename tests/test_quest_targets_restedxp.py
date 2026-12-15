@@ -77,6 +77,7 @@ class RestedXPTests(unittest.TestCase):
                         local button=fallbackTestMaster and NS.UI.master or NS.RestedXP.button
                         button.scripts.PreClick(button,'LeftButton',false)
                         local macro=button.attributes.macrotext1
+                        button.scripts.PostClick(button,'LeftButton',false)
                         assert(macro:find('Rabid Thistle Bear',1,true))
                         assert(#macro<=NS.Core.MACRO_BYTES)
                         assert(not macro:find('Native Mob 12',1,true))

@@ -15,6 +15,10 @@ end
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
 local metadata = NS.GazetteReleases
+metadata["1.9.10"].types = {
+    {"added"}, -- Gamepad
+    {"changed"}, -- Macros
+}
 metadata["1.9.9"].types = {
     {"fixed", "fixed"}, -- Macros
     {"fixed"}, -- Targeting

@@ -368,12 +368,12 @@ class MasterMacroTests(unittest.TestCase):
             assert(not macroBody:find('Farm',1,true) and macroBody:find('Guide',1,true))
             app.db.masterAllModules=false
             app:Refresh(false)
-            assert(macroBody=='/stopmacro' and guide:GetAttribute('macrotext1'))
+            assert(macroBody:match('^/run [%w_]+%(%)\n/stopmacro$') and guide:GetAttribute('macrotext1'))
             assert(GetBindingKey('CLICK QuestTargetsRestedXPTarget:LeftButton')=='G')
             app.db.masterAllModules=true
             ui.settings.restedXPToggle.scripts.OnClick()
             master.scripts.PreClick(master,'LeftButton',false)
-            assert((not master.entry or not master.entry.names.Guide) and macroBody=='/stopmacro')
+            assert((not master.entry or not master.entry.names.Guide) and macroBody:match('^/run [%w_]+%(%)\n/stopmacro$'))
             assert(not guide:GetAttribute('macrotext1'))
             ui.settings.restedXPToggle.scripts.OnClick()
             assert(master.entry.names.Guide and macroBody:find('Guide',1,true))
@@ -426,7 +426,7 @@ class MasterMacroTests(unittest.TestCase):
             assert(macroBody==second)
             combat=false
             native.Sync(app, nil)
-            assert(macroBody=='/stopmacro')
+            assert(macroBody:match('^/run [%w_]+%(%)\n/stopmacro$'))
             SlashCmdList.QUESTTARGETS('macro off')
             assert(not app.db.masterMacroEnabled and macroBody=='/stopmacro')
         """)
@@ -465,7 +465,7 @@ class MasterMacroTests(unittest.TestCase):
             assert(macroBody:find('Marshal Dughan',1,true))
             combat=false
             event('PLAYER_REGEN_ENABLED')
-            assert(macroIndex==slot and macroBody=='/stopmacro')
+            assert(macroIndex==slot and macroBody:match('^/run [%w_]+%(%)\n/stopmacro$'))
         """)
 
     def test_manual_edit_pauses_sync_until_explicit_repair(self):
@@ -481,7 +481,7 @@ class MasterMacroTests(unittest.TestCase):
             tick()
             assert(#messages==before+1)
             SlashCmdList.QUESTTARGETS('macro repair')
-            assert(macroIndex==slot and macroBody=='/stopmacro')
+            assert(macroIndex==slot and macroBody:match('^/run [%w_]+%(%)\n/stopmacro$'))
             assert(NS.app.db.masterMacroBody==macroBody)
         """)
 
@@ -835,20 +835,20 @@ class MasterMacroTests(unittest.TestCase):
             flush()
             assert(native.lastResult.selected==true)
             local keep=macroBody
-            assert(keep:find('/stopmacro [exists,harm,nodead]\n',1,true)==1)
+            assert(keep:match('^/run [%w_]+%(%)\n/stopmacro %[exists,harm,nodead%]\n'))
             assert(keep:find('/cleartarget',1,true) and #keep<=255)
             assert(keep:find('/targetexact [noexists] Kobold Vermin',1,true))
             units.target.dead=true
             native.Sync(app, entry)
-            assert(macroBody:match('^/stopmacro %[%s*combat,'))
+            assert(macroBody:match('^/run [%w_]+%(%)\n/stopmacro %[%s*combat,'))
             units.target={name='Gryan Stoutmantle',friendly=true}
             event('PLAYER_TARGET_CHANGED')
             flush()
-            assert(macroBody:find('/stopmacro [exists,noharm,nodead]\n',1,true)==1)
+            assert(macroBody:match('^/run [%w_]+%(%)\n/stopmacro %[exists,noharm,nodead%]\n'))
             units.target={name='Unrelated NPC',friendly=true}
             event('PLAYER_TARGET_CHANGED')
             flush()
-            assert(macroBody:match('^/stopmacro %[%s*combat,'))
+            assert(macroBody:match('^/run [%w_]+%(%)\n/stopmacro %[%s*combat,'))
         """)
 
     def test_retired_position_trial_never_listens_to_the_keyboard(self):

@@ -8,7 +8,7 @@ class PickerLauncherTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / "tests/quest_targets_mock.lua").read_text(encoding="utf-8"))
-        for name in ("Core", "MasterMacro", "PickerLaunchers"):
+        for name in ("Core", "MasterMacro", "Gamepad", "PickerLaunchers"):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / "QuestTargets" / (name + ".lua")).read_text(encoding="utf-8"))
         self.lua.execute('''
@@ -52,6 +52,21 @@ class PickerLauncherTests(unittest.TestCase):
                 arrow.anchor = anchor
             end}
         ''')
+
+    def test_controller_mode_suppresses_both_arrows_without_changing_preferences(self):
+        self.lua.execute("""
+            GetBuildInfo=function() return '', '', '', 16001 end
+            InputUtil={IsGamepadUIEnabled=function() return controller end}
+            app.db.showPickerArrow, app.db.showPickerMacroArrow=true,true
+            for _, enabled in ipairs({false,true,false}) do
+                controller=enabled
+                NS.PickerLaunchers.SyncMaster(app, true)
+                NS.PickerLaunchers.Sync(app)
+                assert(arrows[NS.UI.master]:IsShown()==not enabled)
+                assert(arrows[ActionButton1]:IsShown()==not enabled)
+                assert(app.db.showPickerArrow and app.db.showPickerMacroArrow)
+            end
+        """)
 
     def test_tutorial_master_arrow_respects_visibility_and_restores_settings(self):
         self.lua.execute('''

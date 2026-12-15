@@ -1,6 +1,20 @@
 local _, NS = ...
 
 NS.Locale.jaJP = {
+    padBind = "ボタンを押すか、ショルダーボタンを押しながら別のボタンを押してください。例は %s です。",
+    padSlot = "任意のアクションバーの空きスロットを選び、対応するボタンや組み合わせを押してください。例\n%s",
+    padSlotUnavailable = "%s に使えるスロットがありません。別のボタンや組み合わせをお試しください。",
+    padClear = "解除",
+    padPickerBind = "ターゲット選択には別のボタンか組み合わせを選んでください。Next! は %s を使います。",
+    padReplace = "戦闘中以外は %s で「%s」を実行しますか？ プレイ中の通常の操作が置き換わります。",
+    padMacroAlias = "戦闘中以外は %s を使いますか？ 空きスロット %s に Next! を配置して両方の操作を使えるようにします。",
+    padCursor = "カーソルを空にしてから、もう一度 %s を押してください。",
+    padOccupied = "%s のスロットは使用中です。空きスロットを選んでください。",
+    padPractice = "マァグル！ %s で練習クエストを選んで %s を押してね。何が釣れたかな？",
+    padTest = "%s で Next! を試してね。",
+    padTarget = "決定",
+    padTabs = "タブ",
+    padExpand = "開閉",
     pickerBinding = "ターゲット選択を開く",
     pickerBindingTip = "カーソルの位置に一覧を開き、クエストや保存済みのターゲットを選べます。",
     pickerSaveTarget = "マイターゲットに保存",

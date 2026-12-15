@@ -4,6 +4,21 @@ Addon für **WoW Classic Era 1.15.9 (Interface 11509)**, **Burning Crusade Class
 Button pro Quest sowie einen Masterbutton zum Anvisieren passender Questmobs
 und Abgabe-NPCs.
 
+Im **Gamepad-Modus von WoW Forever** führt dich Mrrml mit `/qt intro` durch
+die Tastenbelegung. Für das Makro kannst du jeden freien, belegbaren Platz
+auf den Gamepad-Leisten wählen. Drück die Taste für den Platz, etwa
+**Steuerkreuz links**, oder halte dazu einen oder beide Trigger. Wenn ein
+Kürzel wie **LB + A** keinen eigenen Platz hat, zeigt Mrrml den vorgeschlagenen
+Platz an und fragt vor dem Einsetzen nach.
+
+Unter **Next! → Tastenbelegung** kannst du pro Aktion zwei Gamepad-Kürzel
+vergeben. Wähle ein Feld, drück die gewünschte Taste oder Kombination und
+bestätige die Auswahl. Zum Entfernen wählst du beim Bestätigen **Entfernen**.
+Die Kürzel gelten pro Charakter außerhalb des Kampfes. Deine Tastaturbelegung
+bleibt erhalten. Die optionale Zielauswahl hat eine eigene Taste.
+Mit dem Steuerkreuz wechselst du zwischen
+Zeilen, Seiten und Listen. Im Kampf bleibt die vorbereitete Seite verfügbar.
+
 ## Installation
 
 ### RareScanner auf WoW Forever
@@ -164,7 +179,12 @@ Spawn-Punkte sind keine garantierten aktuellen Positionen lebender NPCs.
 Classic-Daten können neue oder geänderte Forever-Quests unvollständig oder
 abweichend abbilden.
 
-Das Anvisieren erfolgt per sicherer Namenssuche auf einen Klick oder Hotkey.
+Masterbutton, Tastenkürzel und das von Next! verwaltete **Next!-Makro** nutzen
+dieselbe Zielsuche. Außerhalb des Kampfes prüfen sie die Reihenfolge bei
+jedem Auslösen. Nach einem Fehlversuch kannst du mit jeder der drei Varianten
+weitersuchen. Schließe den Makroeditor, damit Next! das Makro aktualisieren
+kann. Im Kampf gilt die zuletzt vorbereitete Suche.
+
 Sichtbare Namensplaketten helfen bei der Kandidatenauswahl. Auch ohne
 Namensplaketten kann der Client bekannte Namen anvisieren. Ein bestimmtes
 Exemplar unter mehreren gleichnamigen Mobs lässt sich damit nicht zuverlässig

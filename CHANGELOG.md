@@ -4,6 +4,14 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.10 – 15.12.2026
+
+### Gamepad · WoW Forever
+- **Neu** – Das **Next!-Intro** unterstützt jetzt Gamepads. Starte **/qt intro** und lass dir von Mrrml zeigen, wie du Next! per Taste oder Makro nutzt und die Zielauswahl öffnest.
+
+### Makros
+- Außerhalb des Kampfes prüfen das **Next!-Makro**, der Masterbutton und sein Tastenkürzel die Ziele in derselben Reihenfolge. Findest du kein Ziel, kannst du mit jeder der drei Varianten an derselben Stelle weitersuchen.
+
 ## 1.9.9 – 14.12.2026
 
 ### Makros

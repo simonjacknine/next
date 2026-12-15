@@ -2,6 +2,14 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.10 – 15 de diciembre de 2026
+
+### Mando · WoW Forever
+- **Nuevo** – La **introducción de Next!** ya es compatible con mandos. Escribe **/qt intro** y Mrrml te enseñará a usar Next! con un botón o una macro y a abrir el selector de objetivos.
+
+### Macros
+- Fuera de combate, la **macro de Next!**, el botón principal y su atajo de teclado buscan objetivos en el mismo orden. Si no encuentras ninguno, puedes continuar la búsqueda con cualquiera de los tres.
+
 ## 1.9.9 – 14 de diciembre de 2026
 
 ### Macros

@@ -373,14 +373,14 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
     return entry
 end
 
-local function prepareClick(app, button, base, setting)
+local function clickMacro(app, button, base, setting)
     Proximity.Sample()
     local rxp = app.db.restedXPIntegration ~= false and (not base or app.db.masterAllModules ~= false) and restedXP()
     local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
     local entry = rankedEntry(app, base, rxpTargets, nil, button.entry)
     button.entry = entry
-    local settings = Core.TargetFeedbackSettings(app.db, setting)
-    Core.SetClickMacro(button, Core.ClickMacro(entry, {}, settings, button, nil, true), app.db)
+    local settings = setting == "master" and UI.MasterSettings(app) or Core.TargetFeedbackSettings(app.db, setting)
+    return Core.ClickMacro(entry, {}, settings, button, nil, true)
 end
 
 local function prepareCombatMacro(app, button, setting)
@@ -410,7 +410,7 @@ local function createBindingTarget()
         if InCombatLockdown() then
             Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
         else
-            prepareClick(app, self, nil, "restedXP")
+            Core.SetClickMacro(self, clickMacro(app, self, nil, "restedXP"), app.db)
             NS.MasterMacro.QueueSync(app, true)
         end
     end)
@@ -433,7 +433,8 @@ function Integration.Sync(app, rareEntry)
     local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
     if app.db.masterMacroEnabled then Proximity.Sample() end
     UI.master.entry = rankedEntry(app, UI.master.defaultEntry, rxpTargets, rareEntry, UI.master.entry)
-    prepareCombatMacro(app, UI.master, "master")
+    -- Preserve passive guide refreshes on clients without a managed slot.
+    if not app.db.masterMacroEnabled then prepareCombatMacro(app, UI.master, "master") end
     NS.MasterMacro.Sync(app, UI.master.entry)
     if rxp and not Integration.button then Integration.button = createBindingTarget() end
     local button = Integration.button
@@ -444,7 +445,6 @@ function Integration.Sync(app, rareEntry)
     end
 end
 
-function Integration.PreClick(app, button)
-    prepareClick(app, button, button.defaultEntry, "master")
-    NS.MasterMacro.QueueSync(app)
+function Integration.MasterAction(app)
+    return clickMacro(app, UI.master, UI.master.defaultEntry, "master")
 end

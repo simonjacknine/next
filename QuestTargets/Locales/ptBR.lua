@@ -1,6 +1,20 @@
 local _, NS = ...
 
 NS.Locale.ptBR = {
+    padBind = "Aperte um botão ou segure um botão superior e aperte outro, como %s.",
+    padSlot = "Escolha um espaço livre em qualquer barra de ações. Pressione o botão ou a combinação correspondente, por exemplo\n%s",
+    padSlotUnavailable = "Não há espaço disponível para %s aqui. Tente outro botão ou combinação.",
+    padClear = "Remover",
+    padPickerBind = "Escolha outro botão ou combinação para o seletor de alvos. Next! usa %s.",
+    padReplace = "Usar %s para %s fora de combate? A ação normal será substituída durante o jogo.",
+    padMacroAlias = "Usar %s fora de combate? Vou colocar Next! no espaço vazio %s. Você poderá usar os dois atalhos.",
+    padCursor = "Libere o cursor e aperte %s de novo.",
+    padOccupied = "O espaço de %s está ocupado. Escolha um espaço vazio.",
+    padPractice = "Mrrgl! Escolha uma missão de treino com %s e pressione %s. O que você pescou?",
+    padTest = "Pressione %s para testar o Next!",
+    padTarget = "Mirar",
+    padTabs = "Abas",
+    padExpand = "Abrir / fechar",
     pickerBinding = "Abrir seletor de alvos",
     pickerBindingTip = "Abra a lista na posição do cursor e selecione uma missão ou um alvo salvo.",
     pickerSaveTarget = "Salvar em Meus alvos",

@@ -2,6 +2,14 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.10 – 15 Aralık 2026
+
+### Oyun kumandası · WoW Forever
+- **Yeni** – **Next! tanıtımı** artık oyun kumandasını destekliyor. **/qt intro** yaz, Mrrml sana Next!’i bir tuşla veya makroyla nasıl kullanacağını ve hedef seçiciyi nasıl açacağını göstersin.
+
+### Makrolar
+- Çatışma dışında **Next! makrosu**, ana düğme ve ona atanmış kısayol hedefleri aynı sırayla arar. Hedef bulamazsan aramaya üç yöntemden herhangi biriyle kaldığın yerden devam edebilirsin.
+
 ## 1.9.9 – 14 Aralık 2026
 
 ### Makrolar

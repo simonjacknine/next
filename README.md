@@ -48,8 +48,24 @@ Native changes, including clearing a focused-quest binding, are kept across
 refreshes and reloads. In the addon's own Hotkeys section, assigning an occupied
 keyboard/controller key requires confirmation before replacing its old action.
 
+On **WoW Forever**, enable the native gamepad interface and run `/qt intro`.
+Mrrml helps you bind Next! directly or put its macro in any free, assignable
+gamepad action slot. Press the slot's button, such as **D-pad left**, on
+its own or while holding one or both triggers. For a shortcut such as **LB + A**
+that has no slot of its own, Mrrml shows the proposed slot and asks you to confirm.
+
+In **Next! → Keybindings**, choose either field for an action, press a button
+or combination and confirm it. To remove an existing shortcut, choose **Clear**
+when prompted. These gamepad shortcuts apply to the current character outside
+combat and preserve your keyboard bindings. You can give the **target picker**
+a separate button. Menus and the picker keep their own controls.
+Use the D-pad up and down to select a row and change pages, left and right
+to switch lists, and the face buttons shown on screen to expand a quest,
+target or close. During combat, you can select targets on the prepared page.
+
 - One target button per quest and a master button for active objectives.
 - The master button combines quest mobs, ready turn-ins and targets from enabled modules. Targets with nearer known coordinates come first.
+- The master button, its keybind and the managed **Next!** macro share one search. Outside combat, each press checks the current order. After a miss, any of the three can continue the search. In combat, WoW uses the last prepared commands. Close the macro editor to allow updates.
 - Name targeting and nearby nameplate detection.
 - Configurable target markers, hotkeys, and tooltips.
 - Compact native addon settings in every supported client, with a minimap button and a resizable, movable compass button bar.
@@ -94,11 +110,10 @@ If combat starts during editing, editing ends and the last released position is
 saved after combat. The positioning controls are available even with tooltips off.
 Targeting is subject to the client's protected-action and combat restrictions.
 Under **Target markers**, **Mute dead-target clearing sound** optionally suppresses
-the deselection sound for 100 ms when a Next button or hotkey replaces
-a dead NPC. It is off by default and adds no macro bytes. Selection sounds and
-living-target changes stay audible; another playback of the same deselection
-sound during the short window is also muted. Standalone action-bar macros are
-not covered. In-game timing still needs validation on each supported client.
+the deselection sound for 100 ms when a Next button, hotkey or the managed
+**Next!** macro replaces a dead NPC. It is off by default. The same sound
+from other sources is also muted during that short window. Separate module
+macros can still play the sound. Timing needs validation on each client.
 See [the detailed documentation](QuestTargets/README.md) for behavior and limitations.
 
 ## Development

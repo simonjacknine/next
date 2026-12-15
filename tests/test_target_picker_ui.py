@@ -328,10 +328,15 @@ class TargetPickerUITests(unittest.TestCase):
                     if method=='GetFrameRef' then return function(_, key) return handle(frame.refs[key]) end end
                     if method=='GetMousePosition' then return function() return 0.5,0.5 end end
                     if method=='GetRect' then return function() return 10,frame.top-20,20,20 end end
-                    if method=='SetBindingClick' then return function(_, _, key, name) frame.bound={key,name} end end
-                    if method=='ClearBindings' then return function() frame.bound=nil end end
+                    if method=='SetBindingClick' then return function(_, _, key, name)
+                        frame.bound={key,name}
+                        frame.shortcuts=frame.shortcuts or {}
+                        frame.shortcuts[key]=name
+                    end end
+                    if method=='ClearBindings' then return function() frame.bound,frame.shortcuts=nil,nil end end
+                    if method=='CallMethod' then return function(_, name, ...) frame[name](frame,...) end end
                     return function(_, ...)
-                        if method=='SetPoint' or method=='ClearAllPoints' or method=='Show' or method=='Hide' then
+                        if method=='SetPoint' or method=='ClearAllPoints' or method=='Show' or method=='Hide' or method=='SetAttribute' then
                             local protected=frame.protected
                             frame.protected=false
                             frame[method](frame,...)

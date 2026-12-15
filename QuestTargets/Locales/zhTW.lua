@@ -1,6 +1,20 @@
 local _, NS = ...
 
 NS.Locale.zhTW = {
+    padBind = "按下一個按鈕，或按住肩鍵再按另一個按鈕，例如 %s。",
+    padSlot = "請選擇任一快捷列的空欄位，按下對應的按鈕或組合鍵，例如\n%s",
+    padSlotUnavailable = "%s 在這裡沒有可用的欄位。請嘗試其他按鈕或組合鍵。",
+    padClear = "清除",
+    padPickerBind = "請為目標選擇器選擇其他按鈕或組合鍵。Next! 已使用 %s。",
+    padReplace = "在非戰鬥狀態下用 %s 觸發%s？這將取代遊戲中的一般操作。",
+    padMacroAlias = "非戰鬥時使用 %s？我會將 Next! 放入空欄位 %s，兩種快捷鍵都能用。",
+    padCursor = "請先清空滑鼠游標，再按 %s。",
+    padOccupied = "%s 的欄位已被佔用，請選擇空欄位。",
+    padPractice = "呣嚕！用 %s 選一個練習任務，再按 %s。猜猜釣到了誰？",
+    padTest = "按 %s 試試 Next!",
+    padTarget = "選取",
+    padTabs = "分頁",
+    padExpand = "展開 / 收合",
     pickerBinding = "開啟目標選擇器",
     pickerBindingTip = "在游標位置開啟清單，選擇任務或已儲存的目標。",
     pickerSaveTarget = "儲存至「我的目標」",

@@ -27,15 +27,29 @@ local RARESCANNER_BINDING = "CLICK QuestTargetsRareScannerMark:LeftButton"
 local TRACKER_BINDING = "QUESTTARGETS_TOGGLE_TRACKER"
 local PICKER_BINDING = "CLICK QuestTargetsOpenPicker:LeftButton"
 local ADD_MOB_BINDING = "QUESTTARGETS_ADD_CURRENT_TARGET"
-local function bindingAction(focused)
-    if focused == "restedXP" then return RESTEDXP_BINDING, "QuestTargetsRestedXPTarget" end
-    if focused == "itemTree" then return ITEMTREE_BINDING, "QuestTargetsItemTree" end
-    if focused == "rareScanner" then return RARESCANNER_BINDING, "QuestTargetsRareScannerMark" end
-    if focused == "targetTracker" then return TRACKER_BINDING end
-    if focused == "picker" then return PICKER_BINDING, "QuestTargetsOpenPicker" end
-    if focused == "addCurrentMob" then return ADD_MOB_BINDING end
-    if focused then return FOCUS_BINDING, "QuestTargetsFocused" end
-    return MASTER_BINDING, "QuestTargetsMaster"
+-- Both settings layouts and the intro dispatch the same binding commands.
+-- Forever's controller slots live on the character, separate from keyboard keys.
+local actions = {
+    [false] = {command=MASTER_BINDING, field="padMaster"},
+    [true] = {command=FOCUS_BINDING, field="padFocus"},
+    restedXP = {command=RESTEDXP_BINDING, field="padRestedXP"},
+    itemTree = {command=ITEMTREE_BINDING, field="padItemTree"},
+    rareScanner = {command=RARESCANNER_BINDING, field="padRareScanner"},
+    targetTracker = {command=TRACKER_BINDING, field="padTracker"},
+    picker = {command=PICKER_BINDING, field="padPicker"},
+    addCurrentMob = {command=ADD_MOB_BINDING, field="padAddCurrent"},
+}
+UI.padActions = {}
+for _, action in pairs(actions) do
+    action.target = action.command:match("^CLICK (%w+):LeftButton$")
+    action.second = action.field .. "2"
+    UI.padActions[action.field] = action
+    UI.padActions[action.second] = action
+end
+
+local function bindingAction(focused, slot)
+    local action = actions[focused or false]
+    return action.command, action.target, slot == 2 and action.second or action.field
 end
 
 local function bindingAvailable(action)
@@ -109,13 +123,28 @@ end
 
 local function bindingText(key)
     if not key then return L("unbound") end
+    if key:find("|A:", 1, true) then return key end
     return GetBindingText and GetBindingText(key) or key
+end
+local function bindingLabels(focused)
+    local action = actions[focused or false]
+    local first, second = GetBindingKey(action.command)
+    local db = NS.app.db
+    if db and NS.Gamepad.Enabled() then
+        if type(db[action.field]) == "string" then first = NS.Gamepad.Icon(db[action.field]) end
+        if type(db[action.second]) == "string" then second = NS.Gamepad.Icon(db[action.second]) end
+    end
+    return first, second
 end
 local function setGamePadCapture(button, enabled)
     -- Older clients do not expose gamepad frame input. Keep their keyboard path.
     if not button.EnableGamePadButton then return end
     button:EnableGamePadButton(enabled)
     button:SetScript("OnGamePadButtonDown", enabled and button:GetScript("OnKeyDown") or nil)
+    if not enabled then
+        button:SetScript("OnGamePadButtonUp", nil)
+        button.qtHeld, button.tap = nil, nil
+    end
 end
 
 local function gamePadKey(key)
@@ -127,7 +156,7 @@ local function warnInactive(key)
     print("|cffffd100" .. L("title") .. ":|r " .. L("bindingInactive"):format(bindingText(key)))
 end
 
-local function replaceBindingPair(command, target, first, second)
+local function replaceBindingPair(command, target, first, second, requiredKey)
     local function assign(key)
         if target then return SetBindingClick(key, target, "LeftButton") end
         return SetBinding(key, command)
@@ -145,7 +174,8 @@ local function replaceBindingPair(command, target, first, second)
     local keys = {first, second}
     for slot = 1, 2 do
         local key = keys[slot]
-        if key and (not assign(key) or (gamePadKey(key) and GetBindingAction and GetBindingAction(key) ~= command)) then
+        if key and (not assign(key) or (gamePadKey(key) and GetBindingAction and GetBindingAction(key) ~= command)
+            or (key == requiredKey and GetBindingAction(key, true) ~= command)) then
             if first then SetBinding(first) end
             if second then SetBinding(second) end
             if oldFirst then assign(oldFirst) end
@@ -164,7 +194,7 @@ local function replaceBindingPair(command, target, first, second)
     return true
 end
 
-local function setBindingSlot(app, focused, binding, slot)
+local function setBindingSlot(app, focused, binding, slot, requireActive)
     if InCombatLockdown() then return false end
     local command, target = bindingAction(focused)
     local first, second = GetBindingKey(command)
@@ -175,7 +205,7 @@ local function setBindingSlot(app, focused, binding, slot)
         first = binding
         if binding and second == binding then second = nil end
     end
-    if not replaceBindingPair(command, target, first, second) then
+    if not replaceBindingPair(command, target, first, second, requireActive and binding) then
         if gamePadKey(binding) then warnInactive(binding) end
         return false
     end
@@ -212,6 +242,7 @@ local function stopBindingCapture()
     local capture = UI.bindingCapture
     if not capture then return end
     UI.bindingCapture = nil
+    if UI.padConfirmation then UI.padConfirmation:Hide() end
     if capture.overlay then
         capture.overlay:Hide()
         capture.overlay:SetScript("OnClick", nil)
@@ -225,6 +256,7 @@ local function stopBindingCapture()
     capture.button:RegisterForClicks("LeftButtonUp")
     capture.button:SetScript("OnMouseWheel", capture.onMouseWheel)
     capture.button:EnableMouseWheel(capture.mouseWheelEnabled)
+    if capture.pad then NS.Gamepad.SyncShortcuts() end
     capture.refresh()
 end
 
@@ -240,6 +272,73 @@ local function bindingActionName(command)
     if command == TRACKER_BINDING then return L("targetTrackerBinding") end
     if command == ADD_MOB_BINDING then return L("myTargetsAddCurrent") end
     return GetBindingName and GetBindingName(command) or command
+end
+
+-- Confirm controller shortcuts inside Mrrml's bubble. Use the normal binding
+-- pair and rollback only for inputs outside the native gamepad context.
+function UI.PlanPadBinding(key, focused, settingsSlot)
+    local command, target, field = bindingAction(focused, settingsSlot)
+    local picker = focused == "picker"
+    local nativeAction = NS.Gamepad.NativeAction(key, settingsSlot)
+    if nativeAction then
+        local db = NS.app.db
+        local displaced, owner = NS.Gamepad.BindingOwner(db, key)
+        local alias = type(db.padMacro) == "table" and key == db.padMacro.key and db.padMacro.slot
+        if picker and not settingsSlot and (owner == MASTER_BINDING or alias) then
+            return nil, "padPickerBind"
+        end
+        if not SetOverrideBindingClick or not ClearOverrideBindings or (not target and not SetOverrideBinding)
+            or not SecureHandlerWrapScript or not RegisterStateDriver then return nil, "bindingInactive" end
+        local message = L("padReplace"):format(NS.Gamepad.Icon(key), bindingActionName(command))
+        if owner and owner ~= command or alias then
+            message = L("bindingConflict"):format(NS.Gamepad.Icon(key),
+                alias and "Next!" or bindingActionName(owner), bindingActionName(command))
+        end
+        return {key=key, focused=focused, command=command, field=field, previous=db[field],
+            settingsSlot=settingsSlot, owner=nativeAction, displaced=displaced, alias=alias, message=message}
+    end
+    local owner, active = GetBindingAction(key), GetBindingAction(key, true)
+    if not NS.Core.Readable(owner) or not NS.Core.Readable(active)
+        or (active and active ~= "" and active ~= owner) then return nil, "bindingInactive" end
+    if picker and owner == MASTER_BINDING then return nil, "padPickerBind" end
+    local first, second = GetBindingKey(command)
+    -- Keep both bindings when a free slot is available. If full, prefer
+    -- replacing a controller key and show the pending change before saving.
+    local slot = 2
+    if not first or key == first or (second and key ~= second and gamePadKey(first)) then slot = 1 end
+    local plan = {key=key, focused=focused, command=command, owner=owner, slot=slot, first=first, second=second}
+    local previous = ({first, second})[slot]
+    if owner and owner ~= "" and owner ~= command then
+        plan.message = L("bindingConflict"):format(NS.Gamepad.Icon(key), bindingActionName(owner), bindingActionName(command))
+    end
+    if previous and previous ~= key then
+        local change = NS.Gamepad.Icon(previous) .. "  →  " .. NS.Gamepad.Icon(key)
+        plan.message = (plan.message or bindingActionName(command)) .. "\n" .. change
+    end
+    return plan
+end
+
+function UI.ApplyPadBinding(app, plan)
+    if InCombatLockdown() then return false, "commandCombat" end
+    local current = UI.PlanPadBinding(plan.key, plan.focused, plan.settingsSlot)
+    if not current or current.field ~= plan.field or current.previous ~= plan.previous
+        or current.displaced ~= plan.displaced or current.alias ~= plan.alias
+        or current.owner ~= plan.owner or current.first ~= plan.first or current.second ~= plan.second then
+        return false, "bindingConflictChanged"
+    end
+    if plan.field then
+        if not NS.Gamepad.Enabled() then return false, "bindingInactive" end
+        if plan.displaced then app.db[plan.displaced] = nil end
+        if plan.alias then app.db.padMacro = nil end
+        app.db[plan.field] = plan.key
+        NS.Gamepad.SyncShortcuts()
+        return true
+    end
+    if plan.owner ~= plan.command and not setBindingSlot(app, plan.focused, plan.key, plan.slot, true) then
+        return false, "bindingInactive"
+    end
+    if GetBindingAction(plan.key, true) ~= plan.command then return false, "bindingInactive" end
+    return true
 end
 
 local function requestBindingSlot(button, app, focused, binding, slot, refresh)
@@ -288,6 +387,83 @@ local function requestBindingSlot(button, app, focused, binding, slot, refresh)
     end
 end
 
+-- The native settings screen temporarily owns the controller keys. Keep the
+-- confirmation on our capture overlay so it never changes Blizzard's UI stack.
+local function showPadConfirmation(capture, plan)
+    local pad = NS.Gamepad
+    local box = UI.padConfirmation
+    if not box then
+        box = CreateFrame("Frame", nil, capture.overlay, "BackdropTemplate")
+        box:SetPoint("CENTER")
+        box:SetSize(464, 138)
+        box:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",
+            edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", tile=true, tileSize=16, edgeSize=16,
+            insets={left=4, right=4, top=4, bottom=4}})
+        box:SetBackdropColor(0.06, 0.06, 0.06, 1)
+        box.text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        box.text:SetPoint("CENTER", 0, 20)
+        box.text:SetWidth(430)
+        box.buttons = {}
+        for i, key in ipairs({"PAD1", "PAD2", "PAD3"}) do
+            local choice = key
+            local button = CreateFrame("Button", nil, box, "UIMenuButtonStretchTemplate")
+            button:SetSize(142, 25)
+            button:SetScript("OnClick", function()
+                local current = UI.bindingCapture
+                if current and current.plan then current.choose(choice) end
+            end)
+            box.buttons[i] = button
+        end
+        UI.padConfirmation = box
+    end
+    capture.plan = plan
+    box.text:SetText(plan.message)
+    local count = plan.previous and 3 or 2
+    for i, label in ipairs({L("bindingReplace"), CANCEL or L("masterMoveCancel"), L("padClear")}) do
+        local button = box.buttons[i]
+        button:ClearAllPoints()
+        button:SetPoint("BOTTOM", box, "BOTTOM", (i-(count+1)/2)*146, 14)
+        button:SetText(pad.Label("PAD"..i, label))
+        button:SetShown(i <= count)
+    end
+    box:Show()
+end
+
+local function capturePadBinding(capture, app, focused, slot)
+    local pad, button = NS.Gamepad, capture.button
+    local _, _, field = bindingAction(focused, slot)
+    capture.pad = field
+    pad.SyncShortcuts()
+    capture.choose = function(key)
+        if capture ~= UI.bindingCapture then return end
+        local plan = capture.plan
+        if InCombatLockdown() or not pad.UseControllerBindings() or key == "PADBACK" or key == "PADFORWARD" then
+            stopBindingCapture()
+        elseif plan then
+            if key == "PAD1" then
+                local ok, err = UI.ApplyPadBinding(app, plan)
+                if not ok then print("|cffffd100"..L("title")..":|r "..L(err):format(pad.Icon(plan.key))) end
+            elseif key == "PAD3" and plan.previous then
+                if app.db[field] == plan.previous then app.db[field] = nil end
+            elseif key ~= "PAD2" then return end
+            stopBindingCapture()
+        else
+            local chord = pad.Chord(key, button)
+            local pending, err = UI.PlanPadBinding(chord, focused, slot)
+            if pending and pending.field then
+                showPadConfirmation(capture, pending)
+            else
+                print("|cffffd100"..L("title")..":|r "..L(err or "bindingInactive"):format(pad.Icon(chord)))
+                stopBindingCapture()
+            end
+        end
+    end
+    pad.Capture(button, function(_, key)
+        if not pad.Modifier(key) then capture.choose(key) end
+        return false
+    end, capture.choose)
+end
+
 local function beginBindingCapture(button, app, focused, slot, refresh, keepMasterKeys)
     if InCombatLockdown() then return end
     stopBindingCapture()
@@ -299,6 +475,21 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
     button:EnableKeyboard(true)
     button:SetPropagateKeyboardInput(false)
     button:SetScript("OnKeyDown", function(self, key)
+        local capture = UI.bindingCapture
+        if capture and capture.pad then
+            -- Physical controller input is handled by OnGamePadButtonDown/Up.
+            if gamePadKey(key) then return end
+            if key == "ESCAPE" then stopBindingCapture(); return end
+            if capture.plan then
+                if key == "ENTER" then capture.choose("PAD1") end
+                return
+            end
+            if (key == "DELETE" or key == "BACKSPACE") and app.db[capture.pad] then
+                if not InCombatLockdown() then app.db[capture.pad] = nil end
+                stopBindingCapture()
+                return
+            end
+        end
         if key == "LSHIFT" or key == "RSHIFT" or key == "SHIFT"
             or key == "LCTRL" or key == "RCTRL" or key == "CTRL"
             or key == "LALT" or key == "RALT" or key == "ALT" then return end
@@ -347,7 +538,6 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
             self:GetScript("OnKeyDown")(self, delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN")
         end
     end)
-    setGamePadCapture(button, true)
     -- Mouse events only reach the frame under the cursor. A temporary ordinary
     -- overlay receives them anywhere without modifying Blizzard input handlers.
     if not UI.bindingOverlay then
@@ -369,6 +559,11 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
     overlay:SetScript("OnClick", function(_, mouseButton) mouseClick(button, mouseButton) end)
     overlay:SetScript("OnMouseWheel", function(_, delta) mouseWheel(button, delta) end)
     overlay:Show()
+    if button.EnableGamePadButton and NS.Gamepad.UseControllerBindings() then
+        capturePadBinding(UI.bindingCapture, app, focused, slot)
+    else
+        setGamePadCapture(button, true)
+    end
     if not button.questTargetsHideHook then
         button.questTargetsHideHook = true
         button:HookScript("OnHide", function(self)
@@ -391,7 +586,22 @@ end
 
 function UI.MasterBindingLabels()
     local first, second = GetBindingKey(MASTER_BINDING)
+    local db = NS.app.db
+    if db and NS.Gamepad.Enabled() then
+        local a = type(db.padMaster) == "string" and NS.Gamepad.Icon(db.padMaster)
+        local b = type(db.padMaster2) == "string" and NS.Gamepad.Icon(db.padMaster2)
+        if a or b then return a or b, (a and b) or (first and bindingText(first)) end
+    end
     return first and bindingText(first), second and bindingText(second)
+end
+
+function UI.RefreshControllerBindings(app)
+    stopBindingCapture()
+    if UI.settings then UI.UpdateSettings(app) end
+    for _, entry in ipairs(UI.nativeButtons or {}) do
+        local row = entry.initializer.row
+        if row then row:RefreshBindings() end
+    end
 end
 
 function UI.ToggleFocus(app, entry)
@@ -1638,13 +1848,12 @@ local function nativeSettings(app)
 
     section("hotkeys")
     local function bindingRow(key, focused, descriptionKey)
-        local command = bindingAction(focused)
         local initializer
         local function isEnabled()
             return bindingAvailable(focused)
         end
         local function text(slot)
-            local first, second = GetBindingKey(command)
+            local first, second = bindingLabels(focused)
             if slot == 2 then return bindingText(second) end
             return bindingText(first)
         end
@@ -2421,7 +2630,7 @@ function UI.UpdateSettings(app)
     UI.settings.restedXPHotkey2:SetEnabled(restedXPAvailable)
     local restedGray = restedXPAvailable and 1 or 0.5
     UI.settings.restedXPHotkeyAction:SetTextColor(restedGray, restedGray, restedGray)
-    local restedFirst, restedSecond = GetBindingKey(RESTEDXP_BINDING)
+    local restedFirst, restedSecond = bindingLabels("restedXP")
     if not UI.settings.restedXPHotkey.listening then UI.settings.restedXPHotkey:SetText(bindingText(restedFirst)) end
     if not UI.settings.restedXPHotkey2.listening then UI.settings.restedXPHotkey2:SetText(bindingText(restedSecond)) end
     for _, option in ipairs(targetingOptions) do
@@ -2455,10 +2664,10 @@ function UI.UpdateSettings(app)
     UI.settings.adventureGuideToggle:SetEnabled(adventureGuideEnabled)
     local adventureGuideGray = adventureGuideEnabled and 1 or 0.5
     UI.settings.adventureGuideToggle.caption:SetTextColor(adventureGuideGray, adventureGuideGray, adventureGuideGray)
-    local first, second = GetBindingKey(MASTER_BINDING)
+    local first, second = bindingLabels(false)
     if not UI.settings.hotkey.listening then UI.settings.hotkey:SetText(bindingText(first)) end
     if not UI.settings.hotkey2.listening then UI.settings.hotkey2:SetText(bindingText(second)) end
-    first, second = GetBindingKey(FOCUS_BINDING)
+    first, second = bindingLabels(true)
     if not UI.settings.focusHotkey.listening then UI.settings.focusHotkey:SetText(bindingText(first)) end
     if not UI.settings.focusHotkey2.listening then UI.settings.focusHotkey2:SetText(bindingText(second)) end
     local itemTreeAvailable = addonLoaded("ItemTree")
@@ -2472,23 +2681,23 @@ function UI.UpdateSettings(app)
     UI.settings.itemTreeHotkey2:SetEnabled(itemTreeAvailable)
     gray = itemTreeAvailable and 1 or 0.5
     UI.settings.itemTreeHotkeyAction:SetTextColor(gray, gray, gray)
-    first, second = GetBindingKey(ITEMTREE_BINDING)
+    first, second = bindingLabels("itemTree")
     if not UI.settings.itemTreeHotkey.listening then UI.settings.itemTreeHotkey:SetText(bindingText(first)) end
     if not UI.settings.itemTreeHotkey2.listening then UI.settings.itemTreeHotkey2:SetText(bindingText(second)) end
     UI.settings.rareScannerHotkey:SetEnabled(rareScannerAvailable)
     UI.settings.rareScannerHotkey2:SetEnabled(rareScannerAvailable)
     rareGray = rareScannerAvailable and 1 or 0.5
     UI.settings.rareScannerHotkeyAction:SetTextColor(rareGray, rareGray, rareGray)
-    first, second = GetBindingKey(RARESCANNER_BINDING)
+    first, second = bindingLabels("rareScanner")
     if not UI.settings.rareScannerHotkey.listening then UI.settings.rareScannerHotkey:SetText(bindingText(first)) end
     if not UI.settings.rareScannerHotkey2.listening then UI.settings.rareScannerHotkey2:SetText(bindingText(second)) end
-    first, second = GetBindingKey(TRACKER_BINDING)
+    first, second = bindingLabels("targetTracker")
     if not UI.settings.targetTrackerHotkey.listening then UI.settings.targetTrackerHotkey:SetText(bindingText(first)) end
     if not UI.settings.targetTrackerHotkey2.listening then UI.settings.targetTrackerHotkey2:SetText(bindingText(second)) end
-    first, second = GetBindingKey(PICKER_BINDING)
+    first, second = bindingLabels("picker")
     if not UI.settings.pickerHotkey.listening then UI.settings.pickerHotkey:SetText(bindingText(first)) end
     if not UI.settings.pickerHotkey2.listening then UI.settings.pickerHotkey2:SetText(bindingText(second)) end
-    first, second = GetBindingKey(ADD_MOB_BINDING)
+    first, second = bindingLabels("addCurrentMob")
     if not UI.settings.addCurrentMobHotkey.listening then UI.settings.addCurrentMobHotkey:SetText(bindingText(first)) end
     if not UI.settings.addCurrentMobHotkey2.listening then UI.settings.addCurrentMobHotkey2:SetText(bindingText(second)) end
     local language = NS.LanguageSelection()

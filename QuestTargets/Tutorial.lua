@@ -1,6 +1,8 @@
 local addonName, NS = ...
 local UI, L = NS.UI, NS.L
 local Tutorial = {}
+local Pad = NS.Gamepad
+local pad, padInput, capturePad
 NS.Tutorial = Tutorial
 
 local TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\TutorialMrrml"
@@ -93,6 +95,11 @@ local function guidance()
     local route = app.tutorialPickerRoute
     local picker = NS.TargetPicker.frame
     local open = app.tutorialPicker and picker and picker:IsShown()
+    if pad then
+        panel.pointer:Hide()
+        positionDialog(open and picker or nil)
+        return
+    end
     local target
     if step == "optional" then
         target = UI.master
@@ -110,12 +117,33 @@ local function guidance()
     positionDialog(open and picker or target)
 end
 
+local function padPrompt(text)
+    if pad.error then return pad.error end
+    if step == "padConfirm" then return pad.plan.message end
+    if step == "padMacroConfirm" then
+        return L("padMacroAlias"):format(Pad.Icon(pad.plan.key), Pad.Icon(pad.plan.slotKey))
+    end
+    if step == "padMacro" then return text:format(Pad.SlotHint()) end
+    if step == "padPickerBind" then return text:format(Pad.Icon(pad.trigger)) end
+    if step == "padBind" then
+        return text:format(Pad.Icon("PADLSHOULDER+PAD1"))
+    end
+    if step == "pickerOffer" then return "Next!  " .. pad.actionIcon .. "\n" .. text end
+    if step == "openPicker" then return L("tutorialPickerPress"):format(Pad.Icon(pad.picker)) end
+    if step == "practice" then
+        return L("padPractice"):format(Pad.Icon("PADDUP") .. Pad.Icon("PADDDOWN"), Pad.Icon("PAD1"))
+    end
+    if step == "markPractice" then return L("tutorialMarkPractice") .. "\n" .. L("padTest"):format(pad.actionIcon) end
+    return text
+end
+
 local function render()
     if not step or InCombatLockdown() then return end
     local actions = steps[step]
     local text, secondary = L(actions.text), actions.secondary
     local offerMacro = step == "choose" and NS.MasterMacro.Available() and type(PickupMacro) == "function"
-    local macroIndex = step == "macro" and NS.MasterMacro.OwnedIndex(app)
+    local macroStep = step == "macro" or step == "padMacro" or step == "padMacroConfirm"
+    local macroIndex = macroStep and NS.MasterMacro.OwnedIndex(app)
     if offerMacro then
         text = L("tutorialChooseMacro")
     elseif step == "macro" and not macroIndex then
@@ -136,6 +164,11 @@ local function render()
             or (bound and "tutorialMarkWithBoth" or "tutorialMarkWithButton")
         text = text .. "\n" .. L(controls)
     end
+    if pad then
+        text = padPrompt(text)
+        if step == "markPractice" then secondary = "tutorialSkip" end
+        if step == "practice" then secondary = nil end
+    end
     panel.text:SetText(text)
     panel.title:SetText("Next! · " .. L("introSettings"))
     panel.title:SetShown(step == "welcome")
@@ -144,28 +177,46 @@ local function render()
     setButton(panel.primary, not secureFinish and actions.primary or nil, actions.advance)
     if secureFinish then
         finishButton:SetScale(panel:GetScale())
-        finishButton:SetText(L("tutorialFinish"))
+        finishButton:SetText(pad and Pad.Label("PAD1", L("tutorialFinish")) or L("tutorialFinish"))
         finishButton:SetAttribute("macrotext1", finishMarkerMacro())
+        if pad then SetOverrideBindingClick(finishButton, true, "PAD1", "QuestTargetsTutorialFinish", "LeftButton") end
     end
     if finishButton then finishButton:SetShown(not not secureFinish) end
-    setButton(panel.secondary, secondary, actions.alternate)
+    setButton(panel.secondary, secondary, actions.alternate or (pad and step == "markPractice" and finish or nil))
     setButton(panel.tertiary, offerMacro and "tutorialMacroChoice" or nil, actions.macro)
+    if pad then
+        local practiceKey = step == "openPicker" and pad.picker or step == "markPractice" and pad.trigger
+        local capture = step == "padBind" or step == "padMacro" or step == "padPickerBind"
+        if actions.primary and not secureFinish then panel.primary:SetText(Pad.Label("PAD1", L(actions.primary))) end
+        if secondary then
+            local key = (practiceKey or capture) and "PADBACK" or "PAD2"
+            local label = step == "padChoose" and MACRO or L(secondary)
+            if not practiceKey or Pad.CanSkip(practiceKey) then panel.secondary:SetText(Pad.Label(key, label)) end
+        end
+        if practiceKey or secureFinish or step == "practice" then
+            Pad.Listen(nil, step, nil, practiceKey)
+        else
+            Pad.Listen(padInput, step, (step == "padBind" or step == "padPickerBind") and capturePad or nil)
+        end
+    end
     panel.macro:SetShown(not not macroIndex)
     if macroIndex then
         local icon
         if GetMacroInfo then icon = select(2, GetMacroInfo(macroIndex)) end
+        panel.macro:ClearAllPoints()
+        panel.macro:SetPoint("CENTER", panel.bubble, "CENTER", 0, pad and -21 or -13)
         panel.macro:SetNormalTexture(icon or NS.MasterMacro.Icon)
     end
-    local buttonY = step == "macro" and -68 or -46
+    local buttonY = macroStep and -68 or -46
     if actions.primary then
         panel.primary:ClearAllPoints()
-        panel.primary:SetWidth(offerMacro and 126 or 140)
-        panel.primary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and -130 or secondary and -72 or 0, buttonY)
+        panel.primary:SetWidth(pad and 174 or offerMacro and 126 or 140)
+        panel.primary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and -130 or secondary and (pad and -89 or -72) or 0, buttonY)
     end
     if secondary then
         panel.secondary:ClearAllPoints()
-        panel.secondary:SetWidth(offerMacro and 126 or 140)
-        panel.secondary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and 0 or actions.primary and 72 or 0, buttonY)
+        panel.secondary:SetWidth(pad and 174 or offerMacro and 126 or 140)
+        panel.secondary:SetPoint("CENTER", panel.bubble, "CENTER", offerMacro and 0 or actions.primary and (pad and 89 or 72) or 0, buttonY)
     end
     if offerMacro then panel.primary:SetText(L("tutorialMacroMaster")) end
     local bindingStep = step == "optional" or step == "bind" or step == "pickerBind"
@@ -184,6 +235,7 @@ end
 
 local function showStep(nextStep)
     pendingSelfTarget = nil
+    if pad then pad.error = nil end
     step = nextStep
     render()
 end
@@ -220,6 +272,9 @@ end
 
 finish = function()
     if InCombatLockdown() then return end
+    Pad.Listen(nil)
+    if pad and finishButton then ClearOverrideBindings(finishButton) end
+    pad = nil
     UI.CancelBindingAssignment()
     endPractice()
     restoreBarBeforeChoice(app)
@@ -272,6 +327,7 @@ local function confirmPractice()
     if not NS.Core.Readable(isPlayer) or not isPlayer then return end
     if step == "practice" then
         showStep("caught")
+        if pad then NS.TargetPicker.frame:Hide() end
     elseif step == "markPractice" then
         if markingMode == 2 then
             practiceRaidMarker = app.db.markerIcon
@@ -309,8 +365,121 @@ local function practiceMark(mode)
     showStep("markPractice")
 end
 
+local function padFailure(key, button)
+    pad.error = L(key or "padSlotUnavailable"):format(Pad.Icon(button))
+    render()
+end
+
+local function padReady(key)
+    pad.trigger = key
+    pad.actionIcon = Pad.Icon(key)
+    app.tutorialBarHidden = nil
+    app.db.hotkeysOnly, app.db.masterHidden = true, true
+    app.tutorialPickerRoute = "key"
+    app:Refresh(false)
+    showStep("pickerOffer")
+end
+
+local function acceptPlan()
+    local plan = pad.plan
+    pad.plan = nil
+    local ok, err = UI.ApplyPadBinding(app, plan)
+    if not ok then
+        step = plan.focused and "padPickerBind" or "padBind"
+        padFailure(err, plan.key)
+    elseif plan.focused then
+        pad.picker = plan.key
+        beginPicker()
+    else
+        padReady(plan.key)
+    end
+end
+
+local function placeMacro(plan)
+    pad.plan = nil
+    local ok, err = Pad.PlaceMacro(app, plan)
+    if ok then
+        pad.slotKey = plan.slotKey
+        padReady(plan.key)
+        return
+    end
+    step = "padMacro"
+    padFailure(err, plan.key)
+end
+
+capturePad = function(key)
+    local chord = Pad.Chord(key)
+    if step == "padMacro" then
+        local plan, err = Pad.PlanMacro(app, chord)
+        if not plan then padFailure(err, chord)
+        elseif plan.slotKey then
+            pad.plan = plan
+            showStep("padMacroConfirm")
+        else placeMacro(plan) end
+        return
+    end
+    if step == "padPickerBind" and (chord == pad.trigger or chord == pad.slotKey) then
+        padFailure("padPickerBind", chord)
+        return
+    end
+    local plan, err = UI.PlanPadBinding(chord, step == "padPickerBind" and "picker" or nil)
+    if not plan then padFailure(err, chord); return end
+    pad.plan = plan
+    if plan.message then showStep("padConfirm") else acceptPlan() end
+end
+
+padInput = function(self, key)
+    if not pad or not step or InCombatLockdown() then return true end
+    if step == "padMacro" and (key == "PADFORWARD" or key == "PADBACK") and Pad.ActionIndex(key) then
+        capturePad(key)
+        return false
+    end
+    if key == "PADFORWARD" then return true end
+    local actions = steps[step]
+    if key == "PADBACK" then
+        if actions.secondary == "tutorialBack" then actions.alternate() else finish() end
+    elseif step == "padMacro" or step == "padBind" or step == "padPickerBind" then
+        if Pad.Modifier(key) then return step == "padMacro" and Pad.BarModifier(key) end
+        if key:match("^PAD") then capturePad(key) end
+    elseif key == "PAD1" and actions.advance then
+        actions.advance()
+    elseif key == "PAD2" and actions.alternate and panel.secondary:IsShown() then
+        actions.alternate()
+    else
+        return true
+    end
+    return false
+end
+
+local function padBack()
+    pad.plan, pad.slotKey = nil, nil
+    showStep("padChoose")
+end
+
 steps = {
-    welcome = {text="tutorialWelcome", primary="tutorialFinish", advance=function() showStep("choose") end},
+    padInvite = {text="tutorialInvite", primary="tutorialYes", advance=function() showStep("welcome") end,
+        secondary="tutorialNo", alternate=finish},
+    welcome = {text="tutorialWelcome", primary="tutorialFinish", advance=function() showStep(pad and "padChoose" or "choose") end},
+    padChoose = {text="tutorialChoose", primary="tutorialKeyOnly", advance=function() showStep("padBind") end,
+        secondary="tutorialMacroChoice", alternate=function()
+            local result = NS.MasterMacro.Toggle(app, true)
+            showStep("padMacro")
+            if result ~= "masterMacroEnabled" then padFailure(result, "PAD2") end
+        end},
+    padBind = {text="padBind", secondary="tutorialBack", alternate=padBack},
+    padMacro = {text="padSlot", secondary="tutorialBack", alternate=padBack},
+    padMacroConfirm = {text="bindingReplace", primary="tutorialContinue", advance=function()
+            local plan = pad.plan
+            placeMacro(plan)
+        end,
+        secondary="tutorialBack", alternate=function() pad.plan = nil; showStep("padMacro") end},
+    padPickerBind = {text="padPickerBind", secondary="tutorialBack", alternate=function() showStep("pickerOffer") end},
+    padConfirm = {text="bindingReplace", primary="bindingReplace", advance=acceptPlan,
+        secondary="tutorialBack", alternate=function()
+            local previous = pad.plan.focused and "padPickerBind" or "padBind"
+            pad.plan = nil
+            showStep(previous)
+        end},
     choose = {text="tutorialChoose", primary="tutorialButton", advance=showMasterButton,
         secondary="tutorialKeyOnly", alternate=function() showStep("bind") end,
         macro=function()
@@ -333,7 +502,7 @@ steps = {
             app:Refresh(false)
             showStep("pickerOffer")
         end, secondary="tutorialBack", alternate=function() showStep("choose") end},
-    pickerOffer = {text="tutorialPickerOffer", primary="tutorialYes", advance=function() showStep("pickerBind") end,
+    pickerOffer = {text="tutorialPickerOffer", primary="tutorialYes", advance=function() showStep(pad and "padPickerBind" or "pickerBind") end,
         secondary="tutorialNo", alternate=function() showStep("markChoice") end},
     pickerBind = {text="tutorialPickerBind", primary="tutorialContinue", advance=beginPicker,
         secondary="tutorialBack", alternate=function() UI.CancelBindingAssignment(); showStep("pickerOffer") end},
@@ -346,8 +515,8 @@ steps = {
     farewell = {text="tutorialFarewell", primary="tutorialFinish", advance=finish},
 }
 
-local function button(parent, width)
-    local control = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+local function button(parent, width, name)
+    local control = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
     control:SetSize(width, 24)
     return control
 end
@@ -376,12 +545,11 @@ local function createPanel()
     text:SetShadowColor(0, 0, 0, 0)
     window.text, window.bubble, window.mrrml, window.title = text, bubble, mrrml, title
     window.primary = button(window, 140)
-    window.secondary = button(window, 140)
+    window.secondary = button(window, 140, "QuestTargetsTutorialSkip")
     window.tertiary = button(window, 126)
     window.tertiary:SetPoint("CENTER", bubble, "CENTER", 130, -46)
     local macro = CreateFrame("Button", nil, window)
     macro:SetSize(42, 42)
-    macro:SetPoint("CENTER", bubble, "CENTER", 0, -13)
     macro:EnableMouse(true)
     macro:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     macro:RegisterForDrag("LeftButton")
@@ -435,7 +603,7 @@ end
 
 createFinishButton = function()
     -- Keep the protected control independent so the speech bubble can still hide in combat.
-    local control = CreateFrame("Button", nil, UIParent,
+    local control = CreateFrame("Button", "QuestTargetsTutorialFinish", UIParent,
         "UIPanelButtonTemplate,SecureActionButtonTemplate,SecureHandlerStateTemplate")
     control:SetSize(140, 24)
     control:SetPoint("CENTER", UIParent, "CENTER", 0, -46)
@@ -445,6 +613,9 @@ createFinishButton = function()
     control:RegisterForClicks("LeftButtonUp")
     control:SetAttribute("useOnKeyDown", false)
     control:SetAttribute("type1", "macro")
+    if Pad.Forever() and SecureHandlerWrapScript then
+        SecureHandlerWrapScript(control, "OnHide", control, [[self:ClearBindings()]])
+    end
     control:SetAttribute("_onstate-combat", "if newstate == 'combat' then self:Hide() end")
     RegisterStateDriver(control, "combat", "[combat] combat; peace")
     control:SetScript("PreClick", function(self)
@@ -460,20 +631,31 @@ end
 
 local function start(activeApp)
     app = activeApp
+    pad = Pad.Enabled() and {} or nil
     if not panel then panel = createPanel() end
     panel:SetScale(math.min(1, UIParent:GetWidth() / 900, UIParent:GetHeight() / 500))
-    showStep("welcome")
+    showStep(pad and "padInvite" or "welcome")
     panel:Show()
 end
 
 function Tutorial.Open(activeApp)
     if InCombatLockdown() or step or invitation or acceptedApp or not activeApp.db then return end
+    -- Forever's StaticPopupGamepad inserts its own prompts and changes the
+    -- protected input stack. Keep the entire pad flow on our own frame.
+    if Pad.Enabled() then
+        if not activeApp.tutorialBarHidden then
+            activeApp.tutorialBarHidden = true
+            activeApp:Refresh(false)
+        end
+        start(activeApp)
+        return
+    end
     if not StaticPopupDialogs or not StaticPopup_Show then
         restoreBarBeforeChoice(activeApp)
         continueLogin()
         return
     end
-    local choice = {}
+    local choice = {app=activeApp}
     invitation = choice
     StaticPopupDialogs[INVITATION] = {
         text = "|cffffd100Next!|r\n\n" .. L("tutorialInvite"),
@@ -486,6 +668,7 @@ function Tutorial.Open(activeApp)
         OnHide = function(_, data)
             if invitation ~= data then return end
             invitation = nil
+            Pad.Listen(nil)
             if data.accepted then
                 if InCombatLockdown() then acceptedApp = activeApp
                 else start(activeApp) end
@@ -518,8 +701,46 @@ function Tutorial.OnLogin(activeApp, callback)
     end)
 end
 
+function Tutorial.InputChanged()
+    if InCombatLockdown() or (not invitation and not step) then return end
+    local active = Pad.Enabled()
+    if invitation then
+        if active then
+            local owner = invitation.app
+            invitation = nil
+            Pad.Listen(nil)
+            StaticPopup_Hide(INVITATION)
+            Tutorial.Open(owner)
+        end
+        return
+    end
+    if step == "padInvite" and not active then
+        Pad.Listen(nil)
+        panel:Hide()
+        step, pad = nil, nil
+        Tutorial.Open(app)
+        return
+    end
+    if (pad ~= nil) ~= active then
+        UI.CancelBindingAssignment()
+        Pad.Listen(nil)
+        if pad and finishButton then ClearOverrideBindings(finishButton) end
+        pad = active and {} or nil
+        if step ~= "welcome" and step ~= "farewell" then
+            endPractice()
+            step = active and "padChoose" or "choose"
+        end
+    end
+    render()
+end
+
 function Tutorial.OnCombat()
     pendingSelfTarget = nil
+    Pad.Listen(nil)
+    if pad and pad.plan then
+        step = step == "padMacroConfirm" and "padMacro" or pad.plan.focused and "padPickerBind" or "padBind"
+        pad.plan = nil
+    end
     if step then
         panel.pointer:Hide()
         panel:Hide()
@@ -527,6 +748,8 @@ function Tutorial.OnCombat()
 end
 
 function Tutorial.OnRegen(activeApp)
+    if invitation then Tutorial.InputChanged(); return end
+    if step and (pad ~= nil) ~= Pad.Enabled() then Tutorial.InputChanged() end
     if step then
         if app.tutorialPicker then
             local picker = NS.TargetPicker.frame
@@ -534,7 +757,7 @@ function Tutorial.OnRegen(activeApp)
                 Tutorial.PickerVisibilityChanged(picker:IsShown())
             else
                 endPractice()
-                step = "choose"
+                step = pad and "padChoose" or "choose"
             end
         end
         render()

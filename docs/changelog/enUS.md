@@ -2,6 +2,14 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.10 – Dec 15, 2026
+
+### Gamepad · WoW Forever
+- **New** – The **Next! intro** now supports gamepads. Run **/qt intro** and Mrrml will show you how to use Next! with a button or macro and open the target picker.
+
+### Macros
+- Out of combat, the **Next! macro**, master button and its keybind check targets in the same order. If a search misses, you can switch between all three and pick up where you left off.
+
 ## 1.9.9 – Dec 14, 2026
 
 ### Macros

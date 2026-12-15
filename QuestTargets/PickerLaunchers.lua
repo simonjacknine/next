@@ -33,7 +33,7 @@ function Launchers.SetExpanded(shown)
 end
 
 local function macroArrowEnabled(app)
-    return app.db.showPickerMacroArrow or app.tutorialPickerRoute == "macro"
+    return not NS.Gamepad.Enabled() and (app.db.showPickerMacroArrow or app.tutorialPickerRoute == "macro")
 end
 
 local function pickerIndex(app)
@@ -263,7 +263,7 @@ function Launchers.SyncMaster(app, visible)
     local arrow = arrows[master] or createArrow(app, master)
     local width = math.min(24, master:GetWidth() * 0.8)
     sizeArrow(arrow, width)
-    visible = visible and (app.db.showPickerArrow ~= false or app.tutorialPickerRoute == "master")
+    visible = visible and not NS.Gamepad.Enabled() and (app.db.showPickerArrow ~= false or app.tutorialPickerRoute == "master")
     local headroom = visible and (tabGap + arrow:GetHeight()) or 0
     if master.pickerHeadroom ~= headroom then
         master:SetClampRectInsets(0, 0, headroom, 0)
