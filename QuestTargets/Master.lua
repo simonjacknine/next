@@ -370,6 +370,12 @@ end
 function UI.MasterSettings(app)
     local settings = Core.TargetFeedbackSettings(app.db, "master")
     settings.deferSearch = true
+    if NS.Gamepad.Enabled() then
+        -- Forever can miss a facing NPC even with /cleartarget [exists].
+        -- Omit the command only when there is no selected target to clear.
+        local exists = UnitExists("target")
+        settings.startEmpty = Core.Readable(exists) and not exists
+    end
     if app.db.masterMacroEnabled then settings.macroBudget = NS.MasterMacro.CommandBytes end
     return settings
 end

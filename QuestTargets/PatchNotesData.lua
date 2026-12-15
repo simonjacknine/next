@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.11", date = "15.12.2026", sections = {
+                { title = "Gamepad · WoW Forever", items = {
+                    "Das **Next!-Makro** erfasst per Gamepad wieder Quest-NPCs, wenn du sie direkt ansiehst und ihre Namensplaketten ausgeblendet sind.",
+                }},
+            }},
         { version = "1.9.10", date = "15.12.2026", sections = {
                 { title = "Gamepad · WoW Forever", items = {
                     "**Neu** – Das **Next!-Intro** unterstützt jetzt Gamepads. Starte **/qt intro** und lass dir von Mrrml zeigen, wie du Next! per Taste oder Makro nutzt und die Zielauswahl öffnest.",
@@ -537,6 +542,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.11", date = "Dec 15, 2026", sections = {
+                { title = "Gamepad · WoW Forever", items = {
+                    "With a gamepad, the **Next! macro** can again target quest NPCs you’re facing even when their nameplates are hidden.",
+                }},
+            }},
         { version = "1.9.10", date = "Dec 15, 2026", sections = {
                 { title = "Gamepad · WoW Forever", items = {
                     "**New** – The **Next! intro** now supports gamepads. Run **/qt intro** and Mrrml will show you how to use Next! with a button or macro and open the target picker.",
@@ -1072,6 +1082,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.11", date = "15 de diciembre de 2026", sections = {
+                { title = "Mando · WoW Forever", items = {
+                    "Al usar la **macro de Next!** con el mando, vuelves a poder seleccionar al PNJ de misión que tienes delante aunque las placas de nombre estén ocultas.",
+                }},
+            }},
         { version = "1.9.10", date = "15 de diciembre de 2026", sections = {
                 { title = "Mando · WoW Forever", items = {
                     "**Nuevo** – La **introducción de Next!** ya es compatible con mandos. Escribe **/qt intro** y Mrrml te enseñará a usar Next! con un botón o una macro y a abrir el selector de objetivos.",
@@ -1607,6 +1622,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.11", date = "15 décembre 2026", sections = {
+                { title = "Manette · WoW Forever", items = {
+                    "Avec la **macro Next!** à la manette, vous pouvez de nouveau cibler un PNJ de quête que vous regardez, même si les barres de nom sont masquées.",
+                }},
+            }},
         { version = "1.9.10", date = "15 décembre 2026", sections = {
                 { title = "Manette · WoW Forever", items = {
                     "**Nouveau** – Tu peux désormais suivre **l’introduction de Next!** à la manette. Tape **/qt intro** et Mrrml te montrera comment utiliser Next! avec un bouton ou une macro et ouvrir la sélection de cibles.",
@@ -2142,6 +2162,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.11", date = "15 Aralık 2026", sections = {
+                { title = "Oyun kumandası · WoW Forever", items = {
+                    "Oyun kumandasıyla **Next! makrosunu** kullandığında, isim plakaları gizli olsa bile doğrudan baktığın görev NPC’sini yeniden hedefleyebilirsin.",
+                }},
+            }},
         { version = "1.9.10", date = "15 Aralık 2026", sections = {
                 { title = "Oyun kumandası · WoW Forever", items = {
                     "**Yeni** – **Next! tanıtımı** artık oyun kumandasını destekliyor. **/qt intro** yaz, Mrrml sana Next!’i bir tuşla veya makroyla nasıl kullanacağını ve hedef seçiciyi nasıl açacağını göstersin.",
@@ -2677,6 +2702,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.11", date = "2026年12月15日", sections = {
+                { title = "手柄 · WoW Forever", items = {
+                    "使用手柄触发 **Next! 宏**时，即使隐藏了姓名板，也能再次选中你正面对的任务 NPC。",
+                }},
+            }},
         { version = "1.9.10", date = "2026年12月15日", sections = {
                 { title = "手柄 · WoW Forever", items = {
                     "**新增** – **Next! 新手教程**现已支持手柄。输入 **/qt intro**，Mrrml 会教你如何通过按键或宏使用 Next!，以及如何打开目标选择器。",
@@ -3212,6 +3242,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.11", date = "15 de dezembro de 2026", sections = {
+                { title = "Controle · WoW Forever", items = {
+                    "Com a **macro do Next!** no controle, você volta a poder selecionar o PNJ de missão para o qual está olhando, mesmo com as placas de identificação ocultas.",
+                }},
+            }},
         { version = "1.9.10", date = "15 de dezembro de 2026", sections = {
                 { title = "Controle · WoW Forever", items = {
                     "**Novo** – A **introdução do Next!** agora é compatível com controles. Digite **/qt intro** e Mrrml vai mostrar como usar o Next! com um botão ou uma macro e abrir o seletor de alvos.",
@@ -3315,6 +3350,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.11", date = "15 dicembre 2026", sections = {
+                { title = "Controller · WoW Forever", items = {
+                    "Con la **macro di Next!** sul controller puoi di nuovo selezionare il PNG di missione che stai guardando, anche con le barre dei nomi nascoste.",
+                }},
+            }},
         { version = "1.9.10", date = "15 dicembre 2026", sections = {
                 { title = "Controller · WoW Forever", items = {
                     "**Novità** – L’**introduzione di Next!** ora supporta il controller. Digita **/qt intro** e Mrrml ti mostrerà come usare Next! con un pulsante o una macro e come aprire il selettore dei bersagli.",
@@ -3418,6 +3458,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.11", date = "2026년 12월 15일", sections = {
+                { title = "게임패드 · WoW Forever", items = {
+                    "이름표가 숨겨져 있어도 게임패드에서 **Next! 매크로**를 사용하면 정면에 있는 퀘스트 NPC를 다시 대상으로 지정할 수 있습니다.",
+                }},
+            }},
         { version = "1.9.10", date = "2026년 12월 15일", sections = {
                 { title = "게임패드 · WoW Forever", items = {
                     "**신규** – 이제 **Next! 튜토리얼**을 게임패드로 진행할 수 있습니다. **/qt intro**를 입력하면 Mrrml이 버튼이나 매크로로 Next!를 사용하는 방법과 대상 선택 창을 여는 방법을 알려 줍니다.",
@@ -3521,6 +3566,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.11", date = "2026年12月15日", sections = {
+                { title = "ゲームパッド · WoW Forever", items = {
+                    "ゲームパッドで **Next! マクロ**を使うと、ネームプレートを非表示にしていても、正面のクエスト NPC を再びターゲットにできます。",
+                }},
+            }},
         { version = "1.9.10", date = "2026年12月15日", sections = {
                 { title = "ゲームパッド · WoW Forever", items = {
                     "**新機能** – **Next! のチュートリアル**がゲームパッドに対応しました。**/qt intro** を入力すると、Mrrml がボタンやマクロで Next! を使う方法とターゲット選択の開き方を案内します。",
@@ -3624,6 +3674,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.11", date = "2026年12月15日", sections = {
+                { title = "控制器 · WoW Forever", items = {
+                    "使用控制器觸發 **Next! 巨集**時，即使隱藏了名條，也能再次選取你正面對的任務 NPC。",
+                }},
+            }},
         { version = "1.9.10", date = "2026年12月15日", sections = {
                 { title = "控制器 · WoW Forever", items = {
                     "**新增** – **Next! 新手教學**現在支援遊戲手把。輸入 **/qt intro**，Mrrml 會教你如何透過按鍵或巨集使用 Next!，以及如何開啟目標選擇器。",
@@ -3727,6 +3782,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.11", date = "15 декабря 2026 г.", sections = {
+                { title = "Геймпад · WoW Forever", items = {
+                    "Теперь **макрос Next!** при игре с геймпадом снова выбирает в цель персонажа задания, на которого вы смотрите, даже если индикаторы здоровья скрыты.",
+                }},
+            }},
         { version = "1.9.10", date = "15 декабря 2026 г.", sections = {
                 { title = "Геймпад · WoW Forever", items = {
                     "**Новое** – **Обучение Next!** теперь можно пройти с геймпадом. Введи **/qt intro**, и Мррмл покажет, как использовать Next! с помощью кнопки или макроса и открывать окно выбора цели.",
@@ -3830,6 +3890,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.11", date = "15 de diciembre de 2026", sections = {
+                { title = "Control · WoW Forever", items = {
+                    "Al usar la **macro de Next!** con el control, puedes volver a seleccionar al PNJ de misión que tienes enfrente aunque las placas de nombre estén ocultas.",
+                }},
+            }},
         { version = "1.9.10", date = "15 de diciembre de 2026", sections = {
                 { title = "Control · WoW Forever", items = {
                     "**Nuevo** – La **introducción de Next!** ahora es compatible con controles. Escribe **/qt intro** y Mrrml te mostrará cómo usar Next! con un botón o una macro y abrir el selector de objetivos.",
@@ -3935,6 +4000,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.11"] = {date="2026-12-15"},
     ["1.9.10"] = {date="2026-12-15"},
     ["1.9.9"] = {date="2026-12-14"},
     ["1.9.8"] = {date="2026-12-13"},
@@ -3989,13 +4055,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 7},
-    itIT = {locale = "enUS", translated = 7},
-    koKR = {locale = "enUS", translated = 7},
-    jaJP = {locale = "enUS", translated = 7},
-    zhTW = {locale = "enUS", translated = 7},
-    ruRU = {locale = "enUS", translated = 7},
-    esMX = {locale = "esES", translated = 7},
+    ptBR = {locale = "enUS", translated = 8},
+    itIT = {locale = "enUS", translated = 8},
+    koKR = {locale = "enUS", translated = 8},
+    jaJP = {locale = "enUS", translated = 8},
+    zhTW = {locale = "enUS", translated = 8},
+    ruRU = {locale = "enUS", translated = 8},
+    esMX = {locale = "esES", translated = 8},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

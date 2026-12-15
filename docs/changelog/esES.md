@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.11 – 15 de diciembre de 2026
+
+### Mando · WoW Forever
+- Al usar la **macro de Next!** con el mando, vuelves a poder seleccionar al PNJ de misión que tienes delante aunque las placas de nombre estén ocultas.
+
 ## 1.9.10 – 15 de diciembre de 2026
 
 ### Mando · WoW Forever

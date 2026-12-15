@@ -1,5 +1,10 @@
 # Next – Notas del parche
 
+## 1.9.11 – 15 de diciembre de 2026
+
+### Control · WoW Forever
+- Al usar la **macro de Next!** con el control, puedes volver a seleccionar al PNJ de misión que tienes enfrente aunque las placas de nombre estén ocultas.
+
 ## 1.9.10 – 15 de diciembre de 2026
 
 ### Control · WoW Forever

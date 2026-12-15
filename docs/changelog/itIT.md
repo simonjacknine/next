@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.11 – 15 dicembre 2026
+
+### Controller · WoW Forever
+- Con la **macro di Next!** sul controller puoi di nuovo selezionare il PNG di missione che stai guardando, anche con le barre dei nomi nascoste.
+
 ## 1.9.10 – 15 dicembre 2026
 
 ### Controller · WoW Forever

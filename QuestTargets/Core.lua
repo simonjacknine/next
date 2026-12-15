@@ -163,23 +163,32 @@ local function combatTargetGuard(settings, compact)
     return "/stopmacro [combat,exists,harm,nodead]\n"
 end
 
+-- An armed page can survive into combat after another target was selected.
+-- With no leading clear, never risk marking that living target on a miss.
+Core.EMPTY_TARGET_GUARD = "/stopmacro [combat,exists,nodead]"
+
+local function searchPrefix(settings)
+    if settings and settings.startEmpty then return Core.EMPTY_TARGET_GUARD end
+    return combatTargetGuard(settings) .. "/cleartarget"
+end
+
 function Core.Macro(name, settings, allowFriendly, budget, hostileOnly)
     name = Core.SafeName(name)
     if not name then return end
     -- Let the client's targeting rules choose the match. No scan, attack, or cast.
     -- Discard a dead match; this cannot search past a corpse or cycle same-name mobs.
     local cleanup = hostileOnly and "\n/cleartarget [dead][noharm]" or "\n/cleartarget [dead]"
-    local text = combatTargetGuard(settings) .. "/cleartarget\n/targetexact " .. name .. cleanup
+    local text = searchPrefix(settings) .. "\n/targetexact " .. name .. cleanup
     budget = budget or Core.MACRO_BYTES
-    local clearsBeforeSearch = #text <= budget
-    if not clearsBeforeSearch then
+    local fullSearch = #text <= budget
+    if not fullSearch then
         -- An unusually long name gets a complete command of its own. Preserve
         -- the previous target on a miss instead of clearing it beforehand.
         text = combatTargetGuard(settings, true) .. "/targetexact " .. name .. cleanup
         if #text > budget then return nil end
     end
     local ping = Core.PingEnabled(settings)
-    local marker = (clearsBeforeSearch or (not ping and not allowFriendly))
+    local marker = (fullSearch or (not ping and not allowFriendly))
         and Core.MarkerMacro(settings, false, allowFriendly) or ""
     if #text + #marker <= budget then text = text .. marker end
     return text
@@ -563,7 +572,7 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     budget = budget or Core.MACRO_BYTES
     -- Combat does not permit validating arbitrary current target names. Preserve
     -- any living hostile target rather than risk losing an already valid one.
-    local commands = combatTargetGuard(settings) .. "/cleartarget"
+    local commands = searchPrefix(settings)
     local allowFriendly = entry.finisherNames and next(entry.finisherNames) ~= nil
     local tail = Core.MarkerMacro(settings, false, allowFriendly)
     -- Leave no dead match blocking subsequent alternatives. Keep within the
@@ -667,6 +676,11 @@ function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
     local remaining
     repeat
         local macro, nextIndex, nextFinisher = entryPage(entry, settings, startIndex, finisherIndex, budget)
+        if macro and settings and settings.startEmpty then
+            -- The first name on this page is unconditional. Later names must
+            -- still respect a successful match, including on rotated pages.
+            macro = macro:gsub("\n/targetexact %[noexists%] ", "\n/targetexact ", 1)
+        end
         if macro or not nextIndex then return macro, nextIndex, nextFinisher end
         remaining = (remaining or #entry.nameList * (nextFinisher and 2 or 1)) - 1
         startIndex, finisherIndex = nextIndex, nextFinisher

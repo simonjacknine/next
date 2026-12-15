@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.11 – 15 de dezembro de 2026
+
+### Controle · WoW Forever
+- Com a **macro do Next!** no controle, você volta a poder selecionar o PNJ de missão para o qual está olhando, mesmo com as placas de identificação ocultas.
+
 ## 1.9.10 – 15 de dezembro de 2026
 
 ### Controle · WoW Forever

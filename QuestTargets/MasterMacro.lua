@@ -277,6 +277,9 @@ local function generatedRevision(body)
     end
     local icon = tonumber(commands:match("\n/tm [^\n]+ !([1-8])$"))
     local settings = {autoMark=icon ~= nil, markerIcon=icon, autoPing=commands:find(ping, 1, true)}
+    -- The cached page may have been written in a different input mode.
+    settings.startEmpty = prepared and keep == ""
+        and commands:find(Core.EMPTY_TARGET_GUARD .. "\n/targetexact ", 1, true) == 1
     local friendly = commands:find(ping .. "[@target,exists,nodead]", 1, true)
         or commands:find("\n/tm [exists,nodead]", 1, true)
     local rebuilt
