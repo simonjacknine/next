@@ -367,6 +367,7 @@ class ProximityTests(unittest.TestCase):
             b.scripts.PreClick(b,'LeftButton',false)
             local first=b.attributes.macrotext1
             assert(first:find('Waldwolf',1,true) and first:find('Junger Waldwolf',1,true))
+            b.scripts.PostClick(b,'LeftButton',false)
             b.scripts.PreClick(b,'LeftButton',false)
             local second=b.attributes.macrotext1
             assert(second:find(other,1,true),'restore distance order once the first page is covered')
@@ -383,6 +384,7 @@ class ProximityTests(unittest.TestCase):
             b.scripts.PreClick(b,'LeftButton',false)
             local first=b.attributes.macrotext1
             assert(first:find('Dughan',1,true) and not first:find('[noharm]',1,true))
+            b.scripts.PostClick(b,'LeftButton',false)
             b.scripts.PreClick(b,'LeftButton',false)
             assert(b.attributes.macrotext1:find('Bear',1,true))
         """)

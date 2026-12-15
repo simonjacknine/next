@@ -1,5 +1,13 @@
 # Next – Notas da atualização
 
+## 1.9.10 – 15 de dezembro de 2026
+
+### Controle · WoW Forever
+- **Novo** – A **introdução do Next!** agora é compatível com controles. Digite **/qt intro** e Mrrml vai mostrar como usar o Next! com um botão ou uma macro e abrir o seletor de alvos.
+
+### Macros
+- Fora de combate, a **macro do Next!**, o botão principal e o atalho dele procuram alvos na mesma ordem. Se nenhum alvo for encontrado, você pode retomar a busca de onde parou com qualquer uma das três opções.
+
 ## 1.9.9 – 14 de dezembro de 2026
 
 ### Macros

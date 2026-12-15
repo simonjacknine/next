@@ -367,6 +367,51 @@ function UI.RefreshMasterTooltip()
     if master and GameTooltip:IsOwned(master) then master:GetScript("OnEnter")(master) end
 end
 
+function UI.MasterSettings(app)
+    local settings = Core.TargetFeedbackSettings(app.db, "master")
+    settings.deferSearch = true
+    if app.db.masterMacroEnabled then settings.macroBudget = NS.MasterMacro.CommandBytes end
+    return settings
+end
+
+-- Prepare one fallback for the secure button, its binding and the slot.
+-- Reading the page must not scan nameplates or advance the search.
+function UI.ArmMaster(app, entry)
+    if InCombatLockdown() then return end
+    local master = UI.master
+    local start, finisher = Core.SearchStart(entry, master)
+    local settings = UI.MasterSettings(app)
+    local keep = ""
+    if settings.macroBudget and entry and Core.ValidCurrentTarget(entry) then
+        local hostile = UnitCanAttack("player", "target")
+        if Core.Readable(hostile) then
+            keep = hostile and "/stopmacro [exists,harm,nodead]\n"
+                or "/stopmacro [exists,noharm,nodead]\n"
+        end
+    end
+    local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings,
+        start, finisher, (settings.macroBudget or Core.MACRO_BYTES) - #keep)
+    if macro then macro = keep .. macro end
+    if master:GetAttribute("macrotext1") ~= macro then master:SetAttribute("macrotext1", macro) end
+    return macro, nextIndex, nextFinisher
+end
+
+-- One activation, two transports. The native binding clicks this very button.
+-- Only the caller writes the result to a secure attribute or a character macro.
+function UI.PrepareMaster(app)
+    if app.tutorialMarkMacro then return app.tutorialMarkMacro end
+    local macro, attempt = NS.RestedXP.MasterAction(app)
+    -- A marker used on its own has no preceding target command.
+    if macro and macro:sub(1, 1) == "\n" then macro = macro:sub(2) end
+    return macro, attempt
+end
+
+function UI.CompleteMaster(app, attempt)
+    if app.tutorialMarkMacro then return NS.Tutorial.PracticeClicked() end
+    Core.BeginSearch(attempt)
+    Core.RecordClickResult()
+end
+
 function UI.RenderMaster(app)
     assert(not InCombatLockdown())
     if not UI.master then
@@ -403,22 +448,19 @@ function UI.RenderMaster(app)
                 Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
                 return
             end
-            if app.tutorialMarkMacro then
-                self:SetAttribute("macrotext1", app.tutorialMarkMacro)
-                return
-            end
-            NS.RestedXP.PreClick(app, self)
+            local macro, attempt = UI.PrepareMaster(app)
+            self.masterAttempt = attempt
+            Core.SetClickMacro(self, macro, app.db)
+            NS.MasterMacro.QueueSync(app)
         end)
         frame:SetScript("PostClick", function(self, mouseButton, down)
             if down then return end
-            if mouseButton == "LeftButton" and app.tutorialMarkMacro and not InCombatLockdown() then
-                self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(app.db, "master"))))
-                NS.Tutorial.PracticeClicked()
-                return
-            end
-            Core.RecordClickResult()
             if not InCombatLockdown() then
-                self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(app.db, "master"))))
+                if not mouseButton or mouseButton == "LeftButton" then
+                    UI.CompleteMaster(app, self.masterAttempt)
+                    self.masterAttempt = nil
+                end
+                UI.ArmMaster(app, self.entry)
             end
         end)
         frame:SetScript("OnEnter", function(self)
@@ -489,7 +531,7 @@ function UI.RenderMaster(app)
     entry.name = entry.nameList[1]
     UI.master.defaultEntry = entry
     UI.master.entry = entry
-    UI.master:SetAttribute("macrotext1", (Core.EntryMacro(entry, Core.TargetFeedbackSettings(app.db, "master"))))
+    UI.ArmMaster(app, entry)
     local visible = UI.TargetBarEnabled(app) and not app.db.masterHidden
     UI.master:SetAlpha(visible and 1 or 0)
     UI.master:EnableMouse(visible)

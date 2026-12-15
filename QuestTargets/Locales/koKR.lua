@@ -1,6 +1,20 @@
 local _, NS = ...
 
 NS.Locale.koKR = {
+    padBind = "버튼을 누르거나 어깨 버튼을 누른 채 다른 버튼을 누르세요. 예를 들어 %s입니다.",
+    padSlot = "아무 행동 단축바에서 빈 칸을 골라 해당 버튼이나 버튼 조합을 누르세요. 예시\n%s",
+    padSlotUnavailable = "%s에 사용할 수 있는 칸이 없어요. 다른 버튼이나 조합을 눌러 보세요.",
+    padClear = "해제",
+    padPickerBind = "대상 선택기에 다른 버튼이나 조합을 선택하세요. Next!에서 %s을 사용 중입니다.",
+    padReplace = "전투 중이 아닐 때 %s 버튼으로 %s 동작을 실행할까요? 게임 중 기본 동작을 대체합니다.",
+    padMacroAlias = "전투 중이 아닐 때 %s을 사용할까요? Next!를 빈 칸 %s에 놓으면 두 단축키 모두 사용할 수 있어요.",
+    padCursor = "커서를 비우고 %s을 다시 누르세요.",
+    padOccupied = "%s 칸이 사용 중입니다. 빈 칸을 고르세요.",
+    padPractice = "아옳옳! %s 버튼으로 연습 퀘스트를 선택하고 %s 버튼을 누르세요. 뭐가 잡혔나요?",
+    padTest = "%s 버튼으로 Next!를 사용해 보세요.",
+    padTarget = "대상 지정",
+    padTabs = "탭 전환",
+    padExpand = "펼치기 / 접기",
     pickerBinding = "대상 선택 창 열기",
     pickerBindingTip = "마우스 커서 위치에 목록을 열고 퀘스트나 저장된 대상을 선택합니다.",
     pickerSaveTarget = "내 대상에 저장",

@@ -1,5 +1,6 @@
 local _, NS = ...
 local Core, L = NS.Core, NS.L
+local Pad = NS.Gamepad
 local Picker = {}
 NS.TargetPicker = Picker
 
@@ -241,7 +242,8 @@ local function render(panel, app)
     panel.prev:SetAlpha(panel.page > 1 and 1 or 0.4)
     panel.next:SetAlpha(panel.page < pages and 1 or 0.4)
     local count = math.max(1, math.min(ROWS, #entries - offset))
-    panel:SetHeight(listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3))
+    local padHeight = Pad.Refresh(panel, math.min(ROWS, #entries - offset), pages)
+    panel:SetHeight(listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3) + padHeight)
 end
 
 -- Keep surviving quests and mobs in their displayed order under the pointer.
@@ -281,6 +283,7 @@ local function updateQuests(panel, app, retain)
 end
 
 local function reset(panel, app, sample)
+    if panel.padHint then panel:SetAttribute("qtPadRow", nil) end
     panel.tutorial = app.tutorialPicker == true
     panel.selection = nil
     panel.otherAreas, panel.options, panel.page = false, false, 1
@@ -351,8 +354,14 @@ local function confirmSelection(panel)
     end
 end
 
-local function addRow(panel, app)
-    local row = CreateFrame("Button", nil, panel, "SecureActionButtonTemplate")
+local function expandQuest(panel, app, entry)
+    panel.expanded[entry.questID] = not expanded(panel, entry)
+    render(panel, app)
+end
+
+local function addRow(panel, app, index)
+    local name = Pad.Forever() and ("QuestTargetsPickerRow" .. index) or nil
+    local row = CreateFrame("Button", name, panel, "SecureActionButtonTemplate")
     row:SetSize(WIDTH - 12, ROW_HEIGHT)
     row:RegisterForClicks("LeftButtonUp")
     row:SetAttribute("useOnKeyDown", false)
@@ -405,8 +414,7 @@ local function addRow(panel, app)
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     row.arrow = iconButton(panel.controls, app, "pickerExpandQuest", BUTTONS .. "UI-ScrollBar-ScrollDownButton-Up", function()
-        panel.expanded[row.entry.questID] = not expanded(panel, row.entry)
-        render(panel, app)
+        expandQuest(panel, app, row.entry)
     end)
     row.remove = iconButton(panel.controls, app, "myTargetsRemove", NS.MyTargets.removeIcon, function()
         if row.entry and row.entry.personal then NS.MyTargets.Remove(app, row.entry.name) end
@@ -447,6 +455,7 @@ local function create(app)
     controls:SetFrameLevel(panel:GetFrameLevel() + 3)
     local function tab(personal)
         if panel.personal == personal then return end
+        if panel.padHint then panel:SetAttribute("qtPadRow", nil) end
         panel.preferPersonal = personal
         panel.personal, panel.page = personal, 1
         panel.query, panel.expanded = "", {}
@@ -545,19 +554,23 @@ local function create(app)
     if SecureHandlerWrapScript then
         SecureHandlerWrapScript(close, "OnClick", panel, [[if not down then control:Hide() end]])
         SecureHandlerWrapScript(panel, "OnShow", panel,
-            [[self:SetBindingClick(true, "ESCAPE", "QuestTargetsClosePicker", "LeftButton")]])
+            [[self:SetBindingClick(true, "ESCAPE", "QuestTargetsClosePicker", "LeftButton")]] .. Pad.OnShow)
         SecureHandlerWrapScript(panel, "OnHide", panel, [[self:ClearBindings()]])
     else
         close:SetScript("PostClick", function() if not InCombatLockdown() then panel:Hide() end end)
     end
     panel.rows = {}
-    for index = 1, ROWS do panel.rows[index] = addRow(panel, app) end
+    for index = 1, ROWS do panel.rows[index] = addRow(panel, app, index) end
+    Pad.Attach(panel, function(delta) changePage(panel, app, delta) end, tab,
+        function(entry) expandQuest(panel, app, entry) end)
     panel:HookScript("OnShow", function()
+        Pad.SyncShortcuts()
         NS.PickerLaunchers.SetExpanded(true)
         if NS.Tutorial.PickerVisibilityChanged then NS.Tutorial.PickerVisibilityChanged(true) end
     end)
     panel:HookScript("OnHide", function()
         NS.PickerLaunchers.SetExpanded(false)
+        Pad.SyncShortcuts()
         -- Restore the default page while protected buttons can still be changed.
         panel.selection = nil
         panel.source = nil
@@ -568,17 +581,35 @@ local function create(app)
     panel:RegisterEvent("PLAYER_REGEN_ENABLED")
     panel:RegisterEvent("PLAYER_TARGET_CHANGED")
     panel:RegisterEvent("GLOBAL_MOUSE_DOWN")
+    if Pad.Forever() then
+        panel:RegisterEvent("INPUT_DEVICE_INTERFACE_TRANSITION")
+        panel:RegisterEvent("GAME_PAD_ACTIVE_CHANGED")
+    end
     panel:SetScript("OnEvent", function(_, event)
+        if event == "INPUT_DEVICE_INTERFACE_TRANSITION" or event == "GAME_PAD_ACTIVE_CHANGED" then
+            if not InCombatLockdown() and app.db then
+                NS.UI.RefreshControllerBindings(app)
+                Pad.SyncShortcuts()
+                Picker.Prepare(app)
+                Pad.Hints(panel, false)
+                NS.PickerLaunchers.SyncMaster(app, NS.UI.TargetBarEnabled(app) and not app.db.masterHidden)
+                NS.PickerLaunchers.Sync(app)
+                if NS.Tutorial.InputChanged then NS.Tutorial.InputChanged() end
+            end
+            return
+        end
         if event == "PLAYER_TARGET_CHANGED" then confirmSelection(panel); return end
         if event == "GLOBAL_MOUSE_DOWN" then
             panel.selection = nil
             return
         end
         local locked = event == "PLAYER_REGEN_DISABLED"
+        if not locked then Pad.SyncShortcuts() end
         if locked then panel.search:ClearFocus() end
         controls:SetShown(not locked and not panel.tutorial)
         panel.title:SetShown(not locked)
         panel.combatHint:SetShown(locked)
+        Pad.Hints(panel, locked)
         if not locked then
             if not panel:IsShown() then
                 reset(panel, app)
@@ -595,6 +626,7 @@ local function create(app)
     opener:SetAttribute("useOnKeyDown", false)
     if SecureHandlerSetFrameRef then SecureHandlerSetFrameRef(panel, "screen", opener) end
     Picker.BindLauncher(app, opener)
+    Pad.SyncShortcuts()
     NS.PickerDismiss.Attach(app, panel)
     return panel
 end
@@ -624,6 +656,12 @@ end
 function Picker.Prepare(app)
     if InCombatLockdown() or not app.db or not NS.PickerModel then return end
     local panel = Picker.frame or create(app)
+    if panel.padHint and (panel:GetAttribute("qtPad") == true) ~= Pad.Enabled() then
+        local reopen = panel:IsShown()
+        if reopen then panel:Hide() end
+        if reopen then Picker.Toggle(app) else reset(panel, app) end
+        return
+    end
     if panel.tutorial ~= (app.tutorialPicker == true) then reset(panel, app); return end
     if panel.tutorial then
         if panel.language ~= NS.Language() or panel.tutorialMacro ~= app.tutorialMarkMacro then reset(panel, app) end
@@ -669,7 +707,9 @@ function Picker.Toggle(app, anchor)
     reset(panel, app, true)
     panel:ClearAllPoints()
     local scale = UIParent:GetEffectiveScale()
-    if anchor then
+    if panel:GetAttribute("qtPad") then
+        panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    elseif anchor then
         local top = anchor:GetTop()
         if top and top * anchor:GetEffectiveScale() / scale + panel:GetHeight() + 3 > UIParent:GetHeight() then
             panel:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -3)
@@ -723,7 +763,11 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
             [[if button ~= "LeftButton" or down then return end
               if control:IsShown() then control:Hide() else
                 control:ClearAllPoints()
+                if control:GetAttribute("qtPad") then
+                    control:SetPoint("CENTER", control:GetFrameRef("screen"), "CENTER", 0, 0)
+                else
             ]] .. position .. [[
+                end
                 control:Show()
               end
               return false]])

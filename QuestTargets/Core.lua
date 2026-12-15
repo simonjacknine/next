@@ -308,12 +308,43 @@ end
 -- A ranking change, map change or larger jump always starts a fresh search.
 local MIXED_STEP_YARDS = 15
 
+-- Reading the next page (e.g. to pre-arm a slot) must not spend a click.
+-- All Master inputs use the same cursor and invalidate it on the same move.
+function Core.SearchStart(entry, state)
+    if not state or not entry then return end
+    -- The mob/turn-in split determines page boundaries even if names match.
+    if state.fallbackMobCount ~= entry.mobCount then return end
+    local proximity = NS.Proximity
+    if proximity then
+        proximity.Order(entry)
+        if state.proximityKey ~= entry.proximityKey
+            or proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then return end
+    end
+    return state.fallbackIndex, state.fallbackFinisherIndex
+end
+
+function Core.SetSearchStart(entry, state, index, finisher)
+    state.proximityKey = entry.proximityKey
+    state.fallbackMobCount = entry.mobCount
+    state.fallbackPosition = NS.Proximity and NS.Proximity.position
+    state.fallbackIndex, state.fallbackFinisherIndex = index, finisher
+end
+
+-- Only an executed page can count as a miss. Master inputs acknowledge it
+-- in PostClick or the matching macro callback. A stale edit never spends it.
+function Core.BeginSearch(attempt)
+    if not attempt or attempt.click ~= Core.lastClick then return end
+    Core.SetSearchStart(attempt.entry, attempt.state, attempt.nextIndex, attempt.nextFinisher)
+    Core.pendingSearch = attempt
+end
+
 function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positionSampled, keepCurrent)
     Core.ConfirmSearchResult()
     Core.pendingSearch = nil -- a new hardware click supersedes the previous attempt
     Core.lastCycle = nil
     Core.lastClick = {path = "Keine Mobnamen", combat = InCombatLockdown()}
     if not entry or not entry.name then return end
+    local budget = settings and settings.macroBudget or Core.MACRO_BYTES
     local proximity = NS.Proximity
     if proximity and not Core.lastClick.combat and not positionSampled then proximity.Sample() end
     -- Prefer a concrete visible quest unit on the first click. If no valid
@@ -361,31 +392,18 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         return Core.MarkerMacro(settings, true, friendlyCurrent)
     end
     if not validCurrent and not unit then
-        if proximity then
-            proximity.Order(entry)
-            if state then
-                if state.proximityKey ~= entry.proximityKey
-                    or proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then
-                    state.fallbackIndex, state.fallbackFinisherIndex = nil, nil
-                end
-                state.proximityKey = entry.proximityKey
-                state.fallbackPosition = proximity.position
-            end
-        end
-        local startIndex = state and state.fallbackIndex
+        local startIndex, finisherIndex = Core.SearchStart(entry, state)
         if rejectedName and entry.nameList and entry.nameList[startIndex or 1] == rejectedName then
             startIndex = (startIndex or 1) % #entry.nameList + 1
         end
-        local finisherIndex = state and state.fallbackFinisherIndex
-        local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings, startIndex, finisherIndex)
+        local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
         if state then
-            state.fallbackIndex = nextIndex
-            state.fallbackFinisherIndex = nextFinisher
-            -- Advance on failure, but remember the attempted page until the
-            -- secure action's result is visible. PostClick can be too early.
-            Core.pendingSearch = {state = state, entry = entry, macro = macro,
+            local attempt = {state = state, entry = entry, macro = macro,
                 startIndex = startIndex, finisherIndex = finisherIndex,
+                nextIndex = nextIndex, nextFinisher = nextFinisher,
                 proximityKey = entry.proximityKey, click = Core.lastClick, requireTap = requireTap}
+            if settings and settings.deferSearch then return macro, attempt end
+            Core.BeginSearch(attempt)
         end
         return macro
     end
@@ -394,11 +412,11 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     -- targeting of that token fails on the tested client. Use its verified name.
     -- This is a name search, NOT selection of a particular same-name instance.
     local name = Core.SafeName(UnitName(unit))
-    if not name then return Core.EntryMacro(entry, settings) end
+    if not name then return (Core.EntryMacro(entry, settings, nil, nil, budget)) end
     if requireTap or entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
         Core.lastClick.name = name
         local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
-        local macro = Core.Macro(name, settings, nil, Core.MACRO_BYTES - #restore, true)
+        local macro = Core.Macro(name, settings, nil, budget - #restore, true)
         return macro and macro .. restore or nil
     end
     Core.lastClick.path = "Namenssuche aus Namensplakette"
@@ -410,11 +428,15 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
             and "" or "/cleartarget [nocombat]\n"
         local macro = clear .. "/targetexact [nocombat] " .. name
         local marker = Core.MarkerMacro(settings, true, friendly)
-        if #macro + #marker <= Core.MACRO_BYTES then return macro .. marker end
-        return macro
+        if #macro + #marker <= budget then return macro .. marker end
+        if #macro <= budget then return macro end
+        return "/targetexact [nocombat] " .. name
     end
     local search = "/targetexact [nocombat] " .. name
-    if not friendly then return search .. Core.MarkerMacro(settings, true) end
+    if not friendly then
+        local marked = search .. Core.MarkerMacro(settings, true)
+        return #marked <= budget and marked or search
+    end
     local marker = Core.MarkerMacro(settings, true, true)
     if marker == "" then return search end
     -- A missed search must not mark the previous target. Restore a verified
@@ -423,7 +445,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     if validCurrent or (preserveEntry and Core.ValidCurrentTarget(preserveEntry)) then
         macro = macro .. "\n/targetlasttarget [nocombat,noexists]"
     end
-    return #macro <= Core.MACRO_BYTES and macro or search
+    return #macro <= budget and macro or search
 end
 
 function Core.PrepareQuestRowClick(button, app, feedback, explicitTarget)
@@ -458,6 +480,7 @@ function Core.SearchMacroMatches(entry, macro)
     -- Also covers the single-name fallback for unusually long NPC names.
     local text = macro .. "\n"
     return text:find("/targetexact [noexists] " .. name .. "\n", 1, true) ~= nil
+        or text:find("/targetexact [nocombat] " .. name .. "\n", 1, true) ~= nil
         or text:find("/targetexact " .. name .. "\n", 1, true) ~= nil
 end
 
@@ -466,6 +489,7 @@ function Core.ConfirmSearchResult()
     if not attempt or not attempt.macro or InCombatLockdown() then return end
     local entry = attempt.state.entry or attempt.entry
     if entry.questID ~= attempt.entry.questID
+        or entry.mobCount ~= attempt.state.fallbackMobCount
         or entry.proximityKey ~= attempt.proximityKey
         or (attempt.requireTap and not Core.TapAvailable("target"))
         or not Core.SearchMacroMatches(entry, attempt.macro) then return end
@@ -495,7 +519,7 @@ end
 local function macroNames(entry, room, targetLine)
     local names = entry.nameList
     if not entry.mixedPersonal then return names end
-    -- The hotkey and action-bar callback can have different byte budgets.
+    -- The guard for a live target can change the space left for names.
     if entry.macroOrderKey ~= entry.proximityKey or not entry.macroOrders then
         entry.macroOrderKey, entry.macroOrders = entry.proximityKey, {}
     end

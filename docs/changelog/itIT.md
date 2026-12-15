@@ -1,5 +1,13 @@
 # Next – Note di aggiornamento
 
+## 1.9.10 – 15 dicembre 2026
+
+### Controller · WoW Forever
+- **Novità** – L’**introduzione di Next!** ora supporta il controller. Digita **/qt intro** e Mrrml ti mostrerà come usare Next! con un pulsante o una macro e come aprire il selettore dei bersagli.
+
+### Macro
+- Fuori dal combattimento, la **macro di Next!**, il pulsante principale e il suo tasto di scelta rapida cercano i bersagli nello stesso ordine. Se la ricerca non trova bersagli, puoi riprenderla con uno qualsiasi dei tre comandi.
+
 ## 1.9.9 – 14 dicembre 2026
 
 ### Macro

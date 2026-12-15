@@ -5,8 +5,11 @@ NS.MasterMacro = Native
 
 local NAME = "Next!"
 local IDLE = "/stopmacro"
-local CALLBACK = "\n/nxt c "
-local CALLBACK_BYTES = #CALLBACK + 4
+local PREPARE = "/run Next_Prepare()\n"
+local CALLBACK = "/nxt c "
+local CALLBACK_BYTES = 1 + #CALLBACK + 4 -- newline and maximum generation digits
+-- Leave identical room for full names, guards and feedback on every input.
+Native.CommandBytes = Core.MACRO_BYTES - #PREPARE - CALLBACK_BYTES
 Native.Icon = 135274 -- INV_Sword_04
 
 function Native.NormalizeBody(body)
@@ -251,6 +254,8 @@ local function generatedRevision(body)
     if type(body) ~= "string" or #body > Core.MACRO_BYTES then return end
     local commands, revision = body:match("^(.-)\n/nxt c ([1-9]%d?%d?%d?)$")
     if not commands then return end
+    local prepared = commands:sub(1, #PREPARE) == PREPARE
+    if prepared then commands = commands:sub(#PREPARE + 1) end
     local keep = commands:match("^(/stopmacro %[[^\n]+%]\n)")
     if keep ~= "/stopmacro [exists,harm,nodead]\n" and keep ~= "/stopmacro [exists,noharm,nodead]\n" then keep = "" end
     local names, hostile = {}, {}
@@ -261,7 +266,7 @@ local function generatedRevision(body)
         hostile[name] = cleanup == "[dead][noharm]"
     end
     if not names[1] then return end
-    local budget = Core.MACRO_BYTES - CALLBACK_BYTES - #keep
+    local budget = (prepared and Native.CommandBytes or Core.MACRO_BYTES - CALLBACK_BYTES) - #keep
     local ping = "\n" .. Core.PingCommand() .. " "
     local legacy = "\n/ping "
     local old = commands:find(legacy .. "[@target,", 1, true)
@@ -288,7 +293,7 @@ local function edit(app, index, body, force)
     return Native.WriteOwned(app, NAME, "masterMacroBody", index, body, force)
 end
 
-function Native.Sync(app, entry)
+local function writableSlot(app)
     if Native.EditorOpen() then return end
     if not Native.DataReady(app) or InCombatLockdown() or not Native.Available() then return end
     if not app.db.masterMacroEnabled and not pendingEdits[NAME] then return end
@@ -324,39 +329,27 @@ function Native.Sync(app, entry)
         return
     end
 
-    NS.Proximity.Order(entry)
-    local names = entry and entry.nameList or {}
-    local key = (entry and entry.proximityKey or table.concat(names, "\n")) .. "\0" .. (entry and entry.mobCount or 0)
-    if Native.key ~= key then
-        Native.key, Native.startIndex, Native.finisherIndex = key, nil, nil
-    end
+    return index
+end
 
-    local settings = Core.TargetFeedbackSettings(app.db, "master")
-    local keep = ""
-    if entry and Core.ValidCurrentTarget(entry) then
-        local hostile = UnitCanAttack("player", "target")
-        if Core.Readable(hostile) then
-            keep = hostile and "/stopmacro [exists,harm,nodead]\n"
-                or "/stopmacro [exists,noharm,nodead]\n"
-        end
-    end
-    local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings,
-        Native.startIndex, Native.finisherIndex, Core.MACRO_BYTES - CALLBACK_BYTES - #keep)
-    if not macro or #macro + CALLBACK_BYTES + #keep > Core.MACRO_BYTES then
-        reportProblem(edit(app, index, IDLE) == false and "masterMacroFailed" or nil)
+-- Keep line one stable across edits. A live slot with no candidates still
+-- needs that line so a guide change can be seen before the next poll.
+local function publish(app, index, macro, entry, nextIndex, nextFinisher)
+    if not macro or #macro > Native.CommandBytes then
+        local written = edit(app, index, PREPARE .. IDLE)
+        reportProblem(written == false and "masterMacroFailed" or nil)
         Native.ready = nil
         return
     end
-    macro = keep .. macro
     local ready = Native.ready
-    if ready and ready.body == app.db.masterMacroBody and ready.macro == macro and ready.key == key
-        and ready.nextIndex == nextIndex and ready.nextFinisher == nextFinisher then
-        ready.entry = entry
+    if ready and ready.body == app.db.masterMacroBody and ready.macro == macro then
+        ready.entry, ready.nextIndex, ready.nextFinisher = entry, nextIndex, nextFinisher
         reportProblem(nil)
-        return
+        return ready
     end
     local generation = (Native.generation or 0) % 9999 + 1
-    local body = macro .. CALLBACK .. generation
+    local commands = macro == "" and "" or macro .. "\n"
+    local body = PREPARE .. commands .. CALLBACK .. generation
     local written = edit(app, index, body)
     if not written then
         Native.ready = nil
@@ -365,8 +358,39 @@ function Native.Sync(app, entry)
     end
     reportProblem(nil)
     Native.generation = generation
-    Native.ready = {generation=generation, macro=macro, body=body, key=key, entry=entry,
+    Native.ready = {generation=generation, macro=macro, body=body, entry=entry,
         nextIndex=nextIndex, nextFinisher=nextFinisher}
+    return Native.ready
+end
+
+function Native.Sync(app, entry)
+    if not app.db or not NS.UI.master or InCombatLockdown() then return end
+    if not app.db.masterMacroEnabled then
+        if pendingEdits[NAME] then writableSlot(app) end
+        return
+    end
+    local macro, nextIndex, nextFinisher = NS.UI.ArmMaster(app, entry)
+    local index = writableSlot(app)
+    if not index then return end
+    publish(app, index, macro, entry, nextIndex, nextFinisher)
+end
+
+-- Called by the first line of the owned Next! macro. Lua only prepares the
+-- remaining lines. WoW itself executes the target commands in this activation.
+function Next_Prepare()
+    local app, master = NS.app, NS.UI.master
+    if not app or not app.db or not app.db.masterMacroEnabled or not master then return end
+    if InCombatLockdown() then
+        Core.PrepareDeadTargetSound(app.db.masterMacroBody, app.db)
+        return
+    end
+    local index = writableSlot(app)
+    if not index then return end
+    local macro, attempt = NS.UI.PrepareMaster(app)
+    local ready = publish(app, index, macro, master.entry)
+    if not ready then return end
+    ready.live = {attempt=attempt, click=Core.lastClick}
+    Core.PrepareDeadTargetSound(macro, app.db)
 end
 
 function Native.Toggle(app, enable, deferRefresh, automatic)
@@ -377,7 +401,7 @@ function Native.Toggle(app, enable, deferRefresh, automatic)
     if not enable then
         if ownsMacro(app, index) and edit(app, index, IDLE) == false then return "masterMacroFailed" end
         app.db.masterMacroEnabled = false
-        Native.ready, Native.pending, Native.key = nil, nil, nil
+        Native.ready, Native.pending = nil, nil
         reportProblem(nil)
         NS.PickerLaunchers.Sync(app)
         return pendingEdits[NAME] and "masterMacroPending" or "masterMacroDisabled"
@@ -387,7 +411,7 @@ function Native.Toggle(app, enable, deferRefresh, automatic)
         if not createCharacter(app, NAME, Native.Icon, "masterMacroBody", IDLE, not automatic) then
             return "masterMacroFailed"
         end
-        Native.key, Native.ready = nil, nil
+        Native.ready = nil
     end
     app.db.masterMacroEnabled = true
     if not deferRefresh then app:Refresh(false) end
@@ -402,7 +426,7 @@ function Native.Repair(app, deferRefresh)
     if index == 0 or ownsMacro(app, index) then return Native.Toggle(app, true, deferRefresh) end
     if not isCharacterMacro(index) or type(app.db.masterMacroBody) ~= "string" then return "masterMacroConflict" end
     if not edit(app, index, IDLE, true) then return "masterMacroFailed" end
-    Native.ready, Native.pending, Native.key = nil, nil, nil
+    Native.ready, Native.pending = nil, nil
     return Native.Toggle(app, true, deferRefresh)
 end
 
@@ -471,7 +495,7 @@ function Native.ResetAll(app)
         if allocationGone(name, pending) then retry[name] = nil end
     end
     if not Native.CheckResetSlots(app) then return end
-    Native.ready, Native.pending, Native.key = nil, nil, nil
+    Native.ready, Native.pending = nil, nil
     local failures, created = {}, {}
     local creations = {}
     resetCreations = creations
@@ -525,7 +549,7 @@ function Native.Initialize(app)
                 local current = bodyAt(cached)
                 if not current or current == "" then return end
                 local revision, previous = generatedRevision(current), generatedRevision(saved)
-                if revision and (previous or saved == IDLE) and revision ~= previous then
+                if revision and (previous or saved == IDLE or saved == PREPARE .. IDLE) and revision ~= previous then
                     app.db.masterMacroBody = current
                     Native.generation = tonumber(revision)
                     index = cached
@@ -547,7 +571,9 @@ end
 function Native.Confirm()
     local pending = Native.pending
     if not pending or InCombatLockdown() then return end
-    if Core.SearchMacroMatches(pending.ready.entry, pending.ready.body) then pending.selected = true end
+    local ready = pending.ready
+    if Core.SearchMacroMatches(ready.entry, ready.macro)
+        or (pending.keep and Core.ValidCurrentTarget(ready.entry)) then pending.selected = true end
 end
 
 function Native.QueueSync(app, refreshSources)
@@ -578,20 +604,28 @@ function Native.Completed(app, generation)
     if not app.db or not app.db.masterMacroEnabled or not ready or InCombatLockdown()
         or not Native.Available() or not ownsMacro(app, GetMacroIndexByName(NAME)) then return end
     if generation ~= ready.generation then return end
-    local pending = {ready=ready}
+    local live = ready.live
+    ready.live = nil
+    if live and live.click ~= Core.lastClick then return end
+    local pending = {ready=ready, click=Core.lastClick,
+        keep=live and not ready.macro:find("/targetexact", 1, true)}
     Native.pending = pending
+    if live then NS.UI.CompleteMaster(app, live.attempt) end
+    Native.Confirm()
     C_Timer.After(0, function()
         if Native.pending ~= pending then return end
         Native.Confirm()
         Native.pending = nil
-        if Native.ready ~= ready or app.dirty or InCombatLockdown() then return end
+        if Native.ready ~= ready or pending.click ~= Core.lastClick or app.dirty or InCombatLockdown() then return end
         local names = {}
         for line in (ready.macro .. "\n"):gmatch("/targetexact ([^\n]+)\n") do
-            names[#names + 1] = (line:gsub("^%[noexists%] ", ""))
+            names[#names + 1] = (line:gsub("^%[[^%]]+%] ", ""))
         end
         Native.lastResult = {selected=pending.selected == true, commands=table.concat(names, ", ")}
-        if not pending.selected then
-            Native.startIndex, Native.finisherIndex = ready.nextIndex, ready.nextFinisher
+        -- A live search already advanced in UI.CompleteMaster. Only a pre-armed
+        -- page executed without preparation needs to register a miss here.
+        if not live and not pending.selected then
+            Core.SetSearchStart(ready.entry, NS.UI.master, ready.nextIndex, ready.nextFinisher)
         end
         Native.Sync(app, NS.UI.master.entry)
     end)

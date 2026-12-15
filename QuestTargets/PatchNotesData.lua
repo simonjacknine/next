@@ -2,6 +2,14 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.10", date = "15.12.2026", sections = {
+                { title = "Gamepad · WoW Forever", items = {
+                    "**Neu** – Das **Next!-Intro** unterstützt jetzt Gamepads. Starte **/qt intro** und lass dir von Mrrml zeigen, wie du Next! per Taste oder Makro nutzt und die Zielauswahl öffnest.",
+                }},
+                { title = "Makros", items = {
+                    "Außerhalb des Kampfes prüfen das **Next!-Makro**, der Masterbutton und sein Tastenkürzel die Ziele in derselben Reihenfolge. Findest du kein Ziel, kannst du mit jeder der drei Varianten an derselben Stelle weitersuchen.",
+                }},
+            }},
         { version = "1.9.9", date = "14.12.2026", sections = {
                 { title = "Makros", items = {
                     "Die Makros von **Next!** aktualisieren ihre Ziele weiter, wenn WoW ein Makro nach einer Änderung kurzzeitig nicht unter seinem Namen findet.",
@@ -529,6 +537,14 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.10", date = "Dec 15, 2026", sections = {
+                { title = "Gamepad · WoW Forever", items = {
+                    "**New** – The **Next! intro** now supports gamepads. Run **/qt intro** and Mrrml will show you how to use Next! with a button or macro and open the target picker.",
+                }},
+                { title = "Macros", items = {
+                    "Out of combat, the **Next! macro**, master button and its keybind check targets in the same order. If a search misses, you can switch between all three and pick up where you left off.",
+                }},
+            }},
         { version = "1.9.9", date = "Dec 14, 2026", sections = {
                 { title = "Macros", items = {
                     "**Next!** macros keep updating their targets if WoW briefly loses track of a macro by name after an edit.",
@@ -1056,6 +1072,14 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.10", date = "15 de diciembre de 2026", sections = {
+                { title = "Mando · WoW Forever", items = {
+                    "**Nuevo** – La **introducción de Next!** ya es compatible con mandos. Escribe **/qt intro** y Mrrml te enseñará a usar Next! con un botón o una macro y a abrir el selector de objetivos.",
+                }},
+                { title = "Macros", items = {
+                    "Fuera de combate, la **macro de Next!**, el botón principal y su atajo de teclado buscan objetivos en el mismo orden. Si no encuentras ninguno, puedes continuar la búsqueda con cualquiera de los tres.",
+                }},
+            }},
         { version = "1.9.9", date = "14 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "Las macros de **Next!** siguen actualizando sus objetivos si WoW tarda en encontrar una macro por su nombre tras un cambio.",
@@ -1583,6 +1607,14 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.10", date = "15 décembre 2026", sections = {
+                { title = "Manette · WoW Forever", items = {
+                    "**Nouveau** – Tu peux désormais suivre **l’introduction de Next!** à la manette. Tape **/qt intro** et Mrrml te montrera comment utiliser Next! avec un bouton ou une macro et ouvrir la sélection de cibles.",
+                }},
+                { title = "Macros", items = {
+                    "Hors combat, la **macro Next!**, le bouton principal et son raccourci clavier recherchent les cibles dans le même ordre. Si la recherche échoue, vous pouvez la reprendre là où elle s’est arrêtée avec l’une des trois commandes.",
+                }},
+            }},
         { version = "1.9.9", date = "14 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "Les macros de **Next!** continuent de mettre à jour leurs cibles même si WoW ne retrouve pas tout de suite une macro par son nom après une modification.",
@@ -2110,6 +2142,14 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.10", date = "15 Aralık 2026", sections = {
+                { title = "Oyun kumandası · WoW Forever", items = {
+                    "**Yeni** – **Next! tanıtımı** artık oyun kumandasını destekliyor. **/qt intro** yaz, Mrrml sana Next!’i bir tuşla veya makroyla nasıl kullanacağını ve hedef seçiciyi nasıl açacağını göstersin.",
+                }},
+                { title = "Makrolar", items = {
+                    "Çatışma dışında **Next! makrosu**, ana düğme ve ona atanmış kısayol hedefleri aynı sırayla arar. Hedef bulamazsan aramaya üç yöntemden herhangi biriyle kaldığın yerden devam edebilirsin.",
+                }},
+            }},
         { version = "1.9.9", date = "14 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "WoW bir değişiklikten sonra makroyu kısa süreliğine adıyla bulamasa bile **Next!** makroları hedeflerini güncellemeye devam eder.",
@@ -2637,6 +2677,14 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.10", date = "2026年12月15日", sections = {
+                { title = "手柄 · WoW Forever", items = {
+                    "**新增** – **Next! 新手教程**现已支持手柄。输入 **/qt intro**，Mrrml 会教你如何通过按键或宏使用 Next!，以及如何打开目标选择器。",
+                }},
+                { title = "宏", items = {
+                    "非战斗状态下，**Next! 宏**、主按钮和对应的快捷键会按相同顺序搜索目标。如果没有找到目标，可以用这三种方式中的任意一种接着搜索。",
+                }},
+            }},
         { version = "1.9.9", date = "2026年12月14日", sections = {
                 { title = "宏", items = {
                     "修改宏后，即使 WoW 暂时无法按名称找到该宏，**Next!** 的宏也会继续更新目标。",
@@ -3164,6 +3212,14 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.10", date = "15 de dezembro de 2026", sections = {
+                { title = "Controle · WoW Forever", items = {
+                    "**Novo** – A **introdução do Next!** agora é compatível com controles. Digite **/qt intro** e Mrrml vai mostrar como usar o Next! com um botão ou uma macro e abrir o seletor de alvos.",
+                }},
+                { title = "Macros", items = {
+                    "Fora de combate, a **macro do Next!**, o botão principal e o atalho dele procuram alvos na mesma ordem. Se nenhum alvo for encontrado, você pode retomar a busca de onde parou com qualquer uma das três opções.",
+                }},
+            }},
         { version = "1.9.9", date = "14 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "As macros do **Next!** continuam atualizando os alvos mesmo que o WoW demore a encontrar uma macro pelo nome após uma alteração.",
@@ -3259,6 +3315,14 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.10", date = "15 dicembre 2026", sections = {
+                { title = "Controller · WoW Forever", items = {
+                    "**Novità** – L’**introduzione di Next!** ora supporta il controller. Digita **/qt intro** e Mrrml ti mostrerà come usare Next! con un pulsante o una macro e come aprire il selettore dei bersagli.",
+                }},
+                { title = "Macro", items = {
+                    "Fuori dal combattimento, la **macro di Next!**, il pulsante principale e il suo tasto di scelta rapida cercano i bersagli nello stesso ordine. Se la ricerca non trova bersagli, puoi riprenderla con uno qualsiasi dei tre comandi.",
+                }},
+            }},
         { version = "1.9.9", date = "14 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "Le macro di **Next!** continuano ad aggiornare i bersagli anche se, dopo una modifica, WoW non trova subito una macro per nome.",
@@ -3354,6 +3418,14 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.10", date = "2026년 12월 15일", sections = {
+                { title = "게임패드 · WoW Forever", items = {
+                    "**신규** – 이제 **Next! 튜토리얼**을 게임패드로 진행할 수 있습니다. **/qt intro**를 입력하면 Mrrml이 버튼이나 매크로로 Next!를 사용하는 방법과 대상 선택 창을 여는 방법을 알려 줍니다.",
+                }},
+                { title = "매크로", items = {
+                    "전투 중이 아닐 때 **Next! 매크로**, 기본 버튼, 해당 단축키가 같은 순서로 대상을 찾습니다. 대상을 찾지 못하면 세 가지 방법 중 어느 것으로든 이어서 검색할 수 있습니다.",
+                }},
+            }},
         { version = "1.9.9", date = "2026년 12월 14일", sections = {
                 { title = "매크로", items = {
                     "매크로를 수정한 뒤 WoW에서 잠시 이름으로 매크로를 찾지 못해도 **Next!** 매크로는 계속 대상을 갱신합니다.",
@@ -3449,6 +3521,14 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.10", date = "2026年12月15日", sections = {
+                { title = "ゲームパッド · WoW Forever", items = {
+                    "**新機能** – **Next! のチュートリアル**がゲームパッドに対応しました。**/qt intro** を入力すると、Mrrml がボタンやマクロで Next! を使う方法とターゲット選択の開き方を案内します。",
+                }},
+                { title = "マクロ", items = {
+                    "戦闘中以外は、**Next! マクロ**、メインボタン、割り当てたキーのどれを使っても同じ順序でターゲットを探します。見つからなかった場合は、どの方法でも続きから探せます。",
+                }},
+            }},
         { version = "1.9.9", date = "2026年12月14日", sections = {
                 { title = "マクロ", items = {
                     "マクロの編集後に WoW が一時的に名前でマクロを見つけられなくても、**Next!** のマクロはターゲットの更新を続けます。",
@@ -3544,6 +3624,14 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.10", date = "2026年12月15日", sections = {
+                { title = "控制器 · WoW Forever", items = {
+                    "**新增** – **Next! 新手教學**現在支援遊戲手把。輸入 **/qt intro**，Mrrml 會教你如何透過按鍵或巨集使用 Next!，以及如何開啟目標選擇器。",
+                }},
+                { title = "巨集", items = {
+                    "非戰鬥狀態下，**Next! 巨集**、主按鈕和對應的快捷鍵會依相同順序搜尋目標。如果找不到目標，可以用這三種方式中的任一種接續搜尋。",
+                }},
+            }},
         { version = "1.9.9", date = "2026年12月14日", sections = {
                 { title = "巨集", items = {
                     "編輯巨集後，即使 WoW 暫時無法依名稱找到該巨集，**Next!** 的巨集仍會持續更新目標。",
@@ -3639,6 +3727,14 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.10", date = "15 декабря 2026 г.", sections = {
+                { title = "Геймпад · WoW Forever", items = {
+                    "**Новое** – **Обучение Next!** теперь можно пройти с геймпадом. Введи **/qt intro**, и Мррмл покажет, как использовать Next! с помощью кнопки или макроса и открывать окно выбора цели.",
+                }},
+                { title = "Макросы", items = {
+                    "Вне боя **макрос Next!**, основная кнопка и назначенная ей клавиша ищут цели в одном порядке. Если цель не найдена, продолжить поиск с того же места можно любым из трёх способов.",
+                }},
+            }},
         { version = "1.9.9", date = "14 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "Макросы **Next!** продолжают обновлять цели, даже если после изменения WoW некоторое время не находит макрос по имени.",
@@ -3734,6 +3830,14 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.10", date = "15 de diciembre de 2026", sections = {
+                { title = "Control · WoW Forever", items = {
+                    "**Nuevo** – La **introducción de Next!** ahora es compatible con controles. Escribe **/qt intro** y Mrrml te mostrará cómo usar Next! con un botón o una macro y abrir el selector de objetivos.",
+                }},
+                { title = "Macros", items = {
+                    "Fuera de combate, la **macro de Next!**, el botón principal y su atajo de teclado buscan objetivos en el mismo orden. Si no encuentras ninguno, puedes continuar la búsqueda con cualquiera de los tres.",
+                }},
+            }},
         { version = "1.9.9", date = "14 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "Las macros de **Next!** siguen actualizando sus objetivos si WoW tarda en encontrar una macro por su nombre tras un cambio.",
@@ -3831,6 +3935,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.10"] = {date="2026-12-15"},
     ["1.9.9"] = {date="2026-12-14"},
     ["1.9.8"] = {date="2026-12-13"},
     ["1.9.7"] = {date="2026-12-12"},
@@ -3884,13 +3989,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 6},
-    itIT = {locale = "enUS", translated = 6},
-    koKR = {locale = "enUS", translated = 6},
-    jaJP = {locale = "enUS", translated = 6},
-    zhTW = {locale = "enUS", translated = 6},
-    ruRU = {locale = "enUS", translated = 6},
-    esMX = {locale = "esES", translated = 6},
+    ptBR = {locale = "enUS", translated = 7},
+    itIT = {locale = "enUS", translated = 7},
+    koKR = {locale = "enUS", translated = 7},
+    jaJP = {locale = "enUS", translated = 7},
+    zhTW = {locale = "enUS", translated = 7},
+    ruRU = {locale = "enUS", translated = 7},
+    esMX = {locale = "esES", translated = 7},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

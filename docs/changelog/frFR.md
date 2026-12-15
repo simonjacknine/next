@@ -2,6 +2,14 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.10 – 15 décembre 2026
+
+### Manette · WoW Forever
+- **Nouveau** – Tu peux désormais suivre **l’introduction de Next!** à la manette. Tape **/qt intro** et Mrrml te montrera comment utiliser Next! avec un bouton ou une macro et ouvrir la sélection de cibles.
+
+### Macros
+- Hors combat, la **macro Next!**, le bouton principal et son raccourci clavier recherchent les cibles dans le même ordre. Si la recherche échoue, vous pouvez la reprendre là où elle s’est arrêtée avec l’une des trois commandes.
+
 ## 1.9.9 – 14 décembre 2026
 
 ### Macros
