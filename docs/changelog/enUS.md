@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.11 – Dec 15, 2026
+
+### Gamepad · WoW Forever
+- With a gamepad, the **Next! macro** can again target quest NPCs you’re facing even when their nameplates are hidden.
+
 ## 1.9.10 – Dec 15, 2026
 
 ### Gamepad · WoW Forever

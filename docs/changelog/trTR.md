@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.11 – 15 Aralık 2026
+
+### Oyun kumandası · WoW Forever
+- Oyun kumandasıyla **Next! makrosunu** kullandığında, isim plakaları gizli olsa bile doğrudan baktığın görev NPC’sini yeniden hedefleyebilirsin.
+
 ## 1.9.10 – 15 Aralık 2026
 
 ### Oyun kumandası · WoW Forever

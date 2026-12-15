@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.11 – 15 décembre 2026
+
+### Manette · WoW Forever
+- Avec la **macro Next!** à la manette, vous pouvez de nouveau cibler un PNJ de quête que vous regardez, même si les barres de nom sont masquées.
+
 ## 1.9.10 – 15 décembre 2026
 
 ### Manette · WoW Forever

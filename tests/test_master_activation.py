@@ -67,6 +67,111 @@ class MasterActivationTests(unittest.TestCase):
             end
         """)
 
+    def test_gamepad_turn_in_skips_empty_clear_with_hidden_nameplates(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            C_Ping={SendMacroPing=function() end}
+            targets={}
+            NS.app.db.restedXPIntegration=false
+            NS.app.db.targetFeedback.master=3
+            local npc='Marshal McBride'
+            records.Quest[783]={name='A Threat Within',finishedBy={{197}}}
+            records.Npc[197]={name=npc,spawns={[12]={{48.92,41.61}}}}
+            quests={{questID=783,title='A Threat Within',watched=true,ready=true,objectives={}}}
+            px,py=0.484,0.419
+            event('QUEST_ACCEPTED',783); event('QUEST_LOG_UPDATE'); flush(); flush()
+
+            -- Even /cleartarget [exists] before the lookup reproduced the miss
+            -- in a standalone controller macro with no addon preparation.
+            local action=master:GetAttribute('macrotext1')
+            local first=assert(action:find('/targetexact '..npc..'\n/cleartarget [dead]',1,true),action)
+            assert(not action:sub(1,first):find('/cleartarget',1,true),action)
+            assert(action:find('/ping [@target,exists,nodead]',1,true),action)
+            assert(macroBody:find(action,1,true) and #macroBody<=255)
+            for _,press in ipairs({slot,click,function() return click(true) end,slot}) do
+                assert(press()==action)
+                assert(NS.Core.lastCycle.plates==0)
+                units.target={name=npc,friendly=true,guid='npc197'}
+                event('PLAYER_TARGET_CHANGED'); flush(); flush()
+                assert(not slot():find('/cleartarget',1,true))
+                units.target=nil
+                event('PLAYER_TARGET_CHANGED'); flush(); flush()
+            end
+            plate(npc).friendly=true
+            assert(slot():find('/targetexact [nocombat] '..npc,1,true))
+        """)
+
+    def test_gamepad_search_guard_is_scoped_and_preserves_alternatives(self):
+        for interface in (16001, 11509, 20506, 50504, 120107):
+            with self.subTest(interface=interface):
+                self.setUp()
+                self.setup_actions(interface)
+                self.lua.execute(r"""
+                    local plain=assert(slot())
+                    flush()
+                    assert(plain:find('/cleartarget\n/targetexact [noexists] ',1,true),plain)
+                    InputUtil={IsGamepadUIEnabled=function() return true end}
+                    local guarded=assert(slot())
+                    flush()
+                    if macroTestInterface==16001 then
+                        assert(guarded:find('/stopmacro [combat,exists,nodead]\n/targetexact '..drusilla,1,true),guarded)
+                        assert(guarded:find('/cleartarget [dead]\n/targetexact [noexists] '..dane,1,true))
+                        combat=true
+                        assert(prepareSlot()==guarded and click(true)==guarded)
+                        combat=false
+                        units.target={name='Other NPC',friendly=true}
+                        assert(slot()==plain)
+                        units.target=nil
+                        local exists=UnitExists
+                        UnitExists=function(unit) if unit=='target' then return 'secret' end return exists(unit) end
+                        issecretvalue=function(value) return value=='secret' end
+                        assert(slot()==plain)
+                        UnitExists,issecretvalue=exists,nil
+                        InputUtil=nil
+                        assert(slot()==plain)
+                    else
+                        assert(plain==guarded)
+                    end
+                """)
+
+    def test_gamepad_rotated_pages_start_directly_without_splitting_names(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            targets={}
+            for i=1,3 do targets[i]=string.rep('霜',22)..i end
+            for i,press in ipairs({slot,click,function() return click(true) end,slot}) do
+                local name=targets[(i-1)%3+1]
+                local body=assert(press())
+                assert(body:find('/targetexact '..name..'\n/cleartarget [dead]',1,true),body)
+                assert(#body<=NS.MasterMacro.CommandBytes and #macroBody<=255)
+                flush()
+            end
+        """)
+
+    def test_gamepad_search_recovers_after_login_in_mouse_mode_but_not_manual_edits(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            local app=NS.app
+            NS.RestedXP.Sync(app)
+            local cached=macroBody
+            assert(cached:find('/stopmacro [combat,exists,nodead]\n/targetexact '..drusilla,1,true),cached)
+            InputUtil=nil
+            GetMacroInfo=function() return 'Next!',NS.MasterMacro.Icon,macroBody end
+            local saved='/run Next_Prepare()\n/stopmacro'
+            app.db.masterMacroBody=saved
+            app.masterMacroInitialized=nil
+            NS.MasterMacro.Initialize(app)
+            assert(app.db.masterMacroBody==cached)
+            macroBody=cached:gsub('%[combat,exists,nodead%]','[help]',1)
+            app.db.masterMacroBody=saved
+            app.masterMacroInitialized=nil
+            NS.MasterMacro.Initialize(app)
+            assert(app.db.masterMacroBody==saved and macroBody~=cached)
+        """)
+
     def test_move_before_poll_reorders_the_first_press_on_each_client(self):
         for interface in (16001, 11509, 20506, 50504):
             with self.subTest(interface=interface):
