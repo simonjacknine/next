@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.12 – 16 dicembre 2026
+
+### Macro
+- La **macro di Next!** sulla barra delle azioni non usa più **/run**. Puoi usarla senza confermare l’avviso di Blizzard sugli script.
+
 ## 1.9.11 – 15 dicembre 2026
 
 ### Controller · WoW Forever

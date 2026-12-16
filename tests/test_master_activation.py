@@ -50,12 +50,12 @@ class MasterActivationTests(unittest.TestCase):
                 return body
             end
             -- Emulate the client's same-press readback, not protected targeting.
-            -- Only dispatch a single global function with no arguments.
             function prepareSlot()
-                local fn=macroBody:match('^/run ([%w_]+)%(%)\n')
-                assert(fn and type(_G[fn])=='function', 'slot needs a live preparation command')
-                _G[fn]()
-                assert(#macroBody<=255)
+                local command,action=macroBody:match('^(/%w+) (%w+)\n')
+                assert(command==SLASH_QUESTTARGETSMASTER1 and action=='prepare',macroBody)
+                SlashCmdList.QUESTTARGETSMASTER(action)
+                assert(#macroBody<=255 and not macroBody:find('/run ',1,true)
+                    and not macroBody:find('/script ',1,true),macroBody)
                 local commands,callback=macroBody:match('^[^\n]+\n(.-)/nxt (c %d+)$')
                 if commands then commands=commands:gsub('\n$','') end
                 return commands,callback
@@ -65,6 +65,46 @@ class MasterActivationTests(unittest.TestCase):
                 if callback then SlashCmdList.QUESTTARGETSMASTER(callback) end
                 return commands
             end
+        """)
+
+    def test_managed_script_macros_upgrade_in_place_without_script_permission(self):
+        for saved, cached in (('idle', 'idle'), ('active', 'active'), ('idle', 'active'),
+                              ('active', 'idle'), ('idle', 'edited')):
+            with self.subTest(saved=saved, cached=cached):
+                self.setUp()
+                harness.MasterMacroTests.mock_macros(self)
+                self.lua.execute(r"""
+                    local saved,cached=...
+                    local legacy='/run Next_Prepare()\n'
+                    local bodies={
+                        idle=legacy..'/stopmacro',
+                        active=legacy..NS.Core.Macro('Wolf',{startEmpty=true})..'\n/nxt c 39',
+                    }
+                    bodies.edited=bodies.active:gsub('Next_Prepare','My_Prepare')
+                    QuestTargetsDB={masterMacroEnabled=true,masterMacroBody=bodies[saved]}
+                    macroIndex,macroBody=121,bodies[cached]:gsub('\n','\r\n')..'\r\n'
+                    GetMacroInfo=function() return 'Next!',NS.MasterMacro.Icon,macroBody end
+                    boot()
+                    if cached=='edited' then
+                        assert(edits==0 and not NS.MasterMacro.OwnedIndex(NS.app))
+                        return
+                    end
+                    assert(macroIndex==121 and NS.MasterMacro.OwnedIndex(NS.app)==121)
+                    assert(macroBody:match('^/nxt prepare\n') and not macroBody:find('/run',1,true),macroBody)
+                    assert(macroBody==NS.app.db.masterMacroBody)
+                """, saved, cached)
+
+    def test_preparation_dispatch_rejects_extra_arguments(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local calls=0
+            NS.UI.PrepareMaster=function() calls=calls+1 end
+            for _,input in ipairs({'prepare 2','prepare()','prepare /run x','p',''}) do
+                SlashCmdList.QUESTTARGETSMASTER(input)
+            end
+            assert(calls==0)
+            SlashCmdList.QUESTTARGETSMASTER('prepare')
+            assert(calls==1)
         """)
 
     def test_gamepad_turn_in_skips_empty_clear_with_hidden_nameplates(self):
@@ -290,15 +330,14 @@ class MasterActivationTests(unittest.TestCase):
         self.lua.execute(r"""
             local app=NS.app
             local old,oldWrites=macroBody,edits
-            local run=assert(_G[macroBody:match('^/run ([%w_]+)%(%)\n')])
             px=0.501
-            combat=true;run();combat=false
+            combat=true;prepareSlot();combat=false
             MacroFrame={IsShown=function() return true end}
-            run();MacroFrame=nil
-            app.enteredWorld=false;run();app.enteredWorld=true
+            prepareSlot();MacroFrame=nil
+            app.enteredWorld=false;prepareSlot();app.enteredWorld=true
             assert(edits==oldWrites and macroBody==old)
             macroBody=old..'\n/say private'
-            run()
+            prepareSlot()
             assert(edits==oldWrites and app.db.masterMacroBody==old and macroBody==old..'\n/say private')
         """)
 
@@ -337,7 +376,7 @@ class MasterActivationTests(unittest.TestCase):
             for i=1,4 do targets[i]='NPC '..i..string.rep('x',60) end
             local action,current=prepareSlot()
             assert(current~=old and action:find(targets[1],1,true))
-            -- A client that copied the old lines before /run never tried this page.
+            -- A client that copied the old lines before preparation never tried this page.
             SlashCmdList.QUESTTARGETSMASTER(old)
             flush()
             assert(click(true)==action,'skipped unconfirmed page')

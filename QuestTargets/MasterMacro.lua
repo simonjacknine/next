@@ -5,7 +5,9 @@ NS.MasterMacro = Native
 
 local NAME = "Next!"
 local IDLE = "/stopmacro"
-local PREPARE = "/run Next_Prepare()\n"
+local PREPARE = "/nxt prepare\n"
+-- Read-only signature of 1.9.10/11 macros. Never publish a script command.
+local LEGACY_PREPARE = "/run Next_Prepare()\n"
 local CALLBACK = "/nxt c "
 local CALLBACK_BYTES = 1 + #CALLBACK + 4 -- newline and maximum generation digits
 -- Leave identical room for full names, guards and feedback on every input.
@@ -254,8 +256,11 @@ local function generatedRevision(body)
     if type(body) ~= "string" or #body > Core.MACRO_BYTES then return end
     local commands, revision = body:match("^(.-)\n/nxt c ([1-9]%d?%d?%d?)$")
     if not commands then return end
-    local prepared = commands:sub(1, #PREPARE) == PREPARE
-    if prepared then commands = commands:sub(#PREPARE + 1) end
+    -- Validate each cached page with the byte budget it was generated with.
+    local first = commands:match("^([^\n]+\n)")
+    local prepared = first == PREPARE or first == LEGACY_PREPARE
+    local prefixBytes = prepared and #first or 0
+    commands = commands:sub(prefixBytes + 1)
     local keep = commands:match("^(/stopmacro %[[^\n]+%]\n)")
     if keep ~= "/stopmacro [exists,harm,nodead]\n" and keep ~= "/stopmacro [exists,noharm,nodead]\n" then keep = "" end
     local names, hostile = {}, {}
@@ -266,7 +271,7 @@ local function generatedRevision(body)
         hostile[name] = cleanup == "[dead][noharm]"
     end
     if not names[1] then return end
-    local budget = (prepared and Native.CommandBytes or Core.MACRO_BYTES - CALLBACK_BYTES) - #keep
+    local budget = Core.MACRO_BYTES - CALLBACK_BYTES - prefixBytes - #keep
     local ping = "\n" .. Core.PingCommand() .. " "
     local legacy = "\n/ping "
     local old = commands:find(legacy .. "[@target,", 1, true)
@@ -380,8 +385,8 @@ end
 
 -- Called by the first line of the owned Next! macro. Lua only prepares the
 -- remaining lines. WoW itself executes the target commands in this activation.
-function Next_Prepare()
-    local app, master = NS.app, NS.UI.master
+function Native.Prepare(app)
+    local master = NS.UI.master
     if not app or not app.db or not app.db.masterMacroEnabled or not master then return end
     if InCombatLockdown() then
         Core.PrepareDeadTargetSound(app.db.masterMacroBody, app.db)
@@ -552,9 +557,13 @@ function Native.Initialize(app)
                 local current = bodyAt(cached)
                 if not current or current == "" then return end
                 local revision, previous = generatedRevision(current), generatedRevision(saved)
-                if revision and (previous or saved == IDLE or saved == PREPARE .. IDLE) and revision ~= previous then
+                local savedIdle = saved == IDLE or saved == PREPARE .. IDLE or saved == LEGACY_PREPARE .. IDLE
+                -- A restored 1.9.10/11 idle page has no revision. Only reclaim
+                -- that exact signature when the saved page also validates.
+                local legacyIdle = current == LEGACY_PREPARE .. IDLE and previous
+                if legacyIdle or (revision and (previous or savedIdle) and revision ~= previous) then
                     app.db.masterMacroBody = current
-                    Native.generation = tonumber(revision)
+                    Native.generation = tonumber(revision or previous)
                     index = cached
                 end
             end

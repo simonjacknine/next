@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.12 – 16 Aralık 2026
+
+### Makrolar
+- Eylem çubuğundaki **Next! makrosu** artık **/run** komutunu kullanmıyor. Makroyu kullanmak için Blizzard’ın betik uyarısını onaylaman gerekmiyor.
+
 ## 1.9.11 – 15 Aralık 2026
 
 ### Oyun kumandası · WoW Forever

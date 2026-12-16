@@ -386,7 +386,9 @@ SLASH_QUESTTARGETS1 = "/qt"
 SLASH_QUESTTARGETS2 = "/questtargets"
 SLASH_QUESTTARGETSMASTER1 = "/nxt"
 SlashCmdList.QUESTTARGETSMASTER = function(input)
-    local action, generation = Core.Clean(input):match("^([cirp]) (%d+)$")
+    input = Core.Clean(input)
+    if input == "prepare" then return NS.MasterMacro.Prepare(app) end
+    local action, generation = input:match("^([cirp]) (%d+)$")
     if action == "c" then NS.MasterMacro.Completed(app, tonumber(generation))
     elseif action == "r" and app.db then NS.RareScanner.CompleteMacro(app, tonumber(generation))
     elseif action == "i" and app.db then NS.ItemTree.CompleteMacro(app, tonumber(generation))

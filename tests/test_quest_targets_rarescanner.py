@@ -743,7 +743,7 @@ class RareScannerTests(unittest.TestCase):
             checkRareTarget('Other zone rare')
             NS.app.db.masterAllModules=false
             NS.app:Refresh(false)
-            assert(macros[indices['Next!']]:match('^/run [%w_]+%(%)\\n/stopmacro$'))
+            assert(macros[indices['Next!']]:match('^/nxt prepare\\n/stopmacro$'))
             assert(not master:GetAttribute('macrotext1'))
             assertMacroTarget(macros[indices['Next! Rares']], 'Other zone rare', 'Independent rare macro')
             NS.app.db.masterAllModules=true
