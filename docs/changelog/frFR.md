@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.12 – 16 décembre 2026
+
+### Macros
+- La **macro Next!** de votre barre d’action n’utilise plus **/run**. Vous pouvez l’utiliser sans valider l’avertissement de Blizzard sur les scripts.
+
 ## 1.9.11 – 15 décembre 2026
 
 ### Manette · WoW Forever

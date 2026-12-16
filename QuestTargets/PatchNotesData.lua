@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.12", date = "16.12.2026", sections = {
+                { title = "Makros", items = {
+                    "Das **Next!-Makro** auf der Aktionsleiste kommt jetzt ohne **/run** aus. Du musst dafür Blizzards Skriptwarnung nicht mehr bestätigen.",
+                }},
+            }},
         { version = "1.9.11", date = "15.12.2026", sections = {
                 { title = "Gamepad · WoW Forever", items = {
                     "Das **Next!-Makro** erfasst per Gamepad wieder Quest-NPCs, wenn du sie direkt ansiehst und ihre Namensplaketten ausgeblendet sind.",
@@ -542,6 +547,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.12", date = "Dec 16, 2026", sections = {
+                { title = "Macros", items = {
+                    "The **Next! macro** on your action bar no longer uses **/run**. You can use it without accepting Blizzard’s script warning.",
+                }},
+            }},
         { version = "1.9.11", date = "Dec 15, 2026", sections = {
                 { title = "Gamepad · WoW Forever", items = {
                     "With a gamepad, the **Next! macro** can again target quest NPCs you’re facing even when their nameplates are hidden.",
@@ -1082,6 +1092,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.12", date = "16 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "La **macro de Next!** de la barra de acción ya no usa **/run**. Puedes usarla sin aceptar la advertencia de Blizzard sobre scripts.",
+                }},
+            }},
         { version = "1.9.11", date = "15 de diciembre de 2026", sections = {
                 { title = "Mando · WoW Forever", items = {
                     "Al usar la **macro de Next!** con el mando, vuelves a poder seleccionar al PNJ de misión que tienes delante aunque las placas de nombre estén ocultas.",
@@ -1622,6 +1637,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.12", date = "16 décembre 2026", sections = {
+                { title = "Macros", items = {
+                    "La **macro Next!** de votre barre d’action n’utilise plus **/run**. Vous pouvez l’utiliser sans valider l’avertissement de Blizzard sur les scripts.",
+                }},
+            }},
         { version = "1.9.11", date = "15 décembre 2026", sections = {
                 { title = "Manette · WoW Forever", items = {
                     "Avec la **macro Next!** à la manette, vous pouvez de nouveau cibler un PNJ de quête que vous regardez, même si les barres de nom sont masquées.",
@@ -2162,6 +2182,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.12", date = "16 Aralık 2026", sections = {
+                { title = "Makrolar", items = {
+                    "Eylem çubuğundaki **Next! makrosu** artık **/run** komutunu kullanmıyor. Makroyu kullanmak için Blizzard’ın betik uyarısını onaylaman gerekmiyor.",
+                }},
+            }},
         { version = "1.9.11", date = "15 Aralık 2026", sections = {
                 { title = "Oyun kumandası · WoW Forever", items = {
                     "Oyun kumandasıyla **Next! makrosunu** kullandığında, isim plakaları gizli olsa bile doğrudan baktığın görev NPC’sini yeniden hedefleyebilirsin.",
@@ -2702,6 +2727,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.12", date = "2026年12月16日", sections = {
+                { title = "宏", items = {
+                    "动作条上的 **Next! 宏**不再使用 **/run**。使用该宏时无需再确认暴雪的脚本警告。",
+                }},
+            }},
         { version = "1.9.11", date = "2026年12月15日", sections = {
                 { title = "手柄 · WoW Forever", items = {
                     "使用手柄触发 **Next! 宏**时，即使隐藏了姓名板，也能再次选中你正面对的任务 NPC。",
@@ -3242,6 +3272,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.12", date = "16 de dezembro de 2026", sections = {
+                { title = "Macros", items = {
+                    "A **macro do Next!** na barra de ações não usa mais **/run**. Você pode usá-la sem aceitar o aviso da Blizzard sobre scripts.",
+                }},
+            }},
         { version = "1.9.11", date = "15 de dezembro de 2026", sections = {
                 { title = "Controle · WoW Forever", items = {
                     "Com a **macro do Next!** no controle, você volta a poder selecionar o PNJ de missão para o qual está olhando, mesmo com as placas de identificação ocultas.",
@@ -3350,6 +3385,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.12", date = "16 dicembre 2026", sections = {
+                { title = "Macro", items = {
+                    "La **macro di Next!** sulla barra delle azioni non usa più **/run**. Puoi usarla senza confermare l’avviso di Blizzard sugli script.",
+                }},
+            }},
         { version = "1.9.11", date = "15 dicembre 2026", sections = {
                 { title = "Controller · WoW Forever", items = {
                     "Con la **macro di Next!** sul controller puoi di nuovo selezionare il PNG di missione che stai guardando, anche con le barre dei nomi nascoste.",
@@ -3458,6 +3498,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.12", date = "2026년 12월 16일", sections = {
+                { title = "매크로", items = {
+                    "행동 단축바의 **Next! 매크로**는 더 이상 **/run** 명령어를 사용하지 않습니다. 블리자드의 스크립트 경고에 동의하지 않아도 매크로를 사용할 수 있습니다.",
+                }},
+            }},
         { version = "1.9.11", date = "2026년 12월 15일", sections = {
                 { title = "게임패드 · WoW Forever", items = {
                     "이름표가 숨겨져 있어도 게임패드에서 **Next! 매크로**를 사용하면 정면에 있는 퀘스트 NPC를 다시 대상으로 지정할 수 있습니다.",
@@ -3566,6 +3611,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.12", date = "2026年12月16日", sections = {
+                { title = "マクロ", items = {
+                    "アクションバーの **Next! マクロ**から **/run** を削除しました。Blizzard のスクリプト警告に同意せずにマクロを使えます。",
+                }},
+            }},
         { version = "1.9.11", date = "2026年12月15日", sections = {
                 { title = "ゲームパッド · WoW Forever", items = {
                     "ゲームパッドで **Next! マクロ**を使うと、ネームプレートを非表示にしていても、正面のクエスト NPC を再びターゲットにできます。",
@@ -3674,6 +3724,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.12", date = "2026年12月16日", sections = {
+                { title = "巨集", items = {
+                    "快捷列上的 **Next! 巨集**不再使用 **/run**。使用這個巨集時無須再確認暴雪的指令碼警告。",
+                }},
+            }},
         { version = "1.9.11", date = "2026年12月15日", sections = {
                 { title = "控制器 · WoW Forever", items = {
                     "使用控制器觸發 **Next! 巨集**時，即使隱藏了名條，也能再次選取你正面對的任務 NPC。",
@@ -3782,6 +3837,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.12", date = "16 декабря 2026 г.", sections = {
+                { title = "Макросы", items = {
+                    "**Макрос Next!** на панели команд больше не использует **/run**. Теперь для его запуска не нужно подтверждать предупреждение Blizzard о скриптах.",
+                }},
+            }},
         { version = "1.9.11", date = "15 декабря 2026 г.", sections = {
                 { title = "Геймпад · WoW Forever", items = {
                     "Теперь **макрос Next!** при игре с геймпадом снова выбирает в цель персонажа задания, на которого вы смотрите, даже если индикаторы здоровья скрыты.",
@@ -3890,6 +3950,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.12", date = "16 de diciembre de 2026", sections = {
+                { title = "Macros", items = {
+                    "La **macro de Next!** de la barra de acción ya no usa **/run**. Puedes usarla sin aceptar la advertencia de Blizzard sobre scripts.",
+                }},
+            }},
         { version = "1.9.11", date = "15 de diciembre de 2026", sections = {
                 { title = "Control · WoW Forever", items = {
                     "Al usar la **macro de Next!** con el control, puedes volver a seleccionar al PNJ de misión que tienes enfrente aunque las placas de nombre estén ocultas.",
@@ -4000,6 +4065,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.12"] = {date="2026-12-16"},
     ["1.9.11"] = {date="2026-12-15"},
     ["1.9.10"] = {date="2026-12-15"},
     ["1.9.9"] = {date="2026-12-14"},
@@ -4055,13 +4121,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 8},
-    itIT = {locale = "enUS", translated = 8},
-    koKR = {locale = "enUS", translated = 8},
-    jaJP = {locale = "enUS", translated = 8},
-    zhTW = {locale = "enUS", translated = 8},
-    ruRU = {locale = "enUS", translated = 8},
-    esMX = {locale = "esES", translated = 8},
+    ptBR = {locale = "enUS", translated = 9},
+    itIT = {locale = "enUS", translated = 9},
+    koKR = {locale = "enUS", translated = 9},
+    jaJP = {locale = "enUS", translated = 9},
+    zhTW = {locale = "enUS", translated = 9},
+    ruRU = {locale = "enUS", translated = 9},
+    esMX = {locale = "esES", translated = 9},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

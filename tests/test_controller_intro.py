@@ -825,7 +825,7 @@ class ControllerIntroTests(unittest.TestCase):
                     assert(slots[slot][1]=='macro' and slots[slot][2]==macroIndex)
                     -- Simulate WoW dispatching the unmodified action button.
                     UnitIsUnit=function(a,b) return a=='target' and b=='player' end
-                    Next_Prepare()
+                    SlashCmdList.QUESTTARGETSMASTER('prepare')
                     assert(macroBody:find('/target [nocombat] player',1,true))
                     assert(macroBody:find(choice=='PAD2' and '/ping ' or '/tm ',1,true))
                     SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
@@ -961,7 +961,7 @@ class ControllerIntroTests(unittest.TestCase):
             pad('PAD1')
             assert(NS.app.tutorialMarkMacro and not NS.app.tutorialPicker)
             UnitIsUnit=function() return true end
-            Next_Prepare()
+            SlashCmdList.QUESTTARGETSMASTER('prepare')
             assert(macroBody:find(NS.app.tutorialMarkMacro,1,true))
             SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
             assert(QuestTargetsTutorialFinish:IsShown() and not NS.app.tutorialMarkMacro)

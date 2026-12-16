@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.12 – Dec 16, 2026
+
+### Macros
+- The **Next! macro** on your action bar no longer uses **/run**. You can use it without accepting Blizzard’s script warning.
+
 ## 1.9.11 – Dec 15, 2026
 
 ### Gamepad · WoW Forever
