@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.13 – 16 décembre 2026
+
+### WoW Forever 1.60.1.71427
+- Mettez **QuestieDB** à jour séparément vers la version **1.1.15** pour que Next! puisse afficher les deux objectifs corrigés de la quête 92745.
+
 ## 1.9.12 – 16 décembre 2026
 
 ### Macros

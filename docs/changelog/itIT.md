@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.13 – 16 dicembre 2026
+
+### WoW Forever 1.60.1.71427
+- Aggiorna **QuestieDB** separatamente alla versione **1.1.15** per consentire a Next! di mostrare entrambi gli obiettivi corretti della missione 92745.
+
 ## 1.9.12 – 16 dicembre 2026
 
 ### Macro

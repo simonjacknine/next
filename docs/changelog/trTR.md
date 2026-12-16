@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.13 – 16 Aralık 2026
+
+### WoW Forever 1.60.1.71427
+- Next! eklentisinin 92745 numaralı görevin düzeltilen iki hedefini de gösterebilmesi için **QuestieDB** eklentisini ayrıca **1.1.15** sürümüne güncelleyin.
+
 ## 1.9.12 – 16 Aralık 2026
 
 ### Makrolar

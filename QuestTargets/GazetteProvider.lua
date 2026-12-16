@@ -15,6 +15,9 @@ end
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
 local metadata = NS.GazetteReleases
+metadata["1.9.13"].types = {
+    {"important"}, -- QuestieDB update for WoW Forever
+}
 metadata["1.9.12"].types = {
     {"fixed"}, -- Macros
 }
