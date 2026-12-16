@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.13", date = "16.12.2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Aktualisiere **QuestieDB** separat auf **1.1.15**, damit Next! für **Der Status der Minen** (Quest 92745) beide korrigierten Ziele anzeigen kann.",
+                }},
+            }},
         { version = "1.9.12", date = "16.12.2026", sections = {
                 { title = "Makros", items = {
                     "Das **Next!-Makro** auf der Aktionsleiste kommt jetzt ohne **/run** aus. Du musst dafür Blizzards Skriptwarnung nicht mehr bestätigen.",
@@ -547,6 +552,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.13", date = "Dec 16, 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Update **QuestieDB** separately to **1.1.15** so Next! can show both corrected objectives for **The State of the Mines** (quest 92745).",
+                }},
+            }},
         { version = "1.9.12", date = "Dec 16, 2026", sections = {
                 { title = "Macros", items = {
                     "The **Next! macro** on your action bar no longer uses **/run**. You can use it without accepting Blizzard’s script warning.",
@@ -1092,6 +1102,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.13", date = "16 de diciembre de 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Actualiza **QuestieDB** por separado a la versión **1.1.15** para que Next! pueda mostrar los dos objetivos corregidos de la misión 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "La **macro de Next!** de la barra de acción ya no usa **/run**. Puedes usarla sin aceptar la advertencia de Blizzard sobre scripts.",
@@ -1637,6 +1652,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.13", date = "16 décembre 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Mettez **QuestieDB** à jour séparément vers la version **1.1.15** pour que Next! puisse afficher les deux objectifs corrigés de la quête 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 décembre 2026", sections = {
                 { title = "Macros", items = {
                     "La **macro Next!** de votre barre d’action n’utilise plus **/run**. Vous pouvez l’utiliser sans valider l’avertissement de Blizzard sur les scripts.",
@@ -2182,6 +2202,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.13", date = "16 Aralık 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Next! eklentisinin 92745 numaralı görevin düzeltilen iki hedefini de gösterebilmesi için **QuestieDB** eklentisini ayrıca **1.1.15** sürümüne güncelleyin.",
+                }},
+            }},
         { version = "1.9.12", date = "16 Aralık 2026", sections = {
                 { title = "Makrolar", items = {
                     "Eylem çubuğundaki **Next! makrosu** artık **/run** komutunu kullanmıyor. Makroyu kullanmak için Blizzard’ın betik uyarısını onaylaman gerekmiyor.",
@@ -2727,6 +2752,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.13", date = "2026年12月16日", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "请单独将 **QuestieDB** 更新至 **1.1.15**，以便 Next! 显示任务 92745 修正后的两个目标。",
+                }},
+            }},
         { version = "1.9.12", date = "2026年12月16日", sections = {
                 { title = "宏", items = {
                     "动作条上的 **Next! 宏**不再使用 **/run**。使用该宏时无需再确认暴雪的脚本警告。",
@@ -3272,6 +3302,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.13", date = "16 de dezembro de 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Atualize o **QuestieDB** separadamente para a versão **1.1.15** para que o Next! possa mostrar os dois objetivos corrigidos da missão 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 de dezembro de 2026", sections = {
                 { title = "Macros", items = {
                     "A **macro do Next!** na barra de ações não usa mais **/run**. Você pode usá-la sem aceitar o aviso da Blizzard sobre scripts.",
@@ -3385,6 +3420,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.13", date = "16 dicembre 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Aggiorna **QuestieDB** separatamente alla versione **1.1.15** per consentire a Next! di mostrare entrambi gli obiettivi corretti della missione 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 dicembre 2026", sections = {
                 { title = "Macro", items = {
                     "La **macro di Next!** sulla barra delle azioni non usa più **/run**. Puoi usarla senza confermare l’avviso di Blizzard sugli script.",
@@ -3498,6 +3538,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.13", date = "2026년 12월 16일", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Next!에서 퀘스트 92745의 수정된 목표 두 개를 모두 보려면 **QuestieDB**를 별도로 **1.1.15** 버전으로 업데이트하세요.",
+                }},
+            }},
         { version = "1.9.12", date = "2026년 12월 16일", sections = {
                 { title = "매크로", items = {
                     "행동 단축바의 **Next! 매크로**는 더 이상 **/run** 명령어를 사용하지 않습니다. 블리자드의 스크립트 경고에 동의하지 않아도 매크로를 사용할 수 있습니다.",
@@ -3611,6 +3656,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.13", date = "2026年12月16日", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "クエスト 92745 の修正された 2 つの目標を Next! で表示するには、**QuestieDB** を別途 **1.1.15** に更新してください。",
+                }},
+            }},
         { version = "1.9.12", date = "2026年12月16日", sections = {
                 { title = "マクロ", items = {
                     "アクションバーの **Next! マクロ**から **/run** を削除しました。Blizzard のスクリプト警告に同意せずにマクロを使えます。",
@@ -3724,6 +3774,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.13", date = "2026年12月16日", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "請將 **QuestieDB** 單獨更新至 **1.1.15**，讓 Next! 顯示任務 92745 修正後的兩個目標。",
+                }},
+            }},
         { version = "1.9.12", date = "2026年12月16日", sections = {
                 { title = "巨集", items = {
                     "快捷列上的 **Next! 巨集**不再使用 **/run**。使用這個巨集時無須再確認暴雪的指令碼警告。",
@@ -3837,6 +3892,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.13", date = "16 декабря 2026 г.", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Отдельно обновите **QuestieDB** до версии **1.1.15**, чтобы Next! мог показать обе исправленные цели задания 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 декабря 2026 г.", sections = {
                 { title = "Макросы", items = {
                     "**Макрос Next!** на панели команд больше не использует **/run**. Теперь для его запуска не нужно подтверждать предупреждение Blizzard о скриптах.",
@@ -3950,6 +4010,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.13", date = "16 de diciembre de 2026", sections = {
+                { title = "WoW Forever 1.60.1.71427", items = {
+                    "Actualiza **QuestieDB** por separado a la versión **1.1.15** para que Next! pueda mostrar los dos objetivos corregidos de la misión 92745.",
+                }},
+            }},
         { version = "1.9.12", date = "16 de diciembre de 2026", sections = {
                 { title = "Macros", items = {
                     "La **macro de Next!** de la barra de acción ya no usa **/run**. Puedes usarla sin aceptar la advertencia de Blizzard sobre scripts.",
@@ -4065,6 +4130,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.13"] = {date="2026-12-16"},
     ["1.9.12"] = {date="2026-12-16"},
     ["1.9.11"] = {date="2026-12-15"},
     ["1.9.10"] = {date="2026-12-15"},
@@ -4121,13 +4187,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 9},
-    itIT = {locale = "enUS", translated = 9},
-    koKR = {locale = "enUS", translated = 9},
-    jaJP = {locale = "enUS", translated = 9},
-    zhTW = {locale = "enUS", translated = 9},
-    ruRU = {locale = "enUS", translated = 9},
-    esMX = {locale = "esES", translated = 9},
+    ptBR = {locale = "enUS", translated = 10},
+    itIT = {locale = "enUS", translated = 10},
+    koKR = {locale = "enUS", translated = 10},
+    jaJP = {locale = "enUS", translated = 10},
+    zhTW = {locale = "enUS", translated = 10},
+    ruRU = {locale = "enUS", translated = 10},
+    esMX = {locale = "esES", translated = 10},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

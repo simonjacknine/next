@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.13 – Dec 16, 2026
+
+### WoW Forever 1.60.1.71427
+- Update **QuestieDB** separately to **1.1.15** so Next! can show both corrected objectives for **The State of the Mines** (quest 92745).
+
 ## 1.9.12 – Dec 16, 2026
 
 ### Macros
