@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.15 – 19 de dezembro de 2026
+
+### RareScanner
+- No WoW Forever, o Next! desativa e bloqueia temporariamente a opção **Ativar seleção de alvos raros** quando o RareScanner usa as áreas de surgimento introduzidas na versão 1.60.1.24. Isso ajuda a evitar travamentos ao mudar de zona. Sua preferência continua salva.
+
 ## 1.9.14 – 19 de dezembro de 2026
 
 ### Desempenho

@@ -1,5 +1,10 @@
 # Next – Notas del parche
 
+## 1.9.15 – 19 de diciembre de 2026
+
+### RareScanner
+- En WoW Forever, Next! desactiva y bloquea temporalmente **Activar la búsqueda de criaturas raras** cuando RareScanner usa las áreas de aparición introducidas en la versión 1.60.1.24. Esto ayuda a evitar bloqueos al cambiar de zona. Se conserva tu configuración.
+
 ## 1.9.14 – 19 de diciembre de 2026
 
 ### Rendimiento

@@ -4,6 +4,11 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.15 – 19.12.2026
+
+### RareScanner
+- Bei RareScanner-Versionen mit der neuen Anzeige für Spawngebiete (ab 1.60.1.24) ist **Rare-Zielsuche aktivieren** in WoW Forever vorübergehend ausgeschaltet und gesperrt. Das soll Hänger beim Gebietswechsel vermeiden. Deine Einstellung bleibt gespeichert.
+
 ## 1.9.14 – 19.12.2026
 
 ### Leistung

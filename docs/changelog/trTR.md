@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.15 – 19 Aralık 2026
+
+### RareScanner
+- RareScanner 1.60.1.24 ile gelen doğma alanlarını kullandığında Next!, bölge değişimlerindeki donmaları önlemeye yardımcı olmak için WoW Forever’da **Nadir hedeflemeyi etkinleştir** seçeneğini geçici olarak kapatıp kilitler. Ayarınız korunur.
+
 ## 1.9.14 – 19 Aralık 2026
 
 ### Performans

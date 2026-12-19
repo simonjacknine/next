@@ -165,8 +165,18 @@ local function silverDragon()
     end
 end
 
+-- #129: Forever 1.60.1.24 introduced SetInside with area overlays. Its
+-- Explorer builds the whole zone before our icon adapter can read a point.
+-- Pause targeting at the provider boundary until the adapter supports it.
+local function targetingPaused()
+    return type(RSOverlayMixin) == "table" and type(RSOverlayMixin.SetInside) == "function" and isForever()
+end
+
 local function provider()
-    if rareScannerAvailable() then return "RareScanner" end
+    if rareScannerAvailable() then
+        if targetingPaused() then return nil end
+        return "RareScanner"
+    end
     if silverDragon() then return "SilverDragon" end
 end
 
@@ -179,10 +189,11 @@ function Integration.EnabledProvider(app)
 end
 
 function Integration.ZoneAvailable()
-    if provider() == "SilverDragon" then
+    local source = provider()
+    if source == "SilverDragon" then
         return C_Map ~= nil and type(C_Map.GetBestMapForUnit) == "function"
     end
-    return rareScannerAvailable() and C_Map and type(C_Map.GetBestMapForUnit) == "function"
+    return source == "RareScanner" and C_Map and type(C_Map.GetBestMapForUnit) == "function"
         and RSWorldMapButtonMixin and type(RSWorldMapButtonMixin.SetupMenu) == "function"
         and DropdownButtonMixin and type(DropdownButtonMixin.SetupMenu) == "function"
 end
@@ -263,7 +274,7 @@ local function observeMark(_, x, y, _, _, _, source, groupPin)
 end
 
 local function observeOverlays()
-    if markHooked or not rareScannerAvailable() then return end
+    if markHooked or provider() ~= "RareScanner" then return end
     hooksecurefunc(RSOverlayMixin, "OnAcquired", observeMark)
     markHooked = true
 end
@@ -643,6 +654,9 @@ local function searchEntry(app)
 end
 
 function Integration.AdapterProblem(app)
+    if app.db.rareScannerIntegration ~= false and targetingPaused() and rareScannerAvailable() then
+        return "Explorer/RSOverlayZone"
+    end
     if Integration.EnabledProvider(app) ~= "RareScanner" then return end
     if zoneFailure and zoneFailure.reason ~= "pending" then return zoneFailure.reason end
     return zoneCache and zoneCache.spawnProblem or markedProblem

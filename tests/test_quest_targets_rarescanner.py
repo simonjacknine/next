@@ -62,6 +62,59 @@ class RareScannerTests(unittest.TestCase):
                     assert(button:GetAttribute('macrotext1'):find('Test Rare',1,true))
                 """, interface)
 
+    def test_forever_zone_overlay_pauses_rare_targeting_without_changing_preferences(self):
+        for saved in (True, False, None):
+            with self.subTest(saved=saved):
+                addon.QuestTargetsTests.setUp(self)
+                self.lua.execute("""
+                    local saved = ...
+                    GetBuildInfo=function() return '', '', '', 16001 end
+                    QuestTargetsSettingsDB={preferences={rareScannerIntegration=saved,rareScannerZone=true}}
+                    local scanner={db={char={overlayActive={[462]={}}},global={
+                        rare_names={deDE={[462]='Marked rare'}},rares_found={[462]={mapID=1436}},
+                    }}}
+                    local lib=LibStub
+                    LibStub=function(name,silent)
+                        if name=='AceAddon-3.0' then return {GetAddon=function() return scanner end} end
+                        return lib(name,silent)
+                    end
+                    local menus, explorers=0,0
+                    C_Map={GetBestMapForUnit=function() return 1436 end, GetMapArtID=function() return 1 end}
+                    DropdownButtonMixin={SetupMenu=function() end}
+                    RSWorldMapButtonMixin={SetupMenu=function() menus=menus+1 end}
+                    RSExplorerRareList={OnElementSelectionChanged=function() explorers=explorers+1 end}
+                    local acquired=function() end
+                    RSOverlayMixin={OnAcquired=acquired,SetInside=function() end}
+                    boot()
+                    local app,rare=NS.app,NS.RareScanner
+                    NS.UI.Settings(app)
+                    local panel=NS.UI.settings
+                    local toggle=panel.rareScannerIntegrationToggle
+                    assert(not toggle.enabled and not toggle:GetChecked(), 'rare targeting must be locked off')
+                    assert(not panel.rareScannerZoneToggle.enabled and not panel.rareScannerHotkey.enabled)
+                    assert(not rare.ZoneAvailable() and not rare.MarkingAvailable())
+                    assert(not rare.markButton and not rare.EnabledProvider(app))
+                    assert(RSOverlayMixin.OnAcquired==acquired, 'incompatible mark hook must stay detached')
+                    toggle.scripts.OnClick(toggle)
+                    assert(app.db.rareScannerIntegration==saved)
+                    assert(QuestTargetsSettingsDB.preferences.rareScannerIntegration==saved)
+                    for _,zone in ipairs({true,false}) do
+                        app.db.rareScannerZone=zone
+                        event('ZONE_CHANGED_NEW_AREA'); flush()
+                        event('ZONE_CHANGED_INDOORS'); flush()
+                        mockTime=GetTime()+65; tick(); flush()
+                        assert(not rare.SearchEntry(app) and not NS.UI.master.entry.names['Marked rare'])
+                    end
+                    assert(menus==0 and explorers==0, 'neither zone nor marked rares may invoke Explorer')
+                    -- Simulate removal of the temporary restriction with the user's original setting.
+                    RSOverlayMixin.SetInside=nil
+                    event('ADDON_LOADED','RareScanner'); flush()
+                    NS.UI.UpdateSettings(app)
+                    assert(toggle.enabled and toggle:GetChecked()==(saved~=false))
+                    assert((rare.EnabledProvider(app)=='RareScanner')==(saved~=false))
+                    assert((explorers>0)==(saved~=false))
+                """, saved)
+
     def test_silverdragon_reuses_rare_button_and_yields_to_rarescanner(self):
         addon.QuestTargetsTests.setUp(self)
         self.lua.execute("""
