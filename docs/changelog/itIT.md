@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.15 – 19 dicembre 2026
+
+### RareScanner
+- In WoW Forever, Next! disattiva e blocca temporaneamente **Abilita la selezione delle creature rare** quando RareScanner usa le aree di comparsa introdotte nella versione 1.60.1.24. Questo aiuta a evitare blocchi durante i cambi di zona. La tua preferenza resta salvata.
+
 ## 1.9.14 – 19 dicembre 2026
 
 ### Prestazioni

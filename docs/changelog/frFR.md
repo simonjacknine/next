@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.15 – 19 décembre 2026
+
+### RareScanner
+- Dans WoW Forever, Next! désactive et verrouille temporairement **Activer le ciblage des rares** lorsque RareScanner utilise les zones d’apparition introduites en version 1.60.1.24. Cela permet de limiter les blocages lors des changements de zone. Votre réglage reste enregistré.
+
 ## 1.9.14 – 19 décembre 2026
 
 ### Performances

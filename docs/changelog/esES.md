@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.15 – 19 de diciembre de 2026
+
+### RareScanner
+- En WoW Forever, Next! desactiva y bloquea temporalmente **Activar búsqueda de raros** cuando RareScanner usa las zonas de aparición introducidas en la versión 1.60.1.24. Esto ayuda a evitar bloqueos al cambiar de zona. Se conserva tu preferencia.
+
 ## 1.9.14 – 19 de diciembre de 2026
 
 ### Rendimiento
