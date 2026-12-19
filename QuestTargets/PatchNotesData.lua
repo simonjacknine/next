@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.14", date = "19.12.2026", sections = {
+                { title = "Leistung", items = {
+                    "Next! berechnet beim Wechsel der Zone oder Unterzone weniger Ziele neu. Fehlen in QuestieDB Spawnpunkte, prüft Next! gezielt die betroffenen Gegner erneut.",
+                }},
+            }},
         { version = "1.9.13", date = "16.12.2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Aktualisiere **QuestieDB** separat auf **1.1.15**, damit Next! für **Der Status der Minen** (Quest 92745) beide korrigierten Ziele anzeigen kann.",
@@ -552,6 +557,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.14", date = "Dec 19, 2026", sections = {
+                { title = "Performance", items = {
+                    "Next! recalculates fewer targets when you change zones or subzones. When QuestieDB lacks spawn locations, Next! retries only the affected NPCs.",
+                }},
+            }},
         { version = "1.9.13", date = "Dec 16, 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Update **QuestieDB** separately to **1.1.15** so Next! can show both corrected objectives for **The State of the Mines** (quest 92745).",
@@ -1102,6 +1112,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.14", date = "19 de diciembre de 2026", sections = {
+                { title = "Rendimiento", items = {
+                    "Next! recalcula menos objetivos al cambiar de zona o subzona. Si faltan puntos de aparición en QuestieDB, solo vuelve a consultar los PNJ afectados.",
+                }},
+            }},
         { version = "1.9.13", date = "16 de diciembre de 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Actualiza **QuestieDB** por separado a la versión **1.1.15** para que Next! pueda mostrar los dos objetivos corregidos de la misión 92745.",
@@ -1652,6 +1667,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.14", date = "19 décembre 2026", sections = {
+                { title = "Performances", items = {
+                    "Next! recalcule moins de cibles lors des changements de zone ou de sous-zone. Si des points d’apparition manquent dans QuestieDB, seuls les PNJ concernés sont vérifiés à nouveau.",
+                }},
+            }},
         { version = "1.9.13", date = "16 décembre 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Mettez **QuestieDB** à jour séparément vers la version **1.1.15** pour que Next! puisse afficher les deux objectifs corrigés de la quête 92745.",
@@ -2202,6 +2222,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.14", date = "19 Aralık 2026", sections = {
+                { title = "Performans", items = {
+                    "Next! bölge veya alt bölge değiştirirken daha az hedefi yeniden hesaplar. QuestieDB’de doğma noktaları eksikse yalnızca ilgili NPC’leri tekrar kontrol eder.",
+                }},
+            }},
         { version = "1.9.13", date = "16 Aralık 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Next! eklentisinin 92745 numaralı görevin düzeltilen iki hedefini de gösterebilmesi için **QuestieDB** eklentisini ayrıca **1.1.15** sürümüne güncelleyin.",
@@ -2752,6 +2777,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.14", date = "2026年12月19日", sections = {
+                { title = "性能", items = {
+                    "切换区域或子区域时，Next! 需要重新计算的目标更少。若 QuestieDB 缺少刷新点信息，Next! 只会重新查询受影响的 NPC。",
+                }},
+            }},
         { version = "1.9.13", date = "2026年12月16日", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "请单独将 **QuestieDB** 更新至 **1.1.15**，以便 Next! 显示任务 92745 修正后的两个目标。",
@@ -3302,6 +3332,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.14", date = "19 de dezembro de 2026", sections = {
+                { title = "Desempenho", items = {
+                    "O Next! recalcula menos alvos ao mudar de zona ou subzona. Se faltarem pontos de surgimento no QuestieDB, apenas os PNJs afetados serão consultados novamente.",
+                }},
+            }},
         { version = "1.9.13", date = "16 de dezembro de 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Atualize o **QuestieDB** separadamente para a versão **1.1.15** para que o Next! possa mostrar os dois objetivos corrigidos da missão 92745.",
@@ -3420,6 +3455,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.14", date = "19 dicembre 2026", sections = {
+                { title = "Prestazioni", items = {
+                    "Next! ricalcola meno bersagli quando cambi zona o sottozona. Se in QuestieDB mancano i punti di comparsa, ricontrolla solo i PNG interessati.",
+                }},
+            }},
         { version = "1.9.13", date = "16 dicembre 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Aggiorna **QuestieDB** separatamente alla versione **1.1.15** per consentire a Next! di mostrare entrambi gli obiettivi corretti della missione 92745.",
@@ -3538,6 +3578,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.14", date = "2026년 12월 19일", sections = {
+                { title = "성능", items = {
+                    "지역이나 하위 지역을 이동할 때 Next!가 다시 계산하는 대상 수가 줄었습니다. QuestieDB에 생성 위치 정보가 없으면 해당 NPC만 다시 확인합니다.",
+                }},
+            }},
         { version = "1.9.13", date = "2026년 12월 16일", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Next!에서 퀘스트 92745의 수정된 목표 두 개를 모두 보려면 **QuestieDB**를 별도로 **1.1.15** 버전으로 업데이트하세요.",
@@ -3656,6 +3701,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.14", date = "2026年12月19日", sections = {
+                { title = "パフォーマンス", items = {
+                    "ゾーンやサブゾーンを移動した際に、Next! が再計算するターゲットの数を減らしました。QuestieDB に出現地点の情報がない場合は、該当する NPC だけを再確認します。",
+                }},
+            }},
         { version = "1.9.13", date = "2026年12月16日", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "クエスト 92745 の修正された 2 つの目標を Next! で表示するには、**QuestieDB** を別途 **1.1.15** に更新してください。",
@@ -3774,6 +3824,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.14", date = "2026年12月19日", sections = {
+                { title = "效能", items = {
+                    "切換區域或子區域時，Next! 需要重新計算的目標更少。若 QuestieDB 缺少重生點資訊，Next! 只會重新查詢受影響的 NPC。",
+                }},
+            }},
         { version = "1.9.13", date = "2026年12月16日", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "請將 **QuestieDB** 單獨更新至 **1.1.15**，讓 Next! 顯示任務 92745 修正後的兩個目標。",
@@ -3892,6 +3947,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.14", date = "19 декабря 2026 г.", sections = {
+                { title = "Производительность", items = {
+                    "При смене зоны или подзоны Next! пересчитывает меньше целей. Если в QuestieDB нет данных о точках появления, Next! повторно проверяет только соответствующих НИП.",
+                }},
+            }},
         { version = "1.9.13", date = "16 декабря 2026 г.", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Отдельно обновите **QuestieDB** до версии **1.1.15**, чтобы Next! мог показать обе исправленные цели задания 92745.",
@@ -4010,6 +4070,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.14", date = "19 de diciembre de 2026", sections = {
+                { title = "Rendimiento", items = {
+                    "Next! recalcula menos objetivos al cambiar de zona o subzona. Si faltan puntos de aparición en QuestieDB, solo vuelve a consultar los PNJ afectados.",
+                }},
+            }},
         { version = "1.9.13", date = "16 de diciembre de 2026", sections = {
                 { title = "WoW Forever 1.60.1.71427", items = {
                     "Actualiza **QuestieDB** por separado a la versión **1.1.15** para que Next! pueda mostrar los dos objetivos corregidos de la misión 92745.",
@@ -4130,6 +4195,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.14"] = {date="2026-12-19"},
     ["1.9.13"] = {date="2026-12-16"},
     ["1.9.12"] = {date="2026-12-16"},
     ["1.9.11"] = {date="2026-12-15"},
@@ -4187,13 +4253,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 10},
-    itIT = {locale = "enUS", translated = 10},
-    koKR = {locale = "enUS", translated = 10},
-    jaJP = {locale = "enUS", translated = 10},
-    zhTW = {locale = "enUS", translated = 10},
-    ruRU = {locale = "enUS", translated = 10},
-    esMX = {locale = "esES", translated = 10},
+    ptBR = {locale = "enUS", translated = 11},
+    itIT = {locale = "enUS", translated = 11},
+    koKR = {locale = "enUS", translated = 11},
+    jaJP = {locale = "enUS", translated = 11},
+    zhTW = {locale = "enUS", translated = 11},
+    ruRU = {locale = "enUS", translated = 11},
+    esMX = {locale = "esES", translated = 11},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

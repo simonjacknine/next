@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.14 – 19 Aralık 2026
+
+### Performans
+- Next! bölge veya alt bölge değiştirirken daha az hedefi yeniden hesaplar. QuestieDB’de doğma noktaları eksikse yalnızca ilgili NPC’leri tekrar kontrol eder.
+
 ## 1.9.13 – 16 Aralık 2026
 
 ### WoW Forever 1.60.1.71427

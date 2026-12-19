@@ -8,12 +8,17 @@ local function zoneNames()
     if not C_Map or type(C_Map.GetAreaInfo) ~= "function" then return end
     local names = {}
     local function add(name)
-        if type(name) == "string" and name ~= "" then names[name] = true end
+        if Core.Readable(name) and type(name) == "string" and name ~= "" then names[name] = true end
     end
-    if type(GetRealZoneText) == "function" then add(GetRealZoneText()) end
+    local realZone, playerMap
+    if type(GetRealZoneText) == "function" then realZone = GetRealZoneText() end
+    if not Core.Readable(realZone) then realZone = nil end
+    add(realZone)
     if type(GetZoneText) == "function" then add(GetZoneText()) end
-    if type(C_Map.GetBestMapForUnit) == "function" and type(C_Map.GetMapInfo) == "function" then
-        local mapID = C_Map.GetBestMapForUnit("player")
+    if type(C_Map.GetBestMapForUnit) == "function" then playerMap = C_Map.GetBestMapForUnit("player") end
+    if not Core.Readable(playerMap) then playerMap = nil end
+    if type(C_Map.GetMapInfo) == "function" then
+        local mapID = playerMap
         for _ = 1, 12 do
             if type(mapID) ~= "number" or mapID <= 0 then break end
             local info = C_Map.GetMapInfo(mapID)
@@ -26,7 +31,7 @@ local function zoneNames()
             mapID = info.parentMapID
         end
     end
-    return next(names) and names or nil
+    return next(names) and names or nil, playerMap, realZone
 end
 
 -- A single area can occur in many spawn lists. Share its retry budget
@@ -35,16 +40,25 @@ local areaNames, missingAreas, nextAreaCheck = {}, {}, nil
 local retryDelays = {1, 2, 4, 8, 16}
 local PLAYER_ZONE = "player" -- spawn areas use numeric IDs
 
-function Database.RefreshZone()
-    local old, current = Database.currentZoneNames or {}, zoneNames()
+local lastMap, lastRealZone
+function Database.RefreshZone(reuseUnchanged)
+    local old = Database.currentZoneNames or {}
+    local current, mapID, realZone = zoneNames()
+    local sameView = current and type(mapID) == "number" and mapID > 0
+        and mapID == lastMap and realZone == lastRealZone
+    lastMap, lastRealZone = mapID, realZone
     local changed = false
     for name in pairs(old) do if not current or not current[name] then changed = true end end
     for name in pairs(current or {}) do if not old[name] then changed = true end end
+    -- Crossing a subzone or an indoor threshold often leaves every name
+    -- used for spawn eligibility unchanged. Preserve outstanding retries too.
+    if reuseUnchanged and not changed then return false, sameView end
     if changed then NS.Scanner.ZoneChanged() end
     Database.currentZoneNames = current
     Database.zoneBlocked = {}
     Database.zoneEligibility = {}
     areaNames, missingAreas, nextAreaCheck = {}, {}, nil
+    return true
 end
 
 local function readArea(areaID)
@@ -82,8 +96,9 @@ end
 
 local function recoveredArea(areaID)
     if areaID ~= PLAYER_ZONE then return readArea(areaID) end
-    local current = zoneNames()
+    local current, mapID, realZone = zoneNames()
     if not current then return end
+    lastMap, lastRealZone = mapID, realZone
     NS.Scanner.ZoneChanged()
     Database.currentZoneNames = current
     return true
@@ -121,7 +136,7 @@ function Database.InZone(db, npcID, questID)
     local cached = Database.zoneEligibility and Database.zoneEligibility[npcID]
     if cached ~= nil then return cached end
     local spawns
-    if NS.Proximity then spawns = NS.Proximity.Spawns(db, npcID)
+    if NS.Proximity then spawns = NS.Proximity.Spawns(db, npcID, questID)
     else spawns = db.Npc.Get(npcID, "spawns") end
     if type(spawns) ~= "table" then return true end
     if not next(spawns) then

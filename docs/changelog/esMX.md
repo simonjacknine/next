@@ -1,5 +1,10 @@
 # Next – Notas del parche
 
+## 1.9.14 – 19 de diciembre de 2026
+
+### Rendimiento
+- Next! recalcula menos objetivos al cambiar de zona o subzona. Si faltan puntos de aparición en QuestieDB, solo vuelve a consultar los PNJ afectados.
+
 ## 1.9.13 – 16 de diciembre de 2026
 
 ### WoW Forever 1.60.1.71427
