@@ -13,17 +13,24 @@ local function reset(db)
         and P.converter == db.EraToForever then return end
     P.provider, P.flavor, P.support, P.converter = db, flavor, db.Support, db.EraToForever
     P.spawns, P.names, P.points, P.distances, P.maps, P.lookedUpNames = {}, {}, {}, {}, nil, nil
-    P.failedSpawns, P.retryAt, P.retryDelay, P.mapsPending = {}, nil, nil, nil
+    P.failedSpawns, P.retryAt, P.retryDelay, P.mapsPending, P.fullRetry = {}, nil, nil, nil, nil
+    P.incompletePoints = {}
     P.revision = P.revision + 1
 end
 
 -- Failed lookups are not empty results. Suppress duplicate requests from
 -- zoning, ranking and the picker until the next retry or manual refresh.
-function P.RetryLater()
+local function scheduleRetry()
     if not P.retryAt then
         P.retryDelay = math.min(60, (P.retryDelay or 1) * 2)
         P.retryAt = (GetTime and GetTime() or 0) + P.retryDelay
     end
+end
+
+-- Provider and mapping failures still require a fresh resolution.
+function P.RetryLater()
+    P.fullRetry = true
+    scheduleRetry()
 end
 
 function P.RetryDue()
@@ -32,26 +39,54 @@ end
 
 function P.BeginRefresh()
     if not P.retryAt then P.retryDelay = nil; return end
-    P.retryAt = nil
+    P.retryAt, P.fullRetry = nil, nil
     if P.mapsPending then P.points, P.mapsPending = {}, nil end
     for id in pairs(P.failedSpawns or {}) do P.points[id] = nil end
     P.failedSpawns, P.distances = {}, {}
     P.revision = P.revision + 1
 end
 
-function P.Spawns(db, npcID)
-    reset(db)
-    if P.failedSpawns[npcID] then return nil end
-    if not P.spawns[npcID] then
-        local ok, value = pcall(db.Npc.Get, npcID, "spawns")
-        if not ok or type(value) ~= "table" then
-            P.failedSpawns[npcID] = true
-            P.RetryLater()
-            return
-        end
+local function readSpawns(db, npcID)
+    local ok, value = pcall(db.Npc.Get, npcID, "spawns")
+    if ok and type(value) == "table" then
         P.spawns[npcID] = value
+        return value
     end
-    return P.spawns[npcID]
+end
+
+function P.Spawns(db, npcID, questID)
+    reset(db)
+    if P.spawns[npcID] then return P.spawns[npcID] end
+    local waiting = P.failedSpawns[npcID]
+    if not waiting then
+        local value = readSpawns(db, npcID)
+        if value then return value end
+        waiting = {}
+        P.failedSpawns[npcID] = waiting
+        scheduleRetry()
+    end
+    if questID then waiting[questID] = true end
+end
+
+-- Some valid NPCs have no spawn record. Recheck just those IDs on backoff.
+-- Until a read succeeds, neither the quest log nor its cached results changed.
+function P.RetrySpawns(resolutionCache, db)
+    if P.fullRetry or not db or db ~= P.provider or not resolutionCache then return "full" end
+    P.retryAt = nil
+    local recovered
+    for npcID, quests in pairs(P.failedSpawns) do
+        if readSpawns(db, npcID) then
+            P.failedSpawns[npcID], P.points[npcID] = nil, nil
+            for id in pairs(quests) do resolutionCache[id] = nil end
+            recovered = true
+        end
+    end
+    if next(P.failedSpawns) then scheduleRetry() else P.retryDelay = nil end
+    if recovered then
+        P.distances = {}
+        P.revision = P.revision + 1
+        return "recovered"
+    end
 end
 
 function P.Register(db, npcID, name)
@@ -186,8 +221,14 @@ function P.Sample()
     if not moved(previous, position) then return false end
     if position and (not previous or position.mapID ~= previous.mapID
         or position.continent ~= previous.continent) then
-        -- Retry unavailable map projections when the client enters a new map.
-        P.points = {}
+        -- Spawn coordinates are in world yards. A different UI map on the
+        -- same continent only needs to retry incomplete projections.
+        if P.pointsContinent ~= position.continent then
+            P.points, P.pointsContinent = {}, position.continent
+        else
+            for id in pairs(P.incompletePoints) do P.points[id] = nil end
+        end
+        P.incompletePoints = {}
         P.mapContinents = {[position.mapID] = position.continent}
     end
     if not previous or not position or position.mapID ~= previous.mapID
@@ -237,6 +278,8 @@ local function npcPoints(npcID)
                     if ok and point then
                         point.areaID = areaID
                         result[#result + 1] = point
+                    else
+                        P.incompletePoints[npcID] = true
                     end
                 end
             end

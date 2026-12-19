@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.14 – 19 dicembre 2026
+
+### Prestazioni
+- Next! ricalcola meno bersagli quando cambi zona o sottozona. Se in QuestieDB mancano i punti di comparsa, ricontrolla solo i PNG interessati.
+
 ## 1.9.13 – 16 dicembre 2026
 
 ### WoW Forever 1.60.1.71427

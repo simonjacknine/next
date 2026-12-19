@@ -100,11 +100,28 @@ local function syncNativeQuestFocus(app, active)
     end
 end
 
-function app:Refresh(forceResolution)
+function app:Refresh(forceResolution, zoneOnly)
     if not self.loggedIn or not self.db then return end
     if InCombatLockdown() then self.dirty = true; UI.UpdateStatus(self); return end
     if UI.moving or UI.resizing then self.dirty = true; return end
     if not UI.frame then UI.Create(self) end
+    local provider = NS.Database and NS.Database.Provider()
+    local force = forceResolution ~= false or provider ~= self.resolutionProvider
+    if force or self.zoneDirty then
+        local checkOnly = not force and self.zoneDirty == "check"
+        local invalidate, sameView = true, false
+        if NS.Database then invalidate, sameView = NS.Database.RefreshZone(checkOnly) end
+        self.zoneDirty = false
+        if invalidate then
+            NS.Proximity.BeginRefresh()
+            self.resolutionCache = {}
+        elseif zoneOnly and sameView then
+            -- No quest event in this batch. Still sample nearby targets and guides.
+            self:Poll()
+            return
+        end
+    end
+    self.resolutionProvider = provider
     sampleVisibleQuestLists(self)
     local quests, err, pending, allQuests = Core.ReadQuests(self.db.watchedOnly, true,
         self.lastQuests, self.removedQuests)
@@ -119,14 +136,6 @@ function app:Refresh(forceResolution)
     self.allQuests = allQuests
     self.pendingData = pending
     self.quests = quests
-    local provider = NS.Database and NS.Database.Provider()
-    if forceResolution ~= false or self.zoneDirty or provider ~= self.resolutionProvider then
-        NS.Proximity.BeginRefresh()
-        if NS.Database then NS.Database.RefreshZone() end
-        self.resolutionCache = {}
-        self.zoneDirty = false
-    end
-    self.resolutionProvider = provider
     if not (err or pending) and #allQuests > 0 then
         Scanner.Prune(allQuests, self.learned)
     end
@@ -162,8 +171,8 @@ function app:Schedule(scanOnly)
     self.scheduled = true
     C_Timer.After(0.15, function()
         self.scheduled = false
-        if self.dirty then
-            self:Refresh(false)
+        if self.dirty or self.zoneDirty then
+            self:Refresh(false, not self.dirty)
         elseif self.scanPending and self:Scan() then
             syncIntegrations(self)
         end
@@ -217,7 +226,10 @@ function app:Poll()
     if not self.loggedIn or not self.db or not UI.frame or InCombatLockdown() then return end
     if not self.masterMacroInitialized then NS.MasterMacro.Initialize(self) end
     UI.UpdateDefaultMasterPosition(self)
-    if NS.Proximity.RetryDue() then self:Refresh(true); return end
+    if NS.Proximity.RetryDue() then
+        local retry = NS.Proximity.RetrySpawns(self.resolutionCache, NS.Database.Provider())
+        if retry then self:Refresh(retry == "full"); return end
+    end
     if NS.Database.RetryAreas(self.resolutionCache) or self.dirty
         or (self.pendingData and (not self.retryReadAt or GetTime() >= self.retryReadAt)) then
         self:Refresh(false)
@@ -333,8 +345,9 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         NS.Diagnostics.Prune(app)
         Core.ReleaseDeadTargetSound()
     elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
-        app.zoneDirty = true
-        app:Schedule()
+        -- A following subzone event must not downgrade a pending world/area refresh.
+        app.zoneDirty = event == "ZONE_CHANGED_NEW_AREA" or app.zoneDirty or "check"
+        app:Schedule(app.zoneDirty == "check")
     elseif not app.loggedIn then
         return
     elseif event == "QUEST_REMOVED" or event == "QUEST_TURNED_IN" then

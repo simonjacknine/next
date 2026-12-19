@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.14 – 19 décembre 2026
+
+### Performances
+- Next! recalcule moins de cibles lors des changements de zone ou de sous-zone. Si des points d’apparition manquent dans QuestieDB, seuls les PNJ concernés sont vérifiés à nouveau.
+
 ## 1.9.13 – 16 décembre 2026
 
 ### WoW Forever 1.60.1.71427

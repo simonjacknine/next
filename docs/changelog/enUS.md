@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.14 – Dec 19, 2026
+
+### Performance
+- Next! recalculates fewer targets when you change zones or subzones. When QuestieDB lacks spawn locations, Next! retries only the affected NPCs.
+
 ## 1.9.13 – Dec 16, 2026
 
 ### WoW Forever 1.60.1.71427

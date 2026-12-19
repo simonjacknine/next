@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.14 – 19 de dezembro de 2026
+
+### Desempenho
+- O Next! recalcula menos alvos ao mudar de zona ou subzona. Se faltarem pontos de surgimento no QuestieDB, apenas os PNJs afetados serão consultados novamente.
+
 ## 1.9.13 – 16 de dezembro de 2026
 
 ### WoW Forever 1.60.1.71427
