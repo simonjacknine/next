@@ -546,7 +546,7 @@ function UI.RenderMaster(app)
     UI.RenderFocus(app)
 end
 
-function UI.FocusEntry(app, questID)
+local function focusEntry(app, questID)
     if not questID then return end
     if app.turnInEntries and app.turnInEntries[questID] then return app.turnInEntries[questID] end
     for _, quest in ipairs(Core.QuestEntriesFor(app, true)) do
@@ -579,7 +579,7 @@ function UI.RenderFocus(app)
             if not InCombatLockdown() then self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(app.db, "focus")))) end
         end)
     end
-    local selected = UI.FocusEntry(app, app.db.focusQuestID)
+    local selected = focusEntry(app, app.db.focusQuestID)
     UI.focusButton.entry = selected
     UI.focusButton:SetAttribute("macrotext1", (selected and Core.EntryMacro(selected, Core.TargetFeedbackSettings(app.db, "focus")) or ""))
 end

@@ -173,7 +173,7 @@ local clickPaths = {["Keine Mobnamen"]="empty", ["Namensplaketten-Wechsel"]="nam
     ["Ziel behalten"]="keep", ["Namenssuche"]="name", ["Namenssuche aus Namensplakette"]="nameplateName"}
 local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow", "Guidelime",
     "AdventureGuideForever", "WoWPro", "OpenXP", "RareScanner", "SilverDragon", "ItemTree", "EllesmereUIQuestTracker",
-    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever", "EQObjectiveTracker"}
+    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever"}
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
     Guidelime="Guidelime", ["WoW-Pro"]="WoWPro", OpenXP="OpenXP", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
@@ -250,7 +250,6 @@ function D.FeedbackSnapshot(app)
     for _, name in ipairs(safeCall(NS.RestedXP.MasterModules, app) or {}) do
         if moduleIDs[name] then active[moduleIDs[name]] = true end
     end
-    if NS.EQTracker.active then active.EQObjectiveTracker = true end
     local provider = safeCall(NS.Database.Provider)
     for _, name in ipairs(addons) do
         local rawVersion = safeCall(metadata, name, "Version")

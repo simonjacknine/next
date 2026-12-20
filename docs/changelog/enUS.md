@@ -2,19 +2,19 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.16 – Preview
+## 1.9.16 – Dec 20, 2026
 
 ### RareScanner
 - **Rare targeting** works again with RareScanner 1.60.1.24 on WoW Forever. Next! uses marked locations and QuestieDB to rank targets by distance without drawing spawn areas when you change zones. Your saved setting applies again.
-
-### EQ Objective Tracker
-- **New – Quest focus.** Outside combat, right-click a quest and choose **Next! – Toggle quest focus**. Your target only changes when you press **Target focused quest**.
 
 ### WoW-Pro
 - **New – WoW Forever.** The master button, its hotkey and the Next! macro include the active leveling target when QuestieDB recognizes it. You can turn off **Follow WoW-Pro targets** under Modules.
 
 ### OpenXP
 - **New – WoW Forever.** The master button, its hotkey and the Next! macro now include targets from OpenXP 2.1.3 or later. Pausing the guide removes its targets. You can turn off **Follow OpenXP targets** under Modules.
+
+### Patch Notes
+- **New** – Click the question below the latest release to find out where to read updates for other add-ons.
 
 ## 1.9.15 – Dec 19, 2026
 

@@ -4,6 +4,7 @@ NS.PatchNotes = Notes
 
 local WIDTH, HEIGHT, CARD_WIDTH = 624, 498, 547
 local SCROLL_TOP, SCROLL_BOTTOM = 112, 36
+local VIEWPORT = HEIGHT - SCROLL_TOP - SCROLL_BOTTOM
 local GREETING_TEXTURE = "Interface\\AddOns\\" .. addonName .. "\\Textures\\PatchNotesGreetings"
 local frame, pending
 
@@ -144,6 +145,14 @@ local function createCard(parent)
     return card
 end
 
+local function highlight(text)
+    return (text:gsub("%*%*(.-)%*%*", "|cffffd100%1|r"))
+end
+
+local function textHeight(text)
+    return math.ceil(text:GetStringHeight() or 0)
+end
+
 local function updateCard(card, entry)
     card.heading:SetText(entry.version)
     card.date:SetText(entry.date)
@@ -169,9 +178,9 @@ local function updateCard(card, entry)
         if section.items.paragraph then bullets = bullets .. "\n\n" .. section.items.paragraph end
         -- The native patch notes font may not contain the Unicode right arrow.
         local text = bullets:gsub("→", ">")
-        notes:SetText((text:gsub("%*%*(.-)%*%*", "|cffffd100%1|r")))
+        notes:SetText(highlight(text))
         notes:Show()
-        y = y + 17 + math.ceil(notes:GetStringHeight()) + 11
+        y = y + 17 + textHeight(notes) + 11
     end
     for index = #entry.sections + 1, #card.sections do
         card.sections[index].heading:Hide()
@@ -180,33 +189,30 @@ local function updateCard(card, entry)
     card:SetHeight(y + 3)
 end
 
-local function render(window, installedVersion)
-    local locale = NS.LANGUAGES[NS.Language()]
-    local base = installedVersion and installedVersion:match("^%d+%.%d+%.%d+")
-    if window.locale == locale and window.release == base then return end
-    window.locale, window.release = locale, base
-    local entries = NS.PatchNotesData[locale] or NS.PatchNotesData.enUS
-    local first = 1
-    for index, entry in ipairs(entries) do
-        if entry.version == base then first = index; break end
-    end
+-- Reuse the measured release cards when the reader expands the question.
+local function layout(window, expanded)
+    local help = window.readerHelp
+    help.icon:SetTexture(expanded and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
+    help.answer:SetShown(expanded)
     local y = 0
-    for index = first, #entries do
-        local slot = index - first + 1
-        local card = window.cards[slot] or createCard(window.content)
-        window.cards[slot] = card
-        updateCard(card, entries[index])
+    for slot = 1, window.cardCount do
+        local card = window.cards[slot]
         card:SetPoint("TOPLEFT", 0, -y)
-        card:Show()
-        y = y + card:GetHeight() + 10
+        y = y + (card:GetHeight() or 0) + 10
+        if slot == 1 then
+            help:SetPoint("TOPLEFT", 0, -y)
+            help.top = y
+            y = y + (help:GetHeight() or 0)
+            if expanded then y = y + textHeight(help.answer) + 6 end
+            help.bottom = y
+            y = y + 10
+        end
     end
-    for slot = #entries - first + 2, #window.cards do window.cards[slot]:Hide() end
     local height = math.max(1, y - 10)
     window.content:SetHeight(height)
-    local viewport = HEIGHT - SCROLL_TOP - SCROLL_BOTTOM
-    window.scrollRange = math.max(0, height - viewport)
+    window.scrollRange = math.max(0, height - VIEWPORT)
     if window.minimalScroll then
-        window.scrollbar:SetVisibleExtentPercentage(math.min(1, viewport / height))
+        window.scrollbar:SetVisibleExtentPercentage(math.min(1, VIEWPORT / height))
         window.scrollbar:SetPanExtentPercentage(math.min(1, 44 / math.max(1, window.scrollRange)))
     else
         window.scrollbar:SetMinMaxValues(0, window.scrollRange)
@@ -214,20 +220,77 @@ local function render(window, installedVersion)
     window.scrollbar:SetShown(window.scrollRange > 0)
 end
 
-local function refreshText(installedVersion)
+local function createReaderHelp(window)
+    local button = CreateFrame("Button", nil, window.content)
+    button:SetWidth(CARD_WIDTH)
+    button:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetSize(18, 18)
+    button.icon:SetPoint("LEFT", 14, 0)
+    button.question = label(button, "GameFontNormal", 38, -7)
+    button.question:SetWidth(CARD_WIDTH - 54)
+    button.answer = window.content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    button.answer:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 38, -2)
+    button.answer:SetWidth(CARD_WIDTH - 54)
+    button.answer:SetJustifyH("LEFT")
+    button.answer:SetSpacing(3)
+    button:SetScript("OnClick", function(self)
+        local expanded = not self.answer:IsShown()
+        local offset = window.scrollOffset or 0
+        layout(window, expanded)
+        if expanded then
+            offset = math.min(self.top, math.max(offset, self.bottom - VIEWPORT))
+        end
+        scrollTo(window, offset)
+    end)
+    return button
+end
+
+local function render(window, installedVersion, expanded)
+    local locale = NS.LANGUAGES[NS.Language()]
+    local base = installedVersion and installedVersion:match("^%d+%.%d+%.%d+")
+    if window.locale == locale and window.release == base then
+        if window.readerHelp.answer:IsShown() ~= expanded then layout(window, expanded) end
+        return
+    end
+    window.locale, window.release = locale, base
+    local entries = NS.PatchNotesData[locale] or NS.PatchNotesData.enUS
+    local first = 1
+    for index, entry in ipairs(entries) do
+        if entry.version == base then first = index; break end
+    end
+    for index = first, #entries do
+        local slot = index - first + 1
+        local card = window.cards[slot] or createCard(window.content)
+        window.cards[slot] = card
+        updateCard(card, entries[index])
+        card:Show()
+    end
+    window.cardCount = #entries - first + 1
+    for slot = window.cardCount + 1, #window.cards do window.cards[slot]:Hide() end
+    window.readerHelp = window.readerHelp or createReaderHelp(window)
+    local help = window.readerHelp
+    help.question:SetText(NS.L("patchNotesReaderQuestion"))
+    help:SetHeight(math.max(26, textHeight(help.question) + 14))
+    help.answer:SetText(highlight(NS.L("patchNotesReaderAnswer")))
+    help:SetShown(window.cardCount > 0)
+    layout(window, expanded and window.cardCount > 0)
+end
+
+local function refreshText(installedVersion, expanded)
     frame.TitleContainer.TitleText:SetText(NS.L("title") .. " – " .. NS.L("patchNotes"))
     frame.subtitle:SetText(installedVersion and NS.L("patchNotesVersion"):format(installedVersion) or "")
     frame.dwarfGreeting:SetText(NS.L("patchNotesDwarfGreeting"))
     frame.murlocGreeting:SetText(NS.L("patchNotesMurlocGreeting"))
     frame.footer:SetText(NS.L("patchNotesFooter"))
     frame.autoOpenToggle.caption:SetText(NS.L("patchNotesShowAutomatic"))
-    render(frame, installedVersion)
+    render(frame, installedVersion, expanded)
 end
 
 function Notes.RefreshLanguage()
     NS.RegisterGazette()
     if not frame or not frame:IsShown() then return end
-    refreshText(version())
+    refreshText(version(), frame.readerHelp.answer:IsShown())
     scrollTo(frame, frame.scrollOffset or 0)
 end
 
@@ -236,7 +299,7 @@ function Notes.Open()
     if not frame then frame = createWindow() end
     local installedVersion = version()
     frame:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 24), UIParent:GetHeight() / (HEIGHT + 24)))
-    refreshText(installedVersion)
+    refreshText(installedVersion, false)
     frame.autoOpenToggle:SetChecked(autoOpenEnabled())
     scrollTo(frame, 0)
     frame:Show()

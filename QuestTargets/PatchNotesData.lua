@@ -2,18 +2,18 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.16", date = "Vorschau", sections = {
+        { version = "1.9.16", date = "20.12.2026", sections = {
                 { title = "RareScanner", items = {
                     "Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Neu – Questfokus.** Klicke außerhalb des Kampfes mit der rechten Maustaste auf eine Quest und wähle **Next! – Questfokus umschalten**. Erst **Fokus-Quest anvisieren** ändert dein Ziel.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen das aktuelle Levelziel, wenn QuestieDB es erkennt. Du kannst **WoW-Pro-Zielen folgen** in den Modulen ausschalten.",
                 }},
                 { title = "OpenXP", items = {
                     "**Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen die Ziele von OpenXP ab Version 2.1.3. Pausierst du den Guide, fallen seine Ziele weg. Unter Module kannst du **OpenXP-Zielen folgen** ausschalten.",
+                }},
+                { title = "Patchnotes-Fenster", items = {
+                    "**Neu** – Klick auf die Frage unter der aktuellen Version, um zu erfahren, wo du die Patchnotes weiterer Add-ons findest.",
                 }},
             }},
         { version = "1.9.15", date = "19.12.2026", sections = {
@@ -576,18 +576,18 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.16", date = "Preview", sections = {
+        { version = "1.9.16", date = "Dec 20, 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Rare targeting** works again with RareScanner 1.60.1.24 on WoW Forever. Next! uses marked locations and QuestieDB to rank targets by distance without drawing spawn areas when you change zones. Your saved setting applies again.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**New – Quest focus.** Outside combat, right-click a quest and choose **Next! – Toggle quest focus**. Your target only changes when you press **Target focused quest**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**New – WoW Forever.** The master button, its hotkey and the Next! macro include the active leveling target when QuestieDB recognizes it. You can turn off **Follow WoW-Pro targets** under Modules.",
                 }},
                 { title = "OpenXP", items = {
                     "**New – WoW Forever.** The master button, its hotkey and the Next! macro now include targets from OpenXP 2.1.3 or later. Pausing the guide removes its targets. You can turn off **Follow OpenXP targets** under Modules.",
+                }},
+                { title = "Patch Notes", items = {
+                    "**New** – Click the question below the latest release to find out where to read updates for other add-ons.",
                 }},
             }},
         { version = "1.9.15", date = "Dec 19, 2026", sections = {
@@ -1150,18 +1150,18 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.16", date = "Vista previa", sections = {
+        { version = "1.9.16", date = "20 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **búsqueda de raros** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu preferencia guardada.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Nuevo – Enfoque de misión.** Fuera de combate, haz clic derecho en una misión y elige **Next! – Alternar enfoque de misión**. Tu objetivo solo cambia al pulsar **Apuntar a misión enfocada**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen el objetivo actual de la guía de leveo si QuestieDB lo reconoce. Puedes desactivar **Seguir los objetivos de WoW-Pro** en Módulos.",
                 }},
                 { title = "OpenXP", items = {
                     "**Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen los objetivos de OpenXP 2.1.3 o posterior. Al pausar la guía se retiran sus objetivos. Puedes desactivar **Seguir los objetivos de OpenXP** en Módulos.",
+                }},
+                { title = "Notas del parche", items = {
+                    "**Nuevo** – Haz clic en la pregunta bajo la última versión para saber dónde leer las novedades de otros addons.",
                 }},
             }},
         { version = "1.9.15", date = "19 de diciembre de 2026", sections = {
@@ -1724,18 +1724,18 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.16", date = "Aperçu", sections = {
+        { version = "1.9.16", date = "20 décembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "Le **ciblage des rares** fonctionne à nouveau avec RareScanner 1.60.1.24 dans WoW Forever. Next! utilise les repères et QuestieDB pour trier les cibles par distance sans tracer les zones d’apparition lors des changements de zone. Votre réglage enregistré s’applique à nouveau.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Nouveau – Suivi de quête.** Hors combat, faites un clic droit sur une quête et choisissez **Next! – Activer ou retirer la focalisation de quête**. Votre cible ne change que lorsque vous utilisez **Cibler la quête ciblée**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent la cible du guide de progression en cours si QuestieDB la reconnaît. Vous pouvez désactiver **Suivre les cibles de WoW-Pro** dans Modules.",
                 }},
                 { title = "OpenXP", items = {
                     "**Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent les cibles d’OpenXP à partir de la version 2.1.3. Mettre le guide en pause retire ses cibles. Vous pouvez désactiver **Suivre les cibles d’OpenXP** dans Modules.",
+                }},
+                { title = "Notes de mise à jour", items = {
+                    "**Nouveau** – Cliquez sur la question sous la dernière version pour savoir où lire les nouveautés d’autres addons.",
                 }},
             }},
         { version = "1.9.15", date = "19 décembre 2026", sections = {
@@ -2298,18 +2298,18 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.16", date = "Önizleme", sections = {
+        { version = "1.9.16", date = "20 Aralık 2026", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever’da **nadir hedefleme** RareScanner 1.60.1.24 ile yeniden çalışıyor. Next! bölge değişiminde doğma alanlarını çizmeden, işaretler ve QuestieDB ile hedefleri mesafeye göre sıralıyor. Kayıtlı ayarınız yeniden geçerli.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Yeni – Görev odağı.** Savaş dışında göreve sağ tıklayıp **Next! – Görev odağını aç/kapat** seçeneğini seç. Hedefin ancak **Odak görevi hedefle** tuşuna bastığında değişir.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Yeni – WoW Forever.** Ana düğme, kısayolu ve Next! makrosu, QuestieDB tanırsa seviye rehberinin geçerli hedefini aramaya ekler. Modüller bölümünde **WoW-Pro hedeflerini takip et** seçeneğini kapatabilirsin.",
                 }},
                 { title = "OpenXP", items = {
                     "**Yeni – WoW Forever.** Ana düğme, kısayolu ve Next! makrosu OpenXP 2.1.3 ve sonraki sürümlerin hedeflerini de arar. Rehberi duraklattığında hedefleri kaldırılır. Modüller bölümünde **OpenXP hedeflerini takip et** seçeneğini kapatabilirsin.",
+                }},
+                { title = "Yama notları", items = {
+                    "**Yeni** – Diğer eklentilerin güncelleme notlarını nerede okuyabileceğini öğrenmek için son sürümün altındaki soruya tıkla.",
                 }},
             }},
         { version = "1.9.15", date = "19 Aralık 2026", sections = {
@@ -2872,18 +2872,18 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.16", date = "预览", sections = {
+        { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever 中的**稀有怪目标搜索**已恢复对 RareScanner 1.60.1.24的支持。Next! 使用标记位置和 QuestieDB 按距离排列目标，切换区域时无需绘制刷新区域。你保存的设置会重新生效。",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**新增 – 任务焦点。** 脱离战斗后，右键点击任务并选择**Next! – 切换任务焦点**。按下**选定焦点任务目标**快捷键时才会切换目标。",
                 }},
                 { title = "WoW-Pro", items = {
                     "**新增 – WoW Forever。** 如果 QuestieDB 能识别升级指南当前的目标，主按钮、对应的快捷键和 Next! 宏都会将其纳入搜索。可在模块中关闭**跟随 WoW-Pro 目标**。",
                 }},
                 { title = "OpenXP", items = {
                     "**新增 – WoW Forever。** 主按钮、对应的快捷键和 Next! 宏会搜索 OpenXP 2.1.3 或更高版本提供的目标。暂停指南后，这些目标会从搜索中移除。可在模块中关闭**跟随 OpenXP 目标**。",
+                }},
+                { title = "更新说明", items = {
+                    "**新增** – 点击最新版本下方的问题，了解在哪里可以查看其他插件的更新说明。",
                 }},
             }},
         { version = "1.9.15", date = "2026年12月19日", sections = {
@@ -3446,18 +3446,18 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.16", date = "Prévia", sections = {
+        { version = "1.9.16", date = "20 de dezembro de 2026", sections = {
                 { title = "RareScanner", items = {
                     "A **seleção de alvos raros** voltou a funcionar com o RareScanner 1.60.1.24 no WoW Forever. O Next! usa as marcações e o QuestieDB para ordenar os alvos por distância sem desenhar áreas de surgimento ao mudar de zona. Sua preferência salva volta a valer.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Novo – Foco da missão.** Fora de combate, clique com o botão direito na missão e escolha **Next! – Alternar foco da missão**. O alvo só muda quando você usa **Selecionar alvo da missão em foco**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Novo – WoW Forever.** O botão principal, seu atalho e a macro do Next! incluem o alvo atual do guia de nivelamento quando o QuestieDB o identifica. Você pode desativar **Seguir alvos do WoW-Pro** em Módulos.",
                 }},
                 { title = "OpenXP", items = {
                     "**Novo – WoW Forever.** O botão principal, seu atalho e a macro do Next! incluem os alvos do OpenXP 2.1.3 ou posterior. Pausar o guia remove seus alvos. Você pode desativar **Seguir alvos do OpenXP** em Módulos.",
+                }},
+                { title = "Notas de atualização", items = {
+                    "**Novo** – Clique na pergunta abaixo da versão mais recente para saber onde ler as novidades de outros addons.",
                 }},
             }},
         { version = "1.9.15", date = "19 de dezembro de 2026", sections = {
@@ -3588,18 +3588,18 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.16", date = "Anteprima", sections = {
+        { version = "1.9.16", date = "20 dicembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **selezione delle creature rare** funziona di nuovo con RareScanner 1.60.1.24 in WoW Forever. Next! usa i punti contrassegnati e QuestieDB per ordinare i bersagli per distanza senza disegnare le aree di comparsa al cambio di zona. La preferenza salvata è di nuovo attiva.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Novità – Focus sulla missione.** Fuori dal combattimento, fai clic destro su una missione e scegli **Next! – Attiva/disattiva il focus sulla missione**. Il bersaglio cambia solo quando premi **Seleziona il bersaglio della missione in evidenza**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Novità – WoW Forever.** Il pulsante principale, la sua scorciatoia e la macro di Next! includono il bersaglio attuale della guida di avanzamento se QuestieDB lo riconosce. Puoi disattivare **Segui i bersagli di WoW-Pro** in Moduli.",
                 }},
                 { title = "OpenXP", items = {
                     "**Novità – WoW Forever.** Il pulsante principale, la sua scorciatoia e la macro di Next! includono i bersagli di OpenXP dalla versione 2.1.3. Se metti in pausa la guida, i suoi bersagli vengono rimossi. Puoi disattivare **Segui i bersagli di OpenXP** in Moduli.",
+                }},
+                { title = "Note di aggiornamento", items = {
+                    "**Novità** – Clicca sulla domanda sotto l’ultima versione per scoprire dove leggere le novità degli altri addon.",
                 }},
             }},
         { version = "1.9.15", date = "19 dicembre 2026", sections = {
@@ -3730,18 +3730,18 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.16", date = "미리 보기", sections = {
+        { version = "1.9.16", date = "2026년 12월 20일", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever에서 RareScanner 1.60.1.24와 함께 **희귀 몬스터 대상 지정**을 다시 사용할 수 있습니다. Next!는 지역 이동 시 생성 지역을 그리지 않고 표시된 위치와 QuestieDB를 사용해 거리순으로 대상을 정렬합니다. 저장한 설정이 다시 적용됩니다.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**신규 – 퀘스트 집중.** 전투 중이 아닐 때 퀘스트를 우클릭하고 **Next! – 퀘스트 집중 설정/해제**을 선택하세요. **초점을 맞춘 퀘스트의 대상 지정** 단축키를 눌러야 대상이 바뀝니다.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**신규 – WoW Forever.** QuestieDB가 현재 레벨링 가이드의 대상을 식별하면 주 버튼, 단축키 및 Next! 매크로가 해당 대상을 검색합니다. 모듈에서 **WoW-Pro 대상 따라가기** 옵션을 끌 수 있습니다.",
                 }},
                 { title = "OpenXP", items = {
                     "**신규 – WoW Forever.** 주 버튼, 단축키 및 Next! 매크로가 OpenXP 2.1.3 이상의 대상도 검색합니다. 가이드를 일시 정지하면 해당 대상이 검색에서 제외됩니다. 모듈에서 **OpenXP 대상 따라가기** 옵션을 끌 수 있습니다.",
+                }},
+                { title = "패치 노트", items = {
+                    "**신규** – 최신 버전 아래의 질문을 클릭하면 다른 애드온의 업데이트 소식을 어디에서 읽을 수 있는지 확인할 수 있습니다.",
                 }},
             }},
         { version = "1.9.15", date = "2026년 12월 19일", sections = {
@@ -3872,18 +3872,18 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.16", date = "プレビュー", sections = {
+        { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever で RareScanner 1.60.1.24 と併用して**レアモブのターゲット選択**が再び使えるようになりました。Next! はエリア移動時に出現範囲を描画せず、マークした位置と QuestieDB を使ってターゲットを距離順に並べます。保存した設定が再び適用されます。",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**新機能 – クエストのフォーカス。** 戦闘外でクエストを右クリックし、**Next! – クエストのフォーカスを切り替え** を選択します。**フォーカス中のクエストのターゲットを選択** のキーを押すまでターゲットは変わりません。",
                 }},
                 { title = "WoW-Pro", items = {
                     "**新機能 – WoW Forever。** QuestieDB がレベル上げガイドの現在のターゲットを識別すると、メインボタン、ショートカットキー、Next! マクロの検索対象に加わります。モジュールで **WoW-Pro のターゲットを追跡** をオフにできます。",
                 }},
                 { title = "OpenXP", items = {
                     "**新機能 – WoW Forever。** メインボタン、ショートカットキー、Next! マクロが OpenXP 2.1.3 以降のターゲットも検索します。ガイドを一時停止すると、そのターゲットは検索から外れます。モジュールで **OpenXP のターゲットを追跡** をオフにできます。",
+                }},
+                { title = "パッチノート", items = {
+                    "**新機能** – 最新バージョンの下にある質問をクリックすると、ほかのアドオンの更新情報を読む方法が表示されます。",
                 }},
             }},
         { version = "1.9.15", date = "2026年12月19日", sections = {
@@ -4014,18 +4014,18 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.16", date = "預覽", sections = {
+        { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever 的**稀有怪物選取**功能已恢復支援 RareScanner 1.60.1.24。Next! 使用標記位置和 QuestieDB 依距離排列目標，切換區域時無需繪製重生區域。你儲存的設定會重新生效。",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**新增 – 任務焦點。** 脫離戰鬥後，右鍵點擊任務並選擇**Next! – 切換任務焦點**。按下**選取焦點任務的目標**快捷鍵才會切換目標。",
                 }},
                 { title = "WoW-Pro", items = {
                     "**新增 – WoW Forever。** 若 QuestieDB 能辨識練等指南目前的目標，主按鈕、對應的快捷鍵和 Next! 巨集都會將其納入搜尋。可在模組中關閉**跟隨 WoW-Pro 目標**。",
                 }},
                 { title = "OpenXP", items = {
                     "**新增 – WoW Forever。** 主按鈕、對應的快捷鍵和 Next! 巨集會搜尋 OpenXP 2.1.3 或更新版本提供的目標。暫停指南後，這些目標會從搜尋中移除。可在模組中關閉**跟隨 OpenXP 目標**。",
+                }},
+                { title = "更新說明", items = {
+                    "**新增** – 點選最新版本下方的問題，了解哪裡可以閱讀其他插件的更新說明。",
                 }},
             }},
         { version = "1.9.15", date = "2026年12月19日", sections = {
@@ -4156,18 +4156,18 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.16", date = "Предпросмотр", sections = {
+        { version = "1.9.16", date = "20 декабря 2026 г.", sections = {
                 { title = "RareScanner", items = {
                     "**Выбор редких существ** в WoW Forever снова работает с RareScanner 1.60.1.24. Next! сортирует цели по расстоянию с помощью отметок и QuestieDB и не рисует области появления при смене зоны. Сохранённая настройка снова действует.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Новое – Фокус задания.** Вне боя щёлкните по заданию правой кнопкой мыши и выберите **Next! – Установить или снять фокус задания**. Цель сменится только при нажатии клавиши **Выбрать цель приоритетного задания**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Новое – WoW Forever.** Главная кнопка, её горячая клавиша и макрос Next! учитывают текущую цель руководства по прокачке, если её распознаёт QuestieDB. В разделе модулей можно отключить **Следовать целям WoW-Pro**.",
                 }},
                 { title = "OpenXP", items = {
                     "**Новое – WoW Forever.** Главная кнопка, её горячая клавиша и макрос Next! учитывают цели OpenXP версии 2.1.3 и выше. При приостановке руководства его цели исключаются из поиска. В разделе модулей можно отключить **Следовать целям OpenXP**.",
+                }},
+                { title = "Описание обновлений", items = {
+                    "**Новое** – Нажмите на вопрос под последней версией, чтобы узнать, где читать об обновлениях других аддонов.",
                 }},
             }},
         { version = "1.9.15", date = "19 декабря 2026 г.", sections = {
@@ -4298,18 +4298,18 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.16", date = "Vista previa", sections = {
+        { version = "1.9.16", date = "20 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **búsqueda de criaturas raras** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu configuración guardada.",
-                }},
-                { title = "EQ Objective Tracker", items = {
-                    "**Nuevo – Foco de misión.** Fuera de combate, haz clic derecho en la misión y elige **Next! – Activar o quitar el foco de misión**. Tu objetivo solo cambia cuando presionas **Seleccionar objetivo de la misión enfocada**.",
                 }},
                 { title = "WoW-Pro", items = {
                     "**Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen el objetivo actual de la guía de subida de nivel si QuestieDB lo reconoce. Puedes desactivar **Seguir los objetivos de WoW-Pro** en Módulos.",
                 }},
                 { title = "OpenXP", items = {
                     "**Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen los objetivos de OpenXP 2.1.3 o posterior. Al pausar la guía se quitan sus objetivos. Puedes desactivar **Seguir los objetivos de OpenXP** en Módulos.",
+                }},
+                { title = "Notas del parche", items = {
+                    "**Nuevo** – Haz clic en la pregunta debajo de la versión más reciente para saber dónde leer las novedades de otros complementos.",
                 }},
             }},
         { version = "1.9.15", date = "19 de diciembre de 2026", sections = {
@@ -4442,7 +4442,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.16"] = {},
+    ["1.9.16"] = {date="2026-12-20"},
     ["1.9.15"] = {date="2026-12-19"},
     ["1.9.14"] = {date="2026-12-19"},
     ["1.9.13"] = {date="2026-12-16"},

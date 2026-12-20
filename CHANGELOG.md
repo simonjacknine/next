@@ -4,19 +4,19 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
-## 1.9.16 – Vorschau
+## 1.9.16 – 20.12.2026
 
 ### RareScanner
 - Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder.
-
-### EQ Objective Tracker
-- **Neu – Questfokus.** Klicke außerhalb des Kampfes mit der rechten Maustaste auf eine Quest und wähle **Next! – Questfokus umschalten**. Erst **Fokus-Quest anvisieren** ändert dein Ziel.
 
 ### WoW-Pro
 - **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen das aktuelle Levelziel, wenn QuestieDB es erkennt. Du kannst **WoW-Pro-Zielen folgen** in den Modulen ausschalten.
 
 ### OpenXP
 - **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen die Ziele von OpenXP ab Version 2.1.3. Pausierst du den Guide, fallen seine Ziele weg. Unter Module kannst du **OpenXP-Zielen folgen** ausschalten.
+
+### Patchnotes-Fenster
+- **Neu** – Klick auf die Frage unter der aktuellen Version, um zu erfahren, wo du die Patchnotes weiterer Add-ons findest.
 
 ## 1.9.15 – 19.12.2026
 

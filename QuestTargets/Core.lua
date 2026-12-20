@@ -775,24 +775,6 @@ local function logReaders(api)
     if classic then return GetNumQuestLogEntries, classicQuestInfo, false, true end
 end
 
--- Revalidate an open menu without rescanning objectives or changing the cached log.
-function Core.QuestInLog(id)
-    local api = C_QuestLog
-    if api and type(api.GetLogIndexForQuestID) == "function" then
-        local index = api.GetLogIndexForQuestID(id)
-        return readable(index) and type(index) == "number" and index > 0
-    end
-    local size, infoAt = logReaders(api)
-    if not size then return false end
-    local count = size()
-    if not readable(count) or type(count) ~= "number" then return false end
-    for index = 1, count do
-        local info = infoAt(index)
-        if readable(info) and info and readable(info.questID) and info.questID == id then return true end
-    end
-    return false
-end
-
 function Core.ReadQuests(watchedOnly, includeAll, previous, removed)
     local api = C_QuestLog
     local size, infoAt, modern, classic = logReaders(api)

@@ -109,10 +109,6 @@ Herkunft und Prüfsummen früherer kombinierter Pakete stehen im
   passenden Questzeile ein eigener Zielbutton. Er verwendet dieselben
   Questziele wie der Button im Questfenster von Next. Questie selbst bleibt
   unverändert; ohne Questie werden keine zusätzlichen Buttons angezeigt.
-- Im **EQ Objective Tracker** kannst du außerhalb des Kampfes per Rechtsklick
-  auf eine Quest mit bekanntem Ziel **Next! – Questfokus umschalten** wählen.
-  Dein Ziel bleibt dabei erhalten. Mit **Fokus-Quest anvisieren** suchst du
-  anschließend gezielt nach einem passenden NPC oder Mob.
 - **OpenXP ab 2.1.3** liefert auf WoW Forever die Mobs und NPCs des aktuellen
   Schritts für den Masterbutton, seinen Hotkey und das Next!-Makro. Das
   funktioniert auch ohne QuestieDB. Pausiere den Guide oder deaktiviere

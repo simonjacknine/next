@@ -51,7 +51,7 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                 if guided:
                     self.lua.execute("""
                         guide={RXPFrame={activeSteps={}}, GetCreatureName=function() end}
-                        NS.app.trackerError='EQObjectiveTracker'
+                        NS.app.trackerError='queston'
                     """)
                 snapshot = self.lua.eval('copy()')
                 self.assertNotIn('PRIVATE', snapshot)
@@ -71,8 +71,7 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                 self.assertEqual(values['RXPGuides'], 'active' if guided else 'missing')
                 if guided:
                     self.assertEqual(values['RXPGuides.version'], '4.8.2')
-                    self.assertEqual(values['trackerError'], 'EQObjectiveTracker')
-                self.assertEqual(values['EQObjectiveTracker'], 'missing')
+                    self.assertEqual(values['trackerError'], 'queston')
                 self.assertEqual(values['WoWPro'], 'missing')
                 self.assertEqual(values['wowProIntegration'], '1')
                 self.assertEqual(values['OpenXP'], 'missing')
