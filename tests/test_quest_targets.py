@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'Gamepad.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'Gamepad.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'WoWPro.lua', 'OpenXP.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -1045,7 +1045,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
                 'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
-                'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','restedXPIntegration',
+                'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','wowProIntegration','openXPIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
                 'masterLocked','masterMove','integrationSection',
@@ -1064,7 +1064,7 @@ class QuestTargetsTests(unittest.TestCase):
                 questieTrackerOffset='questieTrackerButtons',ellesmereTrackerOffset='ellesmereTrackerButtons'}) do
                 assert(controls[child].parentInitializer==controls[parent] and controls[child].predicate, child)
             end
-            for _,key in ipairs({'masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration'}) do
+            for _,key in ipairs({'masterAllModules','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','wowProIntegration','openXPIntegration'}) do
                 assert(not controls[key].parentInitializer, key)
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
@@ -1087,6 +1087,8 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not controls.followTheArrowIntegration.predicate())
             assert(not controls.guidelimeIntegration.predicate())
             assert(not controls.adventureGuideIntegration.predicate())
+            assert(not controls.wowProIntegration.predicate())
+            assert(not controls.openXPIntegration.predicate())
             assert(not controls.rareScannerZone.predicate())
             assert(nativeSettings.QUESTTARGETS_showRareScannerButton.default==false)
             assert(not nativeSettings.QUESTTARGETS_showRareScannerButton.GetValue())

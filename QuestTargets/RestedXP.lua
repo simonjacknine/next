@@ -181,6 +181,8 @@ function Integration.MasterModules(app)
     if db.adventureGuideIntegration ~= false and NS.AdventureGuide.Available() then
         names[#names + 1] = "Adventure Guide Forever"
     end
+    if db.wowProIntegration ~= false and NS.WoWPro.Available() then names[#names + 1] = "WoW-Pro" end
+    if db.openXPIntegration ~= false and NS.OpenXP.Available() then names[#names + 1] = "OpenXP" end
     if NS.ItemTree.Enabled(app) then names[#names + 1] = "ItemTree" end
     if NS.MyTargets.Enabled(app) then names[#names + 1] = NS.L("myTargetsTitle") end
     local rare = NS.RareScanner.EnabledProvider(app)
@@ -331,6 +333,18 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
                 add(names, friendly)
             end
         end
+        if app.db.wowProIntegration ~= false then
+            local name, friendly, id = NS.WoWPro.Target(db)
+            if name then add({name}, friendly and {[name]=true}, {[name]=id}) end
+        end
+        if app.db.openXPIntegration ~= false then
+            local names, friendly = NS.OpenXP.Targets()
+            if names then
+                if not db and not hasSources then entry.preferredName = names[1] end
+                -- OpenXP provides names only. Resolve matching IDs through QuestieDB when available.
+                add(names, friendly, {})
+            end
+        end
         local itemTree = NS.ItemTree.SearchEntry(app)
         if rareEntry == nil then rareEntry = NS.RareScanner.SearchEntry(app) end
         if itemTree then add(itemTree.nameList, itemTree.finisherNames, {}, itemTree.mapPoints) end
@@ -425,6 +439,7 @@ end
 function Integration.Sync(app, rareEntry)
     if InCombatLockdown() or not app.db or not UI.master then return end
     NS.AdventureGuide.Subscribe(app)
+    NS.OpenXP.Subscribe(app)
     local rxp = app.db.restedXPIntegration ~= false and restedXP()
     Integration.active = rxp and true or false
     local polestar = app.db.polestarIntegration ~= false and _G.Polestar and type(_G.Polestar.Engine) == "table"

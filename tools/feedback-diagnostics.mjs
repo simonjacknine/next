@@ -14,12 +14,13 @@ allow('locale', /^(?:enUS|enGB|deDE|frFR|esES|esMX|itIT|ptBR|ruRU|koKR|jaJP|zhCN
 allow('mode', /^(?:picker|quests|modules)$/);
 allow('last.path', /^(?:empty|nameplate|keep|name|nameplateName)$/);
 allow('last.result', /^(?:matched|missed)$/);
+allow('trackerError', /^(?:questie|ellesmere|flareUI|oneMoreQuest|daylightUI|queston)$/);
 allow('scanError', /^(?:apiMissing|filterMissing|logPending)$/);
-allow('combat last.combat masterAllModules myTargetsIntegration restedXPIntegration rareScannerIntegration itemTreeIntegration polestarIntegration followTheArrowIntegration guidelimeIntegration adventureGuideIntegration rareScannerZone showPickerArrow showTooltips hidden hotkeysOnly masterHidden watchedOnly trackerNearbyOnly', /^[01]$/);
+allow('combat last.combat masterAllModules myTargetsIntegration restedXPIntegration rareScannerIntegration itemTreeIntegration polestarIntegration followTheArrowIntegration guidelimeIntegration adventureGuideIntegration wowProIntegration openXPIntegration rareScannerZone showPickerArrow showTooltips hidden hotkeysOnly masterHidden watchedOnly trackerNearbyOnly', /^[01]$/);
 
 const addons = ['QuestieDB', 'Questie', 'RXPGuides', 'Polestar', 'FollowTheArrow', 'Guidelime',
     'AdventureGuideForever', 'RareScanner', 'SilverDragon', 'ItemTree', 'EllesmereUIQuestTracker',
-    'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests', 'QuestonForever'];
+    'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests', 'QuestonForever', 'WoWPro', 'OpenXP'];
 for (const name of addons) {
     rules.set(name, /^(?:missing|available|active|incompatible)$/);
     rules.set(name + '.version', version);

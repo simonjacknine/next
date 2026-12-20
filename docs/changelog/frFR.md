@@ -2,6 +2,20 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.16 – 20 décembre 2026
+
+### RareScanner
+- Le **ciblage des rares** fonctionne à nouveau avec RareScanner 1.60.1.24 dans WoW Forever. Next! utilise les repères et QuestieDB pour trier les cibles par distance sans tracer les zones d’apparition lors des changements de zone. Votre réglage enregistré s’applique à nouveau.
+
+### WoW-Pro
+- **Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent la cible du guide de progression en cours si QuestieDB la reconnaît. Vous pouvez désactiver **Suivre les cibles de WoW-Pro** dans Modules.
+
+### OpenXP
+- **Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent les cibles d’OpenXP à partir de la version 2.1.3. Mettre le guide en pause retire ses cibles. Vous pouvez désactiver **Suivre les cibles d’OpenXP** dans Modules.
+
+### Notes de mise à jour
+- **Nouveau** – Cliquez sur la question sous la dernière version pour savoir où lire les nouveautés d’autres addons.
+
 ## 1.9.15 – 19 décembre 2026
 
 ### RareScanner

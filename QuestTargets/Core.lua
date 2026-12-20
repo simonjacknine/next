@@ -762,11 +762,23 @@ function Core.Signature(objective)
     return tostring(objective.type) .. ":" .. Core.ObjectiveLabel(objective.text)
 end
 
+local function classicQuestInfo(index)
+    local title, _, _, isHeader, _, complete, _, questID = GetQuestLogTitle(index)
+    return {title=title, isHeader=isHeader, questID=questID, complete=complete}
+end
+
+local function logReaders(api)
+    local classic = type(GetNumQuestLogEntries) == "function" and type(GetQuestLogTitle) == "function"
+    if api and type(api.GetNumQuestLogEntries) == "function" and type(api.GetInfo) == "function" then
+        return api.GetNumQuestLogEntries, api.GetInfo, true, classic
+    end
+    if classic then return GetNumQuestLogEntries, classicQuestInfo, false, true end
+end
+
 function Core.ReadQuests(watchedOnly, includeAll, previous, removed)
     local api = C_QuestLog
-    local modern = api and type(api.GetNumQuestLogEntries) == "function" and type(api.GetInfo) == "function"
-    local classic = type(GetNumQuestLogEntries) == "function" and type(GetQuestLogTitle) == "function"
-    if not api or type(api.GetQuestObjectives) ~= "function" or not (modern or classic) then
+    local size, infoAt, modern, classic = logReaders(api)
+    if not api or type(api.GetQuestObjectives) ~= "function" or not size then
         return {}, NS.L("apiMissing")
     end
     -- The master and filtered list share quest objects from one log traversal.
@@ -780,19 +792,11 @@ function Core.ReadQuests(watchedOnly, includeAll, previous, removed)
     local result, seen, pending = {}, {}, false
     local byID, missing = {}, 0
     for _, old in ipairs(previous or {}) do byID[old.id] = old end
-    local count
-    if modern then count = api.GetNumQuestLogEntries()
-    else count = GetNumQuestLogEntries() end
+    local count = size()
     if not readable(count) or type(count) ~= "number" then return {}, filterError or NS.L("logPending"), true end
     local zone
     for index = 1, count do
-        local info
-        if modern then
-            info = api.GetInfo(index)
-        else
-            local title, _, _, isHeader, _, complete, _, questID = GetQuestLogTitle(index)
-            info = {title = title, isHeader = isHeader, questID = questID, complete = complete}
-        end
+        local info = infoAt(index)
         if not readable(info) or not info or not readable(info.isHeader)
             or (not info.isHeader and (not readable(info.questID) or not info.questID)) then
             pending, missing = true, missing + 1

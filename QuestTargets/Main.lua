@@ -21,6 +21,8 @@ end
 local function showMissingDatabase()
     if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
+    if app.db and app.db.masterAllModules ~= false and app.db.openXPIntegration ~= false
+        and NS.OpenXP.Available() then return end
     if isLoaded and not isLoaded("RXPGuides")
         and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()
             or NS.RestedXP.GuidelimeAvailable()) then return end
@@ -273,7 +275,7 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
             if app.db and (loadedName == "QuestieDB" or loadedName == "SilverDragon" or loadedName == "RareScanner"
                 or loadedName == "Questie" or loadedName == "RXPGuides" or loadedName == "ItemTree"
                 or loadedName == "Polestar" or loadedName == "FollowTheArrow" or loadedName == "Guidelime"
-                or loadedName == "AdventureGuideForever"
+                or loadedName == "OpenXP" or loadedName == "AdventureGuideForever" or loadedName == "WoWPro" or loadedName == "WoWPro_Leveling"
                 or loadedName == "EllesmereUIQuestTracker" or loadedName == "FlareUI" or loadedName == "OneMoreQuest"
                 or loadedName == "QuestonForever" or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
                 app:Schedule()

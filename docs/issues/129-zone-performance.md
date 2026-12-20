@@ -27,3 +27,21 @@ The Lua 5.1 harness compared the published 1.9.13 ZIP with the 1.9.14 preview. I
 Run `python -m pytest -q tests/test_zone_performance.py` for deterministic checks with a small mock database. They cover delayed data, combined events, combat deferral, missing map information, provider changes and travel between continents.
 
 On the affected client, record the client build, Next! and QuestieDB versions, enabled guides, route and active quests. Compare 1.9.13, the preview and Next! disabled on the same route with Addon Profiler enabled. Stand still for at least 130 seconds after login, then repeatedly cross a subzone boundary, enter and leave a building, and cross a zone boundary. Record **Recent Ms** at each visible stall. Check that quest progress, target ordering and the master macro update correctly after leaving combat. Repeat without optional guides and, where applicable, without QuestieDB.
+
+## RareScanner area overlays in the 1.9.16 preview
+
+The [integration notes](../rarescanner-integration.md#spawn-coordinates) describe the two layouts. Next! 1.9.14 selected each rare through the Explorer. In RareScanner [Forever 1.60.1.24](https://www.curseforge.com/wow/addons/rarescanner/files/10414050), that handler built a contour before failing on the simulated drawing surface. Each failed selection was eligible for another attempt after three seconds. Version 1.9.15 temporarily paused targeting on this layout.
+
+The comparison used Lua 5.1, the packaged Next! builds, original RareScanner data and handlers, synthetic names and mocked game services. The first Westfall update took the following median CPU time over three fresh sessions. Timings are local simulation results. Live frame times still need verification.
+
+| Next! with RareScanner 1.60.1.24 | QuestieDB | Names | Explorer selections | Contour builds by Next! | First update |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1.9.14 | Disabled | 8 | 8 | 8 | 289.3 ms |
+| 1.9.15 | Disabled | 0 | 0 | 0 | 0.4 ms |
+| 1.9.16 preview | Disabled | 8 | 0 | 0 | 0.7 ms |
+| 1.9.16 preview | 1.1.15, empty quest log | 8 | 0 | 0 | 3.0 ms |
+| 1.9.16 preview | 1.1.15, 22 quests | 8 | 0 | 0 | 7.2 ms |
+
+With the preview, no area search called the Explorer across Westfall, Elwynn, Redridge, Duskwood and Stranglethorn, including combat, movement and cache expiry. QuestieDB supplied matching positions for 40 of 44 zone entries. IDs 7846, 10119 and 9046 had only other maps and 208845 had no spawn record. In Westfall, QuestieDB supplied 93 positions across all eight NPCs. With QuestieDB disabled, a single and a grouped mark supplied 149 positions together. RareScanner itself still draws a player's mark. The [1.60.1.23](https://www.curseforge.com/wow/addons/rarescanner/files/10360582) icon path retained all 513 Westfall positions.
+
+Run `python -m pytest -q tests/test_quest_targets_rarescanner.py tests/test_quest_targets_proximity.py` for the regression tests. In Forever, compare the same route with 1.9.15 and the preview, first with the map closed, then with single and grouped marks. Check the rare button and Master after movement, combat and removing a mark. Repeat with zone search off and without QuestieDB. Check Addon Profiler during crossings and after 75 seconds stationary.

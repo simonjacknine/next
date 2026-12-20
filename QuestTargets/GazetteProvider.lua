@@ -15,6 +15,12 @@ end
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
 local metadata = NS.GazetteReleases
+metadata["1.9.16"].types = {
+    {"fixed"}, -- RareScanner area overlays
+    {"added"}, -- WoW-Pro
+    {"added"}, -- OpenXP
+    {"added"}, -- Patch notes window
+}
 metadata["1.9.15"].types = {
     {"important"}, -- Temporary RareScanner targeting pause
 }

@@ -1,5 +1,19 @@
 # Next – Notas del parche
 
+## 1.9.16 – 20 de diciembre de 2026
+
+### RareScanner
+- La **búsqueda de criaturas raras** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu configuración guardada.
+
+### WoW-Pro
+- **Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen el objetivo actual de la guía de subida de nivel si QuestieDB lo reconoce. Puedes desactivar **Seguir los objetivos de WoW-Pro** en Módulos.
+
+### OpenXP
+- **Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen los objetivos de OpenXP 2.1.3 o posterior. Al pausar la guía se quitan sus objetivos. Puedes desactivar **Seguir los objetivos de OpenXP** en Módulos.
+
+### Notas del parche
+- **Nuevo** – Haz clic en la pregunta debajo de la versión más reciente para saber dónde leer las novedades de otros complementos.
+
 ## 1.9.15 – 19 de diciembre de 2026
 
 ### RareScanner

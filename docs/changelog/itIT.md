@@ -1,5 +1,19 @@
 # Next – Note di aggiornamento
 
+## 1.9.16 – 20 dicembre 2026
+
+### RareScanner
+- La **selezione delle creature rare** funziona di nuovo con RareScanner 1.60.1.24 in WoW Forever. Next! usa i punti contrassegnati e QuestieDB per ordinare i bersagli per distanza senza disegnare le aree di comparsa al cambio di zona. La preferenza salvata è di nuovo attiva.
+
+### WoW-Pro
+- **Novità – WoW Forever.** Il pulsante principale, la sua scorciatoia e la macro di Next! includono il bersaglio attuale della guida di avanzamento se QuestieDB lo riconosce. Puoi disattivare **Segui i bersagli di WoW-Pro** in Moduli.
+
+### OpenXP
+- **Novità – WoW Forever.** Il pulsante principale, la sua scorciatoia e la macro di Next! includono i bersagli di OpenXP dalla versione 2.1.3. Se metti in pausa la guida, i suoi bersagli vengono rimossi. Puoi disattivare **Segui i bersagli di OpenXP** in Moduli.
+
+### Note di aggiornamento
+- **Novità** – Clicca sulla domanda sotto l’ultima versione per scoprire dove leggere le novità degli altri addon.
+
 ## 1.9.15 – 19 dicembre 2026
 
 ### RareScanner

@@ -2,11 +2,11 @@
 
 | Flavor | Product | Version/build | Interface |
 | --- | --- | --- | --- |
-| Retail | wow | 12.1.7.71423 | 120107 |
+| Retail | wow | 12.1.7.71586 | 120107 |
 | Classic Era | wow_classic_era | 1.15.9.71313 | 11509 |
 | Burning Crusade Anniversary | wow_anniversary | 2.5.6.71321 | 20506 |
 | Mists of Pandaria Classic | wow_classic | 5.5.4.71317 | 50504 |
-| Forever | wowf | 1.60.1.71427 | 16001 |
+| Forever | wowf | 1.60.1.71542 | 16001 |
 
 Source: Blizzard's version service, the `eu` row of
 `https://eu.version.battle.net/<product>/versions`. Exact URLs are preserved
@@ -28,6 +28,12 @@ Next! requests Contract 1 through the [named getter](https://github.com/Questie/
 when available and supports the legacy global on older versions. Retail bypasses
 QuestieDB. Next! ships without the database. The checksum-pinned legacy
 regression fixtures still use v1.0.9.
+
+## Next! 1.9.16 preview compatibility checks
+
+On 2026-12-19 the EU feeds confirmed Retail `12.1.7.71586` ([#128](https://github.com/simonjacknine/next/issues/128)) and Forever `1.60.1.71542` ([#124](https://github.com/simonjacknine/next/issues/124)). The [Retail UI export from 71535 to 71586](https://github.com/Gethe/wow-ui-source/compare/f5e304d258bb6a007385cfef58bee922beb4cd3c...1b7e7107d1f403ecbffa334516e711861f8eb15e) changed only `version.txt`. The interface numbers and CurseForge game versions are unchanged.
+
+The packaged addon passed simulated action-bar Master and Target Picker checks on both builds at login and after restoring saved state in a fresh Lua session. A live client check is still needed. With a quest mob nearby, use the action-bar macro and the corresponding picker row before and after `/reload`. Confirm that both target the mob, the macro stays in its slot and no blocked-action warning appears.
 
 ## Next! 1.9.13 compatibility checks
 

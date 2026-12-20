@@ -5,6 +5,88 @@ import test_quest_targets as addon
 class PatchNotesTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    def test_reader_help_expands_once_below_the_current_release_and_resets_on_open(self):
+        self.lua.execute('''
+            GetAddOnMetadata=function() return '1.7.0-preview' end
+            QuestTargetsDB={language='enUS'}
+            boot()
+            NS.PatchNotes.Open()
+            local panel=QuestTargetsPatchNotes
+            local help=panel.readerHelp
+            local first,history=panel.cards[1],panel.cards[2]
+            local range,historyY=panel.scrollRange,history.point[3]
+            assert(first.heading:GetText()=='1.7.0')
+            assert(help.question:GetText()=='Where can I read updates for my add-ons?')
+            assert(help:IsVisible() and not help.answer:IsVisible())
+            assert(-help.point[3]>=first:GetHeight() and historyY<help.point[3])
+            local plus=help.icon:GetTexture()
+            help.scripts.OnClick(help)
+            assert(help.answer:IsVisible() and help.icon:GetTexture()~=plus)
+            assert(help.answer:GetText():find('Addon Gazette',1,true))
+            assert(help.answer:GetText():find('/gazette',1,true))
+            local extra=panel.scrollRange-range
+            assert(extra>0 and history.point[3]==historyY-extra and first.point[3]==0)
+            assert(panel.scrollbar.maxValue==panel.scrollRange)
+            help.scripts.OnClick(help)
+            assert(not help.answer:IsVisible() and help.icon:GetTexture()==plus)
+            assert(panel.scrollRange==range and history.point[3]==historyY)
+            help.scripts.OnClick(help)
+            panel.close.scripts.OnClick()
+            NS.PatchNotes.Open()
+            assert(panel.readerHelp==help and not help.answer:IsVisible())
+            assert(panel.scrollRange==range and panel.scrollOffset==0)
+            assert(not QuestTargetsNewsDB.showAutomatic)
+        ''')
+
+    def test_reader_help_wraps_scrolls_into_view_and_follows_language(self):
+        self.lua.execute('''
+            C_XMLUtil={GetTemplateInfo=function(name) if name=='MinimalScrollBar' then return {} end end}
+            boot()
+            NS.PatchNotes.Open()
+            local panel=QuestTargetsPatchNotes
+            local help=panel.readerHelp
+            help.answer.GetStringHeight=function() return 112 end
+            local viewport=panel.content:GetHeight()-panel.scrollRange
+            local bottom=-help.point[3]+help:GetHeight()
+            panel.scrollbar.scrollCallback(math.max(0,bottom-viewport)/panel.scrollRange)
+            local before=panel.scrollRange
+            help.scripts.OnClick(help)
+            assert(panel.scrollRange>=before+112)
+            assert(panel.scrollOffset+viewport>=bottom+112)
+            assert(panel.scroll.verticalScroll==panel.scrollOffset)
+            for _,locale in ipairs(NS.LANGUAGES) do
+                NS.app.db.language=locale
+                NS.UI.ApplyLanguage(NS.app)
+                assert(panel.readerHelp==help and help.answer:IsVisible(),locale)
+                assert(help.question:GetText()==NS.L('patchNotesReaderQuestion'),locale)
+                assert(help.answer:GetText():find('Addon Gazette',1,true),locale)
+                assert(help.answer:GetText():find('/gazette',1,true),locale)
+                assert(not help.answer:GetText():find('**',1,true),locale)
+            end
+            help.scripts.OnClick(help)
+            assert(not help.answer:IsShown())
+        ''')
+
+    def test_reader_help_does_not_change_the_gazette_feed_or_open_a_second_window(self):
+        self.lua.execute('''
+            local provider
+            GetAddOnMetadata=function() return NS.PatchNotesData.enUS[1].version end
+            AddonGazette={apiVersion=1, apiMinorVersion=1,
+                Register=function(_,value) provider=value end}
+            SlashCmdList.ADDONGAZETTE=function() error('Unexpected Gazette command') end
+            QuestTargetsNewsDB={showAutomatic=true}
+            boot()
+            local help=QuestTargetsPatchNotes.readerHelp
+            assert(help:IsVisible() and not help.answer:IsShown())
+            local before=provider.getReleases()[1].markdown
+            help.scripts.OnClick(help)
+            local current=provider.getReleases()[1]
+            assert(help.answer:IsVisible() and QuestTargetsNewsDB.showAutomatic)
+            assert(current.changes and current.markdown==before)
+            assert(not current.markdown:find(help.question:GetText(),1,true))
+            assert(not current.markdown:find('/gazette',1,true))
+        ''')
+
     def test_notes_stay_visible_and_keep_scroll_when_options_close(self):
         self.lua.execute('''
             UISpecialFrames={}

@@ -152,6 +152,8 @@ function methods:SetPropagateKeyboardInput() end
 function methods:SetTexture(texture)
     assert(texture and (texture:match('^Interface\\TargetingFrame\\UI%-RaidTargetingIcon_[1-8]$')
         or texture:match('^Interface\\Buttons\\UI%-Panel%-Button%-')
+        or texture == 'Interface\\Buttons\\UI-PlusButton-Up'
+        or texture == 'Interface\\Buttons\\UI-MinusButton-Up'
         or texture:match('^Interface\\Common\\dark%-goldframe%-button')
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\RarePulse'
         or texture == 'Interface\\AddOns\\QuestTargets\\Textures\\TargetBarPlate'

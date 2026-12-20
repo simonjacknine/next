@@ -109,6 +109,14 @@ Herkunft und Prüfsummen früherer kombinierter Pakete stehen im
   passenden Questzeile ein eigener Zielbutton. Er verwendet dieselben
   Questziele wie der Button im Questfenster von Next. Questie selbst bleibt
   unverändert; ohne Questie werden keine zusätzlichen Buttons angezeigt.
+- **OpenXP ab 2.1.3** liefert auf WoW Forever die Mobs und NPCs des aktuellen
+  Schritts für den Masterbutton, seinen Hotkey und das Next!-Makro. Das
+  funktioniert auch ohne QuestieDB. Pausiere den Guide oder deaktiviere
+  **Buttons & Leiste > Module > OpenXP-Zielen folgen**, um die Ziele auszublenden.
+- Auf **WoW Forever** berücksichtigt die Master-Suche den ersten aktiven
+  WoW-Pro-Levelschritt ohne Anheftung, wenn QuestieDB das Ziel erkennt.
+  Reiseziele, Emotes und eigene Makros werden übersprungen.
+  Unter **Buttons & Leiste > Module** kannst du **WoW-Pro-Zielen folgen** ausschalten.
 - Unter **Buttons & Leiste > Module** kannst du **RestedXP-Guideziel folgen**
   und die Polestar-Integration aktivieren. Mit **Alle Module durchsuchen**
   übernimmt die Master-Suche die Ziele der aktivierten Guides. Die eigene
