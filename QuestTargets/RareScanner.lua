@@ -10,9 +10,10 @@ local markHooked = false
 local observedMarks = {}
 local zoneCache
 local spawnCache, spawnCacheExpires = {}, 0
+local areaProvider
 local SPAWN_BATCH_SIZE = 8
 
-local RETRY_DELAY = 3
+local RETRY_DELAY, CATALOG_REFRESH = 3, 15
 local zoneFailure, markedProblem, markedBatch
 local spawnRetries = {}
 
@@ -20,6 +21,12 @@ local function ignoreMenuItem() end
 
 local function nativeMap(mapID)
     return type(mapID) == "number" and mapID > 0 and mapID < 100000
+end
+
+-- SetInside arrived with the area-based overlay in Forever 1.60.1.24.
+-- Its Explorer draws contours synchronously, even on a hidden map.
+local function areaOverlays()
+    return type(RSOverlayMixin) == "table" and type(RSOverlayMixin.SetInside) == "function"
 end
 
 local function cachedSpawns(mapID)
@@ -36,7 +43,7 @@ end
 local iconsComplete = {}
 local function stopBeforeLoot() error(iconsComplete, 0) end
 
-local function readSpawns(npcID, mapID)
+local function readIconSpawns(npcID, mapID)
     local selectRare = RSExplorerRareList and RSExplorerRareList.OnElementSelectionChanged
     if type(selectRare) ~= "function" or type(C_Map and C_Map.GetMapArtID) ~= "function" then
         return nil, "Explorer unavailable"
@@ -82,14 +89,53 @@ local function readSpawns(npcID, mapID)
     return points
 end
 
+local function rareMapPoint(mapID, x, y)
+    x, y = tonumber(x), tonumber(y)
+    if not x or not y or (x == 0 and y == 0) then return end
+    if x > 1 then x = x / 10000 end
+    if y > 1 then y = y / 10000 end
+    if not nativeMap(mapID) then return end
+    return NS.Proximity.MapPoint(mapID, x, y)
+end
+
+-- Only consume coordinates that RareScanner already handed to a real pin.
+-- Calling ShowOverlay ourselves would change the player's active marks.
+local function readAreaSpawns(npcID, mapID, mark)
+    if mark then
+        local points, seen = {}, {}
+        for _, spot in ipairs(mark.overlay) do
+            if type(spot) == "string" and not seen[spot] then
+                local x, y = spot:match("^(%d%d%d%d)%-(%d%d%d%d)$")
+                if x and (x ~= "0000" or y ~= "0000") then
+                    local point = NS.Proximity.MapPoint(mapID, tonumber(x) / 10000, tonumber(y) / 10000)
+                    if not point then return nil, "pending" end
+                    points[#points+1], seen[spot] = point, true
+                end
+            end
+        end
+        if #points > 0 then return points end
+        local pin = rareMapPoint(mapID, mark.x, mark.y)
+        if pin then return {pin} end
+    end
+    return NS.Proximity.NpcMapPoints(areaProvider, npcID, mapID)
+end
+
+local function areaMark(npcID, mapID)
+    local mark = observedMarks[npcID]
+    if mark and mark.npc and mark.overlay and mark.mapID == mapID then return mark end
+end
+
 local function spawnPoints(npcID, mapID, batch)
     if not nativeMap(mapID) then return end
+    local area = areaOverlays()
+    local mark = area and areaMark(npcID, mapID)
+    if area and not mark and not areaProvider then return end
     local cached = cachedSpawns(mapID)
     if cached and cached[npcID] then return cached[npcID] end
     local retries = spawnRetries[mapID]
     local previous = retries and retries[npcID]
     if previous and GetTime() < previous.retryAt then return nil, previous.reason end
-    -- Only cold Explorer calls consume the marked-list budget. Rebuilding
+    -- Only cold spawn reads consume the marked-list budget. Rebuilding
     -- from the current overlays must still reach the next uncached NPC.
     if batch then
         if batch.remaining == 0 then
@@ -99,9 +145,15 @@ local function spawnPoints(npcID, mapID, batch)
         batch.remaining = batch.remaining - 1
     end
 
-    local points, reason = readSpawns(npcID, mapID)
+    local points, reason
+    if area then
+        points, reason = readAreaSpawns(npcID, mapID, mark)
+    else
+        points, reason = readIconSpawns(npcID, mapID)
+    end
     if not points then
-        local failure = {retryAt=GetTime()+RETRY_DELAY, reason=reason}
+        -- A missing optional QuestieDB record can wait for the next catalogue.
+        local failure = {retryAt=GetTime()+(reason and RETRY_DELAY or CATALOG_REFRESH), reason=reason}
         if not retries then retries = {}; spawnRetries[mapID] = retries end
         retries[npcID] = failure
         return nil, reason
@@ -123,15 +175,6 @@ local function addSpawnPoints(entry, name, id, mapID, batch)
     local points, reason = spawnPoints(id, mapID, batch)
     if reason and reason ~= "pending" then markedProblem = reason end
     for _, point in ipairs(points or {}) do addPoint(entry, name, point) end
-end
-
-local function rareMapPoint(mapID, x, y)
-    x, y = tonumber(x), tonumber(y)
-    if not x or not y or (x == 0 and y == 0) then return end
-    if x > 1 then x = x / 10000 end
-    if y > 1 then y = y / 10000 end
-    if type(mapID) ~= "number" or mapID >= 100000 then return end
-    return NS.Proximity.MapPoint(mapID, x, y)
 end
 
 local function sightingPoint(found)
@@ -165,18 +208,8 @@ local function silverDragon()
     end
 end
 
--- #129: Forever 1.60.1.24 introduced SetInside with area overlays. Its
--- Explorer builds the whole zone before our icon adapter can read a point.
--- Pause targeting at the provider boundary until the adapter supports it.
-local function targetingPaused()
-    return type(RSOverlayMixin) == "table" and type(RSOverlayMixin.SetInside) == "function" and isForever()
-end
-
 local function provider()
-    if rareScannerAvailable() then
-        if targetingPaused() then return nil end
-        return "RareScanner"
-    end
+    if rareScannerAvailable() then return "RareScanner" end
     if silverDragon() then return "SilverDragon" end
 end
 
@@ -251,25 +284,61 @@ local function silverDragonEntry(zoneSearch)
     if entry.name then return entry end
 end
 
-local function observeMark(_, x, y, _, _, _, source, groupPin)
+local function invalidateMark(id, mapID)
+    if spawnCache[mapID] then spawnCache[mapID][id] = nil end
+    if spawnRetries[mapID] then spawnRetries[mapID][id] = nil end
+    zoneCache = nil
+end
+
+local function observeMark(_, x, y, _, _, blue, source, groupPin)
+    -- Older pins pass (x, y, r, g, b, source, groupPin). The area layout
+    -- replaces the first two arguments with one list of encoded coordinates.
+    local overlay
+    if areaOverlays() then
+        if type(x) ~= "table" then return end
+        overlay, source, groupPin = x, blue, source
+    end
     -- Grouped map pins pass the POI directly. Older overlay mixins omit the group flag.
-    local poi = source and (groupPin and source or source.POI or source)
+    if type(source) ~= "table" then return end
+    local poi = groupPin and source or source.POI or source
+    if type(poi) ~= "table" or type(poi.entityID) ~= "number" then return end
     local db = scannerDB()
     local overlays = db and db.char and db.char.overlayActive
-    local id = poi and poi.entityID
-    local record = id and overlays and overlays[id]
+    local id = poi.entityID
+    local record = overlays and overlays[id]
     if not record then return end
     local mark = observedMarks[id]
+    if mark and mark.overlay and (mark.record ~= record or mark.mapID ~= poi.mapID or not poi.isNpc) then
+        invalidateMark(id, mark.mapID)
+        mark = nil
+    end
     if not mark or mark.record ~= record then
         mark = {record = record, points = {}}
         observedMarks[id] = mark
     end
     mark.npc = poi.isNpc == true
     mark.name = mark.npc and (NS.Core.SafeName(poi.name) or mark.name) or nil
-    if mark.npc and type(poi.mapID) == "number" and poi.mapID < 100000 then
+    if mark.npc and nativeMap(poi.mapID) then
+        if overlay then
+            if mark.overlay ~= overlay or mark.x ~= poi.x or mark.y ~= poi.y then
+                invalidateMark(id, poi.mapID)
+            end
+            -- Defer projection to the existing out-of-combat spawn batches.
+            mark.mapID, mark.overlay, mark.x, mark.y = poi.mapID, overlay, poi.x, poi.y
+            return
+        end
         mark.mapID = poi.mapID
         local point = rareMapPoint(mark.mapID, x, y)
         if point then mark.points[point.mapID .. ":" .. point.x .. ":" .. point.y] = point end
+    end
+end
+
+local function pruneObservedMarks(active)
+    for id, mark in pairs(observedMarks) do
+        if not active or active[id] ~= mark.record then
+            if mark.overlay then invalidateMark(id, mark.mapID) end
+            observedMarks[id] = nil
+        end
     end
 end
 
@@ -304,9 +373,7 @@ local function markedEntry(app)
     for id in pairs(saved.names) do
         if not overlays or not overlays[id] then saved.names[id], saved.maps[id] = nil, nil end
     end
-    for id, mark in pairs(observedMarks) do
-        if not overlays or overlays[id] ~= mark.record then observedMarks[id] = nil end
-    end
+    pruneObservedMarks(overlays)
     for id, overlay in pairs(overlays or {}) do
         if type(id) == "number" and type(overlay) == "table" then
             local seen = observedMarks[id]
@@ -495,7 +562,7 @@ local function addZoneRare(entry, row)
         entry.names[name] = true
         entry.nameList[#entry.nameList + 1] = name
     end
-    if nativeMap(mapID) then
+    if nativeMap(mapID) and (not areaOverlays() or areaProvider or areaMark(id, mapID)) then
         local cached = cachedSpawns(mapID)
         local points = cached and cached[id]
         if points then
@@ -580,7 +647,7 @@ local function loadZoneSpawnBatch(app, cache)
         local points, reason = spawnPoints(row.id, row.mapID)
         if points then
             addZoneSpawns(entry, row.name, points)
-        else
+        elseif reason then
             if reason ~= "pending" then cache.spawnProblem = reason end
             cache.retry = cache.retry or {}
             cache.retry[#cache.retry+1] = row
@@ -620,10 +687,17 @@ local function searchEntry(app)
         return
     end
     silverZoneCache = nil
+    if areaOverlays() and areaProvider ~= app.resolutionProvider then
+        areaProvider, zoneCache, spawnCacheExpires = app.resolutionProvider, nil, 0
+    end
     if app.db.rareScannerZone ~= true or not Integration.ZoneAvailable() then
         zoneCache, zoneFailure = nil, nil
         if app.db.rareScannerZone == true then zoneFailure = {reason="SetupMenu unavailable"} end
         return markedEntry(app)
+    end
+    if areaOverlays() and next(observedMarks) then
+        local db = scannerDB()
+        pruneObservedMarks(db and db.char and db.char.overlayActive)
     end
     local mapID, instanceID = zoneLocation()
     if not mapID and not instanceID then
@@ -643,7 +717,7 @@ local function searchEntry(app)
             return markedEntry(app)
         end
         zoneCache = {
-            mapID = mapID, instanceID = instanceID, refreshAt = now + (entry.unresolved and RETRY_DELAY or 15),
+            mapID = mapID, instanceID = instanceID, refreshAt = now + (entry.unresolved and RETRY_DELAY or CATALOG_REFRESH),
             entry = entry, cursor = 1,
         }
     end
@@ -654,9 +728,6 @@ local function searchEntry(app)
 end
 
 function Integration.AdapterProblem(app)
-    if app.db.rareScannerIntegration ~= false and targetingPaused() and rareScannerAvailable() then
-        return "Explorer/RSOverlayZone"
-    end
     if Integration.EnabledProvider(app) ~= "RareScanner" then return end
     if zoneFailure and zoneFailure.reason ~= "pending" then return zoneFailure.reason end
     return zoneCache and zoneCache.spawnProblem or markedProblem

@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.16 – Vista previa
+
+### RareScanner
+- La **búsqueda de raros** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu preferencia guardada.
+
 ## 1.9.15 – 19 de diciembre de 2026
 
 ### RareScanner

@@ -1,5 +1,10 @@
 # Next – 更新說明
 
+## 1.9.16 – 預覽
+
+### RareScanner
+- WoW Forever 的**稀有怪物選取**功能已恢復支援 RareScanner 1.60.1.24。Next! 使用標記位置和 QuestieDB 依距離排列目標，切換區域時無需繪製重生區域。你儲存的設定會重新生效。
+
 ## 1.9.15 – 2026年12月19日
 
 ### RareScanner

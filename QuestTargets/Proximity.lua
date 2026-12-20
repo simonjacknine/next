@@ -107,19 +107,17 @@ local function mapTable(value)
     local text = value:gsub("%-%-[^\r\n]*", "")
     local body = text:match("^%s*return%s*{(.-)}%s*$")
     if not body then return {} end
-    local result = {}
-    while not body:match("^%s*$") do
-        local area, uiMap, nextIndex = body:match("^%s*%[%s*(%d+)%s*%]%s*=%s*(%d+)%s*()")
+    -- Advance in place instead of copying the remaining table twice per row.
+    local result, cursor = {}, 1
+    while cursor <= #body and not body:match("^%s*$", cursor) do
+        local area, uiMap, nextIndex = body:match("^%s*%[%s*(%d+)%s*%]%s*=%s*(%d+)%s*()", cursor)
         area, uiMap = tonumber(area), tonumber(uiMap)
         -- Zero entries are intentional QuestieDB sentinels, including overrides.
         if not area or not uiMap
             or not number(area) or not number(uiMap) then return {} end
         result[area] = uiMap
-        body = body:sub(nextIndex)
-        if body ~= "" then
-            if not body:match("^[,;]") then return {} end
-            body = body:sub(2)
-        end
+        if nextIndex <= #body and not body:match("^[,;]", nextIndex) then return {} end
+        cursor = nextIndex + 1
     end
     return result
 end
@@ -253,16 +251,15 @@ local function isOnCurrentContinent(mapID)
     return not continent or continent == P.position.continent
 end
 
-local function npcPoints(npcID)
-    if P.points[npcID] then return P.points[npcID] end
-    local result = {}
+local function projectSpawns(spawns, onlyMap)
+    local result, incomplete = {}, nil
     local mapping = maps()
     local interface = GetBuildInfo and select(4, GetBuildInfo())
     local classicEra = type(interface) == "number" and interface >= 11500 and interface < 11600
-    for areaID, coords in pairs(P.Spawns(P.provider, npcID) or {}) do
+    for areaID, coords in pairs(spawns or {}) do
         local mapID = mapping[areaID]
         if number(mapID) and mapID > 0 and type(coords) == "table" and #coords > 0
-            and isOnCurrentContinent(mapID) then
+            and (onlyMap == mapID or (not onlyMap and isOnCurrentContinent(mapID))) then
             for _, coord in ipairs(coords) do
                 local x, y = type(coord) == "table" and coord[1], type(coord) == "table" and coord[2]
                 if number(x) and number(y) and x >= 0 and y >= 0 and x <= 100 and y <= 100 then
@@ -279,14 +276,36 @@ local function npcPoints(npcID)
                         point.areaID = areaID
                         result[#result + 1] = point
                     else
-                        P.incompletePoints[npcID] = true
+                        incomplete = true
                     end
                 end
             end
         end
     end
+    return result, incomplete
+end
+
+local function npcPoints(npcID)
+    if P.points[npcID] then return P.points[npcID] end
+    local result, incomplete = projectSpawns(P.Spawns(P.provider, npcID))
+    if incomplete then P.incompletePoints[npcID] = true end
     if not P.failedSpawns[npcID] and not P.mapsPending then P.points[npcID] = result end
     return result
+end
+
+-- A catalogue ID belongs to one map entry. Registering its name globally
+-- would change how unrelated quests with the same target name are ranked.
+function P.NpcMapPoints(db, npcID, mapID)
+    if not db or not db.Npc or not db.Support or not number(mapID) then return end
+    reset(db)
+    -- A missing optional ID must not schedule a quest refresh. Only retry
+    -- transient map/projection failures on the short cooldown.
+    if P.failedSpawns[npcID] then return end
+    local spawns = P.spawns[npcID] or readSpawns(db, npcID)
+    if not spawns then return end
+    local points, incomplete = projectSpawns(spawns, mapID)
+    if incomplete or P.mapsPending then return nil, "pending" end
+    return points
 end
 
 -- Squared world-yard distance; no sqrt and no assumed universal targeting radius.

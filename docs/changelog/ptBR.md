@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.16 – Prévia
+
+### RareScanner
+- A **seleção de alvos raros** voltou a funcionar com o RareScanner 1.60.1.24 no WoW Forever. O Next! usa as marcações e o QuestieDB para ordenar os alvos por distância sem desenhar áreas de surgimento ao mudar de zona. Sua preferência salva volta a valer.
+
 ## 1.9.15 – 19 de dezembro de 2026
 
 ### RareScanner

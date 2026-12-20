@@ -32,6 +32,48 @@ class ProximityTests(unittest.TestCase):
         ''')
 
 
+    def test_zone_lookup_handles_numeric_overrides_and_rejects_malformed_maps(self):
+        self.spatial()
+        self.lua.execute(r"""
+            local p, db = NS.Proximity, LibQuestieDB
+            local function parse(source)
+                db.Support={Get=function() return {private={areaIdToUiMapId=source,
+                    areaIdToUiMapIdOverride="return {[99]=0; [51]=1412 }"}} end}
+                p.Register(db,10,'Wolf')
+                p.Sample()
+                p.Distance('Wolf')
+                return p.maps
+            end
+            local m=parse("return { [215]=1412; -- zone\n [99] = 999, [0]=0,  }")
+            assert(m[215]==1412 and m[99]==0 and m[0]==0 and m[51]==1412)
+            for _,bad in ipairs({"[1]=7 [2]=8","[1]=7,,","[1]=7, f()","[1]=7, [2]=8.0"}) do
+                assert(not parse("return {"..bad.."}")[1])
+            end
+        """)
+
+    def test_map_specific_spawns_leave_other_maps_and_quest_retries_alone(self):
+        self.spatial()
+        self.lua.execute("""
+            local p, db = NS.Proximity, LibQuestieDB
+            local world = C_Map.GetWorldPosFromMapPos
+            local other, unavailable = 0, true
+            C_Map.GetWorldPosFromMapPos=function(id,pos)
+                if id==999 then other=other+1 end
+                if unavailable and pos.x==.51 then return end
+                return world(id,pos)
+            end
+            records.Npc[10].spawns[99]={{51,50}}
+            p.Register(db,10,'Wolf')
+            p.Sample()
+            assert(not p.NpcMapPoints(db,10,1412), 'a partial projection must be retried')
+            assert(other==0 and not p.incompletePoints[10] and not p.points[10])
+            assert(not p.NpcMapPoints(db,12345,1412) and not p.retryAt)
+            unavailable=false
+            assert(#p.NpcMapPoints(db,10,1412)==2 and other==0)
+            assert(p.Distance('Wolf')==100 and other==1, 'normal quest lookup stays independent')
+            assert(reads==2, 'one lookup per ID')
+        """)
+
     def test_spawn_projection_skips_other_continents_and_retries_after_travel(self):
         self.spatial()
         self.lua.execute('''

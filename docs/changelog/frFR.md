@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.16 – Aperçu
+
+### RareScanner
+- Le **ciblage des rares** fonctionne à nouveau avec RareScanner 1.60.1.24 dans WoW Forever. Next! utilise les repères et QuestieDB pour trier les cibles par distance sans tracer les zones d’apparition lors des changements de zone. Votre réglage enregistré s’applique à nouveau.
+
 ## 1.9.15 – 19 décembre 2026
 
 ### RareScanner

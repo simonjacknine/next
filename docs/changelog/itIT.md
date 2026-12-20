@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.16 – Anteprima
+
+### RareScanner
+- La **selezione delle creature rare** funziona di nuovo con RareScanner 1.60.1.24 in WoW Forever. Next! usa i punti contrassegnati e QuestieDB per ordinare i bersagli per distanza senza disegnare le aree di comparsa al cambio di zona. La preferenza salvata è di nuovo attiva.
+
 ## 1.9.15 – 19 dicembre 2026
 
 ### RareScanner

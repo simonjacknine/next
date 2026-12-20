@@ -62,58 +62,177 @@ class RareScannerTests(unittest.TestCase):
                     assert(button:GetAttribute('macrotext1'):find('Test Rare',1,true))
                 """, interface)
 
-    def test_forever_zone_overlay_pauses_rare_targeting_without_changing_preferences(self):
-        for saved in (True, False, None):
+    def test_area_targeting_respects_saved_preference_and_never_opens_explorer(self):
+        for saved in ('true', 'false', 'nil'):
             with self.subTest(saved=saved):
-                addon.QuestTargetsTests.setUp(self)
-                self.lua.execute("""
-                    local saved = ...
-                    GetBuildInfo=function() return '', '', '', 16001 end
+                self.run_zone("""
+                    RSOverlayMixin.SetInside=function() end
+                    local saved=%s
                     QuestTargetsSettingsDB={preferences={rareScannerIntegration=saved,rareScannerZone=true}}
-                    local scanner={db={char={overlayActive={[462]={}}},global={
-                        rare_names={deDE={[462]='Marked rare'}},rares_found={[462]={mapID=1436}},
-                    }}}
-                    local lib=LibStub
-                    LibStub=function(name,silent)
-                        if name=='AceAddon-3.0' then return {GetAddon=function() return scanner end} end
-                        return lib(name,silent)
-                    end
-                    local menus, explorers=0,0
-                    C_Map={GetBestMapForUnit=function() return 1436 end, GetMapArtID=function() return 1 end}
-                    DropdownButtonMixin={SetupMenu=function() end}
-                    RSWorldMapButtonMixin={SetupMenu=function() menus=menus+1 end}
-                    RSExplorerRareList={OnElementSelectionChanged=function() explorers=explorers+1 end}
-                    local acquired=function() end
-                    RSOverlayMixin={OnAcquired=acquired,SetInside=function() end}
                     boot()
                     local app,rare=NS.app,NS.RareScanner
                     NS.UI.Settings(app)
-                    local panel=NS.UI.settings
-                    local toggle=panel.rareScannerIntegrationToggle
-                    assert(not toggle.enabled and not toggle:GetChecked(), 'rare targeting must be locked off')
-                    assert(not panel.rareScannerZoneToggle.enabled and not panel.rareScannerHotkey.enabled)
-                    assert(not rare.ZoneAvailable() and not rare.MarkingAvailable())
-                    assert(not rare.markButton and not rare.EnabledProvider(app))
-                    assert(RSOverlayMixin.OnAcquired==acquired, 'incompatible mark hook must stay detached')
-                    toggle.scripts.OnClick(toggle)
-                    assert(app.db.rareScannerIntegration==saved)
-                    assert(QuestTargetsSettingsDB.preferences.rareScannerIntegration==saved)
-                    for _,zone in ipairs({true,false}) do
-                        app.db.rareScannerZone=zone
-                        event('ZONE_CHANGED_NEW_AREA'); flush()
-                        event('ZONE_CHANGED_INDOORS'); flush()
-                        mockTime=GetTime()+65; tick(); flush()
-                        assert(not rare.SearchEntry(app) and not NS.UI.master.entry.names['Marked rare'])
-                    end
-                    assert(menus==0 and explorers==0, 'neither zone nor marked rares may invoke Explorer')
-                    -- Simulate removal of the temporary restriction with the user's original setting.
-                    RSOverlayMixin.SetInside=nil
-                    event('ADDON_LOADED','RareScanner'); flush()
-                    NS.UI.UpdateSettings(app)
+                    local toggle=NS.UI.settings.rareScannerIntegrationToggle
                     assert(toggle.enabled and toggle:GetChecked()==(saved~=false))
+                    assert(rare.MarkingAvailable() and rare.ZoneAvailable())
                     assert((rare.EnabledProvider(app)=='RareScanner')==(saved~=false))
-                    assert((explorers>0)==(saved~=false))
-                """, saved)
+                    for _,time in ipairs({1,4,16,65}) do
+                        now=time
+                        event('ZONE_CHANGED_NEW_AREA'); event('ZONE_CHANGED_INDOORS'); flush(); tick(); flush()
+                    end
+                    if saved==false then
+                        assert(not search() and menus==0)
+                        toggle.scripts.OnClick(toggle)
+                        assert(app.db.rareScannerIntegration==true)
+                    else
+                        assert(QuestTargetsSettingsDB.preferences.rareScannerIntegration==saved)
+                    end
+                    local entry=assert(search())
+                    assert(entry.names.Rare and entry.mapPoints.Rare[1].x==.8)
+                    assert(NS.UI.master.entry.names.Rare and not rare.AdapterProblem(app))
+                    assert(rare.markButton:GetAttribute('macrotext1'):find('Rare',1,true))
+                    assert(reads==0, 'area overlays must never call the Explorer')
+                """ % saved)
+
+    def test_area_overlays_supply_single_and_grouped_points_without_questiedb(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            local samples=0
+            C_Map.GetPlayerMapPosition=function() samples=samples+1; return {x=.25,y=.5} end
+            rs.db.global.rares_found={}
+            boot()
+            assert(search().names.Rare and not search().mapPoints.Rare)
+            local active=rs.db.char.overlayActive
+            active[1]={}; active[2]={}; active[3]={}
+            local single={entityID=1,isNpc=true,name='Rare',mapID=20}
+            local grouped={entityID=2,isNpc=true,name='A Grouped',mapID=20}
+            local overlay={'2500-5000','2500-5000','3950-5000','bad',false,'0000-0000','10001-3123'}
+            RSOverlayMixin:OnAcquired(overlay,1,1,1,{POI=single},nil)
+            RSOverlayMixin:OnAcquired({'7000-5000'},1,1,1,grouped,{POI={entityID=3}})
+            RSOverlayMixin:OnAcquired({'2340-5100'},1,1,1,{POI={entityID=3,isContainer=true,name='Chest',mapID=20}})
+            local zone=search()
+            assert(#zone.mapPoints.Rare==2 and #overlay==7 and overlay[1]=='2500-5000')
+            NS.app.db.rareScannerZone=false
+            tick()
+            local e=search()
+            assert(#e.nameList==2 and not e.names.Chest)
+            assert(#e.mapPoints.Rare==2 and e.mapPoints['A Grouped'][1].x==.7)
+            assert(samples==0, 'passive overlay refresh must not sample player coordinates')
+            local button=NS.RareScanner.markButton
+            button.scripts.PreClick(button,'LeftButton',false)
+            assert(samples==1 and button.markedNames[1]=='Rare')
+            assert(NS.UI.master.entry.names['A Grouped'])
+            C_Map.GetPlayerMapPosition=function() return {x=.7,y=.5} end
+            button.scripts.PreClick(button,'LeftButton',false)
+            assert(button.markedNames[1]=='A Grouped')
+            active[1]=nil; active[2]=nil
+            assert(not search())
+            NS.app.db.rareScannerZone=true
+            assert(not search().mapPoints.Rare and reads==0)
+        """)
+
+    def test_area_projection_recovers_and_discards_recycled_overlay(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            boot()
+            local unavailable, projections=true,0
+            C_Map.GetWorldPosFromMapPos=function(_,pos)
+                if pos.x==.4 then
+                    projections=projections+1
+                    if unavailable then return end
+                end
+                return 1,pos
+            end
+            local poi={entityID=1,isNpc=true,name='Rare',mapID=20}
+            rs.db.char.overlayActive[1]={}
+            combat=true
+            RSOverlayMixin:OnAcquired({'2800-5000','4000-5000'},1,1,1,{POI=poi})
+            assert(not search() and projections==0)
+            combat=false
+            assert(search().mapPoints.Rare[1].x==.8 and projections==1)
+            unavailable=false
+            now=2
+            assert(search().mapPoints.Rare[1].x==.8 and projections==1)
+            now=4
+            assert(#search().mapPoints.Rare==2 and projections==2)
+            RSOverlayMixin:OnAcquired({},1,1,1,{POI={entityID=1,isContainer=true,mapID=20}})
+            assert(search().mapPoints.Rare[1].x==.8, 'a reused pin must drop stale points')
+            assert(reads==0 and not NS.RareScanner.AdapterProblem(NS.app))
+        """)
+
+    def test_area_projection_batches_and_rechecks_live_marks(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            rs.db.global.rares_found={}
+            rs.db.global.rare_names={}
+            QuestTargetsDB.rareScannerZone=false
+            boot(); flush()
+            local active,projected=rs.db.char.overlayActive,{}
+            C_Map.GetWorldPosFromMapPos=function(_,pos)
+                assert(not combat)
+                projected[#projected+1]=pos.x
+                return 1,pos
+            end
+            for id=1,10 do
+                active[id]={}
+                local poi={entityID=id,isNpc=true,name='Mob '..id,mapID=20}
+                RSOverlayMixin:OnAcquired({(id+2000)..'-5000'},1,1,1,{POI=poi})
+            end
+            assert(#projected==0)
+            local e=search()
+            assert(#e.nameList==10 and #projected==8)
+            assert(#search().nameList==10 and #projected==8)
+            for id=1,10 do
+                if not e.mapPoints['Mob '..id] then active[id]=nil; break end
+            end
+            combat=true; flush()
+            assert(#projected==8)
+            combat=false
+            assert(#search().nameList==9 and #projected==9 and reads==0)
+        """)
+
+    def test_area_spawns_use_scoped_npc_ids_and_reuse_questiedb_cache(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            local x,lookups=.25,0
+            C_Map.GetPlayerMapPosition=function() return {x=x,y=.5} end
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter')
+                filter:CreateCheckbox('Rare (1)')
+                filter:CreateCheckbox('A Far (2)')
+            end
+            boot()
+            assert(search().mapPoints.Rare[1].x==.8)
+            local db={RequireContract=function() return true end, flavor={name='Forever'},
+                l10n={currentLocale='deDE'}, Quest={Get=function() end}, Item={Get=function() end},
+                Support={Get=function() return {private={areaIdToUiMapId={[40]=20,[41]=21}}} end}}
+            db.Npc={Get=function(id,key)
+                if key=='spawns' then
+                    lookups=lookups+1
+                    return {[40]={{id==1 and 25 or 70,50}},[41]={{25,50}}}
+                end
+            end,IdsByName=function() error('No name index needed for known IDs') end}
+            LibQuestieDB=db
+            event('ADDON_LOADED','QuestieDB'); flush()
+            local e=search()
+            assert(#e.mapPoints.Rare==1 and e.mapPoints.Rare[1].x==.25)
+            assert(e.mapPoints['A Far'][1].x==.7 and lookups==2)
+            assert(not NS.Proximity.names.Rare, 'rare IDs must stay out of quest name resolution')
+            local b=NS.RareScanner.markButton
+            b.scripts.PreClick(b,'LeftButton',false)
+            NS.RestedXP.MasterAction(NS.app)
+            assert(b.markedNames[1]=='Rare' and NS.UI.master.entry.nameList[1]=='Rare')
+            x=.7
+            b.scripts.PreClick(b,'LeftButton',false)
+            assert(b.markedNames[1]=='A Far')
+            for _,time in ipairs({2,16,65,125}) do now=time; tick(); flush() end
+            assert(lookups==2 and reads==0)
+            rs.db.char.overlayActive[1]={}
+            RSOverlayMixin:OnAcquired({'9000-5000'},1,1,1,{POI={entityID=1,isNpc=true,mapID=20,name='Rare'}})
+            assert(search().mapPoints.Rare[1].x==.9)
+            rs.db.char.overlayActive[1]=nil
+            assert(search().mapPoints.Rare[1].x==.25 and reads==0)
+        """)
 
     def test_silverdragon_reuses_rare_button_and_yields_to_rarescanner(self):
         addon.QuestTargetsTests.setUp(self)

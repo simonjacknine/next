@@ -4,6 +4,7 @@ NS.SettingsNews = SettingsNews
 
 -- List the changed setting keys for each release that introduces them.
 local changes = {
+    ["1.9.16"] = {rareScannerIntegration = true},
     ["1.9.15"] = {rareScannerIntegration = true},
     ["1.9.8"] = {patchNotes = true},
     ["1.9.7"] = {

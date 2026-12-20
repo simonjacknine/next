@@ -52,7 +52,7 @@ is gray and has no targeting action. The button searches all active marked
 NPC names using the existing `Core.EntryMacro` builder (located via XERJ).
 If the list exceeds the macro budget, later clicks continue at the next name.
 
-Zone search is opt-in. The source review for #101 covered RareScanner
+Zone search defaults to enabled and respects the saved preference. The source review for #101 covered RareScanner
 [Forever 1.60.1.20](https://www.curseforge.com/wow/addons/rarescanner/files/10189501)
 and [Retail 12.1.7.2](https://www.curseforge.com/wow/addons/rarescanner/files/10132146).
 Neither package exposed a documented read-only catalogue or spawn API.
@@ -98,8 +98,33 @@ Before replacing the macro on a bar click, RareScanner uses
 in the active list. A valid target suppresses that click's macro and leaves
 the page cursor in place. XERJ located the shared target check in `Core.lua`.
 
-The button reads spawn markers through `RSExplorerRareList:OnElementSelectionChanged`
-on a local drawing surface. In both upstream packages the handler enters the
+## Spawn coordinates
+
+[Forever 1.60.1.24](https://www.curseforge.com/wow/addons/rarescanner/files/10414050)
+introduced area overlays. The presence of `RSOverlayMixin.SetInside` selects
+this layout. Starting with the 1.9.16 preview, Next! respects the saved
+integration setting again. It skips the Explorer entirely on this layout.
+The new selection handler in `RSExplorerMixin.lua` builds an expensive contour
+in `RSOverlayZone.GetZone` before an icon can be read.
+
+- For active NPC marks, observe the existing `RSOverlayMixin:OnAcquired` call.
+  A single pin carries the NPC in `pin.POI`. A group passes the child POI directly.
+  Next! reads the supplied coordinate strings outside combat, deduplicates them
+  and falls back to the pin location if needed. It never calls `ShowOverlay`,
+  which would change the player's marks. Replaced and removed marks invalidate
+  cached positions.
+- For other zone entries, use the RareScanner menu ID to look up that NPC in
+  the QuestieDB spawn cache. Project only the requested UI map and keep the
+  points on the rare entry. This avoids adding names to the quest resolver.
+  QuestieDB and RareScanner have different coverage and may rank targets
+  differently. A missing record can wait for catalogue refresh.
+- Without either source, the last known sighting can still supply coordinates.
+  Rares without positions remain searchable by name. A marked NPC can still
+  supply its own positions when QuestieDB is absent.
+
+On older icon layouts the button reads markers through
+`RSExplorerRareList:OnElementSelectionChanged` on a local drawing surface.
+In both packages reviewed for #101 the handler enters the
 loot path after drawing the icons. `RSCollectionsDB.GetItemGroups` can create
 a default item group. The adapter stops at `lootItemsPool:ReleaseAll`, before
 that call. Only a private completion token is accepted as an intentional stop.
@@ -117,7 +142,7 @@ maps retain QuestieDB distance or alphabetical ordering. Run `/qt debug` to see
 a current adapter failure at most once per 30 seconds. An empty zone produces
 no diagnostic.
 
-Marked rares use a shared limit of eight uncached Explorer reads per batch,
+Marked rares use a shared limit of eight uncached spawn reads per batch,
 including reads of a mark's last known map. This also applies when the
 zone menu fails. Names and existing sightings remain available during the
 lookup. Each continuation checks the player map, settings, provider, combat
@@ -134,7 +159,7 @@ map initially closed, then open it, change zones and test a marked rare with
 zone search off. Check cold name resolution, ordering after movement, combat
 resumption and that no default loot group appears.
 
-Only out-of-combat search clicks and bindings read the player position. After any
+Reading overlay data adds no player position samples. After any
 movement, the standalone rare button starts at the top even if the ranking
 hasn't changed. Stationary clicks continue with the next macro page. Both
 the RareScanner button and the shared click path use the position sampler.
