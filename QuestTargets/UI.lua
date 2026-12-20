@@ -1306,7 +1306,7 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1680 + macroSpace, 460}
+    local heights = {702, 308 + feedbackSpace, 1740 + macroSpace, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1357,9 +1357,9 @@ function UI.LayoutSettings(app)
     local marking = settingsBox(markers, "targetMarkers", -32, 260 + feedbackSpace)
     local buttonDisplay = settingsBox(master, "display", -32, 210 + macroSpace)
     local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 138)
-    local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 330)
-    local bar = settingsBox(master, "barAppearanceSection", -782 - macroSpace, 474)
-    local trackers = settingsBox(master, "integrationSection", -1280 - macroSpace, 369)
+    local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 390)
+    local bar = settingsBox(master, "barAppearanceSection", -842 - macroSpace, 474)
+    local trackers = settingsBox(master, "integrationSection", -1340 - macroSpace, 369)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1370,7 +1370,7 @@ function UI.LayoutSettings(app)
     end
     local displayControls = {panel.masterToggle}
     local moduleControls = {panel.masterModulesToggle, panel.myTargetsToggle, panel.polestarToggle,
-        panel.followTheArrowToggle, panel.guidelimeToggle, panel.adventureGuideToggle}
+        panel.followTheArrowToggle, panel.guidelimeToggle, panel.adventureGuideToggle, panel.wowProToggle, panel.openXPToggle}
     for _, option in ipairs(targetingOptions) do
         local controls = option.visibility and displayControls or moduleControls
         controls[#controls + 1] = panel[option.control]
@@ -1628,6 +1628,8 @@ local function nativeSettings(app)
         followTheArrowIntegration = "followTheArrowIntegration",
         guidelimeIntegration = "guidelimeIntegration",
         adventureGuideIntegration = "adventureGuideIntegration",
+        wowProIntegration = "wowProIntegration",
+        openXPIntegration = "openXPIntegration",
         questieTrackerButtons = "questieTrackerButtons",
         ellesmereTrackerButtons = "ellesmereTrackerButtons",
         flareUITrackerButtons = "flareUITrackerButtons",
@@ -1960,14 +1962,20 @@ local function nativeSettings(app)
         end, "guidelimeIntegrationTip")
     guidelimeToggle:AddModifyPredicate(function() return NS.RestedXP.GuidelimeAvailable() end)
 
-    local adventureGuideToggle = checkboxSetting("adventureGuideIntegration", not not NS.AdventureGuide.Available(),
-        function() return NS.AdventureGuide.Available() ~= nil and app.db.adventureGuideIntegration ~= false end,
-        function(value)
-            if InCombatLockdown() or not NS.AdventureGuide.Available() then return end
-            app.db.adventureGuideIntegration = value
-            NS.RestedXP.Sync(app)
-        end, "adventureGuideIntegrationTip")
-    adventureGuideToggle:AddModifyPredicate(function() return NS.AdventureGuide.Available() ~= nil end)
+    local function guideSetting(key, guide)
+        local function available() return guide.Available() ~= nil end
+        local toggle = checkboxSetting(key, available(),
+            function() return available() and app.db[key] ~= false end,
+            function(value)
+                if InCombatLockdown() or not available() then return end
+                app.db[key] = value
+                NS.RestedXP.Sync(app)
+            end, key .. "Tip")
+        toggle:AddModifyPredicate(available)
+    end
+    guideSetting("adventureGuideIntegration", NS.AdventureGuide)
+    guideSetting("wowProIntegration", NS.WoWPro)
+    guideSetting("openXPIntegration", NS.OpenXP)
 
     local rareIntegrationToggle
     for _, option in ipairs(targetingOptions) do
@@ -2373,18 +2381,24 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.guidelimeToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        panel.adventureGuideToggle = checkbox(panel, L("adventureGuideIntegration"), function()
-            if InCombatLockdown() or not NS.AdventureGuide.Available() then return end
-            app.db.adventureGuideIntegration = app.db.adventureGuideIntegration == false
-            NS.RestedXP.Sync(app)
-            UI.UpdateSettings(app)
-        end)
-        panel.adventureGuideToggle:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(L("adventureGuideIntegrationTip"), 1, 1, 1, true)
-            GameTooltip:Show()
-        end)
-        panel.adventureGuideToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        local function guideToggle(key, guide)
+            local toggle = checkbox(panel, L(key), function()
+                if InCombatLockdown() or not guide.Available() then return end
+                app.db[key] = app.db[key] == false
+                NS.RestedXP.Sync(app)
+                UI.UpdateSettings(app)
+            end)
+            toggle:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(L(key .. "Tip"), 1, 1, 1, true)
+                GameTooltip:Show()
+            end)
+            toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            return toggle
+        end
+        panel.adventureGuideToggle = guideToggle("adventureGuideIntegration", NS.AdventureGuide)
+        panel.wowProToggle = guideToggle("wowProIntegration", NS.WoWPro)
+        panel.openXPToggle = guideToggle("openXPIntegration", NS.OpenXP)
         panel.rareScannerZoneToggle = checkbox(panel, L("rareScannerZone"), function()
             if InCombatLockdown() or not NS.RareScanner.ZoneAvailable() then return end
             app.db.rareScannerZone = not app.db.rareScannerZone
@@ -2658,12 +2672,15 @@ function UI.UpdateSettings(app)
     UI.settings.guidelimeToggle:SetEnabled(guidelimeEnabled)
     local guidelimeGray = guidelimeEnabled and 1 or 0.5
     UI.settings.guidelimeToggle.caption:SetTextColor(guidelimeGray, guidelimeGray, guidelimeGray)
-    local adventureGuideAvailable = NS.AdventureGuide.Available() ~= nil
-    UI.settings.adventureGuideToggle:SetChecked(adventureGuideAvailable and app.db.adventureGuideIntegration ~= false)
-    local adventureGuideEnabled = adventureGuideAvailable
-    UI.settings.adventureGuideToggle:SetEnabled(adventureGuideEnabled)
-    local adventureGuideGray = adventureGuideEnabled and 1 or 0.5
-    UI.settings.adventureGuideToggle.caption:SetTextColor(adventureGuideGray, adventureGuideGray, adventureGuideGray)
+    local function updateGuideToggle(toggle, available, enabled)
+        toggle:SetChecked(available and enabled ~= false)
+        toggle:SetEnabled(available)
+        local gray = available and 1 or 0.5
+        toggle.caption:SetTextColor(gray, gray, gray)
+    end
+    updateGuideToggle(UI.settings.adventureGuideToggle, NS.AdventureGuide.Available() ~= nil, app.db.adventureGuideIntegration)
+    updateGuideToggle(UI.settings.wowProToggle, NS.WoWPro.Available() ~= nil, app.db.wowProIntegration)
+    updateGuideToggle(UI.settings.openXPToggle, NS.OpenXP.Available() ~= nil, app.db.openXPIntegration)
     local first, second = bindingLabels(false)
     if not UI.settings.hotkey.listening then UI.settings.hotkey:SetText(bindingText(first)) end
     if not UI.settings.hotkey2.listening then UI.settings.hotkey2:SetText(bindingText(second)) end
@@ -2765,6 +2782,8 @@ function UI.ApplyLanguage(app)
         panel.followTheArrowToggle.caption:SetText(L("followTheArrowIntegration"))
         panel.guidelimeToggle.caption:SetText(L("guidelimeIntegration"))
         panel.adventureGuideToggle.caption:SetText(L("adventureGuideIntegration"))
+        panel.wowProToggle.caption:SetText(L("wowProIntegration"))
+        panel.openXPToggle.caption:SetText(L("openXPIntegration"))
         panel.rareScannerZoneToggle.caption:SetText(L("rareScannerZone"))
         panel.hotkeyNote:SetText(L("hotkeyNote"))
         panel.hotkeysText:SetText(L("hotkeys"))

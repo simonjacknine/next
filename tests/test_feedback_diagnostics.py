@@ -49,7 +49,10 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
         for guided in (False, True):
             with self.subTest(guided=guided):
                 if guided:
-                    self.lua.execute("guide={RXPFrame={activeSteps={}}, GetCreatureName=function() end}")
+                    self.lua.execute("""
+                        guide={RXPFrame={activeSteps={}}, GetCreatureName=function() end}
+                        NS.app.trackerError='EQObjectiveTracker'
+                    """)
                 snapshot = self.lua.eval('copy()')
                 self.assertNotIn('PRIVATE', snapshot)
                 self.assertTrue(snapshot.startswith('NEXT2;'))
@@ -68,6 +71,12 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                 self.assertEqual(values['RXPGuides'], 'active' if guided else 'missing')
                 if guided:
                     self.assertEqual(values['RXPGuides.version'], '4.8.2')
+                    self.assertEqual(values['trackerError'], 'EQObjectiveTracker')
+                self.assertEqual(values['EQObjectiveTracker'], 'missing')
+                self.assertEqual(values['WoWPro'], 'missing')
+                self.assertEqual(values['wowProIntegration'], '1')
+                self.assertEqual(values['OpenXP'], 'missing')
+                self.assertEqual(values['openXPIntegration'], '1')
 
     def test_questie_real_assignment_survives_combat_hide_but_not_row_recycling(self):
         self.lua.execute("""

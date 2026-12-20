@@ -7,6 +7,15 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ### RareScanner
 - La **búsqueda de raros** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu preferencia guardada.
 
+### EQ Objective Tracker
+- **Nuevo – Enfoque de misión.** Fuera de combate, haz clic derecho en una misión y elige **Next! – Alternar enfoque de misión**. Tu objetivo solo cambia al pulsar **Apuntar a misión enfocada**.
+
+### WoW-Pro
+- **Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen el objetivo actual de la guía de leveo si QuestieDB lo reconoce. Puedes desactivar **Seguir los objetivos de WoW-Pro** en Módulos.
+
+### OpenXP
+- **Nuevo – WoW Forever.** El botón principal, su atajo y la macro de Next! incluyen los objetivos de OpenXP 2.1.3 o posterior. Al pausar la guía se retiran sus objetivos. Puedes desactivar **Seguir los objetivos de OpenXP** en Módulos.
+
 ## 1.9.15 – 19 de diciembre de 2026
 
 ### RareScanner

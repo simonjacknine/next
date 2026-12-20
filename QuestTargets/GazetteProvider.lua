@@ -17,6 +17,9 @@ end
 local metadata = NS.GazetteReleases
 metadata["1.9.16"].types = {
     {"fixed"}, -- RareScanner area overlays
+    {"added"}, -- EQ Objective Tracker
+    {"added"}, -- WoW-Pro
+    {"added"}, -- OpenXP
 }
 metadata["1.9.15"].types = {
     {"important"}, -- Temporary RareScanner targeting pause

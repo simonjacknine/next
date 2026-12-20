@@ -7,6 +7,15 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ### RareScanner
 - Le **ciblage des rares** fonctionne à nouveau avec RareScanner 1.60.1.24 dans WoW Forever. Next! utilise les repères et QuestieDB pour trier les cibles par distance sans tracer les zones d’apparition lors des changements de zone. Votre réglage enregistré s’applique à nouveau.
 
+### EQ Objective Tracker
+- **Nouveau – Suivi de quête.** Hors combat, faites un clic droit sur une quête et choisissez **Next! – Activer ou retirer la focalisation de quête**. Votre cible ne change que lorsque vous utilisez **Cibler la quête ciblée**.
+
+### WoW-Pro
+- **Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent la cible du guide de progression en cours si QuestieDB la reconnaît. Vous pouvez désactiver **Suivre les cibles de WoW-Pro** dans Modules.
+
+### OpenXP
+- **Nouveau – WoW Forever.** Le bouton principal, son raccourci et la macro Next! incluent les cibles d’OpenXP à partir de la version 2.1.3. Mettre le guide en pause retire ses cibles. Vous pouvez désactiver **Suivre les cibles d’OpenXP** dans Modules.
+
 ## 1.9.15 – 19 décembre 2026
 
 ### RareScanner

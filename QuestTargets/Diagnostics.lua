@@ -172,10 +172,10 @@ local locales = {enUS=true,enGB=true,deDE=true,frFR=true,esES=true,esMX=true,itI
 local clickPaths = {["Keine Mobnamen"]="empty", ["Namensplaketten-Wechsel"]="nameplate",
     ["Ziel behalten"]="keep", ["Namenssuche"]="name", ["Namenssuche aus Namensplakette"]="nameplateName"}
 local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow", "Guidelime",
-    "AdventureGuideForever", "RareScanner", "SilverDragon", "ItemTree", "EllesmereUIQuestTracker",
-    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever"}
+    "AdventureGuideForever", "WoWPro", "OpenXP", "RareScanner", "SilverDragon", "ItemTree", "EllesmereUIQuestTracker",
+    "FlareUI", "OneMoreQuest", "DaylightUI_Quests", "QuestonForever", "EQObjectiveTracker"}
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
-    Guidelime="Guidelime", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
+    Guidelime="Guidelime", ["WoW-Pro"]="WoWPro", OpenXP="OpenXP", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
 local trackers = {
     Questie={"QuestieTracker", "questieTrackerButtons"},
@@ -236,7 +236,7 @@ function D.FeedbackSnapshot(app)
     field("combat", combat and "1" or "0")
     for _, key in ipairs({"masterAllModules", "myTargetsIntegration", "restedXPIntegration",
         "rareScannerIntegration", "itemTreeIntegration", "polestarIntegration", "followTheArrowIntegration",
-        "guidelimeIntegration", "adventureGuideIntegration", "rareScannerZone", "showPickerArrow",
+        "guidelimeIntegration", "adventureGuideIntegration", "wowProIntegration", "openXPIntegration", "rareScannerZone", "showPickerArrow",
         "showTooltips"}) do
         field(key, db[key] == false and "0" or "1")
     end
@@ -250,6 +250,7 @@ function D.FeedbackSnapshot(app)
     for _, name in ipairs(safeCall(NS.RestedXP.MasterModules, app) or {}) do
         if moduleIDs[name] then active[moduleIDs[name]] = true end
     end
+    if NS.EQTracker.active then active.EQObjectiveTracker = true end
     local provider = safeCall(NS.Database.Provider)
     for _, name in ipairs(addons) do
         local rawVersion = safeCall(metadata, name, "Version")

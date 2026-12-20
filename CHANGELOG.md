@@ -9,6 +9,15 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ### RareScanner
 - Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder.
 
+### EQ Objective Tracker
+- **Neu – Questfokus.** Klicke außerhalb des Kampfes mit der rechten Maustaste auf eine Quest und wähle **Next! – Questfokus umschalten**. Erst **Fokus-Quest anvisieren** ändert dein Ziel.
+
+### WoW-Pro
+- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen das aktuelle Levelziel, wenn QuestieDB es erkennt. Du kannst **WoW-Pro-Zielen folgen** in den Modulen ausschalten.
+
+### OpenXP
+- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen die Ziele von OpenXP ab Version 2.1.3. Pausierst du den Guide, fallen seine Ziele weg. Unter Module kannst du **OpenXP-Zielen folgen** ausschalten.
+
 ## 1.9.15 – 19.12.2026
 
 ### RareScanner

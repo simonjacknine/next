@@ -7,6 +7,15 @@
 ### RareScanner
 - WoW Forever 中的**稀有怪目标搜索**已恢复对 RareScanner 1.60.1.24的支持。Next! 使用标记位置和 QuestieDB 按距离排列目标，切换区域时无需绘制刷新区域。你保存的设置会重新生效。
 
+### EQ Objective Tracker
+- **新增 – 任务焦点。** 脱离战斗后，右键点击任务并选择**Next! – 切换任务焦点**。按下**选定焦点任务目标**快捷键时才会切换目标。
+
+### WoW-Pro
+- **新增 – WoW Forever。** 如果 QuestieDB 能识别升级指南当前的目标，主按钮、对应的快捷键和 Next! 宏都会将其纳入搜索。可在模块中关闭**跟随 WoW-Pro 目标**。
+
+### OpenXP
+- **新增 – WoW Forever。** 主按钮、对应的快捷键和 Next! 宏会搜索 OpenXP 2.1.3 或更高版本提供的目标。暂停指南后，这些目标会从搜索中移除。可在模块中关闭**跟随 OpenXP 目标**。
+
 ## 1.9.15 – 2026年12月19日
 
 ### RareScanner

@@ -7,6 +7,15 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ### RareScanner
 - WoW Forever’da **nadir hedefleme** RareScanner 1.60.1.24 ile yeniden çalışıyor. Next! bölge değişiminde doğma alanlarını çizmeden, işaretler ve QuestieDB ile hedefleri mesafeye göre sıralıyor. Kayıtlı ayarınız yeniden geçerli.
 
+### EQ Objective Tracker
+- **Yeni – Görev odağı.** Savaş dışında göreve sağ tıklayıp **Next! – Görev odağını aç/kapat** seçeneğini seç. Hedefin ancak **Odak görevi hedefle** tuşuna bastığında değişir.
+
+### WoW-Pro
+- **Yeni – WoW Forever.** Ana düğme, kısayolu ve Next! makrosu, QuestieDB tanırsa seviye rehberinin geçerli hedefini aramaya ekler. Modüller bölümünde **WoW-Pro hedeflerini takip et** seçeneğini kapatabilirsin.
+
+### OpenXP
+- **Yeni – WoW Forever.** Ana düğme, kısayolu ve Next! makrosu OpenXP 2.1.3 ve sonraki sürümlerin hedeflerini de arar. Rehberi duraklattığında hedefleri kaldırılır. Modüller bölümünde **OpenXP hedeflerini takip et** seçeneğini kapatabilirsin.
+
 ## 1.9.15 – 19 Aralık 2026
 
 ### RareScanner
