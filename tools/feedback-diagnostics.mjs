@@ -15,6 +15,7 @@ allow('mode', /^(?:picker|quests|modules)$/);
 allow('last.path', /^(?:empty|nameplate|keep|name|nameplateName)$/);
 allow('last.result', /^(?:matched|missed)$/);
 allow('trackerError', /^(?:questie|ellesmere|flareUI|oneMoreQuest|daylightUI|queston)$/);
+allow('wowProError', /^(?:IsEnabled|Leveling\.IsEnabled|ActiveStepIndex|QIDsInTable)$/);
 allow('scanError', /^(?:apiMissing|filterMissing|logPending)$/);
 allow('combat last.combat masterAllModules myTargetsIntegration restedXPIntegration rareScannerIntegration itemTreeIntegration polestarIntegration followTheArrowIntegration guidelimeIntegration adventureGuideIntegration wowProIntegration openXPIntegration rareScannerZone showPickerArrow showTooltips hidden hotkeysOnly masterHidden watchedOnly trackerNearbyOnly', /^[01]$/);
 
@@ -25,6 +26,8 @@ for (const name of addons) {
     rules.set(name, /^(?:missing|available|active|incompatible)$/);
     rules.set(name + '.version', version);
 }
+
+rules.set('WoWPro', /^(?:missing|available|active|incompatible|error)$/);
 
 // Retain the legacy states. Only tracker integrations may report row visibility.
 for (const name of ['Questie', 'EllesmereUIQuestTracker', 'FlareUI', 'OneMoreQuest', 'DaylightUI_Quests', 'QuestonForever']) {

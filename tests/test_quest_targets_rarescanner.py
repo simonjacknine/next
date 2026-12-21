@@ -128,7 +128,224 @@ class RareScannerTests(unittest.TestCase):
             active[1]=nil; active[2]=nil
             assert(not search())
             NS.app.db.rareScannerZone=true
-            assert(not search().mapPoints.Rare and reads==0)
+            assert(#search().mapPoints.Rare==2 and reads==0)
+        """)
+
+    def test_area_pins_supply_single_and_grouped_coordinates_lazily(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            RSPinMixin={OnAcquired=function() end}
+            rs.db.global.rares_found={}
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter')
+                filter:CreateCheckbox('Rare (1)')
+                filter:CreateCheckbox('A Group (2)')
+            end
+            boot()
+            local queries, projections, samples=menus,0,0
+            C_Map.GetPlayerMapPosition=function() samples=samples+1; return {x=.3,y=.5} end
+            C_Map.GetWorldPosFromMapPos=function(_,pos)
+                assert(not combat)
+                projections=projections+1
+                return 1,pos
+            end
+            local pin={entityID=1,isNpc=true,mapID=20,x=.3,y=.5}
+            local child={entityID=2,isNpc=true,mapID=20,x=.6,y=.5}
+            local group={isGroup=true,POIs={false,{isContainer=true,entityID=1},child},x=.1,y=.2}
+            combat=true
+            RSPinMixin:OnAcquired(pin,{})
+            RSPinMixin:OnAcquired(group,{})
+            pin.x=.9; child.x=.9
+            assert(not search() and samples==0 and projections==0)
+            combat=false
+            local entry=search()
+            assert(#entry.nameList==2 and entry.mapPoints.Rare[1].x==.3)
+            assert(entry.mapPoints['A Group'][1].x==.6 and projections==2)
+            assert(not next(rs.db.char.overlayActive) and samples==0)
+            pin.x=.3; child.x=.6
+            for i=1,20 do
+                RSPinMixin:OnAcquired(pin,{})
+                RSPinMixin:OnAcquired(group,{})
+                assert(search()==entry)
+            end
+            assert(projections==2 and menus==queries and reads==0)
+            local button=NS.RareScanner.markButton
+            button.scripts.PreClick(button,'LeftButton',false)
+            NS.RestedXP.MasterAction(NS.app)
+            assert(button.markedNames[1]=='Rare' and NS.UI.master.entry.nameList[1]=='Rare')
+            pin.x=.95
+            RSPinMixin:OnAcquired(pin,{})
+            button.scripts.PreClick(button,'LeftButton',false)
+            NS.RestedXP.MasterAction(NS.app)
+            assert(button.markedNames[1]=='A Group' and NS.UI.master.entry.nameList[1]=='A Group')
+            assert(menus==queries and reads==0)
+            NS.app.db.rareScannerZone=false
+            assert(not search(), 'map pins never activate a mark')
+        """)
+
+    def test_area_pins_late_load_and_reject_non_spawn_data(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            boot()
+            RSPinMixin={OnAcquired=function() end}
+            event('ADDON_LOADED','RareScanner'); tick()
+            local hooked=RSPinMixin.OnAcquired
+            tick(); assert(RSPinMixin.OnAcquired==hooked)
+            local initial=search()
+            for _,bad in ipairs({{isNpc=false},{custom=true},{worldmap=true},{isDiscovered=true},
+                {foundTime=123},{x=1.1},{y=-.3},{x=0,y=0},{x=0/0},{x=SECRET},{entityID=0/0},
+                {mapID=100001},{mapID=20.1},{entityID=1.5}}) do
+                local pin={entityID=1,mapID=20,isNpc=true,x=.45,y=.5}
+                for key,value in pairs(bad) do pin[key]=value end
+                RSPinMixin:OnAcquired(pin,{})
+            end
+            local pin={entityID=1,mapID=20,isNpc=true,x=.25,y=.5}
+            RSPinMixin:OnAcquired(pin) -- guide without a map data provider
+            NS.app.db.rareScannerIntegration=false
+            RSPinMixin:OnAcquired(pin,{})
+            NS.app.db.rareScannerIntegration=true
+            pin.mapID=21
+            RSPinMixin:OnAcquired(pin,{})
+            assert(search()==initial and initial.mapPoints.Rare[1].x==.8)
+            mapID=22
+            assert(not search().mapPoints.Rare, 'a sighting on map 20 is not a map 22 spawn')
+            mapID=21
+            assert(search().mapPoints.Rare[1].x==.25 and reads==0)
+        """)
+
+    def test_area_pins_augment_questiedb_until_overlay_supersedes_both(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            RSPinMixin={OnAcquired=function() end}
+            boot()
+            local source={{continent=1,mapID=20,x=.25,y=.5}}
+            local queries=0
+            NS.app.resolutionProvider={}
+            NS.Proximity.NpcMapPoints=function()
+                queries=queries+1
+                return source
+            end
+            assert(search().mapPoints.Rare[1].x==.25 and queries==1)
+            local pin={entityID=1,mapID=20,isNpc=true,x=.25,y=.5,name='Rare'}
+            RSPinMixin:OnAcquired(pin,{})
+            assert(#search().mapPoints.Rare==1)
+            pin.x=.4
+            RSPinMixin:OnAcquired(pin,{})
+            local points=search().mapPoints.Rare
+            assert(#points==2 and points[1].x==.25 and points[2].x==.4 and #source==1)
+            assert(queries==1, 'adding or moving pins should reuse projected QuestieDB points')
+            local overlay={'5500-5000','6500-5000'}
+            rs.db.char.overlayActive[1]={}
+            RSOverlayMixin:OnAcquired(overlay,1,1,1,{POI=pin})
+            rs.db.char.overlayActive[1]=nil
+            overlay[1]='0100-0100'
+            NS.app.db.rareScannerZone=false
+            assert(not search())
+            NS.app.db.rareScannerZone=true
+            points=search().mapPoints.Rare
+            assert(#points==2 and points[1].x==.55 and points[2].x==.65)
+            pin.x=.9
+            RSPinMixin:OnAcquired(pin,{})
+            local count=queries
+            now=77; mapID=21; NS.app.resolutionProvider=nil
+            assert(not search().mapPoints.Rare)
+            mapID=20
+            assert(search().mapPoints.Rare[1]==points[1] and queries==count and reads==0)
+            assert(not next(rs.db.char.overlayActive))
+        """)
+
+    def test_area_same_name_does_not_mutate_shared_spawn_lists(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            rs.db.global.rares_found={}
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter')
+                filter:CreateCheckbox('Rare (1)')
+                filter:CreateCheckbox('Rare (2)')
+            end
+            boot()
+            local active=rs.db.char.overlayActive
+            for i=1,2 do
+                local pin={entityID=i,isNpc=true,mapID=20,name='Rare'}
+                active[i]={}
+                RSOverlayMixin:OnAcquired({(i*1000)..'-5000'},1,1,1,{POI=pin})
+            end
+            for _,time in ipairs({1,16,75,155}) do
+                now=time
+                assert(#search().mapPoints.Rare==2)
+            end
+            NS.app.db.rareScannerZone=false
+            assert(#search().mapPoints.Rare==2)
+            active[2]=nil
+            local one=search().mapPoints.Rare
+            assert(#one==1 and one[1].x==.1)
+            NS.app.db.rareScannerZone=true
+            assert(#search().mapPoints.Rare==2 and #one==1 and reads==0)
+        """)
+
+    def test_area_replacing_a_mark_keeps_names_separate_from_coordinates(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            RSPinMixin={OnAcquired=function() end}
+            rs.db.global.rares_found={}
+            boot()
+            local active=rs.db.char.overlayActive
+            local pin={entityID=1,isNpc=true,name='Rare',mapID=20,x=.1,y=.2}
+            local overlay={'5100-5000'}
+            active[1]={}
+            RSOverlayMixin:OnAcquired(overlay,1,1,1,{POI=pin})
+            local first=search()
+            RSOverlayMixin:OnAcquired({'5100-5000'},1,1,1,{POI=pin})
+            assert(search()==first)
+            overlay[1]='2300-5000'
+            RSOverlayMixin:OnAcquired(overlay,1,1,1,{POI=pin})
+            assert(search().mapPoints.Rare[1].x==.23)
+            active[1]=nil
+            for i=1,1050 do
+                RSPinMixin:OnAcquired({entityID=i,mapID=21,isNpc=true,x=.2,y=.3},{})
+            end
+            now=125
+            assert(search().mapPoints.Rare[1].x==.23, 'new pins should not evict full overlays')
+            mapID=21
+            assert(not search().mapPoints.Rare, 'oldest ordinary pin should be evicted')
+            NS.app.db.rareScannerZone=false
+            assert(not search())
+            active[7]={}
+            local synthetic={entityID=7,isNpc=true,name='Marked',mapID=100001}
+            RSOverlayMixin:OnAcquired({'1234-5000'},1,1,1,{POI=synthetic})
+            assert(search().names.Marked and not search().mapPoints.Marked and reads==0)
+        """)
+
+    def test_area_pins_retry_projection_and_drop_stale_batch_on_new_input(self):
+        self.run_zone("""
+            RSOverlayMixin.SetInside=function() end
+            RSPinMixin={OnAcquired=function() end}
+            rs.db.global.rares_found={}
+            menu=function(root)
+                local filter=root:CreateButton('NPCs'):CreateButton('Filter')
+                for i=1,10 do filter:CreateCheckbox('Rare '..i..' ('..i..')') end
+            end
+            boot(); flush()
+            local projections, unavailable, before=0,true,menus
+            C_Map.GetWorldPosFromMapPos=function(_,pos)
+                projections=projections+1
+                if unavailable and pos.x==.1 then return end
+                return 1,pos
+            end
+            for i=1,10 do
+                RSPinMixin:OnAcquired({entityID=i,isNpc=true,mapID=20,x=i/10,y=.5},{})
+            end
+            local stale=search()
+            assert(projections==8 and not stale.mapPoints['Rare 1'])
+            RSPinMixin:OnAcquired({entityID=10,isNpc=true,mapID=20,x=.33,y=.5},{})
+            local updated=search()
+            flush()
+            assert(not stale.mapPoints['Rare 10'] and updated.mapPoints['Rare 10'][1].x==.33)
+            assert(projections==10 and menus==before and reads==0)
+            unavailable=false
+            now=2; assert(not search().mapPoints['Rare 1'])
+            now=3; assert(search().mapPoints['Rare 1'][1].x==.1 and projections==11)
+            now=15; assert(search()~=updated and menus==before+1)
         """)
 
     def test_area_projection_recovers_and_discards_recycled_overlay(self):
@@ -231,7 +448,7 @@ class RareScannerTests(unittest.TestCase):
             RSOverlayMixin:OnAcquired({'9000-5000'},1,1,1,{POI={entityID=1,isNpc=true,mapID=20,name='Rare'}})
             assert(search().mapPoints.Rare[1].x==.9)
             rs.db.char.overlayActive[1]=nil
-            assert(search().mapPoints.Rare[1].x==.25 and reads==0)
+            assert(search().mapPoints.Rare[1].x==.9 and reads==0)
         """)
 
     def test_silverdragon_reuses_rare_button_and_yields_to_rarescanner(self):

@@ -8,6 +8,12 @@ Enable **Search all modules** and **Follow WoW-Pro targets** under **Buttons & B
 - Travel, skipped or completed steps, macros, emotes and unknown names leave the regular search in place. WoW-Pro's controls and bindings remain independent.
 - In combat WoW keeps the last prepared commands. Next! refreshes them after combat.
 
+## Failed guide reads
+
+If a WoW-Pro call fails, Next! drops the old guide target, keeps other target sources and omits WoW-Pro from the active modules in the Master tooltip. The setting stays available so the next normal read can recover. Use `/qt debug` or copy diagnostics to identify the failing operation. Neither action runs the failing call again.
+
+An empty step, travel, a skipped quest or no matching QuestieDB name is a normal fallback. The adapter tracks only its latest read in memory and discards the original error text. See the [feedback format](feedback-qr.md#wow-pro-reads).
+
 ## In-game checks
 
 1. On English and German clients, load the Alliance 19–25 guide in Westfall. Check **The Coastal Menace** (104) with Old Murk-Eye nearby. Try the master button, its hotkey and the Next! action-bar macro. A sticky row above the step should have no effect.

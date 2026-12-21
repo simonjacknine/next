@@ -6,10 +6,11 @@ local hooked = setmetatable({}, {__mode = "k"})
 local installed, button, activePin, activePOI
 local feedback
 local PULSE_DURATION, PULSE_ALPHA = 0.42, 0.62
-local markHooked = false
+local markHooked, pinHooked
 local observedMarks = {}
 local zoneCache
 local spawnCache, spawnCacheExpires = {}, 0
+local questPoints = {}
 local areaProvider
 local SPAWN_BATCH_SIZE = 8
 
@@ -32,7 +33,7 @@ end
 local function cachedSpawns(mapID)
     local now = GetTime()
     if now >= spawnCacheExpires then
-        spawnCache, spawnRetries, spawnCacheExpires = {}, {}, now + 60
+        spawnCache, spawnRetries, questPoints, spawnCacheExpires = {}, {}, {}, now + 60
     end
     return spawnCache[mapID]
 end
@@ -98,38 +99,154 @@ local function rareMapPoint(mapID, x, y)
     return NS.Proximity.MapPoint(mapID, x, y)
 end
 
--- Only consume coordinates that RareScanner already handed to a real pin.
--- Calling ShowOverlay ourselves would change the player's active marks.
-local function readAreaSpawns(npcID, mapID, mark)
-    if mark then
-        local points, seen = {}, {}
-        for _, spot in ipairs(mark.overlay) do
-            if type(spot) == "string" and not seen[spot] then
-                local x, y = spot:match("^(%d%d%d%d)%-(%d%d%d%d)$")
-                if x and (x ~= "0000" or y ~= "0000") then
-                    local point = NS.Proximity.MapPoint(mapID, tonumber(x) / 10000, tonumber(y) / 10000)
-                    if not point then return nil, "pending" end
-                    points[#points+1], seen[spot] = point, true
-                end
-            end
-        end
-        if #points > 0 then return points end
-        local pin = rareMapPoint(mapID, mark.x, mark.y)
-        if pin then return {pin} end
-    end
-    return NS.Proximity.NpcMapPoints(areaProvider, npcID, mapID)
+-- Session data is independent of RareScanner's active marks. Keep only copied
+-- coordinates, never a pooled pin, a POI, or a reference to the source array.
+-- Ordinary map browsing must not evict the more precise spawn lists.
+local pinLocations = {history={}, cursor=1, limit=1024}
+local overlayLocations = {history={}, cursor=1, limit=512}
+local OVERLAY_LIMIT = 512
+
+local function invalidateLocation(id, mapID)
+    if spawnCache[mapID] then spawnCache[mapID][id] = nil end
+    if spawnRetries[mapID] then spawnRetries[mapID][id] = nil end
+    if zoneCache and zoneCache.catalogue.maps[mapID] then zoneCache.dirty = true end
 end
 
-local function areaMark(npcID, mapID)
-    local mark = observedMarks[npcID]
-    if mark and mark.npc and mark.overlay and mark.mapID == mapID then return mark end
+local function areaLocation(id, mapID)
+    local overlays = overlayLocations[mapID]
+    if overlays and overlays[id] and overlays[id].spots then return overlays[id] end
+    local pins = pinLocations[mapID]
+    return pins and pins[id]
+end
+
+local function rememberLocation(store, id, mapID)
+    if store[mapID] and store[mapID][id] then return store[mapID][id] end
+    local old = store.history[store.cursor]
+    if old then
+        local map = store[old.mapID]
+        map[old.id] = nil
+        if not next(map) then store[old.mapID] = nil end
+        invalidateLocation(old.id, old.mapID)
+    end
+    local location = {id=id, mapID=mapID}
+    store.history[store.cursor] = location
+    store.cursor = store.cursor % store.limit + 1
+    if not store[mapID] then store[mapID] = {} end
+    store[mapID][id] = location
+    return location
+end
+
+local function validID(id)
+    return NS.TrackerOverlay.Number(id) and id > 0 and id % 1 == 0
+end
+
+local function rememberPin(poi)
+    -- GetNpcPOI substitutes a last sighting for the database pin on discovery.
+    if type(poi) ~= "table" or poi.isNpc ~= true or poi.custom or poi.worldmap
+        or poi.isDiscovered or poi.foundTime or not validID(poi.entityID)
+        or not validID(poi.mapID) or not nativeMap(poi.mapID) then return end
+    local x, y = poi.x, poi.y
+    local number = NS.TrackerOverlay.Number
+    if not number(x) or not number(y) or x < 0 or y < 0 or x > 1 or y > 1
+        or (x == 0 and y == 0) then return end
+    local location = areaLocation(poi.entityID, poi.mapID)
+    if location and (location.spots or (location.x == x and location.y == y)) then return end
+    location = location or rememberLocation(pinLocations, poi.entityID, poi.mapID)
+    location.x, location.y, location.pin = x, y, nil
+    invalidateLocation(poi.entityID, poi.mapID)
+end
+
+-- Both RSEntityPinMixin and RSGroupPinMixin delegate to RSPinMixin.
+-- Guide pins have no data provider. A group's display centre isn't a spawn.
+local function observePin(_, poi, dataProvider)
+    if not dataProvider or type(poi) ~= "table" or not NS.app or not NS.app.db
+        or NS.app.db.rareScannerIntegration == false then return end
+    if poi.isGroup and type(poi.POIs) == "table" then
+        for _, child in pairs(poi.POIs) do rememberPin(child) end
+    else
+        rememberPin(poi)
+    end
+end
+
+-- RareScanner can reuse an array and change its contents in place. Compare
+-- against our snapshot before allocating or decoding the same spots again.
+local function sameOverlay(previous, overlay)
+    if not previous then return false end
+    local count = 0
+    for index, spot in pairs(overlay) do
+        if previous[index] ~= spot then return false end
+        count = count + 1
+    end
+    return count == #previous
+end
+
+local function rememberOverlay(poi, overlay)
+    local current = areaLocation(poi.entityID, poi.mapID)
+    if current and sameOverlay(current.spots, overlay) then return end
+    local spots, count = {}, 0
+    for index, spot in pairs(overlay) do
+        count = count + 1
+        if count > OVERLAY_LIMIT then return rememberPin(poi) end
+        if type(index) == "number" and type(spot) == "string" and #spot == 9
+            and spot ~= "0000-0000" and spot:match("^%d%d%d%d%-%d%d%d%d$") then
+            spots[#spots+1] = spot
+        end
+    end
+    if #spots == 0 then return rememberPin(poi) end
+    local location = rememberLocation(overlayLocations, poi.entityID, poi.mapID)
+    location.spots, location.points = spots, nil
+    invalidateLocation(poi.entityID, poi.mapID)
+end
+
+-- Project only during normal out-of-combat batches. A complete overlay takes
+-- precedence. A single map icon can only supplement the QuestieDB spawn set.
+local function readAreaSpawns(npcID, mapID, location)
+    if location and location.spots then
+        local points, seen = {}, {}
+        for _, spot in ipairs(location.spots) do
+            if not seen[spot] then
+                local x, y = tonumber(spot:sub(1, 4)), tonumber(spot:sub(6))
+                local point = NS.Proximity.MapPoint(mapID, x / 10000, y / 10000)
+                if not point then return nil, "pending" end
+                points[#points+1], seen[spot] = point, true
+            end
+        end
+        location.points = points
+        return points
+    end
+    -- A new pin changes the combined result, not the existing projection of
+    -- QuestieDB. Both expire together on provider change or normal cache expiry.
+    local map = questPoints[mapID]
+    local points = map and map[npcID]
+    if not points and areaProvider then
+        local reason
+        points, reason = NS.Proximity.NpcMapPoints(areaProvider, npcID, mapID)
+        if reason then return nil, reason end
+        if points then
+            if not map then map = {}; questPoints[mapID] = map end
+            map[npcID] = points
+        end
+    end
+    if not location then return points end
+    local pin = location.pin or NS.Proximity.MapPoint(mapID, location.x, location.y)
+    if not pin then return nil, "pending" end
+    location.pin = pin
+    if not points or #points == 0 then return {pin} end
+    local combined = {}
+    for i, point in ipairs(points) do
+        if point.continent == pin.continent and point.x == pin.x and point.y == pin.y then return points end
+        combined[i] = point
+    end
+    combined[#combined+1] = pin
+    return combined
 end
 
 local function spawnPoints(npcID, mapID, batch)
     if not nativeMap(mapID) then return end
     local area = areaOverlays()
-    local mark = area and areaMark(npcID, mapID)
-    if area and not mark and not areaProvider then return end
+    local location = area and areaLocation(npcID, mapID)
+    if location and location.points then return location.points end
+    if area and not location and not areaProvider then return end
     local cached = cachedSpawns(mapID)
     if cached and cached[npcID] then return cached[npcID] end
     local retries = spawnRetries[mapID]
@@ -147,7 +264,7 @@ local function spawnPoints(npcID, mapID, batch)
 
     local points, reason
     if area then
-        points, reason = readAreaSpawns(npcID, mapID, mark)
+        points, reason = readAreaSpawns(npcID, mapID, location)
     else
         points, reason = readIconSpawns(npcID, mapID)
     end
@@ -171,10 +288,22 @@ local function addPoint(entry, name, point)
     list[#list+1] = point
 end
 
+-- A typical rare has one immutable array. Copy only when different IDs or
+-- maps contribute to the same localized name, keeping the cache untouched.
+local function mergeSpawns(entry, name, points)
+    if not points or #points == 0 then return end
+    local previous = entry.mapPoints[name]
+    if not previous then entry.mapPoints[name] = points; return end
+    local combined = {}
+    for i, point in ipairs(previous) do combined[i] = point end
+    for _, point in ipairs(points) do combined[#combined+1] = point end
+    entry.mapPoints[name] = combined
+end
+
 local function addSpawnPoints(entry, name, id, mapID, batch)
     local points, reason = spawnPoints(id, mapID, batch)
     if reason and reason ~= "pending" then markedProblem = reason end
-    for _, point in ipairs(points or {}) do addPoint(entry, name, point) end
+    mergeSpawns(entry, name, points)
 end
 
 local function sightingPoint(found)
@@ -284,33 +413,32 @@ local function silverDragonEntry(zoneSearch)
     if entry.name then return entry end
 end
 
-local function invalidateMark(id, mapID)
-    if spawnCache[mapID] then spawnCache[mapID][id] = nil end
-    if spawnRetries[mapID] then spawnRetries[mapID][id] = nil end
-    zoneCache = nil
-end
-
 local function observeMark(_, x, y, _, _, blue, source, groupPin)
     -- Older pins pass (x, y, r, g, b, source, groupPin). The area layout
     -- replaces the first two arguments with one list of encoded coordinates.
     local overlay
     if areaOverlays() then
-        if type(x) ~= "table" then return end
+        if type(x) ~= "table" or (NS.app and NS.app.db and NS.app.db.rareScannerIntegration == false) then return end
         overlay, source, groupPin = x, blue, source
     end
     -- Grouped map pins pass the POI directly. Older overlay mixins omit the group flag.
     if type(source) ~= "table" then return end
     local poi = groupPin and source or source.POI or source
     if type(poi) ~= "table" or type(poi.entityID) ~= "number" then return end
+    if overlay and not validID(poi.entityID) then return end
     local db = scannerDB()
     local overlays = db and db.char and db.char.overlayActive
     local id = poi.entityID
     local record = overlays and overlays[id]
     if not record then return end
     local mark = observedMarks[id]
-    if mark and mark.overlay and (mark.record ~= record or mark.mapID ~= poi.mapID or not poi.isNpc) then
-        invalidateMark(id, mark.mapID)
-        mark = nil
+    if overlay and mark and mark.npc and not poi.isNpc and mark.mapID == poi.mapID then
+        -- A recycled mark can now refer to a chest or event with the same ID.
+        local location = areaLocation(id, mark.mapID)
+        if location and location.spots then
+            location.spots, location.points = nil, nil
+            invalidateLocation(id, mark.mapID)
+        end
     end
     if not mark or mark.record ~= record then
         mark = {record = record, points = {}}
@@ -318,16 +446,12 @@ local function observeMark(_, x, y, _, _, blue, source, groupPin)
     end
     mark.npc = poi.isNpc == true
     mark.name = mark.npc and (NS.Core.SafeName(poi.name) or mark.name) or nil
-    if mark.npc and nativeMap(poi.mapID) then
+    if mark.npc and (not overlay or validID(poi.mapID)) and nativeMap(poi.mapID) then
+        mark.mapID = poi.mapID
         if overlay then
-            if mark.overlay ~= overlay or mark.x ~= poi.x or mark.y ~= poi.y then
-                invalidateMark(id, poi.mapID)
-            end
-            -- Defer projection to the existing out-of-combat spawn batches.
-            mark.mapID, mark.overlay, mark.x, mark.y = poi.mapID, overlay, poi.x, poi.y
+            if not poi.custom then rememberOverlay(poi, overlay) end
             return
         end
-        mark.mapID = poi.mapID
         local point = rareMapPoint(mark.mapID, x, y)
         if point then mark.points[point.mapID .. ":" .. point.x .. ":" .. point.y] = point end
     end
@@ -336,16 +460,22 @@ end
 local function pruneObservedMarks(active)
     for id, mark in pairs(observedMarks) do
         if not active or active[id] ~= mark.record then
-            if mark.overlay then invalidateMark(id, mark.mapID) end
             observedMarks[id] = nil
         end
     end
 end
 
 local function observeOverlays()
-    if markHooked or provider() ~= "RareScanner" then return end
-    hooksecurefunc(RSOverlayMixin, "OnAcquired", observeMark)
-    markHooked = true
+    if markHooked and (pinHooked or not areaOverlays()) then return end
+    if provider() ~= "RareScanner" then return end
+    if not markHooked then
+        hooksecurefunc(RSOverlayMixin, "OnAcquired", observeMark)
+        markHooked = true
+    end
+    if areaOverlays() and type(RSPinMixin) == "table" and type(RSPinMixin.OnAcquired) == "function" then
+        hooksecurefunc(RSPinMixin, "OnAcquired", observePin)
+        pinHooked = true
+    end
 end
 
 local function playerMap()
@@ -392,7 +522,11 @@ local function markedEntry(app)
                         entry.nameList[#entry.nameList + 1] = candidate
                     end
                     local knownMap = saved.maps[id] or (type(found) == "table" and found.mapID)
-                    for _, point in pairs(seen and seen.points or {}) do addPoint(entry, candidate, point) end
+                    if seen and next(seen.points) then
+                        local icons = {}
+                        for _, point in pairs(seen.points) do icons[#icons+1] = point end
+                        mergeSpawns(entry, candidate, icons)
+                    end
                     addSpawnPoints(entry, candidate, id, mapID, batch)
                     if knownMap ~= mapID then addSpawnPoints(entry, candidate, id, knownMap, batch) end
                     if not entry.mapPoints[candidate] then addPoint(entry, candidate, sightingPoint(found)) end
@@ -455,7 +589,7 @@ local function addZoneSpawns(entry, name, points)
         entry.mapPoints[name] = nil
         entry.fallbackPoints[name] = nil
     end
-    for _, point in ipairs(points) do addPoint(entry, name, point) end
+    mergeSpawns(entry, name, points)
     entry.proximityRevision = nil
 end
 
@@ -562,9 +696,11 @@ local function addZoneRare(entry, row)
         entry.names[name] = true
         entry.nameList[#entry.nameList + 1] = name
     end
-    if nativeMap(mapID) and (not areaOverlays() or areaProvider or areaMark(id, mapID)) then
+    local area = areaOverlays()
+    local location = area and areaLocation(id, mapID)
+    if nativeMap(mapID) and (not area or areaProvider or location) then
         local cached = cachedSpawns(mapID)
-        local points = cached and cached[id]
+        local points = (location and location.points) or (cached and cached[id])
         if points then
             addZoneSpawns(entry, name, points)
         else
@@ -573,7 +709,9 @@ local function addZoneRare(entry, row)
         end
     end
     if not entry.mapPoints[name] then
-        local point = sightingPoint(entry.sightings[id])
+        local found = entry.sightings[id]
+        if area and nativeMap(mapID) and type(found) == "table" and found.mapID ~= mapID then return end
+        local point = sightingPoint(found)
         if point then
             addPoint(entry, name, point)
             entry.fallbackPoints[name] = true
@@ -582,10 +720,7 @@ local function addZoneRare(entry, row)
 end
 
 local function collectZoneRares(mapID, instanceID)
-    local db = scannerDB()
-    local sightings = db and db.global and db.global.rares_found
-    local entry = {nameList = {}, names = {}, refs = {}, mapPoints = {}, sightings = sightings or {},
-        fallbackPoints = {}, pendingSpawns = {}, scope = instanceID and ("dungeon:" .. instanceID) or mapID}
+    local catalogue = {rows={}, maps={}, scope=instanceID and ("dungeon:" .. instanceID) or mapID}
     local seen, failure = {}
     local function read(id)
         if failure or not id or seen[id] then return end
@@ -594,13 +729,14 @@ local function collectZoneRares(mapID, instanceID)
         if reason == "pending" then
             -- A native floor may have no art while the synthetic dungeon
             -- catalogue is already usable. Retry just as for unresolved names.
-            entry.unresolved = true
+            catalogue.unresolved = true
             if not rows then return end
         elseif not rows then
             failure = reason
             return
         end
-        for _, row in ipairs(rows) do addZoneRare(entry, row) end
+        catalogue.maps[id] = true
+        for _, row in ipairs(rows) do catalogue.rows[#catalogue.rows+1] = row end
     end
     local mapInfo = instanceID and mapID and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
     local dungeonType = Enum and Enum.UIMapType and Enum.UIMapType.Dungeon
@@ -618,7 +754,16 @@ local function collectZoneRares(mapID, instanceID)
         for _, id in ipairs(instanceID and dungeonMaps[instanceID] or {}) do read(id) end
     end
     if failure then return nil, failure end
-    if entry.unresolved and #entry.nameList == 0 then return nil, "pending" end
+    if catalogue.unresolved and #catalogue.rows == 0 then return nil, "pending" end
+    return catalogue
+end
+
+local function zoneEntry(catalogue)
+    local db = scannerDB()
+    local sightings = db and db.global and db.global.rares_found
+    local entry = {nameList={}, names={}, refs={}, mapPoints={}, sightings=sightings or {},
+        fallbackPoints={}, pendingSpawns={}, scope=catalogue.scope}
+    for _, row in ipairs(catalogue.rows) do addZoneRare(entry, row) end
     entry.sightings = nil
     table.sort(entry.nameList)
     entry.name = entry.nameList[1]
@@ -667,7 +812,7 @@ local function loadZoneSpawnBatch(app, cache)
     cache.scheduled = true
     C_Timer.After(0, function()
         cache.scheduled = false
-        if zoneCache ~= cache or InCombatLockdown() or app.db.rareScannerZone ~= true
+        if zoneCache ~= cache or cache.dirty or InCombatLockdown() or app.db.rareScannerZone ~= true
             or app.db.rareScannerIntegration == false or not rareScannerAvailable() or not Integration.ZoneAvailable() then return end
         local mapID, instanceID = zoneLocation()
         if mapID == cache.mapID and instanceID == cache.instanceID then loadZoneSpawnBatch(app, cache) end
@@ -708,17 +853,26 @@ local function searchEntry(app)
     if zoneFailure and zoneFailure.mapID == mapID and zoneFailure.instanceID == instanceID
         and now < zoneFailure.retryAt then return markedEntry(app) end
     zoneFailure = nil
-    if not zoneCache or zoneCache.mapID ~= mapID or zoneCache.instanceID ~= instanceID
-        or now >= zoneCache.refreshAt then
-        local entry, reason = collectZoneRares(mapID, instanceID)
-        if not entry then
+    local refresh = not zoneCache or zoneCache.mapID ~= mapID or zoneCache.instanceID ~= instanceID
+        or now >= zoneCache.refreshAt
+    if refresh or zoneCache.dirty then
+        -- Coalesce every pin from one map redraw. Keep the menu refresh deadline
+        -- and detach the old queue so a pending timer cannot append stale points.
+        local catalogue, reason, refreshAt
+        if refresh then
+            catalogue, reason = collectZoneRares(mapID, instanceID)
+        else
+            catalogue, refreshAt = zoneCache.catalogue, zoneCache.refreshAt
+        end
+        if not catalogue then
             zoneCache = nil
             zoneFailure = {mapID=mapID, instanceID=instanceID, retryAt=now+RETRY_DELAY, reason=reason}
             return markedEntry(app)
         end
         zoneCache = {
-            mapID = mapID, instanceID = instanceID, refreshAt = now + (entry.unresolved and RETRY_DELAY or CATALOG_REFRESH),
-            entry = entry, cursor = 1,
+            mapID = mapID, instanceID = instanceID, catalogue = catalogue,
+            refreshAt = refreshAt or now + (catalogue.unresolved and RETRY_DELAY or CATALOG_REFRESH),
+            entry = zoneEntry(catalogue), cursor = 1,
         }
     end
     markedBatch = nil

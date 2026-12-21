@@ -56,6 +56,7 @@ NS.Locale.itIT = {
     silverDragonButton = "Next: bersaglio di SilverDragon",
     silverDragonNoFocus = "Fai clic su una creatura rara di SilverDragon sulla mappa del mondo per metterla in evidenza.",
     rareScannerAdapterProblem = "Dati di RareScanner non disponibili (%s).",
+    wowProAdapterProblem = "Dati di WoW-Pro non disponibili (%s).",
     rareScannerButton = "Next: bersaglio di RareScanner",
     rareScannerBinding = "Seleziona creature rare",
     showRareScannerButton = "Mostra il pulsante per selezionare le creature rare",

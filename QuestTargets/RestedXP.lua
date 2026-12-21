@@ -181,7 +181,9 @@ function Integration.MasterModules(app)
     if db.adventureGuideIntegration ~= false and NS.AdventureGuide.Available() then
         names[#names + 1] = "Adventure Guide Forever"
     end
-    if db.wowProIntegration ~= false and NS.WoWPro.Available() then names[#names + 1] = "WoW-Pro" end
+    if db.wowProIntegration ~= false and NS.WoWPro.Available() and not NS.WoWPro.AdapterProblem(app) then
+        names[#names + 1] = "WoW-Pro"
+    end
     if db.openXPIntegration ~= false and NS.OpenXP.Available() then names[#names + 1] = "OpenXP" end
     if NS.ItemTree.Enabled(app) then names[#names + 1] = "ItemTree" end
     if NS.MyTargets.Enabled(app) then names[#names + 1] = NS.L("myTargetsTitle") end

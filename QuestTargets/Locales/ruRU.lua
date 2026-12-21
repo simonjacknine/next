@@ -56,6 +56,7 @@ NS.Locale.ruRU = {
     silverDragonButton = "Next — цель SilverDragon",
     silverDragonNoFocus = "Щёлкните по редкому существу на карте мира SilverDragon, чтобы сделать его приоритетной целью.",
     rareScannerAdapterProblem = "Данные RareScanner недоступны (%s).",
+    wowProAdapterProblem = "Данные WoW-Pro недоступны (%s).",
     rareScannerButton = "Next — цель RareScanner",
     rareScannerBinding = "Выбрать редкое существо",
     showRareScannerButton = "Показывать кнопку выбора редких существ",

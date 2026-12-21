@@ -1,5 +1,14 @@
 # Next – Note di aggiornamento
 
+## 1.9.17 – 21 dicembre 2026
+
+### RareScanner
+- Su WoW Forever, la **ricerca per zona** usa anche le icone di RareScanner sulla mappa del mondo per dare la precedenza ai rari più vicini.
+- Se rimuovi un contrassegno, il raro scompare subito dalla ricerca limitata ai rari contrassegnati. La ricerca per zona ricorda le sue posizioni note finché non ti disconnetti o ricarichi l’interfaccia.
+
+### WoW-Pro
+- Se Next! non riesce a leggere il passaggio attuale della guida, il **pulsante principale** smette temporaneamente di mostrare WoW-Pro tra i moduli attivi.
+
 ## 1.9.16 – 20 dicembre 2026
 
 ### RareScanner

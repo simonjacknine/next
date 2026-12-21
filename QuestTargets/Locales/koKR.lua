@@ -57,6 +57,7 @@ NS.Locale.koKR = {
     silverDragonButton = "Next SilverDragon 대상",
     silverDragonNoFocus = "세계 지도에서 SilverDragon 희귀 몬스터를 클릭하여 초점을 맞추세요.",
     rareScannerAdapterProblem = "RareScanner 데이터를 불러올 수 없습니다 (%s).",
+    wowProAdapterProblem = "WoW-Pro 데이터를 불러올 수 없습니다 (%s).",
     rareScannerButton = "Next RareScanner 대상",
     rareScannerBinding = "희귀 몬스터 대상 지정",
     showRareScannerButton = "희귀 몬스터 대상 지정 버튼 표시",
