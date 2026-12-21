@@ -2,6 +2,15 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.17 – Dec 21, 2026
+
+### RareScanner
+- On WoW Forever, **zone search** now uses RareScanner icons on the world map to help Next! target nearby rares first.
+- Removing a mark immediately takes that rare out of marked-only searches. Zone search remembers its known locations until you log out or reload your UI.
+
+### WoW-Pro
+- If Next! can’t read your current guide step, the **master button** temporarily stops listing WoW-Pro as active.
+
 ## 1.9.16 – Dec 20, 2026
 
 ### RareScanner

@@ -251,10 +251,13 @@ function D.FeedbackSnapshot(app)
         if moduleIDs[name] then active[moduleIDs[name]] = true end
     end
     local provider = safeCall(NS.Database.Provider)
+    local wowProError = NS.WoWPro.AdapterProblem(app)
+    field("wowProError", wowProError)
     for _, name in ipairs(addons) do
         local rawVersion = safeCall(metadata, name, "Version")
         local status = "missing"
         if trackers[name] then status = trackerStatus(trackers[name], db, safeCall(loaded, name), rawVersion, combat)
+        elseif name == "WoWPro" and wowProError then status = "error"
         elseif active[name] or (name == "QuestieDB" and provider) then status = "active"
         elseif name == "QuestieDB" and not NS.Core.IsRetail() and NS.Database.HasProvider() then status = "incompatible"
         elseif rawVersion or safeCall(loaded, name) then status = "available" end
@@ -295,6 +298,8 @@ local nextRareReport = 0
 function D.Print(app)
     printBindings("QuestTargetsMaster", app.masterClicks)
     printBindings("QuestTargetsOpenPicker", app.pickerClicks)
+    local wowProError = NS.WoWPro.AdapterProblem(app)
+    if wowProError then print(NS.L("title") .. " " .. NS.L("wowProAdapterProblem"):format(wowProError)) end
     local problem = NS.RareScanner and NS.RareScanner.AdapterProblem(app)
     if problem and GetTime() >= nextRareReport then
         nextRareReport = GetTime() + 30

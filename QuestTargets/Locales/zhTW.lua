@@ -57,6 +57,7 @@ NS.Locale.zhTW = {
     silverDragonButton = "Next SilverDragon 目標",
     silverDragonNoFocus = "在世界地圖上點擊 SilverDragon 標出的稀有怪物，即可將牠設為焦點。",
     rareScannerAdapterProblem = "無法取得 RareScanner 資料（%s）。",
+    wowProAdapterProblem = "無法取得 WoW-Pro 資料（%s）。",
     rareScannerButton = "Next RareScanner 目標",
     rareScannerBinding = "選取稀有怪物",
     showRareScannerButton = "顯示稀有怪物選取按鈕",

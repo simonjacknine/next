@@ -2,6 +2,15 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.17 – 21 Aralık 2026
+
+### RareScanner
+- WoW Forever’da **bölge araması**, yakınındaki nadir yaratıklara öncelik vermek için artık dünya haritasındaki RareScanner simgelerini de kullanır.
+- İşareti kaldırdığında yaratık, yalnızca işaretli olanları aradığında artık görünmez. Bölge araması, oturumu kapatana veya arayüzü yeniden yükleyene kadar bilinen konumları hatırlar.
+
+### WoW-Pro
+- Next! rehberindeki geçerli adımı okuyamazsa **ana düğme** bir süreliğine WoW-Pro’yu etkin modüller arasında göstermez.
+
 ## 1.9.16 – 20 Aralık 2026
 
 ### RareScanner

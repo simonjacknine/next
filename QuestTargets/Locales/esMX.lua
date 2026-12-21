@@ -56,6 +56,7 @@ NS.Locale.esMX = {
     silverDragonButton = "Objetivo de SilverDragon en Next",
     silverDragonNoFocus = "Haz clic en una criatura rara de SilverDragon en el mapa del mundo para enfocarla.",
     rareScannerAdapterProblem = "Datos de RareScanner no disponibles (%s).",
+    wowProAdapterProblem = "Datos de WoW-Pro no disponibles (%s).",
     rareScannerButton = "Objetivo de RareScanner en Next",
     rareScannerBinding = "Seleccionar criaturas raras",
     showRareScannerButton = "Mostrar botón de selección de criaturas raras",

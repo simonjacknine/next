@@ -57,6 +57,7 @@ NS.Locale.jaJP = {
     silverDragonButton = "次の SilverDragon ターゲット",
     silverDragonNoFocus = "ワールドマップ上で SilverDragon のレアモブをクリックしてフォーカスしてください。",
     rareScannerAdapterProblem = "RareScanner のデータを取得できません（%s）。",
+    wowProAdapterProblem = "WoW-Pro のデータを取得できません（%s）。",
     rareScannerButton = "次の RareScanner ターゲット",
     rareScannerBinding = "レアモブをターゲット",
     showRareScannerButton = "レアモブのターゲットボタンを表示",

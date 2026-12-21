@@ -22,7 +22,21 @@ end
 local function read(fn, ...)
     if type(fn) ~= "function" then return end
     local ok, value = pcall(fn, ...)
-    if ok and Core.Readable(value) then return value end
+    if ok and Core.Readable(value) then return value, true end
+end
+
+-- Keep only a fixed operation name from the latest guide read. A successful
+-- nil is normal when no step is active or a quest has not been skipped.
+local problem
+local function readGuide(operation, fn, ...)
+    local value, ok = read(fn, ...)
+    if not ok then problem = operation end
+    return value
+end
+
+function Guide.AdapterProblem(app)
+    if problem and app.db and app.db.masterAllModules ~= false
+        and app.db.wowProIntegration ~= false and Guide.Available() then return problem end
 end
 
 local function at(t, key)
@@ -37,8 +51,9 @@ end
 
 local lastTargets, lastGuide
 local function activeStep(addon)
-    if addon.GuideLoaded ~= true or (addon.IsEnabled and not read(addon.IsEnabled, addon)) then return end
-    if addon.Leveling and not read(at(addon.Leveling, "IsEnabled"), addon.Leveling) then return end
+    if addon.GuideLoaded ~= true then return end
+    if addon.IsEnabled and not readGuide("IsEnabled", addon.IsEnabled, addon) then return end
+    if addon.Leveling and not readGuide("Leveling.IsEnabled", at(addon.Leveling, "IsEnabled"), addon.Leveling) then return end
     local config, character = _G.WoWProDB, _G.WoWProCharDB
     local id = at(at(config, "char"), "currentguide")
     if type(id) ~= "string" or id == "" then return end
@@ -49,17 +64,21 @@ local function activeStep(addon)
     -- saved guide ID can already point at the next guide while the rows lag.
     if addon.target == lastTargets and id ~= lastGuide then return end
     lastTargets, lastGuide = addon.target, id
-    local i = read(addon.ActiveStepIndex)
-    if not NS.TrackerOverlay.Number(i) or i < 1 or i % 1 ~= 0 or at(addon.sticky, i)
-        or state.completion[i] or at(state.skipped, i) then return end
+    local i = readGuide("ActiveStepIndex", addon.ActiveStepIndex)
+    if i == nil then return end
+    if not NS.TrackerOverlay.Number(i) or i < 1 or i % 1 ~= 0 then
+        problem = "ActiveStepIndex"
+        return
+    end
+    if at(addon.sticky, i) or state.completion[i] or at(state.skipped, i) then return end
     local action = addon.action[i]
     if not actions[action] then return end
     local name = plainName(addon.target[i])
     if not name then return end
     local qid = at(addon.QID, i)
     if qid and character.skippedQIDs and addon.QIDsInTable then
-        local ok, skipped = pcall(addon.QIDsInTable, addon, qid, character.skippedQIDs)
-        if not ok or not Core.Readable(skipped) or skipped then return end
+        local skipped = readGuide("QIDsInTable", addon.QIDsInTable, addon, qid, character.skippedQIDs)
+        if problem or skipped then return end
     end
     return name, action, tonumber(qid)
 end
@@ -106,6 +125,7 @@ local function resolve(db, name, action, qid)
 end
 
 function Guide.Target(db)
+    problem = nil
     if not db then return end
     local addon = Guide.Available()
     if not addon then return end

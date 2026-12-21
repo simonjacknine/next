@@ -45,3 +45,40 @@ The comparison used Lua 5.1, the packaged Next! builds, original RareScanner dat
 With the preview, no area search called the Explorer across Westfall, Elwynn, Redridge, Duskwood and Stranglethorn, including combat, movement and cache expiry. QuestieDB supplied matching positions for 40 of 44 zone entries. IDs 7846, 10119 and 9046 had only other maps and 208845 had no spawn record. In Westfall, QuestieDB supplied 93 positions across all eight NPCs. With QuestieDB disabled, a single and a grouped mark supplied 149 positions together. RareScanner itself still draws a player's mark. The [1.60.1.23](https://www.curseforge.com/wow/addons/rarescanner/files/10360582) icon path retained all 513 Westfall positions.
 
 Run `python -m pytest -q tests/test_quest_targets_rarescanner.py tests/test_quest_targets_proximity.py` for the regression tests. In Forever, compare the same route with 1.9.15 and the preview, first with the map closed, then with single and grouped marks. Check the rare button and Master after movement, combat and removing a mark. Repeat with zone search off and without QuestieDB. Check Addon Profiler during crossings and after 75 seconds stationary.
+
+## RareScanner session data in the 1.9.17 preview
+
+The [map pin adapter](../rarescanner-integration.md#area-overlays-and-map-pins-in-the-1917-preview) observes the shared `RSPinMixin.OnAcquired` call in Forever 1.60.1.24. Source checks used the installed RareScanner Lua sources, local searches and Hated WoW MCP. The Windows XERJ wrapper was unavailable on Linux.
+
+The comparison used the 1.9.16 release and the packaged 1.9.17 preview, Lua 5.1 CPU time, the same RareScanner and QuestieDB data as above and 21 fresh sessions per configuration. The build order alternated. Timers, frames and map transforms were simulated. Full event times include queued work. The separate instrumented pass measured `SyncMark` and `SearchEntry` without double counting. Short operations used per-session means. Each row gives the median of 21 measurements in milliseconds.
+
+| Operation | 1.9.16 | 1.9.17 preview |
+| --- | ---: | ---: |
+| First Westfall update, no QuestieDB | 0.372 | 0.368 |
+| First Westfall update, empty quest log | 4.056 | 3.882 |
+| First Westfall update, 22 quests | 8.983 | 9.407 |
+| RareScanner functions on first entry, 22 quests, separate pass | 0.747 | 0.805 |
+| Eight world map pins and first query, empty quest log | 0.033 | 0.229 |
+| Four active marks, marked-only query | 0.0527 | 0.0135 |
+| Zone query after removing all eight marks | 0.0023 | 0.0023 |
+| Rare button after moving, all eight marks removed | 0.0362 | 0.1074 |
+| Master after moving, all eight marks removed | 0.0584 | 0.1445 |
+| Zone query after 75 seconds, all eight marks removed | 0.3535 | 0.0696 |
+
+Across 693 area-layout route steps per build there were zero Explorer calls, contour builds by Next! or adapter failures. RareScanner still draws player-requested overlays. The first eight pins reused the 93 projected QuestieDB points and required eight new projections and zero menu rebuilds. The retained lists avoid projecting all 508 points again after expiry. Ranking more points costs extra CPU time on movement. The older 1.60.1.23 layout still supplied all 513 positions.
+
+With 22 quests, the 95th percentile for the full initial event rose from 12.949 to 16.801 ms. The preview maximum was 18.921 ms. A 61.136 ms outlier on an intermediate build did not recur in the final run. Its cause is unknown. In the separate instrumented pass, RareScanner functions consumed 1.649 ms of the slowest preview entry of 13.695 ms. Native frame times and the original player-reported freezes still require a client test.
+
+### Westfall priority check
+
+Compare the nearest recorded spawn for each of the eight NPCs against the 508 distinct points on RareScanner's eight lists. Simulate 25 evenly spaced positions from (45.8, 18.2) to (36.4, 86.6) and a 31 by 41 grid from (20, 10) to (80, 90) with a 3:2 world projection. Count any tied minimum as a match. Run the rare button and Master at each position with no other targets. Clear the marks, check that marked-only search is empty, leave Westfall and return after more than 75 seconds.
+
+| Observations in the preview | Route matches | Grid matches |
+| --- | ---: | ---: |
+| QuestieDB alone, also the 1.9.16 result after unmarking | 16 / 25 | 628 / 1,271 |
+| Eight static NPC icons, single or grouped | 18 / 25 | 672 / 1,271 |
+| Icons and Slark's full list | 19 / 25 | 765 / 1,271 |
+| Also Leprithus, Vultros and Foe Reaper 4000 | 25 / 25 | 976 / 1,271 |
+| All eight lists | 25 / 25 | 1,271 / 1,271 |
+
+Static pins alone improved 56 grid positions and worsened 12. With full lists, 12 ties retained a different NPC at the same minimum distance. The reference measures agreement with recorded locations. Live spawns, respawn times, filters and target range remain unverified. In the client repeat the route with and without QuestieDB, single and grouped pins, combat, unmarking, a UI reload and Addon Profiler enabled.

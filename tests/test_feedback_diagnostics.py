@@ -154,6 +154,13 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
             import {decodeNextDiagnostics as decode} from './tools/feedback-diagnostics.mjs';
             assert.equal(decode(''), null);
             assert.deepEqual(decode('NEXT1|Questie=available'), {Questie:'available'});
+            for (const code of ['IsEnabled','Leveling.IsEnabled','ActiveStepIndex','QIDsInTable']) {
+                assert.deepEqual(decode('NEXT2;WoWPro=error;wowProError=' + code),
+                    {WoWPro:'error', wowProError:code});
+            }
+            assert.throws(() => decode('NEXT2;wowProError=PrivateText'));
+            assert.throws(() => decode('NEXT2;wowProError=LevelingXIsEnabled'));
+            assert.throws(() => decode('NEXT2;OpenXP=error'));
             assert.throws(() => decode('NEXT2;RXPGuides=hidden'));
             assert.throws(() => decode('NEXT2;Questie=custom'));
             assert.deepEqual(decode('NEXT1|combat=1'), {combat:'1'});

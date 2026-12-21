@@ -57,6 +57,7 @@ NS.Locale.ptBR = {
     silverDragonButton = "Próximo alvo do SilverDragon",
     silverDragonNoFocus = "Clique em um raro do SilverDragon no mapa-múndi para colocá-lo em foco.",
     rareScannerAdapterProblem = "Dados do RareScanner indisponíveis (%s).",
+    wowProAdapterProblem = "Dados do WoW-Pro indisponíveis (%s).",
     rareScannerButton = "Próximo alvo do RareScanner",
     rareScannerBinding = "Selecionar alvos raros",
     showRareScannerButton = "Mostrar botão de alvos raros",

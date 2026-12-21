@@ -2,6 +2,15 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.17", date = "21.12.2026", sections = {
+                { title = "RareScanner", items = {
+                    "In WoW Forever nutzt die **Gebietssuche** jetzt auch RareScanner-Symbole auf der Weltkarte. So kann Next! nahe Rares beim Anvisieren bevorzugen.",
+                    "Entfernst du eine Markierung, fällt das Ziel sofort aus der Suche nach markierten Rares. Die Gebietssuche merkt sich die bekannten Fundorte, bis du dich ausloggst oder die Oberfläche neu lädst.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Wenn Next! den aktuellen Schritt deines Guides nicht lesen kann, zeigt der **Master-Button** WoW-Pro vorübergehend nicht mehr als aktiv an.",
+                }},
+            }},
         { version = "1.9.16", date = "20.12.2026", sections = {
                 { title = "RareScanner", items = {
                     "Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder.",
@@ -576,6 +585,15 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.17", date = "Dec 21, 2026", sections = {
+                { title = "RareScanner", items = {
+                    "On WoW Forever, **zone search** now uses RareScanner icons on the world map to help Next! target nearby rares first.",
+                    "Removing a mark immediately takes that rare out of marked-only searches. Zone search remembers its known locations until you log out or reload your UI.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "If Next! can’t read your current guide step, the **master button** temporarily stops listing WoW-Pro as active.",
+                }},
+            }},
         { version = "1.9.16", date = "Dec 20, 2026", sections = {
                 { title = "RareScanner", items = {
                     "**Rare targeting** works again with RareScanner 1.60.1.24 on WoW Forever. Next! uses marked locations and QuestieDB to rank targets by distance without drawing spawn areas when you change zones. Your saved setting applies again.",
@@ -1150,6 +1168,15 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.17", date = "21 de diciembre de 2026", sections = {
+                { title = "RareScanner", items = {
+                    "En WoW Forever, la **búsqueda de zona** también usa los iconos de RareScanner del mapa del mundo para dar prioridad a los raros más cercanos.",
+                    "Si quitas una marca, ese raro deja de aparecer al buscar solo los marcados. La búsqueda de zona recuerda sus ubicaciones conocidas hasta que cierres sesión o recargues la interfaz.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Si Next! no puede leer el paso actual de tu guía, el **botón maestro** deja de mostrar WoW-Pro como activo hasta que pueda volver a leerlo.",
+                }},
+            }},
         { version = "1.9.16", date = "20 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **búsqueda de raros** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu preferencia guardada.",
@@ -1724,6 +1751,15 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.17", date = "21 décembre 2026", sections = {
+                { title = "RareScanner", items = {
+                    "Sur WoW Forever, la **recherche par zone** utilise aussi les icônes de RareScanner sur la carte du monde pour cibler en priorité les rares proches de vous.",
+                    "Si vous retirez un marqueur, le rare disparaît aussitôt de la recherche limitée aux rares marqués. La recherche par zone garde ses emplacements en mémoire jusqu’à votre déconnexion ou au rechargement de l’interface.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Si Next! ne peut pas lire l’étape actuelle de votre guide, le **bouton principal** cesse temporairement d’afficher WoW-Pro parmi les modules actifs.",
+                }},
+            }},
         { version = "1.9.16", date = "20 décembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "Le **ciblage des rares** fonctionne à nouveau avec RareScanner 1.60.1.24 dans WoW Forever. Next! utilise les repères et QuestieDB pour trier les cibles par distance sans tracer les zones d’apparition lors des changements de zone. Votre réglage enregistré s’applique à nouveau.",
@@ -2298,6 +2334,15 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.17", date = "21 Aralık 2026", sections = {
+                { title = "RareScanner", items = {
+                    "WoW Forever’da **bölge araması**, yakınındaki nadir yaratıklara öncelik vermek için artık dünya haritasındaki RareScanner simgelerini de kullanır.",
+                    "İşareti kaldırdığında yaratık, yalnızca işaretli olanları aradığında artık görünmez. Bölge araması, oturumu kapatana veya arayüzü yeniden yükleyene kadar bilinen konumları hatırlar.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Next! rehberindeki geçerli adımı okuyamazsa **ana düğme** bir süreliğine WoW-Pro’yu etkin modüller arasında göstermez.",
+                }},
+            }},
         { version = "1.9.16", date = "20 Aralık 2026", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever’da **nadir hedefleme** RareScanner 1.60.1.24 ile yeniden çalışıyor. Next! bölge değişiminde doğma alanlarını çizmeden, işaretler ve QuestieDB ile hedefleri mesafeye göre sıralıyor. Kayıtlı ayarınız yeniden geçerli.",
@@ -2872,6 +2917,15 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.17", date = "2026年12月21日", sections = {
+                { title = "RareScanner", items = {
+                    "在 WoW Forever 中，**区域搜索**现在也会参考世界地图上的 RareScanner 图标，优先选中离你较近的稀有怪。",
+                    "移除标记后，只搜索已标记的稀有怪时就不会再选中它。区域搜索会记住它的已知位置，直到你退出登录或重新加载界面。",
+                }},
+                { title = "WoW-Pro", items = {
+                    "如果 Next! 无法读取当前的指南步骤，**主按钮**的提示就会暂时从启用的模块列表中隐藏 WoW-Pro。",
+                }},
+            }},
         { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever 中的**稀有怪目标搜索**已恢复对 RareScanner 1.60.1.24的支持。Next! 使用标记位置和 QuestieDB 按距离排列目标，切换区域时无需绘制刷新区域。你保存的设置会重新生效。",
@@ -3446,6 +3500,15 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.17", date = "21 de dezembro de 2026", sections = {
+                { title = "RareScanner", items = {
+                    "No WoW Forever, a **busca por zona** também usa os ícones do RareScanner no mapa-múndi para dar prioridade aos raros mais próximos de você.",
+                    "Ao remover uma marcação, o raro sai imediatamente da busca exclusiva por raros marcados. A busca por zona lembra os locais conhecidos até você se desconectar ou recarregar a interface.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Se o Next! não conseguir ler a etapa atual do guia, o **botão principal** deixa de exibir o WoW-Pro entre os módulos ativos até que a leitura volte a funcionar.",
+                }},
+            }},
         { version = "1.9.16", date = "20 de dezembro de 2026", sections = {
                 { title = "RareScanner", items = {
                     "A **seleção de alvos raros** voltou a funcionar com o RareScanner 1.60.1.24 no WoW Forever. O Next! usa as marcações e o QuestieDB para ordenar os alvos por distância sem desenhar áreas de surgimento ao mudar de zona. Sua preferência salva volta a valer.",
@@ -3588,6 +3651,15 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.17", date = "21 dicembre 2026", sections = {
+                { title = "RareScanner", items = {
+                    "Su WoW Forever, la **ricerca per zona** usa anche le icone di RareScanner sulla mappa del mondo per dare la precedenza ai rari più vicini.",
+                    "Se rimuovi un contrassegno, il raro scompare subito dalla ricerca limitata ai rari contrassegnati. La ricerca per zona ricorda le sue posizioni note finché non ti disconnetti o ricarichi l’interfaccia.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Se Next! non riesce a leggere il passaggio attuale della guida, il **pulsante principale** smette temporaneamente di mostrare WoW-Pro tra i moduli attivi.",
+                }},
+            }},
         { version = "1.9.16", date = "20 dicembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **selezione delle creature rare** funziona di nuovo con RareScanner 1.60.1.24 in WoW Forever. Next! usa i punti contrassegnati e QuestieDB per ordinare i bersagli per distanza senza disegnare le aree di comparsa al cambio di zona. La preferenza salvata è di nuovo attiva.",
@@ -3730,6 +3802,15 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.17", date = "2026년 12월 21일", sections = {
+                { title = "RareScanner", items = {
+                    "WoW Forever의 **지역 검색**에서 세계 지도의 RareScanner 아이콘도 참고해 가까운 희귀 몬스터를 먼저 대상으로 선택합니다.",
+                    "표시를 해제한 몬스터는 표시된 희귀 몬스터만 검색할 때 즉시 제외됩니다. 지역 검색에서는 로그아웃하거나 인터페이스를 다시 불러올 때까지 알려진 위치를 기억합니다.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Next!가 현재 가이드 단계를 읽을 수 없으면 **메인 버튼**의 툴팁에서 WoW-Pro가 활성 모듈 목록에 일시적으로 표시되지 않습니다.",
+                }},
+            }},
         { version = "1.9.16", date = "2026년 12월 20일", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever에서 RareScanner 1.60.1.24와 함께 **희귀 몬스터 대상 지정**을 다시 사용할 수 있습니다. Next!는 지역 이동 시 생성 지역을 그리지 않고 표시된 위치와 QuestieDB를 사용해 거리순으로 대상을 정렬합니다. 저장한 설정이 다시 적용됩니다.",
@@ -3872,6 +3953,15 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.17", date = "2026年12月21日", sections = {
+                { title = "RareScanner", items = {
+                    "WoW Forever の**ゾーン検索**で、ワールドマップ上の RareScanner アイコンも参考にして、近くのレアモブを優先してターゲットにするようになりました。",
+                    "マークを外すと、マークしたレアモブだけを探すときにすぐに対象から外れます。ゾーン検索では、ログアウトするか UI を再読み込みするまで、判明している出現地点を記憶します。",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Next! がガイドの現在のステップを読み取れない間は、**メインボタン**のツールチップにある有効なモジュールの一覧から WoW-Pro が一時的に消えます。",
+                }},
+            }},
         { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever で RareScanner 1.60.1.24 と併用して**レアモブのターゲット選択**が再び使えるようになりました。Next! はエリア移動時に出現範囲を描画せず、マークした位置と QuestieDB を使ってターゲットを距離順に並べます。保存した設定が再び適用されます。",
@@ -4014,6 +4104,15 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.17", date = "2026年12月21日", sections = {
+                { title = "RareScanner", items = {
+                    "在 WoW Forever 中，**區域搜尋**現在也會參考世界地圖上的 RareScanner 圖示，優先選取離你較近的稀有怪。",
+                    "移除標記後，只搜尋已標記的稀有怪時就不會再選取牠。區域搜尋會記住牠的已知位置，直到你登出或重新載入介面。",
+                }},
+                { title = "WoW-Pro", items = {
+                    "如果 Next! 無法讀取目前的指南步驟，**主按鈕**的提示就會暫時從啟用中的模組清單隱藏 WoW-Pro。",
+                }},
+            }},
         { version = "1.9.16", date = "2026年12月20日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever 的**稀有怪物選取**功能已恢復支援 RareScanner 1.60.1.24。Next! 使用標記位置和 QuestieDB 依距離排列目標，切換區域時無需繪製重生區域。你儲存的設定會重新生效。",
@@ -4156,6 +4255,15 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.17", date = "21 декабря 2026 г.", sections = {
+                { title = "RareScanner", items = {
+                    "В WoW Forever **поиск по зоне** теперь учитывает значки RareScanner на карте мира, чтобы в первую очередь выбирать ближайших редких существ.",
+                    "Если снять метку, существо сразу исчезнет из поиска по меткам. Поиск по зоне запомнит известные места его появления до выхода из игры или перезагрузки интерфейса.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Если Next! не удаётся прочитать текущий шаг руководства, подсказка **главной кнопки** временно перестаёт показывать WoW-Pro в списке активных модулей.",
+                }},
+            }},
         { version = "1.9.16", date = "20 декабря 2026 г.", sections = {
                 { title = "RareScanner", items = {
                     "**Выбор редких существ** в WoW Forever снова работает с RareScanner 1.60.1.24. Next! сортирует цели по расстоянию с помощью отметок и QuestieDB и не рисует области появления при смене зоны. Сохранённая настройка снова действует.",
@@ -4298,6 +4406,15 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.17", date = "21 de diciembre de 2026", sections = {
+                { title = "RareScanner", items = {
+                    "En WoW Forever, la **búsqueda de zona** también usa los íconos de RareScanner del mapa del mundo para dar prioridad a las criaturas raras más cercanas.",
+                    "Si quitas una marca, esa criatura deja de aparecer al buscar solo las marcadas. La búsqueda de zona recuerda sus ubicaciones conocidas hasta que cierres sesión o recargues la interfaz.",
+                }},
+                { title = "WoW-Pro", items = {
+                    "Si Next! no puede leer el paso actual de tu guía, el **botón maestro** deja de mostrar WoW-Pro como activo hasta que pueda volver a leerlo.",
+                }},
+            }},
         { version = "1.9.16", date = "20 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "La **búsqueda de criaturas raras** vuelve a funcionar con RareScanner 1.60.1.24 en WoW Forever. Next! usa las marcas y QuestieDB para ordenar los objetivos por distancia sin dibujar áreas de aparición al cambiar de zona. Se vuelve a aplicar tu configuración guardada.",
@@ -4442,6 +4559,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.17"] = {date="2026-12-21"},
     ["1.9.16"] = {date="2026-12-20"},
     ["1.9.15"] = {date="2026-12-19"},
     ["1.9.14"] = {date="2026-12-19"},
@@ -4502,13 +4620,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 13},
-    itIT = {locale = "enUS", translated = 13},
-    koKR = {locale = "enUS", translated = 13},
-    jaJP = {locale = "enUS", translated = 13},
-    zhTW = {locale = "enUS", translated = 13},
-    ruRU = {locale = "enUS", translated = 13},
-    esMX = {locale = "esES", translated = 13},
+    ptBR = {locale = "enUS", translated = 14},
+    itIT = {locale = "enUS", translated = 14},
+    koKR = {locale = "enUS", translated = 14},
+    jaJP = {locale = "enUS", translated = 14},
+    zhTW = {locale = "enUS", translated = 14},
+    ruRU = {locale = "enUS", translated = 14},
+    esMX = {locale = "esES", translated = 14},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

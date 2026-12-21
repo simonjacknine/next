@@ -68,3 +68,12 @@ addon. Older strict decoders reject the additional tracker values.
 
 These states describe the Next! buttons. The payload includes no additional
 fields, quest titles, unit identifiers or local error reports.
+
+## WoW-Pro reads
+
+Starting in the 1.9.17 preview, a failed WoW-Pro read sets `WoWPro=error` and
+`wowProError` to one of `IsEnabled`, `Leveling.IsEnabled`, `ActiveStepIndex`
+or `QIDsInTable`. The latter field is absent after recovery and while the
+integration is disabled. Next! never exports the exception text or guide data.
+Update both the form and submission handler to the current decoder before
+release. Older strict decoders will reject reports containing the new fields.

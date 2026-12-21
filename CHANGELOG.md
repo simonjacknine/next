@@ -4,6 +4,15 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.17 – 21.12.2026
+
+### RareScanner
+- In WoW Forever nutzt die **Gebietssuche** jetzt auch RareScanner-Symbole auf der Weltkarte. So kann Next! nahe Rares beim Anvisieren bevorzugen.
+- Entfernst du eine Markierung, fällt das Ziel sofort aus der Suche nach markierten Rares. Die Gebietssuche merkt sich die bekannten Fundorte, bis du dich ausloggst oder die Oberfläche neu lädst.
+
+### WoW-Pro
+- Wenn Next! den aktuellen Schritt deines Guides nicht lesen kann, zeigt der **Master-Button** WoW-Pro vorübergehend nicht mehr als aktiv an.
+
 ## 1.9.16 – 20.12.2026
 
 ### RareScanner

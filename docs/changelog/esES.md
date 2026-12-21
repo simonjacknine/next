@@ -2,6 +2,15 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.17 – 21 de diciembre de 2026
+
+### RareScanner
+- En WoW Forever, la **búsqueda de zona** también usa los iconos de RareScanner del mapa del mundo para dar prioridad a los raros más cercanos.
+- Si quitas una marca, ese raro deja de aparecer al buscar solo los marcados. La búsqueda de zona recuerda sus ubicaciones conocidas hasta que cierres sesión o recargues la interfaz.
+
+### WoW-Pro
+- Si Next! no puede leer el paso actual de tu guía, el **botón maestro** deja de mostrar WoW-Pro como activo hasta que pueda volver a leerlo.
+
 ## 1.9.16 – 20 de diciembre de 2026
 
 ### RareScanner

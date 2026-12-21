@@ -116,6 +116,96 @@ class WoWProTests(unittest.TestCase):
             normal()
         """)
 
+    def test_adapter_failures_are_reported_without_repeating_calls_or_leaking_errors(self):
+        for code in ('ActiveStepIndex', 'IsEnabled', 'Leveling.IsEnabled', 'QIDsInTable'):
+            with self.subTest(operation=code):
+                self.load()
+                self.lua.execute("""
+                    local code=...
+                    local calls=0
+                    local function broken()
+                        calls=calls+1
+                        error('PRIVATE player and guide data')
+                    end
+                    local function listed()
+                        return table.concat(NS.RestedXP.MasterModules(app), ','):find('WoW-Pro',1,true)
+                    end
+                    guide.Leveling={IsEnabled=function() return true end}
+                    guide.IsEnabled=function() return true end
+                    local owner=code=='Leveling.IsEnabled' and guide.Leveling or guide
+                    local key=code:match('[^.]+$')
+                    local original=owner[key]
+                    owner[key]=broken
+                    normal()
+                    assert(calls>0 and NS.WoWPro.Available())
+                    local before=calls
+                    local report=NS.Diagnostics.FeedbackSnapshot(app)
+                    assert(report:find(';WoWPro=error;',1,true), 'failed guide reported active')
+                    assert(report:find(';wowProError='..code..';',1,true))
+                    assert(not listed() and not report:find('PRIVATE',1,true))
+                    messages={}
+                    NS.Diagnostics.Print(app)
+                    local output=table.concat(messages,' ')
+                    assert(output:find(code,1,true) and not output:find('PRIVATE',1,true))
+                    assert(calls==before, 'diagnostics must not probe a failed adapter')
+                    owner[key]=original
+                    step(2)
+                    local recovered=NS.Diagnostics.FeedbackSnapshot(app)
+                    assert(recovered:find(';WoWPro=active;',1,true) and listed())
+                    assert(not recovered:find('wowProError',1,true))
+                    assert(master.entry.names['Old Murk-Eye'])
+                """, code)
+
+    def test_no_false_adapter_errors_for_disabled_guides_or_normal_fallback(self):
+        self.load()
+        self.lua.execute("""
+            local function clean()
+                assert(not NS.Diagnostics.FeedbackSnapshot(app):find('wowProError',1,true))
+            end
+            local index=guide.ActiveStepIndex
+            guide.ActiveStepIndex=function() error('unavailable') end
+            normal()
+            assert(NS.Diagnostics.FeedbackSnapshot(app):find('wowProError=ActiveStepIndex',1,true))
+            app.db.wowProIntegration=false
+            clean()
+            app.db.wowProIntegration=true
+            app.db.masterAllModules=false
+            clean()
+            app.db.masterAllModules=true
+            WoWPro=nil
+            clean()
+            WoWPro=guide
+            guide.ActiveStepIndex=function() return nil end
+            normal()
+            clean()
+            guide.ActiveStepIndex=index
+            step(5)
+            clean()
+            guide.IsEnabled=function() return false end
+            normal()
+            clean()
+            guide.IsEnabled=nil
+            LibQuestieDB.Npc.Get=function() error('database unavailable') end
+            step(2)
+            clean()
+        """)
+
+    def test_unreadable_or_malformed_step_index_cannot_be_used_as_a_target(self):
+        self.load()
+        self.lua.execute("""
+            local index=guide.ActiveStepIndex
+            local forbidden={}
+            issecretvalue=function(v) return v==forbidden end
+            for _,bad in ipairs({forbidden, 1.5, '2', math.huge}) do
+                guide.ActiveStepIndex=function() return bad end
+                normal()
+                assert(NS.WoWPro.AdapterProblem(app)=='ActiveStepIndex')
+            end
+            guide.ActiveStepIndex=index
+            tick()
+            assert(not NS.WoWPro.AdapterProblem(app) and master.entry.names['Old Murk-Eye'])
+        """)
+
     def test_no_guide_commands_compound_names_or_unresolved_targets(self):
         self.load()
         self.lua.execute(r"""

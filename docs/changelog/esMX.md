@@ -1,5 +1,14 @@
 # Next – Notas del parche
 
+## 1.9.17 – 21 de diciembre de 2026
+
+### RareScanner
+- En WoW Forever, la **búsqueda de zona** también usa los íconos de RareScanner del mapa del mundo para dar prioridad a las criaturas raras más cercanas.
+- Si quitas una marca, esa criatura deja de aparecer al buscar solo las marcadas. La búsqueda de zona recuerda sus ubicaciones conocidas hasta que cierres sesión o recargues la interfaz.
+
+### WoW-Pro
+- Si Next! no puede leer el paso actual de tu guía, el **botón maestro** deja de mostrar WoW-Pro como activo hasta que pueda volver a leerlo.
+
 ## 1.9.16 – 20 de diciembre de 2026
 
 ### RareScanner

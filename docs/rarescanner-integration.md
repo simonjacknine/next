@@ -107,20 +107,50 @@ integration setting again. It skips the Explorer entirely on this layout.
 The new selection handler in `RSExplorerMixin.lua` builds an expensive contour
 in `RSOverlayZone.GetZone` before an icon can be read.
 
-- For active NPC marks, observe the existing `RSOverlayMixin:OnAcquired` call.
-  A single pin carries the NPC in `pin.POI`. A group passes the child POI directly.
-  Next! reads the supplied coordinate strings outside combat, deduplicates them
-  and falls back to the pin location if needed. It never calls `ShowOverlay`,
-  which would change the player's marks. Replaced and removed marks invalidate
-  cached positions.
-- For other zone entries, use the RareScanner menu ID to look up that NPC in
-  the QuestieDB spawn cache. Project only the requested UI map and keep the
-  points on the rare entry. This avoids adding names to the quest resolver.
-  QuestieDB and RareScanner have different coverage and may rank targets
-  differently. A missing record can wait for catalogue refresh.
-- Without either source, the last known sighting can still supply coordinates.
-  Rares without positions remain searchable by name. A marked NPC can still
-  supply its own positions when QuestieDB is absent.
+### Area overlays and map pins in the 1.9.17 preview
+
+The RareScanner menu determines which NPCs belong to a zone. In marked mode,
+only the character's current `overlayActive` entries are eligible. The rare
+button and Master use the same positions. Neither a map pin nor a previously
+removed mark adds a name to either list.
+
+1. When RareScanner draws a mark, `RSOverlayMixin:OnAcquired` receives the
+   spawn coordinates. Single pins provide `pin.POI` and groups provide a
+   child POI. Next! copies the coordinate strings so recycling a frame cannot
+   change stored locations. It projects the deduplicated list outside combat.
+   The list stays available for zone search after unmarking, even if the mark
+   was removed before the next update. Removing a mark drops it from
+   marked-only search on the next read.
+2. Without a full list, QuestieDB's NPC ID supplies the points on the current
+   map. A static world map pin adds one distinct position. In RareScanner
+   Forever 1.60.1.24, `RSEntityPinMixin:OnAcquired` and
+   `RSGroupPinMixin:OnAcquired` both call `RSPinMixin.OnAcquired`.
+   Next! observes that shared call. It reads each member of `POIs` using
+   its own map and coordinates. It skips guide pins, custom points,
+   containers, events and discovered icons whose coordinates can come from
+   the last sighting (`RSNpcPOI.GetNpcPOI`). If the mixin is unavailable,
+   QuestieDB and observed overlays can still provide coordinates.
+3. A last sighting on the same native map is a fallback. NPCs with no
+   position remain searchable by name. No coordinate path adds a name to
+   the quest resolver.
+
+The two in-memory stores are keyed by UI map and NPC ID. They retain up to
+1,024 ordinary pins and 512 overlay lists, evicting the oldest insertion in
+each store independently. An overlay exceeding 512 entries falls back to a
+pin or a previous valid list. Logging out or reloading the UI clears both.
+The settings database contains no new coordinate data.
+
+Pins only invalidate the affected location. The next search combines changes
+from a redraw using the existing catalogue and its original deadline. Repeated
+identical pins leave the cached result intact. The normal 60-second cache
+retains QuestieDB projections independently of the merged points, so opening
+the map avoids projecting the same QuestieDB spawns again. A provider change
+resets these projections. The hooks perform no player position reads, menu
+generation, map projections or protected frame writes. Next! never calls
+`ShowOverlay` or drives the area Explorer. RareScanner itself still renders
+a mark requested by the player.
+
+### Icon layouts and catalogue refresh
 
 On older icon layouts the button reads markers through
 `RSExplorerRareList:OnElementSelectionChanged` on a local drawing surface.
