@@ -1,182 +1,250 @@
-# Next
+<h1 align="center">
+  <img src="docs/images/next.png" width="88" height="88" alt=""><br>
+  Next!
+</h1>
 
-Quest-targeting addon for **WoW Classic Era 1.15.9 (Interface 11509)**, **Burning Crusade Classic 2.5.6 (20506)**, **Mists of Pandaria Classic 5.5.4 (50504)**, **WoW Forever 1.60.1 (16001)**, and **Retail 12.1.7 (120107)**.
+<p align="center">
+  <strong>Your next target, one button away.</strong><br>
+  Use one key to target quest mobs, turn-in NPCs and rares in World of Warcraft.
+</p>
 
-- **Next quest target.**
-- **Next RestedXP guide target.**
-- **Next mob to farm with ItemTree.**
-- **Next rare in range with RareScanner.**
+<p align="center">
+  <a href="https://github.com/simonjacknine/next/releases/latest"><img src="https://img.shields.io/github/v/release/simonjacknine/next?label=release&amp;logo=github&amp;color=2563eb" alt="Latest GitHub release"></a>
+  <a href="https://github.com/simonjacknine/next/actions/workflows/addon-tests.yml"><img src="https://github.com/simonjacknine/next/actions/workflows/addon-tests.yml/badge.svg?branch=main" alt="Addon tests on main"></a>
+  <a href="https://www.curseforge.com/wow/addons/next"><img src="https://img.shields.io/curseforge/dt/1709717?label=CurseForge%20downloads&amp;logo=curseforge&amp;logoColor=white&amp;color=e85d28" alt="CurseForge downloads"></a>
+  <a href="https://simonjacknine.github.io/addongazette/addons/#addon-1709717"><img src="https://simonjacknine.github.io/addongazette/addons/badge.svg" height="20" alt="Addon Gazette supported"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/simonjacknine/next?color=64748b" alt="GPL-3.0 license"></a>
+</p>
 
-**Your next target, one button away.**
-
-**[Download the latest release](https://github.com/simonjacknine/next/releases/latest)**
-
-The master button can also target the current guide step from Follow The Arrow.
-Enable **Follow The Arrow guide targets** under **Buttons & Bar** and keep the
-**FTA Target** macro enabled in Follow The Arrow. The current Retail edition
-of Follow The Arrow does not provide that macro.
+<p align="center">
+  <a href="https://www.curseforge.com/wow/addons/next"><strong>Get it on CurseForge</strong></a> ·
+  <a href="https://github.com/simonjacknine/next/releases/latest"><strong>Download from GitHub</strong></a> ·
+  <a href="docs/changelog/enUS.md">Patch notes</a> ·
+  <a href="https://feedback.jacknine.org/">Feedback</a>
+</p>
 
 ## Installation
 
-Starting with 1.8.1, download `Next-<version>.zip` for any supported client: Retail, Classic,
-TBC, Mists, or Forever. The same ZIP works on all five and contains only `QuestTargets/`. Close WoW and replace
-`Interface/AddOns/QuestTargets` with the folder from the ZIP.
+One download works on all five [supported WoW clients](docs/client-versions.md).
 
-For Classic Era, Burning Crusade Classic, Mists of Pandaria Classic, and Forever,
-install and enable **QuestieDB** separately from
-[CurseForge](https://www.curseforge.com/wow/addons/questiedb) or the
-[official QuestieDB releases](https://github.com/Questie/QuestieDB/releases/).
-Choose the version for your client. QuestieDB is no longer included in Next.
-If QuestieDB is already installed, keep it and update it separately.
-QuestieDB supplies data only; keep the full Questie addon enabled to use its tracker.
+| Your client | What to install |
+| --- | --- |
+| Retail | **Next!** alone. It uses the quest log and visible nameplates. |
+| Classic Era, Burning Crusade Classic, Mists of Pandaria Classic or WoW Forever | **Next!** plus the matching [QuestieDB](https://www.curseforge.com/wow/addons/questiedb) for quest and spawn data. Update them separately. |
 
-Retail needs no QuestieDB and reads objectives from the Retail quest log. Mob names
-come from readable quest text and visible nameplates. Item sources and turn-in NPCs
-without names in the quest text are not inferred on Retail.
+**Installing manually?** Close WoW, download `Next-<version>.zip` from the
+[latest release](https://github.com/simonjacknine/next/releases/latest) and extract
+`QuestTargets` into your client's `Interface/AddOns` folder. You should see
+`Interface/AddOns/QuestTargets/QuestTargets.toc`. On updates, replace only the
+`QuestTargets` folder.
 
-## Features
+**Want targeting buttons in Questie's tracker?** Install and enable **Questie**
+alongside QuestieDB. The database alone doesn't include the tracker.
 
-The [patch notes](CHANGELOG.md) follow the selected addon's language and open
-once on the first login with a new version. Open them again under
-**Options → AddOns → Next → Patch Notes**.
+## Your first target
 
-Release maintainers: [Set up automatic CurseForge publishing](docs/curseforge-publishing.md).
+Type `/qt intro` for a guided walkthrough, or set up your first hotkey in three steps.
 
-Next also appears under **Options → Keybindings → Next**.
-The master, focused quest, ItemTree and RareScanner actions support two binding slots each.
-Native changes, including clearing a focused-quest binding, are kept across
-refreshes and reloads. In the addon's own Hotkeys section, assigning an occupied
-keyboard/controller key requires confirmation before replacing its old action.
+1. Type `/qt settings` and open **Keybindings**.
+2. Assign a key to **Target Next!**.
+3. Walk into a quest area and press your key. Next! tries nearby targets first when it knows their locations. If you miss, press again to continue.
 
-On **WoW Forever**, enable the native gamepad interface and run `/qt intro`.
-Mrrml helps you bind Next! directly or put its macro in any free, assignable
-gamepad action slot. Press the slot's button, such as **D-pad left**, on
-its own or while holding one or both triggers. For a shortcut such as **LB + A**
-that has no slot of its own, Mrrml shows the proposed slot and asks you to confirm.
+Prefer clicking? Use the **red master compass** or drag the **Next!** macro from
+`/macro` to an action bar. Outside combat, you can switch between the compass,
+hotkey and macro without restarting the search.
 
-In **Next! → Keybindings**, choose either field for an action, press a button
-or combination and confirm it. To remove an existing shortcut, choose **Clear**
-when prompted. These gamepad shortcuts apply to the current character outside
-combat and preserve your keyboard bindings. You can give the **target picker**
-a separate button. Menus and the picker keep their own controls.
-Use the D-pad up and down to select a row and change pages, left and right
-to switch lists, and the face buttons shown on screen to expand a quest,
-target or close. During combat, you can select targets on the prepared page.
+## Choose a specific target
 
-- One target button per quest and a master button for active objectives.
-- The master button combines quest mobs, ready turn-ins and targets from enabled modules. Targets with nearer known coordinates come first.
-- The master button, its keybind and the managed **Next!** macro share one search. Outside combat, each press checks the current order. After a miss, any of the three can continue the search. In combat, WoW uses the last prepared commands. Close the macro editor to allow updates.
-- Name targeting and nearby nameplate detection.
-- Configurable target markers, hotkeys, and tooltips.
-- Compact native addon settings in every supported client, with a minimap button and a resizable, movable compass button bar.
-- Quest-specific target buttons appear automatically beside quest rows in Questie's tracker when Questie is installed and enabled. They hide in combat and return beside the current rows when combat ends.
-- Right-click a quest icon in the Target Tracker to focus it, or focus it in WoW’s tracker on clients that support native quest focus. The **Target focused quest** hotkey searches only that quest.
-- **[OpenXP on WoW Forever](docs/openxp-integration.md)** adds the current step’s mobs and NPCs to the master search with OpenXP 2.1.3 or later. QuestieDB is optional. Pause the guide or turn off **Buttons & Bar > Modules > Follow OpenXP targets** to exclude them.
-- **[WoW-Pro on WoW Forever](docs/wow-pro-integration.md)** adds the first non-sticky leveling step’s named NPC or mob to the master search when QuestieDB can identify it. Use **Buttons & Bar > Modules > Follow WoW-Pro targets** to turn this off. Travel steps, emotes and custom macros do not supply targets.
-- **RestedXP:** In **Buttons & Bar > Modules**, enable **Follow RestedXP guide target** and **Search all modules** to include active guide targets in the master search. The separate **Target RestedXP guide objective** hotkey searches only the guide’s targets.
-- **RareScanner:** Mark a rare on the world map, then use the purple compass or its hotkeys to search marked rares. Enable **Scan all rares in zone** under **Buttons & Bar > Modules** to include unmarked rares. On WoW Forever, click a rare icon on the minimap to look for that rare directly.
-- **Polestar on WoW Forever:** Enable **Follow Polestar guide targets** under **Buttons & Bar > Modules** to use the main compass for named, open goals in the displayed Polestar step. Secure updates wait until combat ends.
-- **Guidelime on WoW Forever:** Enable **Follow Guidelime guide targets** under **Buttons & Bar > Modules** to include active NPC targets in the master search. Enable the target buttons in Guidelime.
-- Bind **Open target picker** under **Hotkeys** to open the list at the cursor, even with the Next bar and tracker hidden. The triple gold chevron on the master button opens the same list.
-- To open the picker from an action bar outside combat, put `/qt picker` in a separate macro. Keep the existing **Next!** macro for targeting. During combat, use the **Open target picker** hotkey for the prepared page.
-- If a controller key appears assigned but does nothing, run `/qt debug` before and after pressing it. The [GamePad checks](docs/issues/108-gamepad-picker.md) explain how to read the binding and click counts.
-- Click a quest to search its targets once, expand it to select an individual mob, or open **My Targets** for saved names. Outside combat the list updates while open and closes when a selection finds an eligible mob. A miss or a mob reserved for other players keeps it open. Click the quest again to try another available mob. Use the red × at the right edge of a saved target’s row to remove it. Hover over an icon for its tooltip. During combat you can select a target from the prepared page. The picker closes after combat if the confirmed mob is still your target and eligible.
-- Under **Buttons & Bar → Target picker**, the master arrow and the **Next!** macro arrow on standard action bars are both on by default. You can hide either arrow or turn off outside-click dismissal. The macro arrow on Blizzard action bars hides in combat and returns to the current macro slot afterward. The picker keybind still works in combat. An outside click during combat closes the picker when combat ends.
-- In the classic tracker, use the toolbar to add a mob by name or save your current target to **My Targets**. The tracking icon turns gold when the nearby quest filter is active. Under **Target Markers → My Targets**, choose how to mark saved mobs. The default uses your preferred raid marker.
-- Use **Show/Hide Target Tracker** to toggle the window. In transparency mode, hovering over the title and search area reveals the controls, which hide two seconds after you leave that area.
-- Open Settings from the Target Tracker. Quest data refreshes automatically or with `/qt refresh`.
-- Under **Buttons & Bar**, choose the visible compasses in **Display**. In **Targeting Bar: Appearance & Position**, the default button spacing is 10 px. The translucent, round-ended backing and its fine bronze rim are both on by default. You can hide them independently. Its **Divider style** menu offers Compass rose (default), Brass pin, Bronze chain and the original Vanilla design. **Show dividers** controls visibility independently.
-- Choose from 13 language variants including English, German, Spanish (Spain and Latin America), French, Turkish, Portuguese (Brazil), Italian, Korean, Japanese, Russian, and Simplified and Traditional Chinese.
-- The Feedback button in the addon options provides a link and a QR code for
-  [the public feedback form](https://feedback.jacknine.org/). Scan the code with
-  your phone to submit feedback; no GitHub account is needed.
+| I want to… | How to do it |
+| --- | --- |
+| Search one quest | Open the **Target Tracker** with `/qt` and click the compass beside the quest. |
+| Keep targeting that quest | Right-click its icon to focus it and bind **Target focused quest** to a second key. Your main key still searches all enabled sources. |
+| Pick one mob from a quest | Click the three gold arrows above the master compass. Expand the quest in the **Target picker** and choose a mob. |
+| Find the same mob later | In the tracker, save your current mob or add it by name. Open **My Targets** in the picker to find it again. |
 
-Use `/qt` to open the quest window and `/qt settings` to open settings.
-Under **Hotkeys**, each action has two binding buttons side by side,
-like WoW's native keybinding rows. Click either slot and press a keyboard key or
-an Xbox/controller button, middle/extra mouse button, or scroll the mouse wheel.
-Ctrl, Alt, and Shift modifiers also work with mouse inputs. While listening,
-left- or right-click cancels assignment; these primary mouse buttons are reserved.
-Keep the pointer over the binding button when assigning mouse input.
-Changing or clearing one slot keeps the other binding;
-when the first slot is cleared, the remaining binding moves into it. The controller must already be recognized by WoW
-and native gamepad input must be enabled (`/console GamePadEnable 1` on clients
-that support it). Escape cancels assignment; Delete or Backspace clears the selected slot.
-Clients without the gamepad frame API retain keyboard binding support.
-To position the bar, open **Buttons & Bar > Targeting Bar: Appearance & Position > Move bar**.
-Outside combat, drag the handle with the left mouse button; the native move cursor
-shows where you can drag. Choose **Done** to save, **Cancel** or Escape to restore
-the previous position, or **Reset position** to preview the default position.
-Holding the right mouse button and dragging the master button still works directly.
-If combat starts during editing, editing ends and the last released position is
-saved after combat. The positioning controls are available even with tooltips off.
-Targeting is subject to the client's protected-action and combat restrictions.
-Under **Target markers**, **Mute dead-target clearing sound** optionally suppresses
-the deselection sound for 100 ms when a Next button, hotkey or the managed
-**Next!** macro replaces a dead NPC. It is off by default. The same sound
-from other sources is also muted during that short window. Separate module
-macros can still play the sound. Timing needs validation on each client.
-See [the detailed documentation](QuestTargets/README.md) for behavior and limitations.
+Bind **Open target picker** to use the list even when the bar and tracker are hidden.
+For a separate action-bar button, put `/qt picker` in its own macro.
+
+> **In combat**, WoW keeps the last prepared targeting commands. Use the picker hotkey
+> to open the prepared page. The `/qt picker` command and Questie buttons work again
+> after combat.
+
+## Optional integrations
+
+<details>
+<summary><strong>Leveling Guides</strong> · Follow your current step</summary>
+
+Under **Buttons & Bar → Modules**, enable **Search all modules** and choose your
+guides. The master compass includes their active targets alongside your quest log.
+Turn off **Search all modules** to search only your quests.
+
+| Guide | What to expect |
+| --- | --- |
+| [Adventure Guide Forever](https://github.com/cjber/adventure-guide-forever) | On WoW Forever, target mobs and NPCs for pickups, objectives and turn-ins at the [current stop](docs/adventure-guide-integration.md). |
+| [Follow The Arrow](https://www.curseforge.com/wow/addons/follow-the-arrow) | Enable **Follow The Arrow guide targets** in Next! and **FTA Target** in the guide. The Retail edition lacks this macro. |
+| [Guidelime](https://github.com/max-ri/Guidelime) | On WoW Forever, enable [Guidelime's target buttons](docs/guidelime-integration.md) to include active NPCs and mobs. |
+| [OpenXP](https://github.com/mjared123/OpenXP) | On WoW Forever, [OpenXP 2.1.3 or later](docs/openxp-integration.md) supplies mobs and NPCs until you pause the guide. QuestieDB is optional for these targets. |
+| [Polestar](https://github.com/Polestar-Guides/polestar) | On WoW Forever, target named mobs and NPCs for unfinished goals in the displayed step. |
+| [RestedXP](https://github.com/RestedXP/RXPGuides) | Follow the active guide step. Bind **Target RestedXP guide objective** to search only the guide. |
+| [WoW-Pro Guides](https://github.com/Ludovicus-Maior/WoW-Pro-Guides) | On WoW Forever, enable the Leveling module and install QuestieDB. Next! looks up the named mob or NPC in the [first non-sticky step](docs/wow-pro-integration.md). |
+
+</details>
+
+<details>
+<summary><strong>Quest Tracker</strong> · Target or focus a tracked quest</summary>
+
+Enable your tracker under **Buttons & Bar** in Next! settings.
+**Left-click** the compass beside a quest to search for its mobs or turn-in NPC.
+**Right-click** to set or clear focus. The compasses hide in combat and return
+beside the current quests afterward.
+
+| Tracker | Setup |
+| --- | --- |
+| [Questie](https://github.com/Questie/Questie) | Enable the full Questie add-on and its tracker. Adjust **Button spacing** in Next! to position the compasses. |
+| [DaylightUI](https://github.com/dayightt/DaylightUI) | On WoW Forever, enable the Quests module in DaylightUI 2.6.1 or later. |
+| [EllesmereUI](https://github.com/EllesmereGaming/EllesmereUI) | On WoW Forever, enable **Custom Quest Tracker**. |
+| [FlareUI](https://github.com/malkkav/FlareUI) | On WoW Forever, enable the **Quest Tracker** in FlareUI 7.0.17 or later. |
+| [OneMoreQuest](https://github.com/Vidlec/OneMoreQuest) | On WoW Forever, use OneMoreQuest 0.17.0 or later. |
+| [Queston Forever](https://www.curseforge.com/wow/addons/queston-forever) | Both tracker layouts support Next! in version 0.9.11 or later. |
+
+</details>
+
+<details>
+<summary><strong>ActionBars</strong> · Open the target picker from your macro</summary>
+
+Drag the **Next!** macro from `/macro` to an action bar, then close the macro
+editor. Click the macro to target or the gold arrow to open the picker.
+
+| Action bar | Picker arrow |
+| --- | --- |
+| Blizzard action bars | The arrow follows the visible macro slot outside combat. In combat, use the **Open target picker** hotkey. |
+| [Bartender4](https://github.com/Nevcairiel/Bartender4) | The arrow follows the **Next!** macro as you switch bar pages. |
+
+Toggle **Show arrow on the Next! macro** under **Buttons & Bar → Target picker**.
+In gamepad mode, bind **Open target picker** instead.
+
+</details>
+
+<details>
+<summary><strong>Miscellaneous</strong> · Rare mobs, farming, quest data and patch notes</summary>
+
+| Add-on | How to use it |
+| --- | --- |
+| [Addon Gazette](https://github.com/simonjacknine/addongazette) | Enable both add-ons, type `/gazette` and follow [Next!](https://simonjacknine.github.io/addongazette/addons/#addon-1709717) to read and search patch notes in WoW. |
+| [ItemTree](https://www.curseforge.com/wow/addons/itemtree) | On WoW Forever, open an ingredient's **Sources** tab and click **Import mobs**. Use **Target ItemTree mobs** to find mobs that drop it. [Issue tracker](https://github.com/Rockjaw-Bonesnapper-Co/ItemTree) |
+| [QuestieDB](https://github.com/Questie/QuestieDB) | Install the matching database for Classic or Forever to look up quest NPCs, item sources and spawn locations. Retail uses WoW's quest log. |
+| [RareScanner](https://www.curseforge.com/wow/addons/rarescanner) | Mark a rare on the world map, then click the purple compass. On WoW Forever, you can also [click a rare on the minimap](docs/rarescanner-integration.md) to target it within range. |
+| [SilverDragon](https://github.com/kemayo/wow-silverdragon) | Focus a rare on the world map, then click the purple compass or press **Target rares**. RareScanner takes priority when both are active. |
+
+To include unmarked rares, enable **Scan all rares in zone** under
+**Buttons & Bar → Modules**. This works with both rare add-ons.
+
+[LibDataBroker](https://github.com/tekkub/libdatabroker-1-1) displays can show
+the built-in **QuestTargets** launcher. Left-click to toggle the tracker or
+right-click for settings.
+
+</details>
+
+## Settings and help
+
+Open `/qt settings` to change keybindings, target markers, visible buttons or the
+add-on language. To move the bar outside combat, right-drag the master compass.
+
+<details>
+<summary><strong>How do I set up keyboard, mouse or gamepad shortcuts?</strong></summary>
+
+Choose either slot under **Keybindings**. Press a key or controller button, or
+keep the pointer over the slot and use the mouse wheel, middle button or a side
+button. **Esc** cancels and **Delete** clears the selected slot. WoW also lists
+the main actions under **Options → Keybindings → Next**.
+
+On **WoW Forever**, enable WoW's gamepad input and run `/qt intro`. Mrrml walks
+you through binding a button or placing the macro on a gamepad action bar.
+
+</details>
+
+<details>
+<summary><strong>Why can't Next! find a quest target?</strong></summary>
+
+Move within targeting range and run `/qt refresh`. On Classic and Forever, check
+that the correct [QuestieDB package](https://github.com/Questie/QuestieDB/releases)
+is enabled. On Retail, Next! can miss item sources or turn-in NPCs that the
+quest text doesn't name.
+
+</details>
+
+<details>
+<summary><strong>Why isn't the action-bar macro updating?</strong></summary>
+
+Close the macro editor and leave combat. If the **Next!** macro is missing, free a
+character macro slot and run `/qt macro`. If you edited the macro, back up your
+changes before using `/qt macro repair` to restore the add-on's version.
+
+</details>
+
+<details>
+<summary><strong>Quick command reference</strong></summary>
+
+| Command | Action |
+| --- | --- |
+| `/qt` | Toggle the Target Tracker. |
+| `/qt intro` | Replay the setup walkthrough. |
+| `/qt settings` | Open Next! settings. |
+| `/qt picker` | Toggle the target picker outside combat. |
+| `/qt refresh` | Read the quest log again. |
+| `/qt debug` | Show diagnostics for the last targeting attempt. |
+| `/qt help` | List available commands in chat. |
+
+</details>
+
+Next! supports 13 language variants. Read the [English patch notes](docs/changelog/enUS.md),
+[German patch notes](CHANGELOG.md) or [other translations](docs/changelog).
+
+## Report a problem
+
+Use the [feedback form](https://feedback.jacknine.org/) without a GitHub account or
+report the problem on [GitHub Issues](https://github.com/simonjacknine/next/issues).
+Include your WoW client, Next! version and steps to reproduce the problem.
+
+**Reports are public.** For private diagnostics, choose **Feedback → Copy diagnostics**
+in Next! and paste the text only into the form's **Next! Diagnostics** field.
+The public issue receives a reference to the private report.
 
 ## Development
 
-Follow the [internal patch notes guide](docs/patch-notes-guide.md) for every
-change. Maintain the German player history in [CHANGELOG.md](CHANGELOG.md)
-and its twelve translations under [docs/changelog](docs/changelog). Run
-`./tools/update_patch_notes.ps1` before packaging. The English in-game history
-is separate from the English CurseForge notes for a specific release.
+<details>
+<summary><strong>Run the tests and build the universal ZIP</strong></summary>
 
-The patch notes use the scrollable version-card pattern from
-[FlareUI's What's New panel](https://github.com/malkkav/FlareUI/blob/main/Settings/Panel.lua).
-The Next entry in Options uses the existing action-row pattern
-from `QuestTargetsMoveSettingMixin` in `QuestTargets/UI.lua`.
-The window uses Blizzard templates, following the existing
-`DefaultPanelFlatTemplate` and NineSlice setup in `UI.Create`.
+Use Python 3.12, Node.js 24 and PowerShell 7 to match the
+[test workflow](.github/workflows/addon-tests.yml).
 
-Install Python dependencies with `python -m pip install -r tests/requirements.txt`.
-Run `python -m unittest discover -s tests -p "test_quest_targets*.py"`.
-Database integration tests use the pinned QuestieDB v1.0.9 Vanilla archive in
-the system temporary directory at
-`quest-targets-questiedb-v1.0.9/QuestieDB-Vanilla.zip`. Package tests verify that every flavor contains Next only;
-building packages requires no QuestieDB download or provider cache.
+```sh
+python -m pip install -r tests/requirements.txt pytest
+python -m pytest -q -rs tests
+```
 
-Build the universal release package with PowerShell:
+Optional database tests use the QuestieDB v1.0.9 fixture
+`quest-targets-questiedb-v1.0.9/QuestieDB-Vanilla.zip` in the system temporary directory.
 
 ```powershell
 ./tools/package_quest_targets.ps1
 ```
 
-The result is `dist/Next-<version>.zip`, shared by all five clients.
-It contains runtime Lua, XML, TOC, and texture files only. Tests, documentation,
-and QuestieDB are excluded. Legacy `-Flavor`, `-AddonOnly`, and `-CurseForge`
-arguments remain accepted and produce the same universal archive.
+The build produces `dist/Next-<version>.zip` with only the runtime files under
+`QuestTargets/`. To create a timestamped test build, pass `-PreviewVersion` with
+the intended version number.
 
-The [release workflow](.github/workflows/release-assets.yml) uses Addon Gazette
-to check all 13 languages against the in-game provider and verify the actual
-provider and TOC in the ZIP. A manual run checks the latest draft without
-uploading it. Only a matching release tag push can attach the verified ZIP
-and checksums to an existing GitHub draft.
+Follow the [patch notes guide](docs/patch-notes-guide.md) for player-facing changes
+and run `./tools/update_patch_notes.ps1` after editing the translations.
+The [release workflow](.github/workflows/release-assets.yml) validates the packaged
+add-on and Addon Gazette data. See [CurseForge publishing](docs/curseforge-publishing.md)
+for distribution.
 
-Build a test package with a unique version and filename:
-
-```powershell
-./tools/package_quest_targets.ps1 -PreviewVersion 1.6.1
-```
-
-The ZIP name and its embedded TOC version include a UTC timestamp, such as
-`Next-1.8.1-preview.20261124-120000-123Z.zip`. This makes installed test
-builds distinguishable in the options heading. The source TOC is preserved.
-Existing archives are never overwritten. Use `-OutputDirectory <folder>` for
-another destination. Package tests build in temporary directories so they
-cannot replace downloaded release files.
+</details>
 
 ## License
 
-[GNU GENERAL PUBLIC LICENSE](LICENSE) for Next only.
-
-### QuestieDB attribution
-
-Next accesses the separately installed QuestieDB addon through its public
-API. QuestieDB code and data belong to the [QuestieDB team and its contributors](https://github.com/Questie/QuestieDB).
-QuestieDB has been a separate download since version 1.4.2. See the
-[QuestieDB notice](QuestTargets/QUESTIEDB-NOTICE.md) for earlier package provenance.
+Next! is licensed under the [GNU General Public License v3.0](LICENSE).
+[QuestieDB](https://github.com/Questie/QuestieDB) is distributed separately and belongs
+to its authors and contributors. See the [QuestieDB notice](QuestTargets/QUESTIEDB-NOTICE.md)
+for earlier packages.
