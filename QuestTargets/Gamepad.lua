@@ -112,13 +112,14 @@ function Pad.SlotHint()
     return table.concat(examples, "   ·   ")
 end
 
-local function nativeMenuOpen()
-    return (GameMenuFrame and GameMenuFrame:IsShown()) or (SettingsPanel and SettingsPanel:IsShown())
+function Pad.MenuOpen()
+    return (GameMenuFrame and GameMenuFrame.IsShown and GameMenuFrame:IsShown())
+        or (SettingsPanel and SettingsPanel.IsShown and SettingsPanel:IsShown())
 end
 
 -- A/B in the game menu must never confirm or cancel a pending assignment.
 local function yieldToMenu(input)
-    if input ~= Pad.input or not nativeMenuOpen() then return false end
+    if input ~= Pad.input or not Pad.MenuOpen() then return false end
     input.qtHeld, input.tap = {}, nil
     if not InCombatLockdown() then input:SetPropagateKeyboardInput(true) end
     return true
@@ -197,7 +198,7 @@ function Pad.ActionIndex(key)
     end
 end
 
-local function activeSlot(chord)
+local function activeSlot(chord, replay)
     local pages = GamepadMainActionBarFrame and GamepadMainActionBarFrame.PageUnit
     if not pages or not pages.GetActiveBar or not C_GamepadUI or not C_GamepadUI.IsValidGamepadActionStorageSlotIndex then return end
     if pages.IsForbidden and pages:IsForbidden() then return end
@@ -209,11 +210,14 @@ local function activeSlot(chord)
     local left, right = barKeys()
     local slotKey
     local first = chord:match("^([^+]+)%+")
+    if replay and pages.actionBars and not first then bar = pages.actionBars.topBar or bar end
     if first and pages.actionBars then
         if first == left or first == right then
             local both = left and right and chord == left .. "+" .. right .. "+" .. key
             local layer = both and "bottomBar" or first == left and "leftBar" or "rightBar"
             local expected = pages.actionBars[layer]
+            -- Replaying a saved shortcut does not require holding the trigger.
+            if replay then bar = expected end
             if bar ~= expected or (not both and chord ~= first .. "+" .. key) then return end
         else
             -- LB/RB normally select a targeting mode. Offer its corresponding
@@ -241,12 +245,27 @@ local function isMacro(kind, id, subtype, index)
         and kind == "macro" and id == index and subtype ~= "spell" and subtype ~= "item"
 end
 
-function Pad.PlanMacro(app, key)
+-- A replay can reuse an owned slot, but never trust a remembered page blindly.
+function Pad.SavedMacroAvailable(app, saved)
+    if type(saved.key) ~= "string" or type(saved.slot) ~= "number" or not GetActionInfo
+        or not app.db.masterMacroEnabled or not C_GamepadUI or not C_GamepadUI.IsValidGamepadActionStorageSlotIndex
+        or not C_GamepadUI.IsValidGamepadActionStorageSlotIndex(saved.slot) then return false end
+    local slot, alias = activeSlot(saved.key, true)
+    if slot ~= saved.slot or alias ~= saved.slotKey or Pad.BindingOwner(app.db, saved.key) then return false end
+    local shortcut = app.db.padMacro
+    if alias and (type(shortcut) ~= "table" or shortcut.key ~= saved.key or shortcut.slot ~= slot) then return false end
+    local index = NS.MasterMacro.OwnedIndex(app)
+    if not index then return false end
+    local kind, id, subtype = GetActionInfo(saved.slot)
+    return isMacro(kind,id,subtype,index)
+end
+
+function Pad.PlanMacro(app, key, confirming)
     if InCombatLockdown() or not Pad.Enabled() then return end
     if not GetCursorInfo or not GetActionInfo or not PickupMacro or not GetBindingKey then return end
     local cursor = GetCursorInfo()
     if not readable(cursor) or cursor then return nil, "padCursor" end
-    local slot, slotKey = activeSlot(key)
+    local slot, slotKey = activeSlot(key, confirming)
     if not slot then return end
     local native = NS.MasterMacro
     if native.EditorOpen() then return false, "macroEditorOpen" end
@@ -262,13 +281,27 @@ function Pad.PlanMacro(app, key)
         local occupied = C_ActionBar.HasAction(slot)
         if not readable(occupied) or occupied ~= false then return nil, "padOccupied" end
     end
-    return {key=key, slot=slot, slotKey=slotKey, index=index, present=present}
+    -- Capture every affected shortcut. Two slots or an alias can change
+    -- independently while the replacement question is open.
+    local changes = {}
+    for field in pairs(NS.UI.padActions) do
+        local old = app.db[field]
+        if old and (old == key or old == slotKey) then changes[#changes+1] = field .. "=" .. old end
+    end
+    local alias = app.db.padMacro
+    if type(alias) == "table" and (slotKey or alias.key == key)
+        and (alias.key ~= key or alias.slot ~= slot or not slotKey) then
+        changes[#changes+1] = tostring(alias.key) .. "=" .. tostring(alias.slot)
+    end
+    table.sort(changes)
+    return {key=key, slot=slot, slotKey=slotKey, index=index, present=present,
+        conflict=#changes > 0 and table.concat(changes,",") or nil}
 end
 
 function Pad.PlaceMacro(app, plan)
-    local current, err = Pad.PlanMacro(app, plan.key)
+    local current, err = Pad.PlanMacro(app, plan.key, true)
     if not current or current.slot ~= plan.slot or current.slotKey ~= plan.slotKey
-        or current.index ~= plan.index then return false, err end
+        or current.index ~= plan.index or current.conflict ~= plan.conflict then return false, err end
     local assign = GamepadActionBarBindingUtil and GamepadActionBarBindingUtil.AssignActionToGamepadStandardSlot
     if not current.present then
         if not assign or not assign(plan.slot, PickupMacro, plan.index) then return false end
@@ -279,7 +312,11 @@ function Pad.PlaceMacro(app, plan)
         local existing = app.db[field]
         if existing and (existing == plan.key or existing == plan.slotKey) then app.db[field] = nil end
     end
-    app.db.padMacro = plan.slotKey and {key=plan.key, slot=plan.slot} or nil
+    if plan.slotKey then
+        app.db.padMacro = {key=plan.key, slot=plan.slot}
+    elseif type(app.db.padMacro) == "table" and app.db.padMacro.key == plan.key then
+        app.db.padMacro = nil
+    end
     Pad.SyncShortcuts()
     return true
 end
@@ -328,7 +365,7 @@ local function shortcutButton(chord, prefix)
 end
 
 local function hudAvailable()
-    if nativeMenuOpen() or not Pad.Enabled() then return false end
+    if Pad.MenuOpen() or not Pad.Enabled() then return false end
     local manager = GamepadSharedUtility and GamepadSharedUtility.InputBindingManager
     return not manager or not manager.IsOnlyCoreBindingSetActive or manager:IsOnlyCoreBindingSetActive()
 end

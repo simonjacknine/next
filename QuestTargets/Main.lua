@@ -18,14 +18,20 @@ local function selectDatabaseLink(self)
     end
     return true -- Keep the popup open for the native copy shortcut.
 end
-local function showMissingDatabase()
-    if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
+
+function app:NeedsDatabase()
+    if Core.IsRetail() or NS.Database.HasProvider() then return false end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-    if app.db and app.db.masterAllModules ~= false and app.db.openXPIntegration ~= false
-        and NS.OpenXP.Available() then return end
+    if self.db and self.db.masterAllModules ~= false and self.db.openXPIntegration ~= false
+        and NS.OpenXP.Available() then return false end
     if isLoaded and not isLoaded("RXPGuides")
         and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()
-            or NS.RestedXP.GuidelimeAvailable()) then return end
+            or NS.RestedXP.GuidelimeAvailable()) then return false end
+    return true
+end
+
+local function showMissingDatabase()
+    if not StaticPopupDialogs or not StaticPopup_Show or not app:NeedsDatabase() then return end
     local key = "QUESTTARGETS_MISSING_QUESTIEDB"
     local interface = GetBuildInfo and select(4, GetBuildInfo())
     local forever = type(interface) == "number" and interface >= 16000 and interface < 17000

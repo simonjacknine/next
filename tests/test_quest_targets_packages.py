@@ -41,6 +41,19 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(self.dist/f'Next-{version}.zip') as archive:
             self.assertEqual(archive.read('QuestTargets/Textures/FeedbackQR.tga'),
                              (ROOT/'QuestTargets/Textures/FeedbackQR.tga').read_bytes())
+            atlas = archive.read('QuestTargets/Textures/TutorialMrrml.tga')
+            self.assertEqual(atlas[12:17], bytes([0, 4, 0, 2, 32]))
+            self.assertEqual(len(atlas), 18 + 1024 * 512 * 4)
+            for y in range(2):
+                for x in range(4):
+                    start = 21 + 4 * (y * 256 * 1024 + x * 256)
+                    opaque = sum(a > 127 for row in range(start, start + 256 * 4096, 4096)
+                                 for a in atlas[row:row+1024:4])
+                    self.assertEqual(opaque > 5000, x < 3)
+            for cue in ('Welcome', 'Catch'):
+                data = archive.read(f'QuestTargets/Sounds/{cue}.ogg')
+                self.assertEqual(data[:4], b'OggS')
+                self.assertIn(b'vorbis', data)
             for source in (ROOT/'QuestTargets/Libs').rglob('*'):
                 if source.is_file():
                     entry='QuestTargets/'+source.relative_to(ROOT/'QuestTargets').as_posix()

@@ -545,12 +545,11 @@ class MasterMacroTests(unittest.TestCase):
             assert(macroIcon==NS.MasterMacro.Icon)
             local wasHotkeysOnly=NS.app.db.hotkeysOnly
             if wasHotkeysOnly then SlashCmdList.QUESTTARGETS('intro') end
-            acceptBindingPopup()
-            local intro=QuestTargetsTutorial
-            local master=NS.UI.master
+            if not wasHotkeysOnly then acceptBindingPopup() end
+            local intro,master=QuestTargetsTutorial,NS.UI.master
+            if wasHotkeysOnly then intro.primary.scripts.OnClick() end
             assert(master.barWidth==0 and master:GetAlpha()==0)
-            intro.primary.scripts.OnClick()
-            assert(intro.tertiary:IsShown() and intro.text:GetText()==NS.L('tutorialChooseMacro'))
+            assert(intro.tertiary:IsShown() and intro.text:GetText()==NS.L('tutorialChoose'))
             intro.tertiary.scripts.OnClick()
             assert(intro.macro:IsShown() and intro.text:GetText()==NS.L('tutorialMacroDrag'))
             assert(master.barWidth==0)
@@ -563,18 +562,54 @@ class MasterMacroTests(unittest.TestCase):
             intro:GetScript('OnUpdate')(intro,0.25)
             assert(intro.primary.enabled)
             intro.primary.scripts.OnClick()
+            assert(intro.pointer.target==ActionButton12 and NS.app.tutorialTrial)
+            assert(intro.text:GetText():find('#12',1,true))
+            SlashCmdList.QUESTTARGETSMASTER('prepare')
+            units.target={name='Waldwolf',guid='w'};currentGUID='w'
+            SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
+            assert(intro.text:GetText():find('Waldwolf',1,true))
+            intro.secondary.scripts.OnClick()
+            intro.primary.scripts.OnClick()
             local arrow=intro.pointer.target
             assert(not intro.macro:IsShown() and arrow and arrow.parent==ActionButton12)
             assert(intro.text:GetText()==NS.L('tutorialPickerMacro') and not NS.UI.frame:IsShown())
             arrow:GetScript('PreClick')(arrow,'LeftButton',false)
             assert(NS.TargetPicker.frame:IsShown() and NS.TargetPicker.frame.rows[1].entry.tutorial)
             assert(NS.app.db.hotkeysOnly==wasHotkeysOnly and NS.app.db.masterMacroEnabled)
-            intro.close.scripts.OnClick()
+            intro.secondary.scripts.OnClick()
+            intro.buttons[4].scripts.OnClick()
+            intro.primary.scripts.OnClick()
             NS.app:Refresh(false)
-            assert(master.barWidth==0 and NS.app.db.masterHidden)
+            assert(master.barWidth==0 and NS.app.db.hotkeysOnly)
+            NS.app.db.showPickerMacroArrow=false
+            NS.PickerLaunchers.Sync(NS.app)
+            SlashCmdList.QUESTTARGETS('intro')
+            assert(intro.text:GetText():find(NS.L('tutorialMacroChoice'),1,true))
+            intro.primary.scripts.OnClick()
+            assert(intro.pointer.target==ActionButton12)
+            intro.close.scripts.OnClick()
+            assert(not NS.app.db.showPickerMacroArrow)
             assert(not master.barBorder or not master.barBorder:IsShown())
             NS.UI.Settings(NS.app)
             assert(NS.UI.settings.macroResetButton:GetText()==NS.L('resetMacros'))
+        """)
+
+    def test_intro_requires_explicit_save_before_reenabling_disabled_macro(self):
+        self.mock_macros()
+        self.lua.execute("""
+            PickupMacro=function() end
+            prepareBindingPopups();boot();acceptBindingPopup()
+            local intro=QuestTargetsTutorial
+            NS.MasterMacro.Toggle(NS.app,false)
+            local idle=macroBody
+            intro.tertiary.scripts.OnClick()
+            assert(not NS.app.db.masterMacroEnabled and macroBody==idle)
+            assert(intro.primary:GetText()==NS.L('introSave'))
+            intro.secondary.scripts.OnClick()
+            assert(not NS.app.db.masterMacroEnabled)
+            intro.tertiary.scripts.OnClick()
+            intro.primary.scripts.OnClick()
+            assert(NS.app.db.masterMacroEnabled and intro.macro:IsShown())
         """)
 
     def test_reload_recovers_late_owned_action_bar_macro_without_replacement(self):
@@ -791,13 +826,12 @@ class MasterMacroTests(unittest.TestCase):
                     SlashCmdList.QUESTTARGETS('macro')
                     assert(not NS.MasterMacro.problem)
                     SlashCmdList.QUESTTARGETS('intro')
-                    acceptBindingPopup()
                     local intro = QuestTargetsTutorial
-                    intro.primary.scripts.OnClick()
+                    intro.secondary.scripts.OnClick()
                     intro.tertiary.scripts.OnClick()
                     assert(intro.text:GetText()==NS.L('tutorialMacroDrag') and intro.primary.enabled)
                     intro.primary.scripts.OnClick()
-                    assert(intro.pointer.target.parent==owner)
+                    assert(intro.pointer.target==owner)
                     intro.close.scripts.OnClick()
                     openAndClose()
                     assert(GetActionInfo(12)=="macro" and NS.MasterMacro.OwnedIndex(NS.app)==121)

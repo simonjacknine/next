@@ -147,9 +147,23 @@ class ControllerIntroTests(unittest.TestCase):
             function choose()
                 pad('PAD1')
                 intro=QuestTargetsTutorial
-                assert(glyph(intro.primary,'PAD1'))
-                pad('PAD1')
                 assert(glyph(intro.primary,'PAD1') and glyph(intro.secondary,'PAD2') and not intro.tertiary:IsShown())
+            end
+            function practiceLessons(macro)
+                assert(NS.app.tutorialTrial and not NS.Gamepad.input.pad)
+                if macro then
+                    SlashCmdList.QUESTTARGETSMASTER('prepare')
+                else
+                    local master=NS.UI.master
+                    master.scripts.PreClick(master,'LeftButton',false)
+                end
+                units.target={name='Waldwolf',guid='wolf'}
+                currentGUID='wolf'
+                if macro then SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
+                else NS.UI.master.scripts.PostClick(NS.UI.master,'LeftButton',false) end
+                event('PLAYER_TARGET_CHANGED')
+                assert(intro.text:GetText():find('Waldwolf',1,true),intro.text:GetText())
+                pad('PAD2')
             end
         """)
 
@@ -178,8 +192,7 @@ class ControllerIntroTests(unittest.TestCase):
             pad('PAD1')
             assert(intro.primary:IsShown() and not next(overlays))
             pad('PAD1')
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial and not NS.Gamepad.input.pad)
             assert(GetBindingAction('PAD1',true)=='CLICK QuestTargetsMaster:LeftButton')
             assert(GetBindingAction('PAD1',nil,9)=='GAMEPADACTIONBUTTON8')
             assert(GetBindingAction('SHIFT-SPACE')=='CLICK QuestTargetsMaster:LeftButton')
@@ -203,8 +216,7 @@ class ControllerIntroTests(unittest.TestCase):
             assert(intro.primary:IsShown() and not next(overlays))
             pad('PAD1')
             assert(NS.app.db.padMaster=='PADLSTICK')
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial)
             assert(overlays.PADLSTICK=='CLICK QuestTargetsMaster:LeftButton')
             assert(GetBindingAction('SHIFT-SPACE')=='CLICK QuestTargetsMaster:LeftButton')
         """)
@@ -221,7 +233,7 @@ class ControllerIntroTests(unittest.TestCase):
             assert(glyph(intro.text,'PADLSHOULDER') and glyph(intro.text,'PAD1'))
             release('PADLSHOULDER')
             pad('PAD1')
-            pad('PAD1')
+            practiceLessons(false);pad('PAD1')
             pad('PADLSHOULDER')
             pad('PAD1')
             assert(not intro.primary:IsShown() and not NS.app.tutorialPicker)
@@ -238,6 +250,8 @@ class ControllerIntroTests(unittest.TestCase):
             hud('PADLSHOULDER',true)
             assert(not overlays.PAD1, 'only the requested picker key may override the bar')
             press(QuestTargetsTutorialSkip)
+            assert(intro:IsShown() and not NS.app.tutorialPicker)
+            press(intro.close)
             assert(GetBindingAction('PAD1',true)=='CLICK QuestTargetsMaster:LeftButton')
             hud('PADLSHOULDER',false)
             assert(GetBindingAction('PAD1',true)=='GAMEPADACTIONBUTTON8')
@@ -517,8 +531,7 @@ class ControllerIntroTests(unittest.TestCase):
             assert(glyph(intro.text,'PADLSHOULDER') and glyph(intro.text,'PADLTRIGGER'))
             pad('PAD1')
             assert(slots[409][2]==macroIndex)
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial)
             hud('PADLSHOULDER',true)
             assert(overlays.PAD1=='MACRO Next!')
             hud('PADLSHOULDER',false)
@@ -610,8 +623,7 @@ class ControllerIntroTests(unittest.TestCase):
             targeting=false
             pad('PAD1')
             assert(NS.app.db.padMaster=='PADLSHOULDER+PAD1')
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial)
             hud('PADLSHOULDER',true)
             assert(overlays.PAD1=='CLICK QuestTargetsMaster:LeftButton')
             -- The release event was swallowed by another frame.
@@ -681,7 +693,6 @@ class ControllerIntroTests(unittest.TestCase):
                 self.prepare(interface, enabled)
                 self.lua.execute("""
                     acceptBindingPopup()
-                    press(QuestTargetsTutorial.primary)
                     assert(QuestTargetsTutorial.tertiary:IsShown() and not panel:GetAttribute('qtPad'))
                     assert(not NS.Gamepad.input or not NS.Gamepad.input.pad)
                 """)
@@ -692,12 +703,14 @@ class ControllerIntroTests(unittest.TestCase):
             choose()
             pad('PAD1')
             pad('PAD4')
+            assert(not select(2,GetBindingKey('CLICK QuestTargetsMaster:LeftButton')))
+            pad('PAD1')
             local first,second=GetBindingKey('CLICK QuestTargetsMaster:LeftButton')
             assert(first=='SHIFT-SPACE' and second=='PAD4')
-            pad('PAD1')
+            practiceLessons(false);pad('PAD1')
             pad('PAD4')
             assert(GetBindingAction('PAD4')=='CLICK QuestTargetsMaster:LeftButton')
-            pad('PADLSHOULDER')
+            pad('PADLSHOULDER');pad('PAD1')
             assert(GetBindingAction('PADLSHOULDER')=='CLICK QuestTargetsOpenPicker:LeftButton')
             assert(glyph(intro.text,'PADLSHOULDER') and not NS.Gamepad.input.pad)
             press(QuestTargetsOpenPicker)
@@ -709,12 +722,140 @@ class ControllerIntroTests(unittest.TestCase):
             nav('PAD1')
             assert(not panel:IsShown() and intro.text:GetText()==NS.L('tutorialCaught'))
             pad('PAD1')
-            pad('PAD1')
+            pad('PAD2');pad('PAD1')
             assert(glyph(intro.text,'PAD4') and not NS.Gamepad.input.pad)
-            NS.Tutorial.PracticeClicked()
+            press(NS.UI.master)
             assert(QuestTargetsTutorialFinish.shortcuts.PAD1=='QuestTargetsTutorialFinish')
             press(QuestTargetsTutorialFinish)
+            assert(intro:IsShown())
+            pad('PAD2');pad('PAD4');pad('PAD1')
             assert(not intro:IsShown() and not NS.Gamepad.input.pad)
+        """)
+
+    def test_native_menu_pauses_capture_and_revalidates_held_choices(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar(); choose(); pad('PAD1');pad('PAD1')
+            local watcher=intro.menuWatch
+            assert(glyph(intro.primary,'PAD1'))
+            GameMenuFrame=CreateFrame('Frame')
+            GameMenuFrame:Show()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(not intro:IsShown() and not NS.Gamepad.input.pad and not NS.app.db.padMaster)
+            GameMenuFrame:Hide()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(intro:IsShown() and not intro.primary:IsShown() and NS.Gamepad.input.pad)
+            pad('PAD1');pad('PAD1')
+            practiceLessons(false);pad('PAD2');pad('PAD1')
+            assert(NS.app.tutorialMarkMacro)
+            GameMenuFrame:Show()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(not NS.app.tutorialMarkMacro and not NS.Gamepad.input.pad)
+            GameMenuFrame:Hide()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(intro:IsShown() and intro.text:GetText()==NS.L('tutorialMarkChoiceOnly'))
+            pad('PAD1')
+            UnitIsUnit=function() return true end
+            press(NS.UI.master)
+            assert(QuestTargetsTutorialFinish.shortcuts.PAD1)
+            GameMenuFrame:Show()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(not QuestTargetsTutorialFinish.shortcuts and not QuestTargetsTutorialFinish:IsShown())
+            GameMenuFrame:Hide()
+            watcher.scripts.OnUpdate(watcher,0.1)
+            assert(QuestTargetsTutorialFinish.shortcuts.PAD1)
+            press(QuestTargetsTutorialFinish)
+            intro.close.scripts.OnClick()
+            assert(not watcher.scripts.OnUpdate)
+        """)
+
+    def test_controller_replay_checks_macro_layer_and_slot_before_reuse(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar()
+            choose(); pad('PAD2');pad('PADLTRIGGER');activeLayer='leftBar';pad('PAD1')
+            physical.PADLTRIGGER=nil;activeLayer='topBar'
+            practiceLessons(true);pad('PAD4');pad('PAD1')
+            SlashCmdList.QUESTTARGETS('intro')
+            assert(glyph(intro.text,'PADLTRIGGER') and glyph(intro.text,'PAD1'))
+            intro.close.scripts.OnClick()
+            pages.actionBars.leftBar=layer(410)
+            SlashCmdList.QUESTTARGETS('intro')
+            assert(not glyph(intro.text,'PADLTRIGGER') and not intro.secondary:IsShown())
+        """)
+
+    def test_second_pad_slot_survives_replay_and_combat_in_the_right_order(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar()
+            NS.app.db.padMaster='PAD3'
+            choose();pad('PAD1');pad('PAD1')
+            assert(not glyph(intro.text,'PAD3'))
+            pad('PAD1')
+            assert(NS.app.db.padMaster=='PAD3' and NS.app.db.padMaster2=='PAD1')
+            combat=true;event('PLAYER_REGEN_DISABLED')
+            combat=false;event('PLAYER_REGEN_ENABLED')
+            assert(glyph(intro.text,'PAD1') and NS.app.tutorialTrial)
+            practiceLessons(false);pad('PAD4');pad('PAD1')
+            SlashCmdList.QUESTTARGETS('intro')
+            assert(glyph(intro.text,'PAD1') and not glyph(intro.text,'PAD3'))
+        """)
+
+    def test_all_controller_languages_fit_main_flow_and_relinquish_input(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar()
+            pad('PAD2')
+            for _,code in ipairs(NS.LANGUAGES) do
+                NS.app.db.language=code
+                UIParent:SetSize(680,390)
+                SlashCmdList.QUESTTARGETS('intro')
+                intro=QuestTargetsTutorial
+                if intro.secondary:IsShown() then pad('PAD2') else pad('PAD1') end
+                pad('PAD1');pad('PADLSHOULDER');pad('PAD1')
+                assert(glyph(intro.text,'PADLSHOULDER') and glyph(intro.text,'PAD1'))
+                assert(intro:GetHeight()*intro:GetScale()<390 and intro:GetWidth()*intro:GetScale()<680)
+                pad('PAD1')
+                assert(not NS.Gamepad.input.pad and NS.app.tutorialTrial)
+                practiceLessons(false)
+                pad('PAD4'); pad('PAD1')
+                assert(not intro:IsShown() and not NS.Gamepad.input.pad and not intro.menuWatch.scripts.OnUpdate)
+                units.target=nil;currentGUID=nil
+            end
+        """)
+
+    def test_macro_confirmation_allows_trigger_release_but_requires_the_same_slot(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar()
+            NS.app.db.padPicker='PADLTRIGGER+PAD1'
+            choose();pad('PAD2');pad('PADLTRIGGER');activeLayer='leftBar';pad('PAD1')
+            assert(not held and intro.text:GetText():find(NS.L('introReplace'),1,true))
+            release('PADLTRIGGER');activeLayer='topBar';pad('PAD1')
+            assert(held and slots[409][2]==macroIndex and not NS.app.db.padPicker)
+            practiceLessons(true);pad('PAD2');pad('PAD1')
+            assert(NS.app.tutorialMarkMacro)
+            UnitIsUnit=function() return true end
+            local regular=NS.UI.PrepareMaster(NS.app)
+            assert(not (regular or ''):find('/target [nocombat] player',1,true))
+            assert(NS.app.tutorialMarkMacro)
+        """)
+
+    def test_controller_rehearsal_preserves_shortcuts_and_checks_changed_confirmations(self):
+        self.prepare()
+        self.lua.execute("""
+            nativeBar()
+            NS.app.db.padMaster='PAD3'
+            NS.app.db.padMaster2='PAD4'
+            choose();pad('PAD1');pad('PAD1')
+            assert(glyph(intro.text,'PAD3') and glyph(intro.text,'PAD1'))
+            pad('PAD2');pad('PADBACK');pad('PAD2')
+            NS.app.db.padPicker='PADLTRIGGER+PAD1'
+            pad('PADLTRIGGER');activeLayer='leftBar';pad('PAD1')
+            assert(not held and intro.text:GetText():find(NS.L('introReplace'),1,true))
+            NS.app.db.padMaster='PADLTRIGGER+PAD1'
+            pad('PAD1')
+            assert(not held and not next(slots) and NS.app.db.padPicker=='PADLTRIGGER+PAD1')
         """)
 
     def test_macro_only_targets_verified_empty_active_slot(self):
@@ -737,8 +878,7 @@ class ControllerIntroTests(unittest.TestCase):
             pad('PAD3')
             assert(slots[409][2]==macroIndex and GetBindingAction('PAD3')=='GAMEPADACTIONBUTTON4')
             assert(glyph(intro.text,'PAD3') and not intro.pointer:IsShown())
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial and not NS.Gamepad.input.pad)
             assert(glyph(intro.text,'PAD3') and not NS.app.tutorialPicker)
         """)
 
@@ -810,7 +950,7 @@ class ControllerIntroTests(unittest.TestCase):
                     assert(slots[409][2]==macroIndex)
                     physical.PADLTRIGGER=nil
                     activeLayer='topBar'
-                    pad('PAD2')
+                    practiceLessons(true);pad('PAD2')
                     local choice=...
                     pad(choice)
                     local input=NS.Gamepad.input
@@ -831,7 +971,9 @@ class ControllerIntroTests(unittest.TestCase):
                     SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
                     assert(not NS.app.tutorialMarkMacro and not next(overlays))
                     physical.PADLTRIGGER=nil
-                    if choice=='PAD2' then pad('PAD1') else press(QuestTargetsTutorialFinish) end
+                    if choice=='PAD1' then press(QuestTargetsTutorialFinish) end
+                    assert(intro:IsShown())
+                    pad('PAD1'); pad('PAD4'); pad('PAD1')
                     flush()
                     assert(not intro:IsShown() and not input.pad)
                     updateHUD()
@@ -855,8 +997,7 @@ class ControllerIntroTests(unittest.TestCase):
             activeLayer='leftBar'
             pad('PAD1')
             physical.PADLTRIGGER=nil
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial)
             assert(not NS.Gamepad.input.pad and overlays.PADBACK)
             combat=true; event('PLAYER_REGEN_DISABLED')
             local f=NS.Gamepad.shortcuts
@@ -873,6 +1014,8 @@ class ControllerIntroTests(unittest.TestCase):
             updateHUD()
             assert(overlays.PADBACK)
             press(QuestTargetsTutorialSkip)
+            assert(intro:IsShown() and not NS.app.tutorialTrial)
+            pad('PAD3')
             assert(not intro:IsShown() and not NS.Gamepad.input.pad)
             assert(not next(overlays) and not NS.Gamepad.shortcuts:GetScript('OnUpdate'))
         """)
@@ -888,8 +1031,7 @@ class ControllerIntroTests(unittest.TestCase):
             activeLayer='leftBar'
             pad('PADBACK')
             assert(slots[409][2]==macroIndex)
-            pad('PAD2')
-            pad('PAD1')
+            assert(NS.app.tutorialTrial)
             assert(not NS.Gamepad.input.pad and not next(overlays))
             assert(not glyph(intro.secondary,'PADBACK') and glyph(intro.text,'PADBACK'))
             assert(GetBindingAction('PADBACK',true)=='GAMEPADACTIONBUTTON8')
@@ -957,7 +1099,7 @@ class ControllerIntroTests(unittest.TestCase):
             assert(not held)
             pad('PAD3')
             assert(glyph(intro.text,'PADLTRIGGER') and glyph(intro.text,'PAD3'))
-            pad('PAD2')
+            practiceLessons(true);pad('PAD2')
             pad('PAD1')
             assert(NS.app.tutorialMarkMacro and not NS.app.tutorialPicker)
             UnitIsUnit=function() return true end
@@ -966,6 +1108,7 @@ class ControllerIntroTests(unittest.TestCase):
             SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.ready.generation)
             assert(QuestTargetsTutorialFinish:IsShown() and not NS.app.tutorialMarkMacro)
             press(QuestTargetsTutorialFinish)
+            pad('PAD2'); pad('PAD4'); pad('PAD1')
             flush()
             assert(not intro:IsShown() and not macroBody:find('/target [nocombat] player',1,true))
         """)
@@ -992,10 +1135,10 @@ class ControllerIntroTests(unittest.TestCase):
             end
             pad('PAD3')
             assert(slots[409][2]==macroIndex)
-            pad('PAD1')
+            practiceLessons(true);pad('PAD1')
             pad('PAD3')
             assert(GetBindingAction('PAD3',nil,9)=='GAMEPADACTIONBUTTON4')
-            pad('PAD4')
+            pad('PAD4');pad('PAD1')
             assert(GetBindingAction('PAD4')=='CLICK QuestTargetsOpenPicker:LeftButton')
         """)
 
@@ -1010,7 +1153,7 @@ class ControllerIntroTests(unittest.TestCase):
             controller=false; event('INPUT_DEVICE_INTERFACE_TRANSITION')
             assert(not NS.Gamepad.input.pad and intro.tertiary:IsShown())
             controller=true; event('INPUT_DEVICE_INTERFACE_TRANSITION')
-            assert(NS.Gamepad.input.pad and not intro.tertiary:IsShown())
+            assert(NS.Gamepad.input.pad and intro.tertiary:IsShown())
             pad('PADBACK')
             assert(not intro:IsShown() and not NS.Gamepad.input.pad)
             press(QuestTargetsOpenPicker)
@@ -1051,10 +1194,10 @@ class ControllerIntroTests(unittest.TestCase):
                 if key=='PAD4' and active and command~='' then return 'OVERRIDE' end
                 return command
             end
-            pad('PAD4')
+            pad('PAD4');pad('PAD1')
             assert(GetBindingAction('PAD4')=='' and saves==0)
             assert(GetBindingAction('SHIFT-SPACE')=='CLICK QuestTargetsMaster:LeftButton')
-            pad('PAD5')
+            pad('PAD5');pad('PAD1')
             assert(GetBindingAction('PAD5')=='CLICK QuestTargetsMaster:LeftButton' and saves==1)
         """)
 

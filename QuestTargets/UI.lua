@@ -78,7 +78,7 @@ end
 local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside"}
 
 function UI.TargetBarEnabled(app)
-    return not app.tutorialBarHidden and not app.db.hotkeysOnly
+    return app.tutorialShowMaster or (not app.tutorialBarHidden and not app.db.hotkeysOnly)
 end
 
 local function setPickerOption(app, key, value)
@@ -283,6 +283,13 @@ function UI.PlanPadBinding(key, focused, settingsSlot)
     if nativeAction then
         local db = NS.app.db
         local displaced, owner = NS.Gamepad.BindingOwner(db, key)
+        if not settingsSlot then
+            -- In the intro, reuse this shortcut or prefer the free alternate.
+            local alternate = actions[focused or false].second
+            if displaced == alternate or (db[field] and db[field] ~= key and not db[alternate]) then
+                field = alternate
+            end
+        end
         local alias = type(db.padMacro) == "table" and key == db.padMacro.key and db.padMacro.slot
         if picker and not settingsSlot and (owner == MASTER_BINDING or alias) then
             return nil, "padPickerBind"
@@ -464,7 +471,7 @@ local function capturePadBinding(capture, app, focused, slot)
     end, capture.choose)
 end
 
-local function beginBindingCapture(button, app, focused, slot, refresh, keepMasterKeys)
+local function beginBindingCapture(button, app, focused, slot, refresh, keepMasterKeys, preview)
     if InCombatLockdown() then return end
     stopBindingCapture()
     UI.bindingCapture = {button=button, refresh=refresh,
@@ -512,7 +519,11 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
                 return
             end
         end
-        if assign then requestBindingSlot(self, app, focused, binding, slot, refresh) end
+        if assign and preview then
+            if binding then preview(binding, bindingText(binding)) end
+        elseif assign then
+            requestBindingSlot(self, app, focused, binding, slot, refresh)
+        end
     end)
     -- As in Blizzard's custom binding controls, mouse input needs explicit
     -- click registration and conversion to BUTTONn. Keep LMB/RMB for cancel.
@@ -573,15 +584,41 @@ local function beginBindingCapture(button, app, focused, slot, refresh, keepMast
     end
 end
 
-function UI.BeginTutorialBinding(button, app, action, refresh)
-    beginBindingCapture(button, app, action, 1, refresh, action == "picker")
+function UI.BeginTutorialBinding(button, app, action, refresh, preview)
+    beginBindingCapture(button, app, action, 1, refresh, action == "picker", preview)
 end
 
-function UI.TutorialBindingText(action)
+-- Snapshot both slots while previewing. A later change must never silently
+-- turn a free-slot assignment into a replacement.
+function UI.PlanTutorialBinding(action, key)
     local command = bindingAction(action)
     local first, second = GetBindingKey(command)
-    local binding = first or second
-    return binding and bindingText(binding) or L("tutorialAssign"), binding ~= nil
+    local slot = (key == second or (first and not second and first ~= key)) and 2 or 1
+    local previous = slot == 1 and first or second
+    local change
+    if previous and previous ~= key then change = bindingText(previous) .. "  →  " .. bindingText(key) end
+    return {key=key, action=action, first=first, second=second, slot=slot, change=change}
+end
+
+function UI.SaveTutorialBinding(button, app, plan, saved)
+    if InCombatLockdown() then return end
+    local command = bindingAction(plan.action)
+    local first, second = GetBindingKey(command)
+    if first ~= plan.first or second ~= plan.second
+        or (plan.action == "picker" and GetBindingAction(plan.key) == MASTER_BINDING) then
+        return false
+    end
+    requestBindingSlot(button, app, plan.action, plan.key, plan.slot, function()
+        if GetBindingAction(plan.key) == command then saved() end
+    end)
+    return true
+end
+
+function UI.TutorialBindingText(action, preferred)
+    local command = bindingAction(action)
+    local first, second = GetBindingKey(command)
+    local binding = (preferred and preferred == second) and second or first or second
+    return binding and bindingText(binding) or L("tutorialAssign"), binding ~= nil, binding
 end
 
 function UI.MasterBindingLabels()

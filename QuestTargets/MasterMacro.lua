@@ -394,7 +394,7 @@ function Native.Prepare(app)
     end
     local index = writableSlot(app)
     if not index then return end
-    local macro, attempt = NS.UI.PrepareMaster(app)
+    local macro, attempt = NS.UI.PrepareMaster(app, true)
     local ready = publish(app, index, macro, master.entry)
     if not ready then return end
     ready.live = {attempt=attempt, click=Core.lastClick}
@@ -622,7 +622,7 @@ function Native.Completed(app, generation)
     local pending = {ready=ready, click=Core.lastClick,
         keep=live and not ready.macro:find("/targetexact", 1, true)}
     Native.pending = pending
-    if live then NS.UI.CompleteMaster(app, live.attempt) end
+    if live then NS.UI.CompleteMaster(app, live.attempt, true) end
     Native.Confirm()
     C_Timer.After(0, function()
         if Native.pending ~= pending then return end

@@ -1,5 +1,12 @@
 # Next – Note di aggiornamento
 
+## 1.9.19 – Anteprima
+
+### Introduzione di Mrrml
+- **Novità – Prove con Mrrml.** Prova la bussola, un tasto o una macro su un bersaglio di missione. In WoW Forever puoi anche usare il controller. Se manca un bersaglio adatto, prova su di te.
+- Usa **/qt intro** per verificare i comandi o esercitarti separatamente con la selezione dei bersagli e i contrassegni. La barra e i contrassegni cambiano solo se salvi. I tasti salvati e le macro posizionate restano al loro posto.
+- In **Altre prove → Effetti di Mrrml** puoi disattivare il movimento o attivare il suono. Il suono è disattivato di default.
+
 ## 1.9.18 – 22 dicembre 2026
 
 ### Questie

@@ -117,7 +117,7 @@ end
 
 local function preparedMacro(app, row)
     if not row.entry then return nil end
-    if row.entry.tutorial then return app.tutorialMarkMacro or "/target [nocombat] player" end
+    if row.entry.tutorial then return "/target [nocombat] player" end
     local settings = Core.TargetFeedbackSettings(app.db, row.feedback)
     settings.explicitTarget = true
     -- The model already ordered this snapshot. Keep its displayed mob list
@@ -296,7 +296,7 @@ local function reset(panel, app, sample)
             {title=L("tutorialQuestSplash"), tutorial=true},
         }
         panel.personal = false
-        panel.language, panel.tutorialMacro = NS.Language(), app.tutorialMarkMacro
+        panel.language = NS.Language()
     else
         if sample then NS.Proximity.Sample() end
         updateQuests(panel, app)
@@ -664,7 +664,7 @@ function Picker.Prepare(app)
     end
     if panel.tutorial ~= (app.tutorialPicker == true) then reset(panel, app); return end
     if panel.tutorial then
-        if panel.language ~= NS.Language() or panel.tutorialMacro ~= app.tutorialMarkMacro then reset(panel, app) end
+        if panel.language ~= NS.Language() then reset(panel, app) end
         return
     end
     local newContent = not panel.quests or panel.source ~= app.allEntries or panel.language ~= NS.Language()

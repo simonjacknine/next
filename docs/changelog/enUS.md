@@ -2,6 +2,13 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.19 – Preview
+
+### Mrrml’s introduction
+- **New – Practice with Mrrml.** Try the compass, a hotkey or a macro on a quest target. On WoW Forever you can also use your controller. If nothing matches, you can practice on yourself.
+- Use **/qt intro** to test your setup or practice the target picker and marking separately. Your target bar and marking settings change only when you save. Saved bindings and placed macros stay in use after practice.
+- Under **Practice more → Mrrml’s effects**, turn motion off or enable sound. Sound is off by default.
+
 ## 1.9.18 – Dec 22, 2026
 
 ### Questie

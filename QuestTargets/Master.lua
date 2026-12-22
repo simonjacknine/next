@@ -265,7 +265,7 @@ function UI.LayoutTargetButtons(app)
     local vertical = app.db.masterOrientation == "vertical"
     local spacing = app.db.masterSpacing
     local visible = UI.TargetBarEnabled(app)
-    local masterShown = visible and not app.db.masterHidden
+    local masterShown = visible and (app.tutorialShowMaster or not app.db.masterHidden)
     local previous = masterShown and master or nil
     local first = previous
     local count = masterShown and 1 or 0
@@ -404,18 +404,22 @@ end
 
 -- One activation, two transports. The native binding clicks this very button.
 -- Only the caller writes the result to a secure attribute or a character macro.
-function UI.PrepareMaster(app)
-    if app.tutorialMarkMacro then return app.tutorialMarkMacro end
+function UI.PrepareMaster(app, fromMacro)
+    if app.tutorialMarkMacro and NS.Tutorial.AcceptsPracticeInput(fromMacro) then return app.tutorialMarkMacro end
     local macro, attempt = NS.RestedXP.MasterAction(app)
     -- A marker used on its own has no preceding target command.
     if macro and macro:sub(1, 1) == "\n" then macro = macro:sub(2) end
+    if app.tutorialTrial then NS.Tutorial.Prepared(macro, fromMacro) end
     return macro, attempt
 end
 
-function UI.CompleteMaster(app, attempt)
-    if app.tutorialMarkMacro then return NS.Tutorial.PracticeClicked() end
+function UI.CompleteMaster(app, attempt, fromMacro)
+    if app.tutorialMarkMacro and NS.Tutorial.AcceptsPracticeInput(fromMacro) then
+        return NS.Tutorial.PracticeClicked(fromMacro and "macro" or "button")
+    end
     Core.BeginSearch(attempt)
     Core.RecordClickResult()
+    if app.tutorialTrial then NS.Tutorial.Completed(fromMacro) end
 end
 
 function UI.RenderMaster(app)
@@ -538,7 +542,7 @@ function UI.RenderMaster(app)
     UI.master.defaultEntry = entry
     UI.master.entry = entry
     UI.ArmMaster(app, entry)
-    local visible = UI.TargetBarEnabled(app) and not app.db.masterHidden
+    local visible = UI.TargetBarEnabled(app) and (app.tutorialShowMaster or not app.db.masterHidden)
     UI.master:SetAlpha(visible and 1 or 0)
     UI.master:EnableMouse(visible)
     NS.PickerLaunchers.SyncMaster(app, visible)

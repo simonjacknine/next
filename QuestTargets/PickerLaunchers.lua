@@ -55,30 +55,35 @@ local function matches(owner, index, bartender, mainBar)
     if not NS.Core.Readable(slot) or type(slot) ~= "number" or slot < 1 then return false end
     local kind, id, subType = GetActionInfo(slot)
     return NS.Core.Readable(kind) and kind == "macro" and NS.Core.Readable(id) and id == index
-        and NS.Core.Readable(subType) and subType ~= "spell" and subType ~= "item"
+        and NS.Core.Readable(subType) and subType ~= "spell" and subType ~= "item", slot
+end
+
+-- A visible action slot remains usable even with picker arrows turned off.
+-- Return its owner separately so a rehearsal never has to enable arrows.
+function Launchers.TutorialMacro(app)
+    if not app.db.masterMacroEnabled or not GetActionInfo then return end
+    local index = NS.MasterMacro.OwnedIndex(app)
+    if not index then return end
+    local function visible(owner, bartender, mainBar)
+        if not owner or (owner.IsForbidden and owner:IsForbidden()) or not owner:IsVisible()
+            or (not bartender and not owner.GetPagedID) then return end
+        return matches(owner, index, bartender, mainBar)
+    end
+    for position, name in ipairs(slotNames) do
+        local owner = _G[name]
+        local found, slot = visible(owner, false, position <= 12)
+        if found then return owner, slot end
+    end
+    for owner in pairs(bartenderButtons) do
+        local found, slot = visible(owner, true)
+        if found then return owner, slot end
+    end
 end
 
 function Launchers.TutorialArrow(app, route)
-    if route == "master" then
-        local arrow = arrows[NS.UI.master]
-        if arrow and arrow:IsVisible() then return arrow end
-    elseif route == "macro" then
-        local index = pickerIndex(app)
-        if not index then return end
-        local function visibleArrow(owner, bartender, mainBar)
-            local arrow = arrows[owner]
-            if arrow and not (owner.IsForbidden and owner:IsForbidden()) and arrow:IsVisible()
-                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index, bartender, mainBar) then return arrow end
-        end
-        for position, name in ipairs(slotNames) do
-            local arrow = visibleArrow(_G[name], false, position <= 12)
-            if arrow then return arrow end
-        end
-        for owner in pairs(bartenderButtons) do
-            local arrow = visibleArrow(owner, true)
-            if arrow then return arrow end
-        end
-    end
+    local owner = route == "master" and NS.UI.master or route == "macro" and Launchers.TutorialMacro(app)
+    local arrow = arrows[owner]
+    if arrow and arrow:IsVisible() then return arrow end
 end
 
 -- LibActionButton's UpdateState writes the active slot and button type. An

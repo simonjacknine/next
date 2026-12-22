@@ -2,6 +2,13 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.19 – Önizleme
+
+### Mrrml ile tanışma
+- **Yeni – Mrrml ile alıştırma.** Pusulayı, kısayolu veya makroyu bir görev hedefinde dene. WoW Forever’da oyun kumandasını da kullanabilirsin. Uygun hedef yoksa kendi karakterinde dene.
+- **/qt intro** ile tuşlarını dene veya hedef seçici ve işaretlemeyi ayrı ayrı çalış. Hedef çubuğu ve işaretleme ayarları yalnızca kaydedince değişir. Kaydedilen tuşlar ve yerleştirilen makrolar kalır.
+- **Alıştırmalar → Mrrml efektleri** bölümünde hareketi kapatabilir veya sesi açabilirsin. Ses varsayılan olarak kapalıdır.
+
 ## 1.9.18 – 22 Aralık 2026
 
 ### Questie

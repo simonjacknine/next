@@ -2,6 +2,13 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.19 – Vista previa
+
+### Introducción de Mrrml
+- **Nuevo – Prácticas con Mrrml.** Prueba la brújula, un atajo o una macro con un objetivo de misión. En WoW Forever también puedes usar el mando. Si no encuentras un objetivo, practica con tu personaje.
+- Con **/qt intro** puedes probar tus controles o practicar el selector de objetivos y las marcas por separado. La barra y las marcas solo cambian al guardar. Los atajos guardados y las macros colocadas se conservan.
+- En **Practicar más → Efectos de Mrrml** puedes desactivar el movimiento o activar el sonido. El sonido está desactivado por defecto.
+
 ## 1.9.18 – 22 de diciembre de 2026
 
 ### Questie

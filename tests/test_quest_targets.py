@@ -992,7 +992,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not QuestTargetsPatchNotes:IsShown())
             prepareBindingPopups()
             NS.UI.nativeIntro.data.buttonClick()
-            acceptBindingPopup()
+            assert(not bindingPopup or not bindingPopup.shown)
             assert(QuestTargetsTutorial:IsShown())
             QuestTargetsTutorial.primary.scripts.OnClick()
             QuestTargetsTutorial.close.scripts.OnClick()

@@ -15,6 +15,9 @@ end
 -- One row per section, in the same order for every translation. Older
 -- releases keep their published Markdown, including any closing paragraphs.
 local metadata = NS.GazetteReleases
+metadata["1.9.19"].types = {
+    {"added", "changed", "added"}, -- Mrrml's exercises, replay and effects
+}
 metadata["1.9.18"].types = {
     {"fixed"}, -- Questie tracker
     {"fixed"}, -- Feedback diagnostics

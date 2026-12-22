@@ -463,7 +463,8 @@ class TargetPickerUITests(unittest.TestCase):
             picker.Prepare(app)
             picker.PersonalChanged(app)
             assert(panel:IsShown() and table.concat(visible,',')=='true')
-            for i=1,2 do assert(panel.rows[i]:GetAttribute('macrotext1')==app.tutorialMarkMacro) end
+            -- Marking is a separate master-action lesson, even if a stale marker remains.
+            for i=1,2 do assert(panel.rows[i]:GetAttribute('macrotext1')=='/target [nocombat] player') end
             combat=true
             event('PLAYER_REGEN_DISABLED')
             picker.RefreshTutorial(app)

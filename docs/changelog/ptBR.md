@@ -1,5 +1,12 @@
 # Next – Notas da atualização
 
+## 1.9.19 – Prévia
+
+### Introdução de Mrrml
+- **Novo – Treino com Mrrml.** Teste a bússola, um atalho ou uma macro em um alvo de missão. No WoW Forever, também é possível usar o controle. Se não houver um alvo adequado, pratique em você.
+- Use **/qt intro** para testar os controles ou praticar a seleção e a marcação de alvos separadamente. A barra e as marcações só mudam ao salvar. Os atalhos salvos e as macros posicionadas permanecem.
+- Em **Praticar mais → Efeitos de Mrrml**, desative o movimento ou ative o som. O som começa desativado.
+
 ## 1.9.18 – 22 de dezembro de 2026
 
 ### Questie

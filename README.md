@@ -43,7 +43,17 @@ alongside QuestieDB. The database alone doesn't include the tracker.
 
 ## Your first target
 
-Type `/qt intro` for a guided walkthrough, or set up your first hotkey in three steps.
+Type `/qt intro` to try your current controls or choose the compass, a hotkey or
+a macro. Mrrml shows which control to use and what you targeted. When nothing
+matches, move closer and try again or choose **Practice on myself**. A self-test
+checks the control even if you have no quest data.
+
+**Practice more** opens separate lessons for the target picker and marking.
+Use **Mrrml’s effects** there to turn off motion or enable sound. Your saved
+bindings and placed macros remain after practice. The tour asks separately
+before changing the target bar or applying marks to the main action and quest list.
+
+You can also set up a hotkey directly in three steps.
 
 1. Type `/qt settings` and open **Keybindings**.
 2. Assign a key to **Target Next!**.
@@ -159,7 +169,9 @@ button. **Esc** cancels and **Delete** clears the selected slot. WoW also lists
 the main actions under **Options → Keybindings → Next**.
 
 On **WoW Forever**, enable WoW's gamepad input and run `/qt intro`. Mrrml walks
-you through binding a button or placing the macro on a gamepad action bar.
+you through binding a button or placing the macro on a free gamepad action slot.
+Use that same button or combination when prompted. The optional target picker
+can use a separate shortcut.
 
 </details>
 
@@ -188,7 +200,7 @@ changes before using `/qt macro repair` to restore the add-on's version.
 | Command | Action |
 | --- | --- |
 | `/qt` | Toggle the Target Tracker. |
-| `/qt intro` | Replay the setup walkthrough. |
+| `/qt intro` | Try your controls, change your setup or practice a lesson. |
 | `/qt settings` | Open Next! settings. |
 | `/qt picker` | Toggle the target picker outside combat. |
 | `/qt refresh` | Read the quest log again. |

@@ -2,6 +2,13 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.19 – Aperçu
+
+### Introduction de Mrrml
+- **Nouveau – Entraînement avec Mrrml.** Essaie la boussole, un raccourci ou une macro sur une cible de quête. Sur WoW Forever, tu peux aussi utiliser la manette. Si aucune cible ne convient, entraîne-toi sur ton personnage.
+- Avec **/qt intro**, teste tes commandes ou exerce-toi séparément à la sélection et au marquage. La barre et le marquage ne changent qu’après enregistrement. Les raccourcis enregistrés et les macros placées restent en place.
+- Dans **Autres exercices → Effets de Mrrml**, tu peux désactiver les animations ou activer le son. Le son est désactivé par défaut.
+
 ## 1.9.18 – 22 décembre 2026
 
 ### Questie
