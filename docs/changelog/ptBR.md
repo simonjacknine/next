@@ -1,6 +1,6 @@
 # Next – Notas da atualização
 
-## 1.9.18 – Prévia
+## 1.9.18 – 22 de dezembro de 2026
 
 ### Questie
 - Os **ícones do Next!** se ajustam ao tamanho dos botões do Questie e acompanham as missões ao rolar a lista. Ao reduzir ou ocultar o rastreador, os ícones que ficam fora da área visível desaparecem na hora.

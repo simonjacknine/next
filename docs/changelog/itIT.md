@@ -1,6 +1,6 @@
 # Next – Note di aggiornamento
 
-## 1.9.18 – Anteprima
+## 1.9.18 – 22 dicembre 2026
 
 ### Questie
 - Le **icone di Next!** si adattano alle dimensioni dei pulsanti di Questie e seguono le missioni mentre scorri la lista. Quando riduci o nascondi il pannello, le icone fuori dall’area visibile scompaiono subito.
