@@ -209,6 +209,8 @@ Keep these rules as runtime invariants. Concrete solution designs and acceptance
 
 ## 11. Releases and CurseForge Notes
 
+For every release, **apply** the [Addon Gazette patch notes editor](https://github.com/simonjacknine/addongazette/blob/main/docs/PATCH_NOTES_EDITOR.md) before regenerating in-game data, packaging, tagging, or publishing. Compare the final release candidate with the last version players received. Lead with required player actions, combine duplicates, and keep only verified player-facing changes. Flag uncertain claims separately; do not invent player-facing notes for internal-only changes. Review the in-game and CurseForge previews (or a text-only preview if unavailable). Keep the German source, supported translations, previously published notes, and the existing generation and publication steps intact.
+
 Follow [the patch notes guide](docs/patch-notes-guide.md) for every change.
 Review whether the change affects players and update its target version in the
 same change when it does.
