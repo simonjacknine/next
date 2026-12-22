@@ -34,8 +34,12 @@ Client rendering and scanning a real display still require an in-game check.
 
 ## Copy diagnostics
 
-**Copy diagnostics** captures the state when the player presses the button and
-selects the resulting text for copying. The `last.*` fields describe the last
+**Copy diagnostics** captures the state when the player presses the button.
+Next! closes the link dialog before opening the selection so it can reuse the
+same native popup slot. Press **Ctrl+C** or **Cmd+C** to copy. **For form**
+restores the original selection if the player clicks into the text or edits it.
+**Full report** selects the complete support report from the same capture.
+The `last.*` fields describe the last
 targeting action recorded by Next!. The other fields describe the client,
 settings and integrations at capture time. Optional fields are omitted when
 their values are unavailable. The addon sends nothing when the player copies.
@@ -49,6 +53,20 @@ escaped dot before an addon's version suffix when copied through Markdown. It re
 repeated fields, invalid values, unsupported formats, and input longer than 4096 characters. Store the
 decoded object with the private report and exclude it from the public issue
 template. Wiring the decoder into the portal requires the portal source.
+
+### Form compatibility in 1.9.18
+
+The public form bundle checked for [#134](https://github.com/simonjacknine/next/issues/134)
+defines an older NEXT2 field list. The default selection omits the WoW-Pro
+and OpenXP status, version and setting fields, `wowProError`, `trackerError`
+and the unsupported `jaJP` locale. The full report preserves those fields.
+Keep both copies until the form and submission handler accept the full schema.
+The public bundle alone cannot confirm the server's validation behavior.
+
+The client source in Hated WoW MCP shows `StaticPopup_OnClick` calling
+`OnAlt` before closing the original dialog. `GameDialogMixin:SetupEditBox`
+applies `maxLetters` before selection. Size the field for the full report
+even when the shorter form text is initially selected.
 
 ## Tracker states
 

@@ -9,6 +9,75 @@ import test_quest_targets as addon
 class FeedbackDiagnosticsTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    def test_diagnostics_can_reuse_the_last_popup_slot_and_reselect_one_capture(self):
+        self.lua.execute("""
+            boot()
+            StaticPopupDialogs={}
+            local box={}
+            function box:SetText(text) self.text=text:sub(1,self.limit); self.selected=nil end
+            function box:SetFocus() self.focused=true; self.selected=nil end
+            function box:HighlightText() if self.focused then self.selected=self.text end end
+            local dialog={GetEditBox=function() return box end}
+            function dialog:Hide() self.which=nil; box.focused=false; box.selected=nil end
+            function StaticPopup_Show(key)
+                if dialog.which then return end -- all other native popups are occupied
+                dialog.which=key
+                local info=StaticPopupDialogs[key]
+                box.limit=info.maxLetters or 255
+                info.OnShow(dialog)
+            end
+            local function button3()
+                local key=dialog.which
+                local info=StaticPopupDialogs[key]
+                info.OnAlt(dialog)
+                if dialog.which==key and not info.noCloseOnAlt then dialog:Hide() end
+            end
+            NS.app.db.focusQuestID=12
+            NS.UI.FeedbackLink()
+            button3()
+            assert(dialog.which=='QUESTTARGETS_COPY_DIAGNOSTICS','need a free popup before showing diagnostics')
+            local form=box.selected
+            assert(form and #form>255 and form:find('focusQuest=12',1,true))
+            NS.app.db.focusQuestID=34
+            button3()
+            assert(box.selected and box.selected:find('focusQuest=12',1,true))
+            assert(box.selected:find('openXPIntegration=',1,true))
+            box.focused=false; box.selected=nil
+            assert(StaticPopupDialogs[dialog.which].OnAccept(dialog))
+            assert(box.selected==form)
+        """)
+
+    def test_default_copy_uses_the_feedback_forms_supported_fields(self):
+        self.lua.execute("""
+            boot()
+            StaticPopupDialogs={}
+            StaticPopup_Show=function(key) currentPopup=StaticPopupDialogs[key] end
+            NS.app.trackerError='questie'
+            GetLocale=function() return 'jaJP' end
+            GetBuildInfo=function() return '1.60.1','71309','',16001 end
+            GetAddOnMetadata=function() return '1.9.17' end
+            NS.WoWPro.AdapterProblem=function() return 'QIDsInTable' end
+            NS.UI.FeedbackLink()
+            currentPopup.OnAlt()
+            local box={SetText=function(self,text) self.value=text end,
+                SetFocus=function() end,HighlightText=function() end}
+            currentPopup.OnShow({editBox=box})
+            selected=box.value
+        """)
+        form = self.lua.globals().selected
+        self.assertIn(';flavor=forever', form)
+        self.assertIn(';Questie=', form)
+        self.assertIn(';Questie.version=1.9.17', form)
+        self.assertLessEqual(len(form), 4096)
+        # Older strict form validators reject the entire report on an unknown field.
+        unsupported = {'wowProIntegration', 'openXPIntegration', 'WoWPro', 'WoWPro.version',
+                       'OpenXP', 'OpenXP.version', 'wowProError', 'trackerError', 'locale'}
+        full = self.lua.eval('NS.Diagnostics.FeedbackSnapshot(NS.app)')
+        fields = dict(item.split('=') for item in full.split(';')[1:])
+        self.assertTrue(unsupported <= fields.keys())
+        self.assertEqual(form, 'NEXT2' + ''.join(
+            f';{key}={value}' for key, value in fields.items() if key not in unsupported))
+
     def test_selected_snapshot_decodes_with_and_without_guide(self):
         self.lua.execute("""
             StaticPopupDialogs={}
@@ -33,13 +102,15 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
             NS.app.db.focusQuestID=1234
             NS.Core.lastClick={path='Namenssuche',name='PRIVATE UNIT',selected='true',combat=false}
             NS.app.db.private='PRIVATE SETTINGS'
-            function copy()
+            function copy(full)
                 NS.UI.FeedbackLink()
                 currentPopup.OnAlt()
                 local box={SetText=function(self,text) self.value=text end,
                     SetFocus=function(self) self.focus=true end,
                     HighlightText=function(self) self.selected=true end}
-                currentPopup.OnShow({EditBox=box})
+                local dialog={EditBox=box}
+                currentPopup.OnShow(dialog)
+                if full then currentPopup.OnAlt(dialog) end
                 assert(box.focus and box.selected)
                 return box.value
             end
@@ -53,7 +124,12 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
                         guide={RXPFrame={activeSteps={}}, GetCreatureName=function() end}
                         NS.app.trackerError='queston'
                     """)
-                snapshot = self.lua.eval('copy()')
+                snapshot = self.lua.eval('copy(true)')
+                form = self.lua.eval('copy(false)')
+                self.assertIn(';locale=deDE', form)
+                self.assertIn(';focusQuest=1234', form)
+                self.assertNotIn('PRIVATE', form)
+                self.assertNotIn('WoWPro', form)
                 self.assertNotIn('PRIVATE', snapshot)
                 self.assertTrue(snapshot.startswith('NEXT2;'))
                 self.assertNotIn('|', snapshot)

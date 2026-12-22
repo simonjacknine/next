@@ -277,6 +277,24 @@ function D.FeedbackSnapshot(app)
     return table.concat(parts, ";")
 end
 
+-- The deployed form uses the older NEXT2 allowlist. Keep newer integration
+-- details in the full support report and derive both copies from one capture.
+local supportOnly = {
+    wowProIntegration=true, openXPIntegration=true, wowProError=true, trackerError=true,
+    WoWPro=true, ["WoWPro.version"]=true, OpenXP=true, ["OpenXP.version"]=true,
+}
+
+function D.FeedbackFormText(snapshot)
+    local parts = {}
+    for field in snapshot:gmatch("[^;]+") do
+        local key = field:match("^([^=]+)=")
+        if not supportOnly[key] and field ~= "locale=jaJP" then
+            parts[#parts + 1] = field
+        end
+    end
+    return table.concat(parts, ";")
+end
+
 -- Local /qt debug only. Count button deliveries, never raw input or key history.
 local function printBindings(button, clicks)
     local command = "CLICK " .. button .. ":LeftButton"

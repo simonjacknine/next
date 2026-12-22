@@ -2,6 +2,14 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.18", date = "Vorschau", sections = {
+                { title = "Questie", items = {
+                    "Die **Next!-Symbole** passen sich der Größe der Questie-Schaltflächen an und folgen den Quests beim Scrollen. Wenn du den Tracker verkleinerst oder ausblendest, verschwinden Symbole außerhalb des sichtbaren Bereichs sofort.",
+                }},
+                { title = "Feedback", items = {
+                    "**Diagnose kopieren** markiert die Daten fürs Feedbackformular. Kopiere sie mit **Strg+C** oder **Cmd+C**. Für den Support kannst du den **Vollbericht** auswählen.",
+                }},
+            }},
         { version = "1.9.17", date = "21.12.2026", sections = {
                 { title = "RareScanner", items = {
                     "In WoW Forever nutzt die **Gebietssuche** jetzt auch RareScanner-Symbole auf der Weltkarte. So kann Next! nahe Rares beim Anvisieren bevorzugen.",
@@ -585,6 +593,14 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.18", date = "Preview", sections = {
+                { title = "Questie", items = {
+                    "**Next! icons** match the size of Questie’s buttons and move with each quest as you scroll. When you shrink or hide the tracker, icons that no longer fit disappear immediately.",
+                }},
+                { title = "Feedback", items = {
+                    "**Copy diagnostics** selects the text for the feedback form. Press **Ctrl+C** or **Cmd+C** to copy it. Choose **Full report** for support.",
+                }},
+            }},
         { version = "1.9.17", date = "Dec 21, 2026", sections = {
                 { title = "RareScanner", items = {
                     "On WoW Forever, **zone search** now uses RareScanner icons on the world map to help Next! target nearby rares first.",
@@ -1168,6 +1184,14 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.18", date = "Vista previa", sections = {
+                { title = "Questie", items = {
+                    "Los **iconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los iconos que quedan fuera de la zona visible desaparecen al instante.",
+                }},
+                { title = "Comentarios", items = {
+                    "**Copiar diagnóstico** selecciona el texto para el formulario de comentarios. Cópialo con **Ctrl+C** o **Cmd+C**. Para el soporte técnico, elige **Todo**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "En WoW Forever, la **búsqueda de zona** también usa los iconos de RareScanner del mapa del mundo para dar prioridad a los raros más cercanos.",
@@ -1751,6 +1775,14 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.18", date = "Aperçu", sections = {
+                { title = "Questie", items = {
+                    "Les **icônes de Next!** s’adaptent à la taille des boutons de Questie et suivent les quêtes pendant le défilement. Quand vous réduisez ou masquez le suivi des quêtes, les icônes hors de la zone visible disparaissent aussitôt.",
+                }},
+                { title = "Avis", items = {
+                    "**Copier le diagnostic** sélectionne le texte pour le formulaire. Copiez-le avec **Ctrl+C** ou **Cmd+C**. Pour l’assistance, choisissez **Rapport complet**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 décembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "Sur WoW Forever, la **recherche par zone** utilise aussi les icônes de RareScanner sur la carte du monde pour cibler en priorité les rares proches de vous.",
@@ -2334,6 +2366,14 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.18", date = "Önizleme", sections = {
+                { title = "Questie", items = {
+                    "**Next! simgeleri** Questie düğmelerinin boyutuna uyum sağlıyor ve listeyi kaydırırken görevlerle birlikte hareket ediyor. Görev takipçisini küçülttüğünde veya gizlediğinde görünür alanın dışında kalan simgeler hemen kayboluyor.",
+                }},
+                { title = "Geri bildirim", items = {
+                    "**Tanı verilerini kopyala** geri bildirim formu için metni seçer. **Ctrl+C** veya **Cmd+C** ile kopyala. Destek için **Tam rapor** seçeneğini kullan.",
+                }},
+            }},
         { version = "1.9.17", date = "21 Aralık 2026", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever’da **bölge araması**, yakınındaki nadir yaratıklara öncelik vermek için artık dünya haritasındaki RareScanner simgelerini de kullanır.",
@@ -2917,6 +2957,14 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.18", date = "预览", sections = {
+                { title = "Questie", items = {
+                    "**Next! 图标**会随 Questie 按钮的大小调整，滚动列表时会与任务同步移动。缩小或隐藏任务追踪框时，超出显示范围的图标会立即消失。",
+                }},
+                { title = "反馈", items = {
+                    "**复制诊断信息**会选中用于反馈表单的文本。按 **Ctrl+C** 或 **Cmd+C** 复制。联系技术支持时请选择**完整报告**。",
+                }},
+            }},
         { version = "1.9.17", date = "2026年12月21日", sections = {
                 { title = "RareScanner", items = {
                     "在 WoW Forever 中，**区域搜索**现在也会参考世界地图上的 RareScanner 图标，优先选中离你较近的稀有怪。",
@@ -3500,6 +3548,14 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.18", date = "Prévia", sections = {
+                { title = "Questie", items = {
+                    "Os **ícones do Next!** se ajustam ao tamanho dos botões do Questie e acompanham as missões ao rolar a lista. Ao reduzir ou ocultar o rastreador, os ícones que ficam fora da área visível desaparecem na hora.",
+                }},
+                { title = "Feedback", items = {
+                    "**Copiar diagnóstico** seleciona o texto para o formulário de feedback. Copie com **Ctrl+C** ou **Cmd+C**. Para o suporte, escolha **Relatório completo**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 de dezembro de 2026", sections = {
                 { title = "RareScanner", items = {
                     "No WoW Forever, a **busca por zona** também usa os ícones do RareScanner no mapa-múndi para dar prioridade aos raros mais próximos de você.",
@@ -3651,6 +3707,14 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.18", date = "Anteprima", sections = {
+                { title = "Questie", items = {
+                    "Le **icone di Next!** si adattano alle dimensioni dei pulsanti di Questie e seguono le missioni mentre scorri la lista. Quando riduci o nascondi il pannello, le icone fuori dall’area visibile scompaiono subito.",
+                }},
+                { title = "Feedback", items = {
+                    "**Copia diagnostica** seleziona il testo per il modulo di feedback. Copialo con **Ctrl+C** o **Cmd+C**. Per l’assistenza scegli **Rapporto completo**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 dicembre 2026", sections = {
                 { title = "RareScanner", items = {
                     "Su WoW Forever, la **ricerca per zona** usa anche le icone di RareScanner sulla mappa del mondo per dare la precedenza ai rari più vicini.",
@@ -3802,6 +3866,14 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.18", date = "미리 보기", sections = {
+                { title = "Questie", items = {
+                    "**Next! 아이콘**이 Questie 버튼 크기에 맞춰 조정되고, 목록을 스크롤하면 퀘스트와 함께 움직입니다. 퀘스트 추적 창을 줄이거나 숨기면 표시 영역을 벗어난 아이콘이 즉시 사라집니다.",
+                }},
+                { title = "의견 보내기", items = {
+                    "**진단 정보 복사**를 누르면 의견 양식에 넣을 텍스트가 선택됩니다. **Ctrl+C** 또는 **Cmd+C**로 복사하세요. 기술 지원을 받으려면 **전체 보고서**를 선택하세요.",
+                }},
+            }},
         { version = "1.9.17", date = "2026년 12월 21일", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever의 **지역 검색**에서 세계 지도의 RareScanner 아이콘도 참고해 가까운 희귀 몬스터를 먼저 대상으로 선택합니다.",
@@ -3953,6 +4025,14 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.18", date = "プレビュー", sections = {
+                { title = "Questie", items = {
+                    "**Next! のアイコン**が Questie のボタンに合わせて拡大・縮小し、スクロールするとクエストと一緒に移動します。トラッカーを縮小したり非表示にしたりすると、表示範囲に収まらないアイコンはすぐに消えます。",
+                }},
+                { title = "フィードバック", items = {
+                    "**診断情報をコピー**を押すと、フィードバックフォーム用のテキストが選択されます。**Ctrl+C** または **Cmd+C** でコピーしてください。サポートには**完全なレポート**を選びます。",
+                }},
+            }},
         { version = "1.9.17", date = "2026年12月21日", sections = {
                 { title = "RareScanner", items = {
                     "WoW Forever の**ゾーン検索**で、ワールドマップ上の RareScanner アイコンも参考にして、近くのレアモブを優先してターゲットにするようになりました。",
@@ -4104,6 +4184,14 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.18", date = "預覽", sections = {
+                { title = "Questie", items = {
+                    "**Next! 圖示**會配合 Questie 按鈕的大小調整，捲動清單時會與任務同步移動。縮小或隱藏任務追蹤框時，超出顯示範圍的圖示會立即消失。",
+                }},
+                { title = "意見回饋", items = {
+                    "**複製診斷資訊**會選取回饋表單所需的文字。按 **Ctrl+C** 或 **Cmd+C** 複製。聯絡技術支援時請選擇**完整報告**。",
+                }},
+            }},
         { version = "1.9.17", date = "2026年12月21日", sections = {
                 { title = "RareScanner", items = {
                     "在 WoW Forever 中，**區域搜尋**現在也會參考世界地圖上的 RareScanner 圖示，優先選取離你較近的稀有怪。",
@@ -4255,6 +4343,14 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.18", date = "Предпросмотр", sections = {
+                { title = "Questie", items = {
+                    "**Значки Next!** подстраиваются под размер кнопок Questie и при прокрутке перемещаются вместе с заданиями. Если уменьшить или скрыть окно отслеживания заданий, значки за пределами видимой области сразу исчезнут.",
+                }},
+                { title = "Обратная связь", items = {
+                    "Кнопка **Копировать данные диагностики** выделяет текст для формы обратной связи. Скопируйте его с помощью **Ctrl+C** или **Cmd+C**. Для поддержки выберите **Полный отчёт**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 декабря 2026 г.", sections = {
                 { title = "RareScanner", items = {
                     "В WoW Forever **поиск по зоне** теперь учитывает значки RareScanner на карте мира, чтобы в первую очередь выбирать ближайших редких существ.",
@@ -4406,6 +4502,14 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.18", date = "Vista previa", sections = {
+                { title = "Questie", items = {
+                    "Los **íconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los íconos que quedan fuera del área visible desaparecen de inmediato.",
+                }},
+                { title = "Comentarios", items = {
+                    "**Copiar diagnóstico** selecciona el texto para el formulario de comentarios. Cópialo con **Ctrl+C** o **Cmd+C**. Para soporte técnico, elige **Todo**.",
+                }},
+            }},
         { version = "1.9.17", date = "21 de diciembre de 2026", sections = {
                 { title = "RareScanner", items = {
                     "En WoW Forever, la **búsqueda de zona** también usa los íconos de RareScanner del mapa del mundo para dar prioridad a las criaturas raras más cercanas.",
@@ -4559,6 +4663,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.18"] = {},
     ["1.9.17"] = {date="2026-12-21"},
     ["1.9.16"] = {date="2026-12-20"},
     ["1.9.15"] = {date="2026-12-19"},
@@ -4620,13 +4725,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 14},
-    itIT = {locale = "enUS", translated = 14},
-    koKR = {locale = "enUS", translated = 14},
-    jaJP = {locale = "enUS", translated = 14},
-    zhTW = {locale = "enUS", translated = 14},
-    ruRU = {locale = "enUS", translated = 14},
-    esMX = {locale = "esES", translated = 14},
+    ptBR = {locale = "enUS", translated = 15},
+    itIT = {locale = "enUS", translated = 15},
+    koKR = {locale = "enUS", translated = 15},
+    jaJP = {locale = "enUS", translated = 15},
+    zhTW = {locale = "enUS", translated = 15},
+    ruRU = {locale = "enUS", translated = 15},
+    esMX = {locale = "esES", translated = 15},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

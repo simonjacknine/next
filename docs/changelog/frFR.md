@@ -2,6 +2,14 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.18 – Aperçu
+
+### Questie
+- Les **icônes de Next!** s’adaptent à la taille des boutons de Questie et suivent les quêtes pendant le défilement. Quand vous réduisez ou masquez le suivi des quêtes, les icônes hors de la zone visible disparaissent aussitôt.
+
+### Avis
+- **Copier le diagnostic** sélectionne le texte pour le formulaire. Copiez-le avec **Ctrl+C** ou **Cmd+C**. Pour l’assistance, choisissez **Rapport complet**.
+
 ## 1.9.17 – 21 décembre 2026
 
 ### RareScanner

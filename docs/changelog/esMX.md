@@ -1,5 +1,13 @@
 # Next – Notas del parche
 
+## 1.9.18 – Vista previa
+
+### Questie
+- Los **íconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los íconos que quedan fuera del área visible desaparecen de inmediato.
+
+### Comentarios
+- **Copiar diagnóstico** selecciona el texto para el formulario de comentarios. Cópialo con **Ctrl+C** o **Cmd+C**. Para soporte técnico, elige **Todo**.
+
 ## 1.9.17 – 21 de diciembre de 2026
 
 ### RareScanner

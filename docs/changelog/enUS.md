@@ -2,6 +2,14 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.18 – Preview
+
+### Questie
+- **Next! icons** match the size of Questie’s buttons and move with each quest as you scroll. When you shrink or hide the tracker, icons that no longer fit disappear immediately.
+
+### Feedback
+- **Copy diagnostics** selects the text for the feedback form. Press **Ctrl+C** or **Cmd+C** to copy it. Choose **Full report** for support.
+
 ## 1.9.17 – Dec 21, 2026
 
 ### RareScanner

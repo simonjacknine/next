@@ -153,6 +153,7 @@ Keep these rules as runtime invariants. Concrete solution designs and acceptance
    - Prefer `UIParent`-parented overlays anchored via `SetPoint` or `TrackerOverlay.lua`.
 2. **Every third-party tracker overlay MUST hide safely in combat.**
    - Use secure combat hiding (e.g., `SecureHandlerStateTemplate` + `RegisterStateDriver` / `TrackerOverlay.lua`) so no stale secure buttons remain floating over a foreign tracker (e.g., Questie) whose rows can scroll or recycle during combat.
+   - On `PLAYER_REGEN_ENABLED`, reacquire the current layout and row assignments before showing buttons. Discard positions and actions queued against an earlier layout.
 3. **Minimize `SecureHandlerWrapScript` surface area.**
    - Avoid wrapping `OnAttributeChanged` across all native Blizzard action buttons when a decoupled or slot-scoped approach is possible.
 4. **Guard every `GetFrameRef()` and `GetAttribute()` inside restricted snippets.**
@@ -162,12 +163,30 @@ Keep these rules as runtime invariants. Concrete solution designs and acceptance
 
 ## 9. Third-Party Addon Integrations
 
-1. **Prefer public APIs; isolate private-internal adapters.**
+1. **Prefer public APIs and isolate private adapters.**
+   - Check the upstream version and client flavor involved. If the reported version is unknown, record the version you inspected. For UI integrations, trace how the addon creates, moves, updates and releases its frames. Prefer its published slots, layout callbacks and visibility data.
    - When touching undocumented third-party internals (e.g., RareScanner mixins), isolate the adapter, validate return structures defensively, and surface failures to `Diagnostics` instead of silently swallowing errors.
+   - Handle late loading, disablement and frame replacement. Register once per instance. If a hook is needed, preserve the host's handlers and input behavior. Unregister where supported, ignore callbacks from obsolete frames and release their Next! bindings safely.
 2. **Never cache failed lookups as valid empty results.**
    - Write to `spawnCache` / `zoneCache` only *after* `pcall` succeeds and prerequisites (like `mapArtID`) are valid.
 3. **Never gate core functionality on an unrelated optional tracker.**
    - Core features (such as Focused Quest turn-in targeting via `app.turnInEntries`) must not depend on a specific optional tracker (e.g., `QuestonTracker.Enabled(app)`).
+
+### Keeping Next! buttons synchronized with external UI
+
+**Outside combat, each visible button must follow its row in the same rendered frame.** Its hit area, action, focus mark and open tooltip must all refer to the current entry.
+
+1. **Follow actual movement.** Observe the host's layout or scroll callback, such as [Queston's row decorator](QuestTargets/QuestonTracker.lua) with `OnLayout` or [Questie's scroll frame](QuestTargets/QuestieTracker.lua) with `OnVerticalScroll`. Wheel input alone misses scrollbar drags, keyboard navigation and programmatic scrolling. Apply each reported position immediately. Reserve deferred work for follow-up checks. A ticker, debounce or `C_Timer.After(0)` can leave a stale button visible for a frame.
+2. **Track the entire drag.** Follow intermediate positions while moving or resizing the window. If the host only signals drag start and stop, sample geometry on a Next!-owned frame only while movement is active. Stop on release, cancellation, hide, disablement or combat. Recheck the final layout, including after scale changes, collapse, expansion and UI rebuilds.
+3. **Use the host's geometry.** Measure the actual slot and visible viewport. Convert both to `UIParent` units using their effective scales. Preserve configured spacing. Account for any scroll movement already reflected in row coordinates. `IsVisible()` alone can include clipped rows. Hide buttons that cannot fit within the relevant viewport and screen bounds.
+4. **Bind by stable entry ID.** A pooled row can change quests under a stationary pointer. Update the action, focus mark and tooltip together when the ID changes. Revalidate identity, visibility and position before acting. Hide invalid buttons and clear their actions and owned tooltips as soon as §8 permits.
+5. **Keep movement cheap.** Measure shared bounds once per update. Reuse unchanged bindings and avoid quest scans, database lookups and macro rebuilds for position changes alone.
+
+### Verifying synchronization
+
+- Test intermediate drag positions, rapid scroll reversals, fractional scales, both viewport edges, row reuse under a stationary pointer and movement during combat followed by recovery.
+- Simulate callbacks arriving before and after the host updates coordinates. Assert position, visibility, click target, focus and tooltip **before flushing timers**, then check again for delayed jumps. See [the Questie regression tests](tests/test_quest_targets_questie.py).
+- Report live-client observations separately from simulations. Check for visible lag, flicker and blocked input in the client when available.
 
 ---
 
@@ -242,6 +261,7 @@ Before declaring a task done, verify every item that applies:
 - [ ] **Casing & Symbols:** Verified every new/modified `NS.*` member and third-party addon field for exact casing.
 - [ ] **`nil` & Lua 5.1:** Verified geometry/frame nil-guards, zero `pairs(app.db)`, zero raw `:lower()` on localized/UTF-8 text, tightly scoped `pcall`, no failed-lookup empty caching, and no Lua 5.2+ syntax.
 - [ ] **Combat & taint:** Checked that insecure writes defer during lockdown, macro writes wait for the editor to close, and secure tracker/launcher behavior uses the real active state. Distinguish source checks, automated tests, and native client tests.
+- [ ] **External addon buttons** followed the correct entry throughout movement, scrolling and UI updates. Verified intermediate frames before timers ran, cleanup on detach and fresh bindings after combat.
 - [ ] **Restricted API values:** Verified `Core.Readable()` on all touched unit/combat API returns.
 - [ ] **Startup vs. Macros:** Confirmed UI/quest scan wait for `PLAYER_LOGIN`, macro writes wait for `DataReady()`, macro bodies are normalized, slot limits come from the active client, and no latch-before-success bugs exist.
 - [ ] **Manifests, patch notes & tests:** Updated affected manifests, locales, and player notes as applicable. Ran `pytest` and relevant regression tests; report results and any checks not run.
