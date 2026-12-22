@@ -5,7 +5,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ## 1.9.18 – Önizleme
 
 ### Questie
-- **Next! simgeleri** Questie düğmelerinin boyutuna uyum sağlıyor ve listeyi kaydırırken görevlerle birlikte hareket ediyor. Simgeler görev takipçisinin üst ve alt sınırları içinde kalıyor.
+- **Next! simgeleri** Questie düğmelerinin boyutuna uyum sağlıyor ve listeyi kaydırırken görevlerle birlikte hareket ediyor. Görev takipçisini küçülttüğünde veya gizlediğinde görünür alanın dışında kalan simgeler hemen kayboluyor.
 
 ### Geri bildirim
 - **Tanı verilerini kopyala** geri bildirim formu için metni seçer. **Ctrl+C** veya **Cmd+C** ile kopyala. Destek için **Tam rapor** seçeneğini kullan.

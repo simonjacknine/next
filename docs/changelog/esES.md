@@ -5,7 +5,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ## 1.9.18 – Vista previa
 
 ### Questie
-- Los **iconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Se mantienen entre los bordes superior e inferior del rastreador.
+- Los **iconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los iconos que quedan fuera de la zona visible desaparecen al instante.
 
 ### Comentarios
 - **Copiar diagnóstico** selecciona el texto para el formulario de comentarios. Cópialo con **Ctrl+C** o **Cmd+C**. Para el soporte técnico, elige **Todo**.

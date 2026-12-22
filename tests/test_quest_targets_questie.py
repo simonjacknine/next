@@ -126,19 +126,109 @@ class QuestieTrackerTests(unittest.TestCase):
             button.scripts.PreClick(button,'LeftButton',false)
             assert(not button.entry and not button:GetAttribute('macrotext1'))
             view:SetHeight(20)
-            view.scripts.OnSizeChanged(view); flush()
+            view.scripts.OnSizeChanged(view)
             assert(not button:IsShown())
+            combat=true
             view:SetHeight(100)
             view.scripts.OnSizeChanged(view)
-            combat=true
             view.scripts.OnVerticalScroll(view,70); flush()
             assert(not button:IsShown())
             combat=false; event('PLAYER_REGEN_ENABLED')
             assert(button.questID==2 and button.point[5]==360)
-            view:Hide(); view.scripts.OnHide(view); flush()
+            view:Hide(); view.scripts.OnHide(view)
             assert(not button:IsShown())
-            view:Show(); view.scripts.OnShow(view); flush()
+            view:Show(); view.scripts.OnShow(view)
             assert(button:IsShown() and button.questID==2)
+            flush()
+            assert(button:IsShown() and button.questID==2)
+        """)
+
+    def test_resize_and_hide_clear_live_buttons_before_the_next_frame(self):
+        for hide in (False, True):
+            with self.subTest(hide=hide):
+                self.setUp()
+                self.lua.globals().hideTracker = hide
+                self.lua.execute(self.scroll_tracker + """
+                    NS.app.db.focusQuestID=1
+                    NS.app.db.showTooltips=true
+                    lines[1].expandQuest.centerY=350
+                    tracker.Sync(NS.app)
+                    local button=tracker.buttons[1]
+                    button.mouseOver=true
+                    button.scripts.OnEnter(button)
+                    assert(button:IsShown() and button.focusMark:IsShown() and GameTooltip:IsOwned(button))
+                    assert(button.questID==1 and button:GetAttribute('macrotext1'))
+                    if hideTracker then
+                        view:Hide(); view.scripts.OnHide(view)
+                    else
+                        view:SetHeight(30); view.scripts.OnSizeChanged(view)
+                    end
+                    local function cleared()
+                        assert(not button:IsShown(), 'stale Questie hit area')
+                        assert(not button.entry and not button.questID and not button.questieLine)
+                        assert(not button:GetAttribute('macrotext1'))
+                        assert(not button.focusMark:IsShown() and not GameTooltip:IsOwned(button))
+                    end
+                    cleared()
+                    flush()
+                    cleared()
+                """)
+
+    def test_layout_burst_updates_each_step_and_rechecks_the_finished_rows_once(self):
+        self.lua.execute(self.scroll_tracker + """
+            local built, make = 0, NS.Core.EntryMacro
+            NS.Core.EntryMacro=function(...)
+                built=built+1
+                return make(...)
+            end
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            local before, pending=built, #timers
+            for step=1,10 do
+                lines[1].expandQuest.centerY=390-step
+                view:SetHeight(100-step)
+                view.scripts.OnSizeChanged(view)
+                assert(button.point[5]==390-step and button.questID==1)
+            end
+            assert(built==before, 'resizing an unchanged row rebuilt its macro')
+            view:Hide(); view.scripts.OnHide(view)
+            assert(not button:IsShown() and not button:GetAttribute('macrotext1'))
+            lines[1].expandQuest.centerY=480
+            lines[2].expandQuest.centerY=380
+            NS.app.db.focusQuestID=2
+            view:Show(); view.scripts.OnShow(view)
+            assert(button:IsShown() and button.questID==2 and button.focusMark:IsShown())
+            assert(button:GetAttribute('macrotext1'):find('Fellwolf',1,true))
+            assert(#timers==pending+1)
+            -- Questie finishes positioning the row after the last callback.
+            lines[2].expandQuest.centerY=365
+            flush()
+            assert(button.point[5]==365 and button.questID==2)
+            assert(#timers==pending)
+        """)
+
+    def test_replacing_the_view_keeps_the_new_layout_recheck_during_a_row_rebuild(self):
+        self.lua.execute(self.scroll_tracker + """
+            tracker.Sync(NS.app)
+            view.scripts.OnSizeChanged(view)
+            local replacement=CreateFrame('ScrollFrame',nil,UIParent)
+            replacement:SetSize(250,100); replacement.top=400
+            replacement.GetScrollChild, replacement.GetBottom=view.GetScrollChild, view.GetBottom
+            child:SetParent(replacement); replacement:SetScrollChild(child)
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            local prior=reads
+            view:Hide(); view.scripts.OnHide(view)
+            assert(reads==prior and button:IsShown())
+            -- The replacement temporarily has no quest rows during the callback.
+            lines[1].mode='zone'; lines[2].mode='zone'
+            replacement.scripts.OnSizeChanged(replacement)
+            assert(not button:IsShown() and not button:GetAttribute('macrotext1'))
+            lines[2].mode='quest'; lines[2].expandQuest.centerY=350
+            prior=reads
+            flush()
+            assert(reads==prior+1 and button:IsShown() and button.questID==2)
+            assert(button.point[5]==350 and button:GetAttribute('macrotext1'):find('Fellwolf',1,true))
         """)
 
     def test_wheel_and_direction_changes_align_before_any_timer_runs(self):

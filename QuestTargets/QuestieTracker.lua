@@ -19,20 +19,22 @@ local function viewport(line)
 end
 
 local observed = setmetatable({}, {__mode = "k"})
-local currentView, queued
-local function scrolled(view, offset)
-    -- Blizzard has applied the actual wheel/scrollbar step. Waiting for the
-    -- next timer tick would leave clickable overlays at the previous offset.
-    if view == currentView then Integration.Sync(NS.app, false, offset) end
+local currentView, queuedView
+local function syncView(view, offset)
+    if view == currentView then Integration.Sync(NS.app, false, offset, view) end
 end
 
 local function layoutChanged(view)
-    if view ~= currentView or queued or InCombatLockdown() then return end
-    -- Questie can still be laying out the rows while resizing or rebuilding.
-    queued = true
+    if view ~= currentView or InCombatLockdown() then return end
+    -- The clickable overlays belong to UIParent. Apply every layout change
+    -- now, even when a final check for unfinished Questie rows is pending.
+    syncView(view)
+    if view ~= currentView or queuedView == view then return end
+    queuedView = view
     C_Timer.After(0, function()
-        queued = nil
-        if view == currentView then Integration.Sync(NS.app) end
+        if queuedView ~= view then return end
+        queuedView = nil
+        syncView(view)
     end)
 end
 
@@ -40,7 +42,7 @@ local function observe(view)
     currentView = view
     if not view or observed[view] or not view.HookScript then return end
     observed[view] = true
-    view:HookScript("OnVerticalScroll", scrolled)
+    view:HookScript("OnVerticalScroll", syncView)
     view:HookScript("OnSizeChanged", layoutChanged)
     view:HookScript("OnHide", layoutChanged)
     view:HookScript("OnShow", layoutChanged)
@@ -53,6 +55,7 @@ local function bounds(view, scrollOffset)
     if not overlay.Number(screen) or screen <= 0 then return end
     -- Older flat trackers have no scroll controls to size against.
     if not view then return {bottom = 0, top = screen, defaultSize = 22, shift = 0} end
+    if not view:IsVisible() then return end
     local factor = overlay.Scale(view)
     local low, high = view:GetBottom(), view:GetTop()
     if not factor or not overlay.Number(low) or not overlay.Number(high) then return end
@@ -176,7 +179,7 @@ function Integration.UpdateFocusMarks(app)
     end
 end
 
-function Integration.Sync(app, periodic, scrollOffset)
+function Integration.Sync(app, periodic, scrollOffset, sourceView)
     if not app.db or InCombatLockdown() then return end
     local now = GetTime and GetTime()
     if periodic and now and Integration.nextSync and now < Integration.nextSync then return end
@@ -238,7 +241,7 @@ function Integration.Sync(app, periodic, scrollOffset)
                     button.fallbackIndex, button.fallbackFinisherIndex = nil, nil
                     button.questID = entry.questID
                 end
-                if scrollOffset == nil or reassigned or button.entry ~= entry then
+                if not sourceView or reassigned or button.entry ~= entry then
                     settings = settings or Core.TargetFeedbackSettings(app.db, "questie")
                     local macro = Core.EntryMacro(entry, settings)
                     if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
@@ -254,5 +257,6 @@ function Integration.Sync(app, periodic, scrollOffset)
         end
     end
     hideFrom(used + 1)
-    observe(view)
+    -- Questie may briefly empty the row pool while rebuilding the same view.
+    observe(view or sourceView)
 end

@@ -30,11 +30,17 @@ Richtungswechseln. Hat WoW den Inhalt bereits verschoben, wird der Weg
 kein zweites Mal addiert. Der Vergleich toleriert Rundungsfehler bis zu
 0,001 UI-Einheiten.
 
-Beim Wechsel der Quest aktualisiert Next! Ziel, Fokusring und einen offenen
-Tooltip. Bei unveränderter Zuordnung bleibt das Makro beim Scrollen erhalten.
-Nur Größenänderungen, Ein- und Ausblenden werden für eine gemeinsame
-Layoutprüfung im nächsten Frame gebündelt. Vor einem Klick prüft Next!
-Quest-ID und Position erneut.
+Bei `OnSizeChanged`, `OnHide` und `OnShow` prüft Next! die sichtbaren Zeilen
+sofort. Passt ein Symbol nicht mehr ins Fenster, verschwinden auch seine
+Klickfläche, sein Fokusring und sein Tooltip. Next! entfernt dabei das Makro.
+Bleibt die Quest derselben Zeile zugeordnet, kann Next! das Makro beim
+Verschieben weiterverwenden. Vor einem Klick prüft es Quest-ID und Position erneut.
+
+Questie kann die Höhe des Trackers mehrfach ändern, bevor alle Zeilen stehen
+(`QuestieTracker.lua`, Zeilen 1205–1243 in Questie 12.21.0). Deshalb prüft
+Next! das aktuelle Fenster im nächsten Frame noch einmal. Mehrere Änderungen
+teilen sich diese Nachprüfung. Rückrufe eines ersetzten Fensters bleiben ohne Wirkung.
+
 Im Kampf blendet der sichere Zustandswechsel die Buttons aus. Erst nach
 Kampfende wird die Zuordnung neu berechnet.
 

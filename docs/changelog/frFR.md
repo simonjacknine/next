@@ -5,7 +5,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ## 1.9.18 – Aperçu
 
 ### Questie
-- Les **icônes de Next!** s’adaptent à la taille des boutons de Questie et suivent les quêtes pendant le défilement. Elles restent entre les bords supérieur et inférieur du suivi des quêtes.
+- Les **icônes de Next!** s’adaptent à la taille des boutons de Questie et suivent les quêtes pendant le défilement. Quand vous réduisez ou masquez le suivi des quêtes, les icônes hors de la zone visible disparaissent aussitôt.
 
 ### Avis
 - **Copier le diagnostic** sélectionne le texte pour le formulaire. Copiez-le avec **Ctrl+C** ou **Cmd+C**. Pour l’assistance, choisissez **Rapport complet**.

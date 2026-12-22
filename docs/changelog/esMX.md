@@ -3,7 +3,7 @@
 ## 1.9.18 – Vista previa
 
 ### Questie
-- Los **íconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Se mantienen entre los bordes superior e inferior del rastreador.
+- Los **íconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los íconos que quedan fuera del área visible desaparecen de inmediato.
 
 ### Comentarios
 - **Copiar diagnóstico** selecciona el texto para el formulario de comentarios. Cópialo con **Ctrl+C** o **Cmd+C**. Para soporte técnico, elige **Todo**.
