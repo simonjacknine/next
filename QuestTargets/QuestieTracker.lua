@@ -2,13 +2,117 @@ local _, NS = ...
 local Core, UI = NS.Core, NS.UI
 local COMPASS_UP = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassUp"
 local COMPASS_DOWN = "Interface\\AddOns\\QuestTargets\\Textures\\QuestCompassDown"
+-- ScrollUtil converts distances to percentages and back. Ignore subpixel
+-- rounding at the clip edges and when rechecking an already placed button.
+local POSITION_EPSILON = 0.001
 local Integration = {buttons = {}}
 NS.QuestieTracker = Integration
 
-local function createButton(index)
+-- Questie's lines belong to the scroll child, which can be much taller than
+-- the visible tracker. IsVisible() alone also accepts fully clipped lines.
+local function viewport(line)
+    local child = line.GetParent and line:GetParent()
+    if not child or child == UIParent then return end
+    local view = child.GetParent and child:GetParent()
+    if not (view and view.GetScrollChild) then view = _G.TrackedQuestsScrollFrame end
+    if view and view.GetScrollChild and view:GetScrollChild() == child then return view end
+end
+
+local observed = setmetatable({}, {__mode = "k"})
+local currentView, queued
+local function scrolled(view, offset)
+    -- Blizzard has applied the actual wheel/scrollbar step. Waiting for the
+    -- next timer tick would leave clickable overlays at the previous offset.
+    if view == currentView then Integration.Sync(NS.app, false, offset) end
+end
+
+local function layoutChanged(view)
+    if view ~= currentView or queued or InCombatLockdown() then return end
+    -- Questie can still be laying out the rows while resizing or rebuilding.
+    queued = true
+    C_Timer.After(0, function()
+        queued = nil
+        if view == currentView then Integration.Sync(NS.app) end
+    end)
+end
+
+local function observe(view)
+    currentView = view
+    if not view or observed[view] or not view.HookScript then return end
+    observed[view] = true
+    view:HookScript("OnVerticalScroll", scrolled)
+    view:HookScript("OnSizeChanged", layoutChanged)
+    view:HookScript("OnHide", layoutChanged)
+    view:HookScript("OnShow", layoutChanged)
+end
+
+-- All lines share one viewport. Measure it once per sync in UIParent units.
+local function bounds(view, scrollOffset)
+    local overlay = NS.TrackerOverlay
+    local screen = UIParent:GetHeight()
+    if not overlay.Number(screen) or screen <= 0 then return end
+    -- Older flat trackers have no scroll controls to size against.
+    if not view then return {bottom = 0, top = screen, defaultSize = 22, shift = 0} end
+    local factor = overlay.Scale(view)
+    local low, high = view:GetBottom(), view:GetTop()
+    if not factor or not overlay.Number(low) or not overlay.Number(high) then return end
+    -- Questie's scroll child starts at the top of its viewport. If the
+    -- callback runs before the child geometry catches up, apply only the
+    -- outstanding movement. Already positioned rows need no extra offset.
+    local shift = 0
+    if view.GetVerticalScroll then
+        local offset = scrollOffset or view:GetVerticalScroll()
+        local child = view:GetScrollChild()
+        local childTop = child and child:GetTop()
+        local childScale = child and overlay.Scale(child)
+        if not childScale or not overlay.Number(offset) or not overlay.Number(childTop) then return end
+        shift = (high + offset) * factor - childTop * childScale
+    end
+    return {bottom = math.max(0, low * factor), top = math.min(screen, high * factor), shift = shift}
+end
+
+local function position(line, offset, area)
+    local anchor = line.expandQuest
+    if not area or not anchor or not line:IsVisible() or not anchor:IsVisible() then return end
+    local overlay = NS.TrackerOverlay
+    local left, height, scale = anchor:GetLeft(), anchor:GetHeight(), overlay.Scale(anchor)
+    local _, center = anchor:GetCenter()
+    if not scale or not overlay.Number(left) or not overlay.Number(center)
+        or not overlay.Number(height) or height <= 0 then return end
+    -- Questie sizes its expand button with the quest font.
+    local size = (area.defaultSize or height) * scale
+    local x = (left - 1 - (offset or 35)) * scale
+    local y = center * scale + area.shift
+    local top = y + size / 2
+    if top > area.top + POSITION_EPSILON then
+        -- Questie anchors the expand control one unit above its title. Allow
+        -- the first title flush with the top, never a scrolled-off title.
+        if top - scale > area.top + POSITION_EPSILON then return end
+        local title, factor = line:GetTop(), overlay.Scale(line)
+        if not factor or not overlay.Number(title)
+            or title * factor + area.shift > area.top + POSITION_EPSILON then return end
+        y = area.top - size / 2
+    end
+    if y - size / 2 < area.bottom - POSITION_EPSILON then return end
+    return x, y, size
+end
+
+local function samePosition(button, x, y)
+    return button.positionX and button.positionY
+        and math.abs(button.positionX - x) <= POSITION_EPSILON
+        and math.abs(button.positionY - y) <= POSITION_EPSILON
+end
+
+local function clearButton(button)
+    NS.TrackerOverlay.Clear(button)
+    button.questID, button.questieLine = nil, nil
+end
+
+local function createButton(index, size)
     local button = CreateFrame("Button", "QuestTargetsQuestieTarget" .. index,
         UIParent, "SecureActionButtonTemplate,SecureHandlerStateTemplate")
-    button:SetSize(22, 22)
+    button:SetSize(size, size)
+    button.size = size
     button:SetFrameLevel(101) -- Questie's expand/collapse button uses level 100.
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:SetAttribute("type1", "macro")
@@ -19,15 +123,16 @@ local function createButton(index)
     button:SetNormalTexture(COMPASS_UP)
     button:SetPushedTexture(COMPASS_DOWN)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
-    button.focusMark = UI.CreateFocusMark(button, button, 22)
+    button.focusMark = UI.CreateFocusMark(button, button, size)
     button:SetScript("PreClick", function(self, mouseButton, down)
         if down or InCombatLockdown() or not self.entry then return end
         local line = self.questieLine
-        if not line or line.mode ~= "quest" or not line.Quest
-            or line.Quest.Id ~= self.questID or not line:IsVisible() then
-            self.entry = nil
-            self:SetAttribute("macrotext1", nil)
-            self:Hide()
+        local x, y, size
+        if line and line.mode == "quest" and line.Quest and line.Quest.Id == self.questID then
+            x, y, size = position(line, NS.app.db.questieTrackerOffset, bounds(viewport(line)))
+        end
+        if not x or not samePosition(self, x, y) or size ~= self.size then
+            clearButton(self)
             return
         end
         if mouseButton == "LeftButton" then
@@ -52,14 +157,7 @@ end
 
 local function hideFrom(index)
     for i = index, #Integration.buttons do
-        local button = Integration.buttons[i]
-        button.entry = nil
-        button.questID = nil
-        button.questieLine = nil
-        button.fallbackIndex, button.fallbackFinisherIndex = nil, nil
-        if button:GetAttribute("macrotext1") then button:SetAttribute("macrotext1", nil) end
-        if button.focusMark:IsShown() then button.focusMark:Hide() end
-        if button:IsShown() then button:Hide() end
+        clearButton(Integration.buttons[i])
     end
 end
 
@@ -78,11 +176,12 @@ function Integration.UpdateFocusMarks(app)
     end
 end
 
-function Integration.Sync(app, periodic)
+function Integration.Sync(app, periodic, scrollOffset)
     if not app.db or InCombatLockdown() then return end
     local now = GetTime and GetTime()
     if periodic and now and Integration.nextSync and now < Integration.nextSync then return end
     Integration.nextSync = now and now + 2
+    currentView = nil
     if not Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") then hideFrom(1); return end
     local pool = trackerPool()
     if not pool then hideFrom(1); return end
@@ -91,26 +190,29 @@ function Integration.Sync(app, periodic)
         byID[entry.questID] = entry
     end
     local used = 0
-    local settings = Core.TargetFeedbackSettings(app.db, "questie")
+    local settings
     local overlay = NS.TrackerOverlay
     local highest = overlay.Call("questie", pool.GetHighestIndex)
     if not overlay.Number(highest) then hideFrom(1); return end
+    local view, area
     for i = 1, math.min(highest, 250) do
         local line, ok = overlay.Call("questie", pool.GetLine, i)
         if not ok then hideFrom(1); return end
-        if type(line) == "table" and line.mode == "quest" and type(line.Quest) == "table"
-            and line.expandQuest and line:IsVisible() then
-            local entry = byID[line.Quest.Id]
-            local anchorX = line.expandQuest:GetLeft()
-            local _, anchorY = line.expandQuest:GetCenter()
-            local scale = overlay.Scale(line.expandQuest)
+        local entry = type(line) == "table" and line.mode == "quest" and type(line.Quest) == "table"
+            and byID[line.Quest.Id]
+        if entry and entry.name and line.expandQuest then
+            if not area then
+                view = viewport(line)
+                area = bounds(view, scrollOffset)
+                if not area then hideFrom(1); observe(view); return end
+            end
+            local x, y, size = position(line, app.db.questieTrackerOffset, area)
             local parentLevel, childLevel = line:GetFrameLevel(), line.expandQuest:GetFrameLevel()
-            if entry and entry.name and scale and overlay.Number(anchorX) and overlay.Number(anchorY)
-                and overlay.Number(parentLevel) and overlay.Number(childLevel) then
+            if x and overlay.Number(parentLevel) and overlay.Number(childLevel) then
                 used = used + 1
                 local button = Integration.buttons[used]
                 if not button then
-                    button = createButton(used)
+                    button = createButton(used, size)
                     Integration.buttons[used] = button
                 end
                 -- Keep the secure button's parent and anchor independent of
@@ -120,20 +222,31 @@ function Integration.Sync(app, periodic)
                 if button:GetFrameStrata() ~= strata then button:SetFrameStrata(strata) end
                 local level = math.max(parentLevel, childLevel) + 1
                 if button:GetFrameLevel() ~= level then button:SetFrameLevel(level) end
-                local x, y = (anchorX - 1 - (app.db.questieTrackerOffset or 35)) * scale, anchorY * scale
-                if button.positionX ~= x or button.positionY ~= y then
+                if button.size ~= size then
+                    button:SetSize(size, size)
+                    button.focusMark:SetSize(size, size)
+                    button.size = size
+                end
+                if not samePosition(button, x, y) then
                     button:ClearAllPoints()
                     button:SetPoint("RIGHT", UIParent, "BOTTOMLEFT", x, y)
                     button.positionX, button.positionY = x, y
                 end
                 button.questieLine = line
-                if button.questID ~= entry.questID then
+                local reassigned = button.questID ~= entry.questID
+                if reassigned then
                     button.fallbackIndex, button.fallbackFinisherIndex = nil, nil
                     button.questID = entry.questID
                 end
+                if scrollOffset == nil or reassigned or button.entry ~= entry then
+                    settings = settings or Core.TargetFeedbackSettings(app.db, "questie")
+                    local macro = Core.EntryMacro(entry, settings)
+                    if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
+                end
                 button.entry = entry
-                local macro = Core.EntryMacro(entry, settings)
-                if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
+                if reassigned and GameTooltip:IsOwned(button) then
+                    if button:IsMouseOver() then UI.Tooltip(button) else GameTooltip:Hide() end
+                end
                 if not button:IsShown() then button:Show() end
                 local focused = entry.questID == app.db.focusQuestID
                 if button.focusMark:IsShown() ~= focused then button.focusMark:SetShown(focused) end
@@ -141,4 +254,5 @@ function Integration.Sync(app, periodic)
         end
     end
     hideFrom(used + 1)
+    observe(view)
 end

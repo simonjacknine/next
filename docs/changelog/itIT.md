@@ -1,5 +1,13 @@
 # Next – Note di aggiornamento
 
+## 1.9.18 – Anteprima
+
+### Questie
+- Le **icone di Next!** si adattano alle dimensioni dei pulsanti di Questie e seguono le missioni mentre scorri la lista. Rimangono entro i bordi superiore e inferiore del pannello.
+
+### Feedback
+- **Copia diagnostica** seleziona il testo per il modulo di feedback. Copialo con **Ctrl+C** o **Cmd+C**. Per l’assistenza scegli **Rapporto completo**.
+
 ## 1.9.17 – 21 dicembre 2026
 
 ### RareScanner

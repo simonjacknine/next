@@ -6,6 +6,291 @@ import test_quest_targets as addon
 class QuestieTrackerTests(unittest.TestCase):
     setUp = addon.QuestTargetsTests.setUp
 
+    scroll_tracker = """
+        quests[2].watched=true
+        plate('Fellwolf','Warme Felle','Wolfsfell: 1/4')
+        boot(); flush()
+        local tracker=NS.QuestieTracker
+        local view=CreateFrame('ScrollFrame',nil,UIParent)
+        local child=CreateFrame('Frame',nil,view)
+        view:SetScrollChild(child)
+        view:SetSize(250,100); view.top=400
+        child:SetSize(250,800)
+        function view:GetScrollChild() return self.scrollChild end
+        function view:GetBottom() return self.top-self.height end
+        function child:GetParent() return self.parent end
+        local lines={}
+        for i=1,2 do
+            local line=CreateFrame('Button',nil,child)
+            function line:GetParent() return self.parent end
+            line.mode='quest'; line.Quest={Id=i}
+            line.expandQuest=CreateFrame('Button',nil,line)
+            line.expandQuest:SetSize(16,16)
+            line.expandQuest.left=120
+            line.expandQuest.centerY=390-(i-1)*100
+            lines[i]=line
+        end
+        local reads=0
+        local pool={GetHighestIndex=function() reads=reads+1; return 2 end,
+                    GetLine=function(i) return lines[i] end}
+        Questie={db={profile={trackerEnabled=true}}}
+        QuestieLoader={ImportModule=function() return pool end}
+    """
+
+    def test_only_complete_questie_icons_fit_the_viewport_and_screen(self):
+        self.lua.execute(self.scroll_tracker + """
+            assert(lines[2]:IsVisible()) -- WoW clips the row without hiding it.
+            tracker.Sync(NS.app)
+            local first=tracker.buttons[1]
+            assert(first.questID==1 and not tracker.buttons[2], 'row below the tracker')
+            local a,b=lines[1].expandQuest,lines[2].expandQuest
+            a.centerY,b.centerY=393,307
+            tracker.Sync(NS.app)
+            assert(not first:IsShown() and not first.entry and not first:GetAttribute('macrotext1'))
+            a.centerY,b.centerY=392,308
+            tracker.Sync(NS.app)
+            assert(first.questID==1 and tracker.buttons[2].questID==2)
+            view.top=80
+            a.centerY,b.centerY=100,5
+            tracker.Sync(NS.app)
+            assert(not first:IsShown() and not tracker.buttons[2]:IsShown())
+            view.top=400; a.centerY=350
+            view.GetBottom=function() return nil end
+            tracker.Sync(NS.app)
+            assert(not first:IsShown())
+            view.GetBottom=function() return 300 end
+            tracker.Sync(NS.app)
+            assert(first:IsShown() and first.questID==1)
+        """)
+
+    def test_questie_size_focus_and_bounds_use_effective_scales(self):
+        self.lua.execute(self.scroll_tracker + """
+            UIParent:SetScale(0.8); view:SetScale(1.2)
+            local anchor=lines[1].expandQuest
+            anchor:SetScale(1); anchor.centerY=400
+            NS.app.db.focusQuestID=1
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            assert(button and button:GetWidth()==20 and button:GetHeight()==20)
+            assert(button.focusMark:IsShown() and button.focusMark:GetWidth()==20)
+            assert(button.point[4]==105 and button.point[5]==500)
+            assert(button.parent==UIParent and not view.protected and not child.protected)
+            assert(not tracker.buttons[2])
+            anchor:SetScale(0.8); anchor:SetSize(13,13); anchor.centerY=520
+            tracker.Sync(NS.app)
+            assert(button:GetWidth()==13 and button.focusMark:GetHeight()==13)
+            assert(button.point[4]==84 and button.point[5]==520)
+            anchor:SetSize(29,29) -- Questie's largest title font (26) plus its padding.
+            tracker.Sync(NS.app)
+            assert(button:GetWidth()==29 and button.focusMark:GetHeight()==29)
+            anchor:Hide()
+            tracker.Sync(NS.app)
+            assert(not button.entry and not button.focusMark:IsShown())
+        """)
+
+    def test_first_quest_without_a_zone_heading_fits_with_questies_one_pixel_inset(self):
+        self.lua.execute(self.scroll_tracker + """
+            -- LineBuilder anchors the expand control one unit above its title.
+            lines[1].top=400; lines[1].expandQuest.centerY=393
+            lines[2].top=355; lines[2].expandQuest.centerY=348
+            local measurements=0
+            function view:GetTop() measurements=measurements+1; return self.top end
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            assert(button and button.questID==1 and button.point[5]==392)
+            assert(measurements==1 and tracker.buttons[2].questID==2)
+            button.scripts.PreClick(button,'LeftButton',false)
+            assert(button.entry and button:GetAttribute('macrotext1'))
+            lines[1].top=401; lines[1].expandQuest.centerY=394
+            tracker.Sync(NS.app)
+            assert(button.questID==2 and not tracker.buttons[2].entry)
+        """)
+
+    def test_questie_scroll_resize_and_combat_do_not_leave_stale_click_targets(self):
+        self.lua.execute(self.scroll_tracker + """
+            local original=0
+            view:SetScript('OnVerticalScroll',function() original=original+1 end)
+            tracker.Sync(NS.app); tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            lines[1].expandQuest.centerY=465
+            lines[2].expandQuest.centerY=365
+            -- A stale click before the scroll notification must still be rejected.
+            button.scripts.PreClick(button,'RightButton',false)
+            button.scripts.PostClick(button,'RightButton',false)
+            assert(not NS.app.db.focusQuestID and not button:GetAttribute('macrotext1'))
+            view.scripts.OnVerticalScroll(view,75)
+            assert(original==1)
+            assert(reads==3 and button.questID==2 and button:IsShown())
+            assert(button:GetAttribute('macrotext1'):find('Fellwolf',1,true))
+            lines[2].expandQuest.centerY=360
+            button.scripts.PreClick(button,'LeftButton',false)
+            assert(not button.entry and not button:GetAttribute('macrotext1'))
+            view:SetHeight(20)
+            view.scripts.OnSizeChanged(view); flush()
+            assert(not button:IsShown())
+            view:SetHeight(100)
+            view.scripts.OnSizeChanged(view)
+            combat=true
+            view.scripts.OnVerticalScroll(view,70); flush()
+            assert(not button:IsShown())
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(button.questID==2 and button.point[5]==360)
+            view:Hide(); view.scripts.OnHide(view); flush()
+            assert(not button:IsShown())
+            view:Show(); view.scripts.OnShow(view); flush()
+            assert(button:IsShown() and button.questID==2)
+        """)
+
+    def test_wheel_and_direction_changes_align_before_any_timer_runs(self):
+        for delayed_layout in (False, True):
+            with self.subTest(delayed_layout=delayed_layout):
+                self.setUp()
+                self.lua.globals().delayedLayout = delayed_layout
+                self.lua.execute(self.scroll_tracker + """
+                    view:SetScale(0.8); child:SetScale(0.8)
+                    for _,line in ipairs(lines) do
+                        line:SetScale(0.8); line.expandQuest:SetScale(0.8)
+                    end
+                    NS.app.db.focusQuestID=2
+                    local function layout(offset)
+                        child.top=view.top+offset
+                        lines[1].expandQuest.centerY=365+offset
+                        lines[2].expandQuest.centerY=285+offset
+                    end
+                    function view:GetVerticalScroll() return self.verticalScroll or 0 end
+                    function view:SetVerticalScroll(offset)
+                        self.verticalScroll=offset
+                        if not delayedLayout then layout(offset) end
+                        self.scripts.OnVerticalScroll(self,offset)
+                        if delayedLayout then layout(offset) end
+                    end
+                    view:SetScript('OnMouseWheel',function(self,delta)
+                        self:SetVerticalScroll(self:GetVerticalScroll()-30*delta)
+                    end)
+                    layout(0)
+                    tracker.Sync(NS.app)
+                    local button=tracker.buttons[1]
+                    local timerCount=#timers
+                    for _,direction in ipairs({-1,-1,1,-1,1,1,-1}) do
+                        view.scripts.OnMouseWheel(view,direction)
+                        local offset=view:GetVerticalScroll()
+                        local expected=offset==0 and 1 or 2
+                        local y=(expected==1 and 365 or 285)+offset
+                        assert(button.questID==expected and button.point[5]==y*0.8,
+                            'wrong quest or position during wheel event at offset '..offset)
+                        assert(button.focusMark:IsShown()==(expected==2))
+                        local target=expected==1 and 'Waldwolf' or 'Fellwolf'
+                        assert(button:GetAttribute('macrotext1'):find(target,1,true))
+                        assert(#timers==timerCount,'wheel scheduled a delayed update')
+                    end
+                    view:SetVerticalScroll(31.25)
+                    assert(button.point[5]==316.25*0.8)
+                    button.scripts.PreClick(button,'LeftButton',false)
+                    assert(button.entry and button:GetAttribute('macrotext1'):find('Fellwolf',1,true))
+                    flush()
+                    assert(button.questID==2 and button.point[5]==316.25*0.8)
+                """)
+
+    def test_moving_the_same_quest_does_not_rebuild_its_macro_on_each_step(self):
+        self.lua.execute(self.scroll_tracker + """
+            local make=NS.Core.EntryMacro
+            local built=0
+            NS.Core.EntryMacro=function(...)
+                built=built+1
+                return make(...)
+            end
+            lines[1].expandQuest.centerY=345
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            local before=built
+            for step=1,20 do
+                lines[1].expandQuest.centerY=345+step
+                view.scripts.OnVerticalScroll(view,step)
+                assert(button.point[5]==345+step)
+            end
+            assert(built==before)
+            lines[1].Quest={Id=2}
+            view.scripts.OnVerticalScroll(view,21)
+            assert(built==before+1 and button.questID==2)
+            assert(button:GetAttribute('macrotext1'):find('Fellwolf',1,true))
+            NS.app.db.questieTrackerButtons=false
+            tracker.Sync(NS.app)
+            local prior=reads
+            view.scripts.OnVerticalScroll(view,0)
+            assert(reads==prior and not button.entry)
+        """)
+
+    def test_scrolling_another_quest_under_the_pointer_refreshes_the_tooltip(self):
+        self.lua.execute(self.scroll_tracker + """
+            NS.app.db.showTooltips=true
+            tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            button.mouseOver=true
+            button.scripts.OnEnter(button)
+            assert(GameTooltip:IsOwned(button) and GameTooltip.text==quests[1].title)
+            lines[1].expandQuest.centerY=490
+            lines[2].expandQuest.centerY=390
+            view.scripts.OnVerticalScroll(view,100)
+            assert(button.questID==2 and GameTooltip.text==quests[2].title)
+            button.mouseOver=false
+            lines[1].expandQuest.centerY=365
+            lines[2].expandQuest.centerY=265
+            view.scripts.OnVerticalScroll(view,0)
+            assert(button.questID==1 and not GameTooltip:IsShown())
+        """)
+
+    def test_fractional_questie_scale_keeps_exact_edges_without_showing_clipped_rows(self):
+        self.lua.execute(self.scroll_tracker + """
+            view.top=520; view:SetHeight(173); view:SetScale(0.65)
+            for i,line in ipairs(lines) do
+                line:SetScale(0.65)
+                line.expandQuest:SetScale(0.65)
+            end
+            lines[1].top=520
+            lines[1].expandQuest:SetSize(13,13)
+            lines[1].expandQuest.centerY=514.5
+            lines[2].top=365
+            lines[2].expandQuest:SetSize(19,19)
+            lines[2].expandQuest.centerY=356.5
+            tracker.Sync(NS.app)
+            assert(#tracker.buttons==2 and tracker.buttons[1].questID==1 and tracker.buttons[2].questID==2)
+            lines[1].top=520.5; lines[1].expandQuest.centerY=515
+            lines[2].top=364.5; lines[2].expandQuest.centerY=356
+            tracker.Sync(NS.app)
+            assert(not tracker.buttons[1].entry and not tracker.buttons[2].entry)
+        """)
+
+    def test_scroll_percentage_roundoff_does_not_hide_edge_rows_or_cancel_valid_clicks(self):
+        self.lua.execute(self.scroll_tracker + """
+            view.top=520; view:SetHeight(173); view:SetScale(0.75)
+            UIParent:SetScale(1.1); child:SetScale(0.75)
+            for _,line in ipairs(lines) do
+                line:SetScale(0.75); line.expandQuest:SetScale(0.75)
+            end
+            function view:GetVerticalScroll() return self.verticalScroll or 0 end
+            child.top=520
+            lines[1].top=458; lines[1].expandQuest.centerY=451
+            lines[2].top=300; lines[2].expandQuest.centerY=293
+            tracker.Sync(NS.app)
+            -- A wheel step is converted to a percentage and back by ScrollUtil.
+            view.verticalScroll=62.00000000000007
+            view.scripts.OnVerticalScroll(view,view.verticalScroll)
+            local a,b=tracker.buttons[1],tracker.buttons[2]
+            assert(a and b and a.questID==1 and b.questID==2)
+            -- The client finishes layout on the exact pixel before the click.
+            child.top=582; view.verticalScroll=62
+            lines[1].top=520; lines[1].expandQuest.centerY=513
+            lines[2].top=362; lines[2].expandQuest.centerY=355
+            b.scripts.PreClick(b,'LeftButton',false)
+            assert(b.questID==2 and b:GetAttribute('macrotext1'))
+            view.verticalScroll=61.99999999999993
+            view.scripts.OnVerticalScroll(view,view.verticalScroll)
+            assert(a.questID==1 and b.questID==2)
+            view.verticalScroll=61.75
+            view.scripts.OnVerticalScroll(view,view.verticalScroll)
+            assert(a.questID==1 and not b.entry)
+        """)
+
     def test_optional_tracker_buttons_follow_questie_lines(self):
         self.lua.execute('''
             boot(); NS.UI.Settings(NS.app)

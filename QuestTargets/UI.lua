@@ -1130,11 +1130,16 @@ function UI.FeedbackLink()
     end
     UI.feedbackQR.hint:SetText(L("feedbackLink"))
     local key = "QUESTTARGETS_FEEDBACK_LINK"
-    local function selectLink(self)
+    local function selectText(self, text)
         local box = self.GetEditBox and self:GetEditBox() or self.editBox or self.EditBox
-        if box then box:SetText(FEEDBACK_URL); box:HighlightText(); box:SetFocus() end
+        if box then
+            box:SetText(text)
+            box:SetFocus()
+            box:HighlightText()
+        end
         return true
     end
+    local function selectLink(self) return selectText(self, FEEDBACK_URL) end
     StaticPopupDialogs[key] = {
         text = L("feedbackQRHint"),
         button1 = L("selectLink"),
@@ -1148,19 +1153,23 @@ function UI.FeedbackLink()
         OnShow = selectLink,
         OnAccept = selectLink,
         button3 = L("copyDiagnostics"),
-        OnAlt = function()
+        OnAlt = function(linkDialog)
             local snapshot = NS.Diagnostics.FeedbackSnapshot(NS.app)
+            local form = NS.Diagnostics.FeedbackFormText(snapshot)
+            local function selectForm(dialog) return selectText(dialog, form) end
             local copyKey = "QUESTTARGETS_COPY_DIAGNOSTICS"
             StaticPopupDialogs[copyKey] = {
-                text = L("diagnosticsPreview"), button1 = OKAY or "OK", hasEditBox = true,
+                text = L("diagnosticsPreview"):format(L("diagnosticsForm"), L("diagnosticsFull")),
+                hasEditBox = true,
+                button1 = L("diagnosticsForm"), button2 = OKAY or "OK", button3 = L("diagnosticsFull"),
                 editBoxWidth = 320, maxLetters = #snapshot, timeout = 0, whileDead = true, hideOnEscape = true,
-                OnShow = function(dialog)
-                    local box = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox or dialog.EditBox
-                    box:SetText(snapshot)
-                    box:SetFocus()
-                    box:HighlightText()
-                end,
+                OnShow = selectForm, OnAccept = selectForm,
+                noCloseOnAlt = true,
+                OnAlt = function(dialog) return selectText(dialog, snapshot) end,
             }
+            -- OnAlt runs before Blizzard closes the URL popup. Free its slot
+            -- first so the next dialog can acquire focus even if all slots are in use.
+            if linkDialog then linkDialog:Hide() end
             StaticPopup_Show(copyKey)
         end,
     }

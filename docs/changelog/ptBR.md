@@ -1,5 +1,13 @@
 # Next – Notas da atualização
 
+## 1.9.18 – Prévia
+
+### Questie
+- Os **ícones do Next!** se ajustam ao tamanho dos botões do Questie e acompanham as missões ao rolar a lista. Eles ficam entre as bordas superior e inferior do rastreador.
+
+### Feedback
+- **Copiar diagnóstico** seleciona o texto para o formulário de feedback. Copie com **Ctrl+C** ou **Cmd+C**. Para o suporte, escolha **Relatório completo**.
+
 ## 1.9.17 – 21 de dezembro de 2026
 
 ### RareScanner
