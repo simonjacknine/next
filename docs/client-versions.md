@@ -23,11 +23,33 @@ are excluded. Client build numbers are documented pins; WoW uses the
 Interface number in the TOC to assess addon-version compatibility. A new
 build with the same Interface number does not require another Interface tag.
 
-The optional QuestieDB reference is [v1.1.15](https://github.com/Questie/QuestieDB/releases/tag/v1.1.15).
-Next! requests Contract 1 through the [named getter](https://github.com/Questie/QuestieDB/blob/v1.1.15/docs/api.md)
-when available and supports the legacy global on older versions. Retail bypasses
-QuestieDB. Next! ships without the database. The checksum-pinned legacy
-regression fixtures still use v1.0.9.
+## QuestieDB 1.1.16
+
+Next! uses [QuestieDB v1.1.16](https://github.com/Questie/QuestieDB/releases/tag/v1.1.16)
+as its compatibility reference. Install the matching database separately for
+Classic Era, TBC, Mists or Forever. Retail uses the native quest log.
+Next! requests [Contract 1](https://github.com/Questie/QuestieDB/blob/v1.1.16/docs/api.md)
+through `GetLibQuestieDB(1, addonName)` and falls back to
+`LibQuestieDB.RequireContract(1)` when the getter is absent.
+The checksum-pinned regression fixtures remain on v1.0.9.
+
+### Offline checks for [#137](https://github.com/simonjacknine/next/issues/137)
+
+All four release archives passed size, SHA-256, ZIP integrity and interface
+checks. The Lua 5.1 tests loaded each package with `deDE` and verified both
+provider paths, quest objectives, NPC names and spawns, and item drops.
+
+On Forever, quest 91903 now resolves to Marcy Baker for Alliance and Dokimi
+for Horde at both pickup and turn-in. In a simulation of build 71542, the
+Master button, action-bar macro and Target Picker selected the same nearby
+enemy for each objective of quests 92745 and 93314. Completed objectives
+dropped out after combat. The same checks passed after a simulated `/reload`.
+
+**Live Forever check pending.** In **Feedback → Copy diagnostics → Full report**,
+record the client build and the Next! and QuestieDB versions. Check for
+`QuestieDB=active` and `QuestieDB.version=1.1.16`. With one eligible quest enemy
+nearby, use Master, clear the target and select the quest in the Picker.
+Confirm that both select the same enemy before and after `/reload`.
 
 ## Next! 1.9.16 preview compatibility checks
 
