@@ -8,5 +8,5 @@
     "Mists": {"product": "wow_classic", "version": "5.5.4.71317", "build": 71317, "interface": 50504, "source": "https://eu.version.battle.net/wow_classic/versions"},
     "Forever": {"product": "wowf", "version": "1.60.1.71542", "build": 71542, "interface": 16001, "checkedAt": "2026-12-18", "source": "https://eu.version.battle.net/wowf/versions"}
   },
-  "questieDB": {"version": "1.1.15", "source": "https://github.com/Questie/QuestieDB/releases/tag/v1.1.15"}
+  "questieDB": {"version": "1.1.16", "source": "https://github.com/Questie/QuestieDB/releases/tag/v1.1.16"}
 }
