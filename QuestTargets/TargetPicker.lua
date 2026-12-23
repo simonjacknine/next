@@ -282,7 +282,22 @@ local function updateQuests(panel, app, retain)
     panel.language = NS.Language()
 end
 
+-- The restricted launcher needs the active layout even when the first
+-- click after a settings change happens in combat.
+function Picker.SyncDirection(app)
+    local panel = Picker.frame
+    if not panel or not app.db or InCombatLockdown() then return end
+    local direction
+    if app.db.masterOrientation == "vertical" then
+        if app.db.pickerOpenLeft then direction = "left" end
+    elseif app.db.pickerOpenDown then
+        direction = "down"
+    end
+    if panel:GetAttribute("qtDirection") ~= direction then panel:SetAttribute("qtDirection", direction) end
+end
+
 local function reset(panel, app, sample)
+    Picker.SyncDirection(app)
     if panel.padHint then panel:SetAttribute("qtPadRow", nil) end
     panel.tutorial = app.tutorialPicker == true
     panel.selection = nil
@@ -337,7 +352,10 @@ local function confirmSelection(panel)
     local hostile = targetValue(UnitCanAttack, "player", "target")
     local denied = Core.TapDenied("target")
     local matches = name and (entry.names and entry.names[name] or lower(entry.name) == lower(name))
-    if (name and not matches) or exists == false or dead == true or player == true or hostile == false or denied == true then
+    local eligible = hostile == true or (entry.personal and hostile == false)
+    if (name and not matches) or exists == false or dead == true or player == true
+        or (hostile == false and not entry.personal) or denied == true
+        or (attempt.hostile ~= nil and hostile ~= nil and hostile ~= attempt.hostile) then
         if attempt.guid or (matches and denied == true) then panel.selection = nil end
         return
     end
@@ -345,10 +363,13 @@ local function confirmSelection(panel)
     if InCombatLockdown() then
         -- Pin identity, not eligibility. Revalidate every field on regen.
         -- Never pin a different target while the secure click is still resolving.
-        if matches then attempt.guid = guid end
+        if matches then
+            attempt.guid = guid
+            if attempt.hostile == nil then attempt.hostile = hostile end
+        end
         return
     end
-    if matches and exists == true and dead == false and player == false and hostile == true and denied == false then
+    if matches and exists == true and dead == false and player == false and eligible and denied == false then
         panel.selection = nil
         panel:Hide()
     end
@@ -656,6 +677,7 @@ end
 function Picker.Prepare(app)
     if InCombatLockdown() or not app.db or not NS.PickerModel then return end
     local panel = Picker.frame or create(app)
+    Picker.SyncDirection(app)
     if panel.padHint and (panel:GetAttribute("qtPad") == true) ~= Pad.Enabled() then
         local reopen = panel:IsShown()
         if reopen then panel:Hide() end
@@ -700,27 +722,62 @@ function Picker.PersonalChanged(app)
     if panel:IsShown() then render(panel, app) else reset(panel, app) end
 end
 
+-- Use the opposite edge when the preferred side is too small. If neither
+-- fits, use the larger side and let SetClampedToScreen keep the menu usable.
+local function placePicker(panel, anchor)
+    local direction = panel:GetAttribute("qtDirection")
+    local scale = UIParent:GetEffectiveScale()
+    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+    local pw, ph = panel:GetWidth(), panel:GetHeight()
+    if panel:GetAttribute("qtPad") or not scale or scale <= 0 or not sw or not sh or not pw or not ph then
+        panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+        return
+    end
+    local x, y, width, height, gap
+    if anchor then
+        -- The arrow sits inside or above its button. Clear the whole
+        -- button when opening below it or to its side.
+        if direction and anchor.pickerBound then anchor = anchor:GetParent() or anchor end
+        local factor = anchor:GetEffectiveScale()
+        x, y, width, height = anchor:GetRect()
+        if not x or not y or not width or not height or not factor or factor <= 0 then
+            panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+            return
+        end
+        factor = factor / scale
+        x, y, width, height, gap = x * factor, y * factor, width * factor, height * factor, 3
+    else
+        x, y = GetCursorPosition()
+        x, y, width, height, gap = (x or 0) / scale, (y or 0) / scale, 0, 0, 0
+    end
+    local point, edge, dx, dy
+    if direction == "left" then
+        if x >= pw + gap or x >= sw - x - width then
+            point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
+        else
+            point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0
+        end
+    else
+        local above = sh - y - height
+        local below = direction == "down" and (y >= ph + gap or y >= above)
+            or (not direction and above < ph + gap)
+        if below then
+            point, edge, dx, dy = "TOPLEFT", "BOTTOMLEFT", 0, -gap
+        else
+            point, edge, dx, dy = "BOTTOMLEFT", "TOPLEFT", 0, gap
+        end
+    end
+    if anchor then panel:SetPoint(point, anchor, edge, dx, dy)
+    else panel:SetPoint(point, UIParent, "BOTTOMLEFT", x, y) end
+end
+
 function Picker.Toggle(app, anchor)
     if InCombatLockdown() or not app.db then return end
     local panel = Picker.frame or create(app)
     if panel:IsShown() then panel:Hide(); return end
     reset(panel, app, true)
     panel:ClearAllPoints()
-    local scale = UIParent:GetEffectiveScale()
-    if panel:GetAttribute("qtPad") then
-        panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    elseif anchor then
-        local top = anchor:GetTop()
-        if top and top * anchor:GetEffectiveScale() / scale + panel:GetHeight() + 3 > UIParent:GetHeight() then
-            panel:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -3)
-        else
-            panel:SetPoint("BOTTOMLEFT", anchor, "TOPLEFT", 0, 3)
-        end
-    else
-        local x, y = GetCursorPosition()
-        local point = y / scale + panel:GetHeight() > UIParent:GetHeight() and "TOPLEFT" or "BOTTOMLEFT"
-        panel:SetPoint(point, UIParent, "BOTTOMLEFT", x / scale, y / scale)
-    end
+    placePicker(panel, anchor)
     if not SecureHandlerWrapScript and UISpecialFrames and not panel.escapeRegistered then
         UISpecialFrames[#UISpecialFrames + 1] = "QuestTargetsTargetPicker"
         panel.escapeRegistered = true
@@ -743,30 +800,60 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
         end
     end)
     if SecureHandlerWrapScript and not outOfCombatOnly then
-        -- Use the protected launcher itself for anchoring, including standalone action-bar arrows.
+        -- Restricted handlers cannot call placePicker. The same edge rules
+        -- apply to the live button rectangle and the normalized cursor.
         local position = anchor and [[
-                local screen = control:GetFrameRef("screen")
-                local left, bottom, width, height = self:GetRect()
-                local top = bottom and (bottom + height) * self:GetEffectiveScale() / screen:GetEffectiveScale()
-                if top and top + control:GetHeight() + 3 > screen:GetHeight() then
-                    control:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -3)
-                else
-                    control:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 3)
-                end]]
-            or [[local x, y = self:GetMousePosition()
-                x, y = (x or 0.5) * self:GetWidth(), (y or 0.5) * self:GetHeight()
-                local point = y + control:GetHeight() > self:GetHeight() and "TOPLEFT" or "BOTTOMLEFT"
-                control:SetPoint(point, self, "BOTTOMLEFT", x, y)]]
+                ref = direction and self:GetParent() or self
+                local x, y, w, h = ref:GetRect()
+                local scale, parentScale = ref:GetEffectiveScale(), screen:GetEffectiveScale()
+                if not x or not y or not w or not h or not scale or scale <= 0 or not parentScale or parentScale <= 0 then
+                    control:SetPoint("CENTER", screen, "CENTER", 0, 0)
+                    control:Show()
+                    return false
+                end
+                local f = scale / parentScale
+                x, y, w, h = x*f, y*f, w*f, h*f
+                local gap = 3
+            ]] or [[
+                local x, y = self:GetMousePosition()
+                x, y = (x or 0.5) * sw, (y or 0.5) * sh
+                local w, h, gap = 0, 0, 0
+            ]]
         -- Toggling is the entire action. Returning false consumes the click
         -- before the unused SecureActionButtonTemplate handler runs.
         SecureHandlerWrapScript(launcher, "OnClick", panel,
             [[if button ~= "LeftButton" or down then return end
               if control:IsShown() then control:Hide() else
+                local screen = control:GetFrameRef("screen")
+                if not screen then return false end
+                local sw, sh = screen:GetWidth(), screen:GetHeight()
+                local pw, ph = control:GetWidth(), control:GetHeight()
                 control:ClearAllPoints()
-                if control:GetAttribute("qtPad") then
-                    control:SetPoint("CENTER", control:GetFrameRef("screen"), "CENTER", 0, 0)
+                if control:GetAttribute("qtPad") or not sw or not sh or not pw or not ph then
+                    control:SetPoint("CENTER", screen, "CENTER", 0, 0)
                 else
+                    local direction = control:GetAttribute("qtDirection")
+                    local ref
             ]] .. position .. [[
+                    local point, edge, dx, dy
+                    if direction == "left" then
+                        if x >= pw + gap or x >= sw - x - w then
+                            point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
+                        else
+                            point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0
+                        end
+                    else
+                        local above = sh - y - h
+                        local below = direction == "down" and (y >= ph + gap or y >= above)
+                            or (not direction and above < ph + gap)
+                        if below then
+                            point, edge, dx, dy = "TOPLEFT", "BOTTOMLEFT", 0, -gap
+                        else
+                            point, edge, dx, dy = "BOTTOMLEFT", "TOPLEFT", 0, gap
+                        end
+                    end
+                    if ref then control:SetPoint(point, ref, edge, dx, dy)
+                    else control:SetPoint(point, screen, "BOTTOMLEFT", x, y) end
                 end
                 control:Show()
               end

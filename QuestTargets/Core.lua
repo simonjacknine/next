@@ -280,7 +280,8 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
                 local name, guid = Core.SafeName(UnitName(unit)), UnitGUID and UnitGUID(unit)
                 local identity = readable(guid) and type(guid) == "string" and guid or unit
                 local questNPC = not hostile and entry.finisherNames and entry.finisherNames[name]
-                if name and names[name] and (hostile or questNPC) and not seen[identity] then
+                if name and names[name] and (hostile or questNPC or (entry.personal and hostile == false))
+                    and not seen[identity] then
                     if not requireTap or Core.TapAvailable(unit) then
                         seen[identity] = true
                         candidates[#candidates + 1] = {unit = unit, guid = readable(guid) and guid or nil,
@@ -425,7 +426,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     if requireTap or entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
         Core.lastClick.name = name
         local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
-        local macro = Core.Macro(name, settings, nil, budget - #restore, true)
+        local macro = Core.Macro(name, settings, nil, budget - #restore, not entry.personal)
         return macro and macro .. restore or nil
     end
     Core.lastClick.path = "Namenssuche aus Namensplakette"
@@ -474,10 +475,10 @@ function Core.ValidCurrentTarget(entry, allowFriendly)
         or not readable(player) or player or not readable(hostile) then return false end
     local name = Core.SafeName(UnitName("target"))
     if not name then return false end
-    -- Quest turn-in NPCs are friendly. Only the masterbutton's verified ready
-    -- finishers qualify; a friendly NPC with an unrelated mob name does not.
+    -- A saved personal row may target a friendly NPC directly. Its name
+    -- alone must never qualify a friendly for quest or guide searches.
     if entry.finisherNames and entry.finisherNames[name] then return true end
-    if not hostile and not allowFriendly then return false end
+    if not hostile and not allowFriendly and not (entry.personal and hostile == false) then return false end
     return entry.names and entry.names[name] == true or (not entry.names and entry.name == name)
 end
 
@@ -568,7 +569,7 @@ end
 
 local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     if not entry or not entry.name then return end
-    if not entry.names then return Core.Macro(entry.name, settings, nil, budget, entry.personal) end
+    if not entry.names then return Core.Macro(entry.name, settings, nil, budget) end
     budget = budget or Core.MACRO_BYTES
     -- Combat does not permit validating arbitrary current target names. Preserve
     -- any living hostile target rather than risk losing an already valid one.

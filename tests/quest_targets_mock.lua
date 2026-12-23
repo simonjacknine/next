@@ -22,6 +22,7 @@ function methods:HookScript(event, callback)
         callback(...)
     end
 end
+function methods:GetParent() return self.parent end
 function methods:SetParent(parent)
     self.parent = parent
     if self.secure then

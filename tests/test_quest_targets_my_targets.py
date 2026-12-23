@@ -199,6 +199,45 @@ class MyTargetsTests(unittest.TestCase):
             assert(ui.rows[2].removePersonal:IsShown() and not row.removePersonal:IsShown())
         """)
 
+    def test_friendly_npc_capture_personal_actions_and_separate_master_search(self):
+        self.lua.execute(r"""
+            QuestTargetsDB={myTargetsButton=true,groupQuestZones=false}
+            boot()
+            local app,core=NS.app,NS.Core
+            for _,bad in ipairs({{name='Guard',dead=true}, {name='Guard',player=true},
+                    {name=SECRET}, {name='Bad/say'}, {name='Guard',player=SECRET}}) do
+                units.target=bad
+                QuestTargets_AddCurrentTarget()
+                assert(#app.db.myTargets==0)
+            end
+            units.target={name='Guard',friendly=true}
+            QuestTargets_AddCurrentTarget()
+            assert(app.db.myTargets[1]=='Guard', 'cannot save a friendly NPC')
+            local button=NS.MyTargets.button
+            assert(core.ValidCurrentTarget(button.entry))
+            assert(not core.ValidCurrentTarget({name='Guard'}))
+            assert(not core.ValidCurrentTarget(NS.UI.master.entry))
+            assert(NS.UI.master.entry.hostileOnlyNames.Guard)
+            assert(core.EntryMacro(NS.UI.master.entry,{}):find('/cleartarget [dead][noharm]',1,true))
+            units.target=nil
+            plate('Guard').friendly=true
+            for _,b in ipairs({NS.UI.rows[2],button}) do
+                assert(b.entry.personal)
+                local function check()
+                    local macro=b:GetAttribute('macrotext1')
+                    assert(macro:find('Guard',1,true) and macro:find('/cleartarget [dead]',1,true))
+                    assert(not macro:find('[noharm]',1,true) and not macro:find('/startattack',1,true))
+                end
+                check()
+                b.scripts.PreClick(b,'LeftButton',false)
+                check()
+                b.scripts.PostClick(b,'LeftButton',false)
+                check()
+            end
+            assert(core.NextUnit(button.entry,{})=='nameplate1')
+            assert(not core.NextUnit({name='Guard',names={Guard=true},refs={}},{},true))
+        """)
+
     def test_source_follows_module_settings_and_protected_refresh(self):
         self.lua.execute("""
             QuestTargetsDB={myTargets={'Unseen Mob'}}
@@ -314,6 +353,13 @@ class MyTargetsTests(unittest.TestCase):
             local idx=assert(slots['My Targets'])
             assert(idx>120)
             assert(body[idx]:find('Bear',1,true) and not body[idx]:find('Waldwolf',1,true))
+            assert(not body[idx]:find('[noharm]',1,true) and not body[idx]:find('/startattack',1,true))
+            units.target={name='Bear',friendly=true}
+            NS.MyTargets.SyncMacro(app)
+            assert(body[idx]:find('/stopmacro [exists,noharm,nodead]',1,true))
+            assert(NS.Core.SearchMacroMatches(app.personalMacro.entry,body[idx]))
+            units.target=nil
+            NS.MyTargets.SyncMacro(app)
             assert(body[idx]:find('/tm ',1,true))
             app.db.targetFeedback.myTargets=1
             app:Refresh()

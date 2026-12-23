@@ -5,6 +5,10 @@
 ### Questie
 - Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
 
+### Selettore dei bersagli
+- Puoi aprire il selettore **verso il basso** con la barra orizzontale o **a sinistra** con la barra verticale. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato.
+- Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
+
 ## 1.9.18 – 22 dicembre 2026
 
 ### Questie

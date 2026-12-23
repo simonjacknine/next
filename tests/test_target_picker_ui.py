@@ -325,9 +325,14 @@ class TargetPickerUITests(unittest.TestCase):
             local function handle(frame)
                 local proxy = {}
                 setmetatable(proxy, {__index=function(_, method)
-                    if method=='GetFrameRef' then return function(_, key) return handle(frame.refs[key]) end end
-                    if method=='GetMousePosition' then return function() return 0.5,0.5 end end
-                    if method=='GetRect' then return function() return 10,frame.top-20,20,20 end end
+                    if method=='GetParent' then return function()
+                        return frame.parent and handle(frame.parent)
+                    end end
+                    if method=='GetFrameRef' then return function(_, key)
+                        local ref=frame.refs and frame.refs[key]
+                        return ref and handle(ref)
+                    end end
+                    if method=='GetMousePosition' then return function() return frame.mouseX or 0.5,frame.mouseY or 0.5 end end
                     if method=='SetBindingClick' then return function(_, _, key, name)
                         frame.bound={key,name}
                         frame.shortcuts=frame.shortcuts or {}
@@ -372,6 +377,72 @@ class TargetPickerUITests(unittest.TestCase):
                 for _, stage in ipairs({'PreClick','OnClick','PostClick'}) do
                     if frame:GetScript(stage) then frame:GetScript(stage)(frame,'LeftButton',false) end
                 end
+            end
+        """)
+
+    def test_layout_directions_on_buttons_and_cursor_before_and_during_combat(self):
+        self.install_secure_clicks()
+        self.lua.execute("""
+            QuestTargetsDB={pickerOpenDown=true,pickerOpenLeft=true}
+            boot()
+            local app,picker=NS.app,NS.TargetPicker
+            local panel,screen=picker.frame,QuestTargetsOpenPicker
+            screen:SetSize(1920,1080)
+            assert(panel.clampedToScreen)
+            local master=NS.UI.master
+            local arrow
+            for _,f in ipairs(frames) do
+                if f.parent==master and f.pickerBound then arrow=f end
+            end
+            assert(arrow)
+            local function check(expected,relative)
+                if not combat then
+                    picker.Toggle(app,arrow)
+                    assert(panel.point[1]==expected and panel.point[3]==relative, 'normal '..expected)
+                    assert(panel.point[2]==(expected=='CENTER' and UIParent or master),'wrong picker anchor')
+                    picker.Toggle(app,arrow)
+                end
+                press(arrow)
+                assert(panel:IsShown() and panel.point[1]==expected and panel.point[3]==relative,'secure '..expected)
+                press(arrow)
+            end
+            local function cursor(expected)
+                if not combat then
+                    cursorX,cursorY=screen.mouseX*1920,screen.mouseY*1080
+                    picker.Toggle(app)
+                    assert(panel.point[1]==expected,'cursor '..expected)
+                    picker.Toggle(app)
+                end
+                press(screen)
+                assert(panel:IsShown() and panel.point[1]==expected,'secure cursor '..expected)
+                press(screen)
+            end
+            for _,orientation in ipairs({'horizontal','vertical'}) do
+                app.db.masterOrientation=orientation
+                picker.Prepare(app)
+                master:SetScale(0.75)
+                for _,locked in ipairs({false,true}) do
+                    combat=locked
+                    master.left,master.top=620,700
+                    screen.mouseX,screen.mouseY=0.5,0.5
+                    if orientation=='horizontal' then
+                        check('TOPLEFT','BOTTOMLEFT')
+                        cursor('TOPLEFT')
+                        master.top=45;screen.mouseY=0.01
+                        check('BOTTOMLEFT','TOPLEFT')
+                        cursor('BOTTOMLEFT')
+                    else
+                        check('TOPRIGHT','TOPLEFT')
+                        cursor('TOPRIGHT')
+                        master.left=300;screen.mouseX=0.01 -- only 225 UI units left
+                        check('TOPLEFT','TOPRIGHT')
+                        cursor('TOPLEFT')
+                    end
+                    master.GetRect=function() return nil end
+                    check('CENTER','CENTER')
+                    master.GetRect=nil
+                end
+                combat=false
             end
         """)
 

@@ -60,7 +60,12 @@ hotkey and macro without restarting the search.
 | Search one quest | Open the **Target Tracker** with `/qt` and click the compass beside the quest. |
 | Keep targeting that quest | Right-click its icon to focus it and bind **Target focused quest** to a second key. Your main key still searches all enabled sources. |
 | Pick one mob from a quest | Click the three gold arrows above the master compass. Expand the quest in the **Target picker** and choose a mob. |
-| Find the same mob later | In the tracker, save your current mob or add it by name. Open **My Targets** in the picker to find it again. |
+| Find an NPC again | Save your current target in the tracker or add it by name. Open **My Targets** in the picker to select it again. This also works for friendly NPCs without attacking them. |
+
+Under **Buttons & Bar → Target picker**, you can choose to open the picker
+**below a horizontal bar** or **to the left of a vertical bar**. Both options
+start off. If there's too little room near the screen edge, the picker can
+switch sides.
 
 Bind **Open target picker** to use the list even when the bar and tracker are hidden.
 For a separate action-bar button, put `/qt picker` in its own macro.

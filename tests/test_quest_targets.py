@@ -481,6 +481,20 @@ class QuestTargetsTests(unittest.TestCase):
             assert(-arrowToggle.point[3]+arrowToggle.height<=-macroToggle.point[3])
             assert(-macroToggle.point[3]+macroToggle.height<=-outsideToggle.point[3])
             assert(-outsideToggle.point[3]+outsideToggle.height<=group.height)
+            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft'}) do
+                local toggle=panel[key]
+                assert(toggle.parent==group and -toggle.point[3]+toggle.height<=group.height)
+                assert(not toggle:GetChecked() and app.db[key]==false)
+                toggle.scripts.OnClick()
+                assert(toggle:GetChecked() and app.db[key])
+            end
+            ActionButton12:SetSize(40,40)
+            ActionButton12.top=700
+            macroArrow.scripts.PreClick(macroArrow,'LeftButton',false)
+            local picker=NS.TargetPicker.frame
+            assert(picker:IsShown() and picker.point[2]==ActionButton12)
+            assert(picker.point[1]=='TOPLEFT' and picker.point[3]=='BOTTOMLEFT')
+            macroArrow.scripts.PreClick(macroArrow,'LeftButton',false)
             arrowToggle.scripts.OnClick()
             assert(arrow:IsShown() and arrowToggle:GetChecked() and app.db.showPickerArrow)
             assert(not app.db.pickerCloseOutside)
@@ -493,10 +507,13 @@ class QuestTargetsTests(unittest.TestCase):
             combat=true
             arrowToggle.scripts.OnClick()
             macroToggle.scripts.OnClick()
+            panel.pickerOpenDown.scripts.OnClick()
+            assert(not app.db.pickerOpenDown and picker:GetAttribute('qtDirection')=='down')
             assert(app.db.showPickerArrow and not arrow:IsShown())
             assert(app.db.showPickerMacroArrow and not macroArrow:IsShown())
             combat=false
             event('PLAYER_REGEN_ENABLED')
+            assert(picker:GetAttribute('qtDirection')==nil)
             assert(arrow:IsShown() and macroArrow:IsShown())
             for _,language in ipairs(NS.LANGUAGES) do
                 app.db.language=language
@@ -1044,7 +1061,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'window','myTargetsTitle','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
-                'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
+                'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside','pickerOpenDown','pickerOpenLeft',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','wowProIntegration','openXPIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
@@ -1069,6 +1086,13 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
             assert(moduleSetting.GetValue()==true)
+            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft'}) do
+                local option=nativeSettings['QUESTTARGETS_'..key]
+                assert(option.GetValue()==false and option.default==false, key)
+                option.SetValue(true)
+                assert(NS.app.db[key] and option.GetValue()==true, key)
+                option.SetValue(false)
+            end
             for _,key in ipairs({'showPickerArrow','showPickerMacroArrow','pickerCloseOutside','myTargetsIntegration',
                     'masterBackground','masterBorder'}) do
                 local option=nativeSettings['QUESTTARGETS_'..key]

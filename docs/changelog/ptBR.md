@@ -5,6 +5,10 @@
 ### Questie
 - Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.
 
+### Seletor de alvos
+- Você pode abrir o seletor **para baixo** com a barra horizontal ou **à esquerda** com a barra vertical. Perto da borda da tela, ele muda de lado se precisar de espaço.
+- Agora você pode salvar e selecionar PNJs amigáveis em **Meus alvos** sem atacá-los.
+
 ## 1.9.18 – 22 de dezembro de 2026
 
 ### Questie

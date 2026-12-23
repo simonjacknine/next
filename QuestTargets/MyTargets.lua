@@ -95,7 +95,7 @@ function QuestTargets_AddCurrentTarget()
     if not app or not app.db then return end
     if InCombatLockdown() then message("commandCombat"); return end
     local name = safeName(UnitName("target"))
-    if not name or not Core.ValidCurrentTarget({name=name}) then
+    if not name or not Core.ValidCurrentTarget({name=name, personal=true}) then
         message("myTargetsInvalidCurrent")
         return
     end
@@ -113,7 +113,9 @@ local function targetEntry(app)
         if #names > 0 then
             local pool, list = {}, {}
             for index, name in ipairs(names) do pool[name], list[index] = true, name end
-            entry = {name=list[1], nameList=list, names=pool, refs={}, hostileOnlyNames=pool, distanceOrder=true}
+            -- Only direct My Targets actions accept non-attackable NPCs. The
+            -- combined Master search builds its own hostile-only name set.
+            entry = {name=list[1], nameList=list, names=pool, refs={}, personal=true, distanceOrder=true}
         end
         app.personalTargetEntry, app.personalTargetSource, app.personalTargetCount = entry, names, #names
     end
@@ -128,7 +130,13 @@ function MyTargets.SyncMacro(app)
     local key = entry and entry.proximityKey
     local previous = app.personalMacro
     local start = previous and previous.entry == entry and previous.key == key and previous.start or nil
-    local keep = entry and Core.ValidCurrentTarget(entry) and "/stopmacro [exists,harm,nodead]\n" or ""
+    local keep = ""
+    if entry and Core.ValidCurrentTarget(entry) then
+        local hostile = UnitCanAttack("player", "target")
+        if Core.Readable(hostile) and type(hostile) == "boolean" then
+            keep = hostile and "/stopmacro [exists,harm,nodead]\n" or "/stopmacro [exists,noharm,nodead]\n"
+        end
+    end
     local commands, nextIndex = Core.EntryMacro(entry, buttonFeedback(app), start, nil,
         Core.MACRO_BYTES - #CALLBACK - 4 - #keep)
     local search = commands and keep .. commands

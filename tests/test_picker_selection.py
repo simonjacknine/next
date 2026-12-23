@@ -17,14 +17,14 @@ class PickerSelectionTests(unittest.TestCase):
             panel.personalTab:GetScript('OnClick')()
         """)
 
-    def test_row_requires_a_matching_living_unclaimed_hostile_npc(self):
+    def test_row_requires_a_matching_living_unclaimed_npc(self):
         self.lua.execute("""
             local row = panel.rows[1]
             press(row)
             assert(panel:IsShown(), 'no target')
             for _, target in ipairs({
                 {name='Snow Bear'}, {name='Silver Fox', dead=true},
-                {name='Silver Fox', friendly=true}, {name='Silver Fox', player=true},
+                {name='Silver Fox', player=true}, {name='Silver Fox', player=true, friendly=true},
                 {name='Silver Fox', denied=true}, {name='Silver Fox', denied=SECRET},
                 {name=SECRET},
             }) do
@@ -44,6 +44,36 @@ class PickerSelectionTests(unittest.TestCase):
             UnitIsTapDenied = function() return false end
             press(row)
             assert(not panel:IsShown(), 'already targeting selected mob')
+        """)
+
+    def test_personal_row_keeps_a_friendly_npc_but_quest_rows_still_need_a_hostile(self):
+        self.lua.execute("""
+            local row=panel.rows[1]
+            local friendly={name='Silver Fox',friendly=true,guid='Creature-1'}
+            local function check()
+                local macro=row:GetAttribute('macrotext1')
+                assert(macro:find('/targetexact Silver Fox',1,true))
+                assert(not macro:find('[noharm]',1,true) and not macro:find('/startattack',1,true))
+            end
+            check()
+            units.nameplate1=friendly
+            nameplates[1]={namePlateUnitToken='nameplate1'}
+            row.scripts.PreClick(row,'LeftButton',false)
+            check()
+            units.target=friendly
+            row.scripts.PostClick(row,'LeftButton',false)
+            assert(not panel:IsShown())
+            press(QuestTargetsOpenPicker)
+            panel.questsTab:GetScript('OnClick')()
+            units.target={name='Waldwolf',friendly=true}
+            press(panel.rows[1])
+            assert(panel:IsShown())
+            panel.personalTab:GetScript('OnClick')()
+            combat=true; event('PLAYER_REGEN_DISABLED')
+            units.target=friendly; press(row)
+            assert(panel:IsShown())
+            combat=false; event('PLAYER_REGEN_ENABLED')
+            assert(not panel:IsShown())
         """)
 
     def test_delayed_results_belong_to_the_most_recent_click_and_opening(self):

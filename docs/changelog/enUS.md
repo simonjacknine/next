@@ -7,6 +7,10 @@ Player-facing changes, newest version first. Historical installation notes apply
 ### Questie
 - **Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.
 
+### Target picker
+- Choose **down** for a horizontal bar or **left** for a vertical bar. The picker switches sides when it needs more room.
+- You can now save and select friendly NPCs in **My Targets** without attacking them.
+
 ## 1.9.18 – Dec 22, 2026
 
 ### Questie
