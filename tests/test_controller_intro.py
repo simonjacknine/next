@@ -1077,6 +1077,9 @@ class ControllerIntroTests(unittest.TestCase):
         self.lua.execute("""
             pad('PAD2')
             NS.app.db.myTargets={'Wolf','Scorpion'}
+            NS.app.db.pickerOpenDown=true
+            NS.TargetPicker.SyncDirection(NS.app)
+            assert(panel:GetAttribute('qtDirection')=='down')
             panel.preferPersonal=true
             NS.TargetPicker.RefreshTutorial(NS.app)
             combat=true; event('PLAYER_REGEN_DISABLED')

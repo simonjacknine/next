@@ -6,6 +6,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen.",
                 }},
+                { title = "Zielauswahl", items = {
+                    "Bei waagerechter Leiste kannst du die Zielauswahl **nach unten** öffnen, bei senkrechter **nach links**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus.",
+                    "Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen.",
+                }},
             }},
         { version = "1.9.18", date = "22.12.2026", sections = {
                 { title = "Questie", items = {
@@ -601,6 +605,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "Preview", sections = {
                 { title = "Questie", items = {
                     "**Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.",
+                }},
+                { title = "Target picker", items = {
+                    "Choose **down** for a horizontal bar or **left** for a vertical bar. The picker switches sides when it needs more room.",
+                    "You can now save and select friendly NPCs in **My Targets** without attacking them.",
                 }},
             }},
         { version = "1.9.18", date = "Dec 22, 2026", sections = {
@@ -1198,6 +1206,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.",
                 }},
+                { title = "Seleccionar objetivo", items = {
+                    "Puedes abrir el selector **hacia abajo** con la barra horizontal o **a la izquierda** con la barra vertical. Si falta espacio junto al borde de la pantalla, se abre al otro lado.",
+                    "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
+                }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
@@ -1793,6 +1805,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "Aperçu", sections = {
                 { title = "Questie", items = {
                     "Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.",
+                }},
+                { title = "Sélection de cibles", items = {
+                    "Vous pouvez ouvrir le sélecteur **vers le bas** avec une barre horizontale ou **à gauche** avec une barre verticale. Près du bord de l’écran, il change de côté si nécessaire.",
+                    "Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.",
                 }},
             }},
         { version = "1.9.18", date = "22 décembre 2026", sections = {
@@ -2390,6 +2406,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.",
                 }},
+                { title = "Hedef seçimi", items = {
+                    "Hedef seçimini yatay çubukta **aşağı**, dikey çubukta **sola** doğru açabilirsin. Ekran kenarında yer kalmazsa diğer tarafa açılır.",
+                    "Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.",
+                }},
             }},
         { version = "1.9.18", date = "22 Aralık 2026", sections = {
                 { title = "Questie", items = {
@@ -2985,6 +3005,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "预览", sections = {
                 { title = "Questie", items = {
                     "移动 Questie 任务追踪框时，**Next! 图标**会跟随对应的任务一起移动。拖动边框缩小窗口时，放不下的图标会立即隐藏，无需松开鼠标。",
+                }},
+                { title = "选择目标", items = {
+                    "按钮栏横向排列时可选择**向下**展开，纵向排列时可选择**向左**展开。屏幕边缘空间不足时，选择器会自动换到另一侧。",
+                    "现在可以在**我的目标**中保存并选中友方 NPC，不会对其发起攻击。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -3582,6 +3606,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.",
                 }},
+                { title = "Seletor de alvos", items = {
+                    "Você pode abrir o seletor **para baixo** com a barra horizontal ou **à esquerda** com a barra vertical. Perto da borda da tela, ele muda de lado se precisar de espaço.",
+                    "Agora você pode salvar e selecionar PNJs amigáveis em **Meus alvos** sem atacá-los.",
+                }},
             }},
         { version = "1.9.18", date = "22 de dezembro de 2026", sections = {
                 { title = "Questie", items = {
@@ -3745,6 +3773,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "Anteprima", sections = {
                 { title = "Questie", items = {
                     "Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.",
+                }},
+                { title = "Selettore dei bersagli", items = {
+                    "Puoi aprire il selettore **verso il basso** con la barra orizzontale o **a sinistra** con la barra verticale. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato.",
+                    "Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.",
                 }},
             }},
         { version = "1.9.18", date = "22 dicembre 2026", sections = {
@@ -3910,6 +3942,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Questie 퀘스트 추적 창을 옮겨도 **Next! 아이콘**이 각 퀘스트 옆에 그대로 표시됩니다. 창 가장자리를 끌어 크기를 줄이면 창 안에 다 들어가지 않는 아이콘은 마우스 버튼을 놓기 전에도 바로 사라집니다.",
                 }},
+                { title = "대상 선택", items = {
+                    "가로 막대에서는 **아래쪽**, 세로 막대에서는 **왼쪽**으로 대상 선택 창을 열 수 있습니다. 화면 가장자리에 공간이 부족하면 반대쪽으로 열립니다.",
+                    "이제 **내 대상**에 우호적인 NPC도 저장할 수 있습니다. 해당 NPC를 선택해도 공격을 시작하지 않습니다.",
+                }},
             }},
         { version = "1.9.18", date = "2026년 12월 22일", sections = {
                 { title = "Questie", items = {
@@ -4073,6 +4109,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "プレビュー", sections = {
                 { title = "Questie", items = {
                     "Questie のトラッカーを移動しても、**Next! のアイコン**は各クエストの横に表示されます。枠をドラッグして縮めると、収まらなくなったアイコンはドラッグ中でもすぐに消えます。",
+                }},
+                { title = "ターゲット選択", items = {
+                    "横向きのバーでは**下**に、縦向きのバーでは**左**に開くように設定できます。画面の端でスペースが足りない場合は、反対側に開きます。",
+                    "**マイターゲット**に友好的な NPC も保存できるようになりました。選択しても攻撃は始まりません。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -4238,6 +4278,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "移動 Questie 任務追蹤框時，**Next! 圖示**會跟著對應的任務一起移動。拖曳邊框縮小視窗時，放不下的圖示會立即隱藏，無須放開滑鼠按鍵。",
                 }},
+                { title = "目標選擇器", items = {
+                    "按鈕列水平排列時可選擇**向下**展開，垂直排列時可選擇**向左**展開。螢幕邊緣空間不足時，選擇器會改在另一側展開。",
+                    "現在可以在**我的目標**中儲存並選取友方 NPC，不會對其發動攻擊。",
+                }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
                 { title = "Questie", items = {
@@ -4401,6 +4445,10 @@ NS.PatchNotesData = {
         { version = "1.9.19", date = "Предпросмотр", sections = {
                 { title = "Questie", items = {
                     "При перемещении окна отслеживания Questie **значки Next!** остаются рядом со своими заданиями. Когда вы тянете за край окна, чтобы уменьшить его, значки исчезают, как только перестают помещаться целиком.",
+                }},
+                { title = "Выбор цели", items = {
+                    "Окно выбора цели можно открывать **вниз** при горизонтальной панели и **влево** при вертикальной. Если у края экрана мало места, окно откроется с другой стороны.",
+                    "Теперь в **Мои цели** можно добавлять дружественных неигровых персонажей и выбирать их без атаки.",
                 }},
             }},
         { version = "1.9.18", date = "22 декабря 2026 г.", sections = {
@@ -4566,6 +4614,10 @@ NS.PatchNotesData = {
                 { title = "Questie", items = {
                     "Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.",
                 }},
+                { title = "Selector de objetivos", items = {
+                    "Puedes abrir el selector **hacia abajo** con la barra horizontal o **a la izquierda** con la barra vertical. Si falta espacio cerca del borde de la pantalla, se abre del otro lado.",
+                    "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
+                }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
@@ -4728,7 +4780,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.19"] = {types={{"fixed"}}},
+    ["1.9.19"] = {types={{"fixed"}, {"added", "added"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
     ["1.9.17"] = {date="2026-12-21", types={{"changed", "changed"}, {"fixed"}}},
     ["1.9.16"] = {date="2026-12-20", types={{"fixed"}, {"added"}, {"added"}, {"added"}}},

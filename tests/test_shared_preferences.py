@@ -129,6 +129,40 @@ class SharedPreferencesTests(unittest.TestCase):
             assert(GetMacroBody(GetMacroIndexByName('My Targets')):find('Main Wolf',1,true))
         """)
 
+    def test_friendly_target_and_picker_preferences_survive_reload(self):
+        setup = "function GetBuildInfo() return '1.60.1', '71619', '', 16001 end"
+        self.login('Main', setup=setup)
+        self.lua.execute("""
+            db.pickerOpenDown, db.pickerOpenLeft = true, true
+            NS.TargetPicker.Toggle(NS.app)
+            local panel = NS.TargetPicker.frame
+            units.target = {name='Innkeeper', friendly=true}
+            panel.current:GetScript('OnClick')(panel.current, 'LeftButton')
+            assert(QuestTargetsDB.myTargets[1]=='Innkeeper' and characterMacros['My Targets'])
+        """)
+        self.logout()
+        self.login('Main', setup=setup)
+        self.lua.execute("""
+            assert(db.pickerOpenDown and db.pickerOpenLeft)
+            assert(#db.myTargets==1 and db.myTargets[1]=='Innkeeper')
+            NS.TargetPicker.Toggle(NS.app)
+            local panel = NS.TargetPicker.frame
+            assert(panel:GetAttribute('qtDirection')=='down')
+            panel.personalTab:GetScript('OnClick')()
+            local row = panel.rows[1]
+            row.scripts.PreClick(row, 'LeftButton', false)
+            local function verify(body, command)
+                assert(body:find(command,1,true), body)
+                assert(not body:find('[noharm]',1,true) and not body:find('attack',1,true))
+            end
+            verify(characterMacros['My Targets'], '/targetexact [noexists] Innkeeper')
+            verify(row:GetAttribute('macrotext1'), '/targetexact Innkeeper')
+            units.target = {name='Innkeeper', friendly=true}
+            event('PLAYER_TARGET_CHANGED')
+            row.scripts.PostClick(row, 'LeftButton', false)
+            assert(not panel:IsShown())
+        """)
+
     def test_upgrade_defer_confirm_then_other_characters_in_both_binding_modes(self):
         for mode in (1, 2):
             with self.subTest(binding_mode=mode):

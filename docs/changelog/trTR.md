@@ -7,6 +7,10 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ### Questie
 - Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
 
+### Hedef seçimi
+- Hedef seçimini yatay çubukta **aşağı**, dikey çubukta **sola** doğru açabilirsin. Ekran kenarında yer kalmazsa diğer tarafa açılır.
+- Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.
+
 ## 1.9.18 – 22 Aralık 2026
 
 ### Questie

@@ -75,7 +75,7 @@ local function setDividerStyle(app, index)
     UI.UpdateMasterSettings(app)
 end
 
-local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside"}
+local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside", "pickerOpenDown", "pickerOpenLeft"}
 
 function UI.TargetBarEnabled(app)
     return not app.tutorialBarHidden and not app.db.hotkeysOnly
@@ -87,6 +87,8 @@ local function setPickerOption(app, key, value)
         NS.PickerLaunchers.SyncMaster(app, UI.TargetBarEnabled(app) and not app.db.masterHidden)
     elseif key == "showPickerMacroArrow" then
         NS.PickerLaunchers.Sync(app)
+    elseif key == "pickerOpenDown" or key == "pickerOpenLeft" then
+        NS.TargetPicker.SyncDirection(app)
     end
 end
 
@@ -1315,7 +1317,9 @@ function UI.LayoutSettings(app)
     local keys = {"general", "targetMarkers", "buttons", "hotkeys"}
     local feedbackSpace = #feedbackButtons * 32
     local macroSpace = NS.MasterMacro.Available() and 32 or 0
-    local heights = {702, 308 + feedbackSpace, 1740 + macroSpace, 460}
+    local pickerHeight = 48 + 30 * #pickerOptions
+    local modulesTop = 266 + macroSpace + pickerHeight + 24
+    local heights = {702, 308 + feedbackSpace, modulesTop + 1312, 460}
     panel.body = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.body:SetPoint("TOPLEFT", 8, -78)
     panel.body:SetPoint("BOTTOMRIGHT", -8, 8)
@@ -1365,10 +1369,10 @@ function UI.LayoutSettings(app)
     local language = settingsBox(general, "language", -492, 102)
     local marking = settingsBox(markers, "targetMarkers", -32, 260 + feedbackSpace)
     local buttonDisplay = settingsBox(master, "display", -32, 210 + macroSpace)
-    local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, 138)
-    local modules = settingsBox(master, "barModulesSection", -428 - macroSpace, 390)
-    local bar = settingsBox(master, "barAppearanceSection", -842 - macroSpace, 474)
-    local trackers = settingsBox(master, "integrationSection", -1340 - macroSpace, 369)
+    local picker = settingsBox(master, "pickerTitle", -266 - macroSpace, pickerHeight)
+    local modules = settingsBox(master, "barModulesSection", -modulesTop, 390)
+    local bar = settingsBox(master, "barAppearanceSection", -modulesTop - 414, 474)
+    local trackers = settingsBox(master, "integrationSection", -modulesTop - 912, 369)
     local bindings = settingsBox(hotkeys, "hotkeys", -32, 418)
     panel.groups = {display, window, language, marking, buttonDisplay, picker, modules, bar, trackers, bindings}
     panel.displayText:Hide()
@@ -1930,7 +1934,8 @@ local function nativeSettings(app)
 
     section("pickerTitle")
     for _, key in ipairs(pickerOptions) do
-        checkboxSetting(key, true, function() return app.db[key] end,
+        local default = key ~= "pickerOpenDown" and key ~= "pickerOpenLeft"
+        checkboxSetting(key, default, function() return app.db[key] end,
             function(value) setPickerOption(app, key, value) end, key .. "Tip")
     end
 
@@ -2009,6 +2014,7 @@ local function nativeSettings(app)
         function() return app.db.masterOrientation == "vertical" and 2 or 1 end,
         function(value)
             app.db.masterOrientation = value == 2 and "vertical" or "horizontal"
+            NS.TargetPicker.SyncDirection(app)
             app:Schedule()
         end,
         function() return {L("masterHorizontal"), L("masterVertical")} end, "masterOrientationTip")
@@ -2514,6 +2520,7 @@ function UI.CreateMasterSettings(app, category)
             info.checked = app.db.masterOrientation == choice
             info.func = function()
                 app.db.masterOrientation = choice
+                NS.TargetPicker.SyncDirection(app)
                 UI.UpdateMasterSettings(app)
                 app:Schedule()
             end
