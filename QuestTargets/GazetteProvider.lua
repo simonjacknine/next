@@ -12,63 +12,8 @@ local function plainText(value)
     return (value:gsub("%*%*(.-)%*%*", "%1"))
 end
 
--- One row per section, in the same order for every translation. Older
--- releases keep their published Markdown, including any closing paragraphs.
+-- The generator shares the German source categories across all translations.
 local metadata = NS.GazetteReleases
-metadata["1.9.19"].types = {
-    {"added", "changed", "added"}, -- Mrrml's exercises, replay and effects
-}
-metadata["1.9.18"].types = {
-    {"fixed"}, -- Questie tracker
-    {"fixed"}, -- Feedback diagnostics
-}
-metadata["1.9.17"].types = {
-    {"changed", "changed"}, -- RareScanner zone search and removed marks
-    {"fixed"}, -- WoW-Pro module status
-}
-metadata["1.9.16"].types = {
-    {"fixed"}, -- RareScanner area overlays
-    {"added"}, -- WoW-Pro
-    {"added"}, -- OpenXP
-    {"added"}, -- Patch notes window
-}
-metadata["1.9.15"].types = {
-    {"important"}, -- Temporary RareScanner targeting pause
-}
-metadata["1.9.14"].types = {
-    {"fixed"}, -- Performance
-}
-metadata["1.9.13"].types = {
-    {"important"}, -- QuestieDB update for WoW Forever
-}
-metadata["1.9.12"].types = {
-    {"fixed"}, -- Macros
-}
-metadata["1.9.11"].types = {
-    {"fixed"}, -- Gamepad
-}
-metadata["1.9.10"].types = {
-    {"added"}, -- Gamepad
-    {"changed"}, -- Macros
-}
-metadata["1.9.9"].types = {
-    {"fixed", "fixed"}, -- Macros
-    {"fixed"}, -- Targeting
-    {"changed"}, -- Addon Gazette
-}
-metadata["1.9.8"].types = {
-    {"fixed", "changed"}, -- Macros
-    {"fixed", "fixed", "fixed"}, -- Targeting
-    {"fixed", "changed"}, -- Quest Tracker
-    {"changed"}, -- Patch Notes
-}
-metadata["1.9.7"].types = {
-    {"added", "fixed"}, -- Macros
-    {"fixed", "fixed"}, -- Targeting
-    {"fixed", "changed"}, -- RareScanner
-    {"fixed", "fixed"}, -- Quest Tracker
-    {"fixed", "fixed", "changed", "important", "changed", "added"}, -- Controls and diagnostics
-}
 
 local legacyTypes = {
     added = "new", changed = "improved", fixed = "fixed", important = "important",
