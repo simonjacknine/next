@@ -481,13 +481,15 @@ class QuestTargetsTests(unittest.TestCase):
             assert(-arrowToggle.point[3]+arrowToggle.height<=-macroToggle.point[3])
             assert(-macroToggle.point[3]+macroToggle.height<=-outsideToggle.point[3])
             assert(-outsideToggle.point[3]+outsideToggle.height<=group.height)
-            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft'}) do
+            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft','pickerOpenRight'}) do
                 local toggle=panel[key]
                 assert(toggle.parent==group and -toggle.point[3]+toggle.height<=group.height)
                 assert(not toggle:GetChecked() and app.db[key]==false)
                 toggle.scripts.OnClick()
                 assert(toggle:GetChecked() and app.db[key])
             end
+            assert(not panel.pickerOpenLeft:GetChecked() and not app.db.pickerOpenLeft)
+            assert(panel.pickerOpenDown:GetChecked() and panel.pickerOpenRight:GetChecked())
             ActionButton12:SetSize(40,40)
             ActionButton12.top=700
             macroArrow.scripts.PreClick(macroArrow,'LeftButton',false)
@@ -515,10 +517,26 @@ class QuestTargetsTests(unittest.TestCase):
             event('PLAYER_REGEN_ENABLED')
             assert(picker:GetAttribute('qtDirection')==nil)
             assert(arrow:IsShown() and macroArrow:IsShown())
+            app.db.masterOrientation='vertical'
+            ActionButton12.left=0
+            macroArrow.scripts.PreClick(macroArrow,'LeftButton',false)
+            assert(picker:IsShown() and picker.point[2]==ActionButton12)
+            assert(picker.point[1]=='TOPLEFT' and picker.point[3]=='TOPRIGHT' and picker.point[4]>0)
+            macroArrow.scripts.PreClick(macroArrow,'LeftButton',false)
+            combat=true
+            panel.pickerOpenLeft.scripts.OnClick()
+            assert(not panel.pickerOpenRight:GetChecked() and not app.db.pickerOpenRight)
+            assert(picker:GetAttribute('qtDirection')=='right')
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(picker:GetAttribute('qtDirection')=='left')
+            panel.pickerOpenLeft.scripts.OnClick()
+            assert(picker:GetAttribute('qtDirection')==nil)
             for _,language in ipairs(NS.LANGUAGES) do
                 app.db.language=language
                 NS.UI.ApplyLanguage(app)
-                for _,key in ipairs({'showPickerArrow', 'showPickerMacroArrow', 'pickerCloseOutside'}) do
+                for _,key in ipairs({'showPickerArrow','showPickerMacroArrow','pickerCloseOutside',
+                        'pickerOpenDown','pickerOpenLeft','pickerOpenRight'}) do
                     local toggle=panel[key]
                     assert(toggle.caption.text==NS.L(key) and toggle.caption.text~=key)
                     GameTooltip:ClearLines()
@@ -1061,7 +1079,7 @@ class QuestTargetsTests(unittest.TestCase):
                 'window','myTargetsTitle','feedbackQuestie','feedbackEllesmere','preferredRaidIcon','muteDeadTargetSound',
                 'hotkeys','masterDefault','focusHotkey','itemTreeBinding','rareScannerBinding','targetTrackerBinding','restedXPBinding','pickerBinding','myTargetsAddCurrent'})
             local expectedButtons={'display','showMaster','showMyTargetsButton','showItemTreeButton','showRareScannerButton','showTooltips',
-                'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside','pickerOpenDown','pickerOpenLeft',
+                'pickerTitle','showPickerArrow','showPickerMacroArrow','pickerCloseOutside','pickerOpenDown','pickerOpenLeft','pickerOpenRight',
                 'barModulesSection','masterAllModules','myTargetsIntegration','polestarIntegration','followTheArrowIntegration','guidelimeIntegration','adventureGuideIntegration','wowProIntegration','openXPIntegration','restedXPIntegration',
                 'itemTreeIntegration','rareScannerIntegration','rareScannerZone','barAppearanceSection',
                 'masterOrientation','buttonSize','masterSpacing','masterBackground','masterBorder','masterDividers','masterDividerStyle',
@@ -1086,13 +1104,26 @@ class QuestTargetsTests(unittest.TestCase):
             end
             local moduleSetting=nativeSettings.QUESTTARGETS_masterAllModules
             assert(moduleSetting.GetValue()==true)
-            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft'}) do
+            for _,key in ipairs({'pickerOpenDown','pickerOpenLeft','pickerOpenRight'}) do
                 local option=nativeSettings['QUESTTARGETS_'..key]
                 assert(option.GetValue()==false and option.default==false, key)
                 option.SetValue(true)
                 assert(NS.app.db[key] and option.GetValue()==true, key)
                 option.SetValue(false)
             end
+            local refreshed
+            Settings.NotifyUpdate=function(variable)
+                assert(nativeSettings[variable].GetValue()==false)
+                refreshed=variable
+            end
+            local left,right=nativeSettings.QUESTTARGETS_pickerOpenLeft,nativeSettings.QUESTTARGETS_pickerOpenRight
+            left.SetValue(true)
+            right.SetValue(true)
+            assert(not left.GetValue() and right.GetValue() and refreshed==left.variable)
+            left.SetValue(true)
+            assert(left.GetValue() and not right.GetValue() and refreshed==right.variable)
+            left.SetValue(false)
+            Settings.NotifyUpdate=nil
             for _,key in ipairs({'showPickerArrow','showPickerMacroArrow','pickerCloseOutside','myTargetsIntegration',
                     'masterBackground','masterBorder'}) do
                 local option=nativeSettings['QUESTTARGETS_'..key]

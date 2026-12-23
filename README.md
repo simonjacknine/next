@@ -62,10 +62,11 @@ hotkey and macro without restarting the search.
 | Pick one mob from a quest | Click the three gold arrows above the master compass. Expand the quest in the **Target picker** and choose a mob. |
 | Find an NPC again | Save your current target in the tracker or add it by name. Open **My Targets** in the picker to select it again. This also works for friendly NPCs without attacking them. |
 
-Under **Buttons & Bar → Target picker**, you can choose to open the picker
-**below a horizontal bar** or **to the left of a vertical bar**. Both options
-start off. If there's too little room near the screen edge, the picker can
-switch sides.
+Under **Buttons & Bar → Target picker**, choose **left** or **right** for a
+vertical bar and **down** for a horizontal bar. If your vertical bar sits on
+the left edge of the screen, enable **Open right of a vertical bar**.
+Leave both side options off for the default placement. The picker switches
+sides if it needs more room.
 
 Bind **Open target picker** to use the list even when the bar and tracker are hidden.
 For a separate action-bar button, put `/qt picker` in its own macro.
@@ -123,7 +124,7 @@ editor. Click the macro to target or the gold arrow to open the picker.
 | Action bar | Picker arrow |
 | --- | --- |
 | Blizzard action bars | The arrow follows the visible macro slot outside combat. In combat, use the **Open target picker** hotkey. |
-| [Bartender4](https://github.com/Nevcairiel/Bartender4) | The arrow follows the **Next!** macro as you switch bar pages. |
+| [Bartender4](https://github.com/Nevcairiel/Bartender4) | The arrow follows the **Next!** macro as you switch pages. Each bar uses the picker direction for its own orientation. Square bars use the orientation of the Next! bar. |
 
 Toggle **Show arrow on the Next! macro** under **Buttons & Bar → Target picker**.
 In gamepad mode, bind **Open target picker** instead.

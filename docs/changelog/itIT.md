@@ -6,7 +6,7 @@
 - Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
 
 ### Selettore dei bersagli
-- Puoi aprire il selettore **verso il basso** con la barra orizzontale o **a sinistra** con la barra verticale. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato.
+- **Novità – Direzione di apertura.** Con la barra verticale puoi aprire il selettore **a sinistra** o **a destra**, con quella orizzontale **verso il basso**. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato. Con **Bartender4** il selettore segue l’orientamento di ogni barra.
 - Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
 
 ## 1.9.18 – 22 dicembre 2026

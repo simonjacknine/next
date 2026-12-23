@@ -75,7 +75,9 @@ local function setDividerStyle(app, index)
     UI.UpdateMasterSettings(app)
 end
 
-local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside", "pickerOpenDown", "pickerOpenLeft"}
+local pickerOptions = {"showPickerArrow", "showPickerMacroArrow", "pickerCloseOutside",
+    "pickerOpenDown", "pickerOpenLeft", "pickerOpenRight"}
+local oppositePickerSide = {pickerOpenLeft="pickerOpenRight", pickerOpenRight="pickerOpenLeft"}
 
 function UI.TargetBarEnabled(app)
     return not app.tutorialBarHidden and not app.db.hotkeysOnly
@@ -87,8 +89,12 @@ local function setPickerOption(app, key, value)
         NS.PickerLaunchers.SyncMaster(app, UI.TargetBarEnabled(app) and not app.db.masterHidden)
     elseif key == "showPickerMacroArrow" then
         NS.PickerLaunchers.Sync(app)
-    elseif key == "pickerOpenDown" or key == "pickerOpenLeft" then
+    elseif key == "pickerOpenDown" or oppositePickerSide[key] then
+        local other = oppositePickerSide[key]
+        local switched = value and other and app.db[other]
+        if switched then app.db[other] = false end
         NS.TargetPicker.SyncDirection(app)
+        if switched then return other end
     end
 end
 
@@ -1934,9 +1940,18 @@ local function nativeSettings(app)
 
     section("pickerTitle")
     for _, key in ipairs(pickerOptions) do
-        local default = key ~= "pickerOpenDown" and key ~= "pickerOpenLeft"
+        local default = key ~= "pickerOpenDown" and not oppositePickerSide[key]
         checkboxSetting(key, default, function() return app.db[key] end,
-            function(value) setPickerOption(app, key, value) end, key .. "Tip")
+            function(value)
+                local cleared = setPickerOption(app, key, value)
+                if not cleared then return end
+                -- A direct change to the other proxy does not refresh its visible checkbox.
+                if type(Settings.NotifyUpdate) == "function" then
+                    Settings.NotifyUpdate("QUESTTARGETS_" .. cleared)
+                else
+                    refresh(true)
+                end
+            end, key .. "Tip")
     end
 
     section("barModulesSection")

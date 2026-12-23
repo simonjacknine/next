@@ -129,6 +129,23 @@ class SharedPreferencesTests(unittest.TestCase):
             assert(GetMacroBody(GetMacroIndexByName('My Targets')):find('Main Wolf',1,true))
         """)
 
+    def test_vertical_picker_side_survives_reload_independently_of_horizontal_choice(self):
+        self.login('Main')
+        self.lua.execute("""
+            db.masterOrientation='vertical'
+            db.pickerOpenDown,db.pickerOpenRight=true,true
+        """)
+        self.logout()
+        self.login('Main')
+        self.lua.execute("""
+            local picker=NS.TargetPicker
+            assert(db.pickerOpenRight and not db.pickerOpenLeft)
+            assert(picker.frame:GetAttribute('qtDirection')=='right')
+            db.masterOrientation='horizontal'
+            picker.SyncDirection(NS.app)
+            assert(picker.frame:GetAttribute('qtDirection')=='down')
+        """)
+
     def test_friendly_target_and_picker_preferences_survive_reload(self):
         setup = "function GetBuildInfo() return '1.60.1', '71619', '', 16001 end"
         self.login('Main', setup=setup)

@@ -10,7 +10,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen. <!-- gazette:fixed -->
 
 ### Zielauswahl
-- Bei waagerechter Leiste kannst du die Zielauswahl **nach unten** öffnen, bei senkrechter **nach links**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. <!-- gazette:added -->
+- **Neu – Öffnungsrichtung.** Bei senkrechter Leiste kannst du die Zielauswahl **nach links** oder **nach rechts** öffnen, bei waagerechter **nach unten**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. Bei **Bartender4** zählt die Ausrichtung der jeweiligen Leiste. <!-- gazette:added -->
 - Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen. <!-- gazette:added -->
 
 ## 1.9.18 – 22.12.2026
