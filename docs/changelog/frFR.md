@@ -2,16 +2,16 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.19 – Aperçu
-
-### Questie
-- Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.
+## 1.9.19 – 23 décembre 2026
 
 ### Sélection de cibles
-- **Nouveau – Shortest Path Forever.** Hors combat, faites **Maj + clic gauche** sur une cible de quête ou une entrée de **Mes cibles** dans le sélecteur pour rejoindre le point d’apparition connu le plus proche. Si un seul point d’apparition est connu, vous pouvez demander un itinéraire même s’il se trouve sur un autre continent. L’infobulle indique les deux actions lorsque Shortest Path Forever est actif.
+- **Nouveau – Itinéraires dans WoW Forever.** Avec **Shortest Path Forever** et **QuestieDB** activés, faites **Maj + clic gauche** hors combat sur une cible de quête ou un nom dans **Mes cibles**. Vous obtiendrez un itinéraire vers le point d’apparition connu le plus proche, même sur un autre continent s’il n’y en a qu’un. L’infobulle indique les deux actions.
 - **Nouveau – Sens d’ouverture.** Ouvrez le sélecteur **sous** une barre horizontale. Pour une barre verticale, choisissez la **gauche** ou la **droite**, ou laissez Next! choisir le côté le plus dégagé. La **flèche** se place du côté où le sélecteur s’ouvre et le suit s’il change de côté au bord de l’écran. Cela fonctionne aussi avec **Bartender4**.
 - Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.
 - Lorsque le **sélecteur de cibles** est fermé, vos déplacements mettent uniquement à jour l’ordre des cibles. Les changements de point de passage ne déclenchent plus de lecture du journal de quêtes si la quête suivie reste la même.
+
+### Questie
+- Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.
 
 ## 1.9.18 – 22 décembre 2026
 

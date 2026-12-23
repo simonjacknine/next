@@ -1,15 +1,15 @@
 # Next – Note di aggiornamento
 
-## 1.9.19 – Anteprima
-
-### Questie
-- Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
+## 1.9.19 – 23 dicembre 2026
 
 ### Selettore dei bersagli
-- **Novità – Shortest Path Forever.** Fuori dal combattimento, usa **Maiusc + clic sinistro** nel selettore su un bersaglio di missione o una voce di **I miei bersagli** per raggiungere il punto di comparsa noto più vicino. Se è noto un solo punto di comparsa, puoi richiedere un percorso anche se si trova su un altro continente. Con Shortest Path Forever attivo, il suggerimento mostra entrambe le azioni.
+- **Novità – Percorsi in WoW Forever.** Con **Shortest Path Forever** e **QuestieDB** attivi, usa **Maiusc + clic sinistro** fuori dal combattimento su un bersaglio di missione o un nome in **I miei bersagli**. Vedrai il percorso verso il punto di comparsa noto più vicino, anche su un altro continente se se ne conosce uno solo. Il suggerimento mostra entrambe le azioni.
 - **Novità – Direzione di apertura.** Puoi aprire il selettore **sotto** una barra orizzontale. Per le barre verticali scegli **sinistra** o **destra**, oppure lascia che Next! scelga il lato con più spazio. La **freccia** compare sul lato del pulsante in cui si apre il selettore e lo segue quando cambia lato al bordo dello schermo. Funziona anche con **Bartender4**.
 - Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
 - Con il **selettore dei bersagli** chiuso, il movimento aggiorna solo l’ordine dei bersagli. Se la missione selezionata resta la stessa, i cambi di punto di passaggio non fanno più rileggere il registro delle missioni.
+
+### Questie
+- Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
 
 ## 1.9.18 – 22 dicembre 2026
 

@@ -2,16 +2,16 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.19 – Önizleme
-
-### Questie
-- Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
+## 1.9.19 – 23 Aralık 2026
 
 ### Hedef seçimi
-- **Yeni – Shortest Path Forever.** Savaş dışında hedef seçicisinde bir görev hedefine veya **Hedeflerim** listesindeki bir hedefe **Shift + sol tık** ile tıklayarak bilinen en yakın doğma noktasına yol tarifi alabilirsin. Bilinen tek bir doğma noktası varsa başka bir kıtada olsa bile yol tarifi isteyebilirsin. Shortest Path Forever etkinken ipucu iki tıklama işlemini de gösterir.
+- **Yeni – WoW Forever’da yol tarifi.** **Shortest Path Forever** ve **QuestieDB** etkinken savaş dışında bir görev hedefine veya **Hedeflerim** listesindeki bir isme **Shift + sol tık** ile tıkla. Bilinen en yakın doğma noktasına giden rotayı görürsün. Bilinen tek bir nokta varsa başka bir kıtada olsa bile yol tarifi alabilirsin. İpucu iki tıklama işlemini de gösterir.
 - **Yeni – Açılma yönü.** Hedef seçimini yatay çubuğun **altında** açabilirsin. Dikey çubuklarda **solu** veya **sağı** seçebilir ya da daha geniş tarafı Next! uygulamasının seçmesine izin verebilirsin. **Ok**, düğmenin hedef seçiminin açıldığı kenarında görünür ve ekran kenarında pencereyle birlikte yön değiştirir. Bu özellik **Bartender4** ile de çalışır.
 - Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.
 - **Hedef seçici** kapalıyken hareket ettiğinde yalnızca hedeflerin sırası güncellenir. Odaklanılan görev aynı kaldığı sürece yol noktası değişiklikleri görev günlüğünün tekrar okunmasına neden olmaz.
+
+### Questie
+- Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
 
 ## 1.9.18 – 22 Aralık 2026
 
