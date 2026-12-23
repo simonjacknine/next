@@ -323,6 +323,7 @@ end
 local function placeMaster(position)
     UI.master:ClearAllPoints()
     UI.master:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
+    NS.PickerLaunchers.LayoutMaster()
 end
 
 local function actionBarBounds(bar)
@@ -638,7 +639,10 @@ function UI.StopMaster(app)
     updateBarLock()
     frame.pendingStop = false
     local position = relativePosition(frame)
-    if position then app.db.masterPosition = position end
+    if position then
+        app.db.masterPosition = position
+        NS.PickerLaunchers.LayoutMaster()
+    end
 end
 
 -- Editor controls have no protected children or anchors to the secure button.

@@ -465,6 +465,114 @@ class TargetPickerUITests(unittest.TestCase):
             end
         """)
 
+    def test_master_tab_reacts_to_direction_drag_and_combat_recovery(self):
+        self.install_secure_clicks()
+        self.lua.execute("""
+            QuestTargetsDB={pickerOpenDown=true,pickerOpenRight=true,showPickerMacroArrow=false}
+            boot()
+            local app,picker,master=NS.app,NS.TargetPicker,NS.UI.master
+            local arrow=assert(NS.PickerLaunchers.TutorialArrow(app,'master'))
+            master.left,master.top=620,700
+            NS.PickerLaunchers.LayoutMaster()
+            assert(arrow.point[3]=='BOTTOM' and arrow.point[5]<0 and master.clampTop==0)
+            app.db.masterOrientation='vertical'
+            picker.SyncDirection(app)
+            assert(arrow.point[3]=='RIGHT' and arrow.point[4]>0 and arrow:GetHeight()==2*arrow:GetWidth())
+            master.left=1880
+            master.moving,master.pendingStop=true,true
+            NS.UI.StopMaster(app)
+            assert(arrow.point[3]=='LEFT' and arrow.point[4]<0)
+            combat=true
+            master.left=0
+            event('UI_SCALE_CHANGED')
+            assert(arrow.point[3]=='LEFT')
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            assert(arrow.point[3]=='RIGHT')
+            -- Incomplete geometry must not break setup or the next layout pass.
+            master.GetRect=function() return nil end
+            NS.PickerLaunchers.LayoutMaster()
+            master.GetRect=nil
+            master.left=1920-274-master:GetWidth()
+            event('DISPLAY_SIZE_CHANGED')
+            assert(arrow.point[1]=='RIGHT' and arrow.point[3]=='RIGHT' and arrow:GetAttribute('qtTabSpace')==0)
+        """)
+
+    def test_launcher_hitbox_art_and_panel_follow_each_action_bar(self):
+        self.install_secure_clicks()
+        self.lua.execute("""
+            QuestTargetsDB={pickerOpenDown=true,pickerOpenLeft=true,
+                showPickerMacroArrow=true,masterMacroEnabled=true}
+            function GetActionInfo(slot) if slot==1 or slot==13 then return 'macro',121 end end
+            NS.MasterMacro.OwnedIndex=function() return 121 end
+            local function slot(name,id,x,y)
+                local button=CreateFrame('Button',name,UIParent,'SecureActionButtonTemplate')
+                button:SetSize(36,36)
+                button.left,button.top=x,y
+                button.GetPagedID=function() return id end
+                return button
+            end
+            local h=slot('ActionButton1',1,420,700)
+            slot('ActionButton2',2,460,700)
+            local v=slot('MultiBarLeftButton1',13,950,700)
+            local second=slot('MultiBarLeftButton2',14,950,660)
+            boot()
+            local app,picker=NS.app,NS.TargetPicker
+            local panel=picker.frame
+            QuestTargetsOpenPicker:SetSize(1920,1080)
+            local function arrowFor(owner)
+                for _,f in ipairs(frames) do
+                    if f.parent==owner and f.pickerBound then return f end
+                end
+            end
+            local function art(arrow,coords)
+                for _,region in ipairs({arrow:GetNormalTexture(),arrow:GetPushedTexture(),arrow:GetHighlightTexture()}) do
+                    assert(table.concat(region.texCoords,',')==coords, 'wrong chevron direction')
+                end
+            end
+            local function check(owner,edge,point,x,y,coords,reverse,menuEdge)
+                local arrow=assert(arrowFor(owner))
+                local a=arrow.point
+                assert(a[2]==owner and a[3]==edge and a[1]==point and a[4]==x and a[5]==y, 'wrong tab edge '..edge)
+                assert((x==0 and arrow:GetWidth()==2*arrow:GetHeight()) or
+                       (y==0 and arrow:GetHeight()==2*arrow:GetWidth()))
+                art(arrow,coords)
+                press(arrow)
+                assert(panel:IsShown() and panel.point[3]==menuEdge)
+                local offset=math.abs(panel.point[x==0 and 5 or 4])
+                assert(offset>=(point==edge and 3 or 3+12*owner:GetEffectiveScale()),'picker covers the tab')
+                NS.PickerLaunchers.SetExpanded(true)
+                art(arrow,reverse)
+                assert(arrow.point==a)
+                press(arrow)
+                NS.PickerLaunchers.SetExpanded(false)
+                art(arrow,coords)
+            end
+            local up,down='0,1,0,1','0,1,1,0'
+            local left,right='1,0,0,0,1,1,0,1','0,1,1,1,0,0,1,0'
+            check(h,'BOTTOM','TOP',0,-3,down,up,'BOTTOMLEFT')
+            check(v,'LEFT','RIGHT',-3,0,left,right,'TOPLEFT')
+            app.db.pickerOpenLeft,app.db.pickerOpenRight=false,true
+            picker.SyncDirection(app)
+            check(v,'RIGHT','LEFT',3,0,right,left,'TOPRIGHT')
+            -- A neighboring slot only blocks the outer tab, not the chosen side.
+            local blocker=slot('MultiBarRightButton1',25,1978,1400)
+            blocker:SetScale(0.5)
+            event('UI_SCALE_CHANGED'); flush()
+            check(v,'RIGHT','RIGHT',-3,0,right,left,'TOPRIGHT')
+            blocker:Hide()
+            v.left,second.left=1860,1860
+            h.top,ActionButton2.top=40,40
+            event('DISPLAY_SIZE_CHANGED'); flush()
+            check(h,'TOP','BOTTOM',0,3,up,down,'TOPLEFT')
+            check(v,'LEFT','RIGHT',-3,0,left,right,'TOPLEFT')
+            v.left,second.left=300,300
+            app.db.pickerOpenRight=false
+            picker.SyncDirection(app)
+            event('ACTIONBAR_SLOT_CHANGED'); flush()
+            check(v,'RIGHT','LEFT',3,0,right,left,'TOPRIGHT')
+        """)
+
     def test_bartender_uses_each_live_bar_layout_independently_of_next(self):
         self.install_secure_clicks()
         self.lua.execute("""
@@ -483,6 +591,8 @@ class TargetPickerUITests(unittest.TestCase):
                 bar:SetSize(1,1)
                 function bar:GetSize() return self.w,self.h end
                 function bar:UpdateButtonLayout(w,h) self.w,self.h=w,h end
+                function bar:SavePosition() end
+                function bar:LoadPosition() end
                 bar:UpdateButtonLayout(width,height)
                 local slot=(id-1)*12+1
                 local button=CreateFrame('Button','BT4Button'..slot,bar,'SecureActionButtonTemplate')
@@ -511,6 +621,8 @@ class TargetPickerUITests(unittest.TestCase):
             local function check(owner,point,relative)
                 local arrow=assert(arrowFor(owner))
                 assert(arrow:IsVisible())
+                local edge=relative=='BOTTOMLEFT' and 'BOTTOM' or relative=='TOPRIGHT' and 'RIGHT' or 'LEFT'
+                assert(arrow.point[3]==edge,'wrong Bartender tab edge '..edge)
                 if not combat then
                     picker.Toggle(app,arrow)
                     assert(panel.point[1]==point and panel.point[2]==owner and panel.point[3]==relative,
@@ -520,14 +632,18 @@ class TargetPickerUITests(unittest.TestCase):
                 press(arrow)
                 assert(panel:IsShown() and panel.point[1]==point and panel.point[3]==relative,
                     'secure '..tostring(panel.point[3])..' expected '..relative)
+                local gap=3+arrow:GetAttribute('qtTabSpace')*owner:GetEffectiveScale()
+                assert(math.abs(panel.point[edge=='BOTTOM' and 5 or 4])==gap,'scaled secure tab clearance')
                 press(arrow)
                 assert(not panel:IsShown())
             end
             check(a,'TOPLEFT','TOPRIGHT')
             check(b,'TOPLEFT','BOTTOMLEFT')
             a.left=2380 -- scaled button close to the right edge
+            vertical:SavePosition()
             check(a,'TOPRIGHT','TOPLEFT')
             a.left=520
+            vertical:LoadPosition()
             assert(panel:GetAttribute('qtDirection')=='down')
             horizontal:UpdateButtonLayout(44,462)
             combat=true

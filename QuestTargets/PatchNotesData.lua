@@ -7,9 +7,10 @@ NS.PatchNotesData = {
                     "Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen.",
                 }},
                 { title = "Zielauswahl", items = {
-                    "**Neu – Shortest Path Forever.** Klappe in WoW Forever eine Quest in der Zielauswahl auf. Mit **Umschalt + Linksklick** auf einen Mob kannst du dich außerhalb des Kampfes zu einem bekannten Spawnpunkt führen lassen.",
-                    "**Neu – Öffnungsrichtung.** Bei senkrechter Leiste kannst du die Zielauswahl **nach links** oder **nach rechts** öffnen, bei waagerechter **nach unten**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. Bei **Bartender4** zählt die Ausrichtung der jeweiligen Leiste.",
+                    "**Neu – Shortest Path Forever.** Öffne die Zielauswahl und wähle außerhalb des Kampfes per **Umschalt + Linksklick** ein Questziel oder einen Eintrag unter **Meine Ziele**. Die Route führt zum nächsten bekannten Spawnpunkt. Ist nur einer bekannt, funktioniert das auch über Kontinente hinweg. Bei aktivem Addon zeigt der Tooltip beide Klickaktionen.",
+                    "**Neu – Öffnungsrichtung.** Bei waagerechten Leisten kannst du die Zielauswahl **nach unten** öffnen. Bei senkrechten Leisten wählst du **links** oder **rechts**. Ohne Vorgabe nimmt Next! die Seite mit mehr Platz. Der **Pfeil** sitzt auf der Öffnungsseite des Buttons und wechselt mit, wenn die Zielauswahl am Bildschirmrand ausweicht. Das gilt auch für **Bartender4**.",
                     "Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen.",
+                    "Bei geschlossener **Zielauswahl** aktualisiert Next! beim Laufen nur die Reihenfolge der Ziele. Neue Wegpunkte lösen keine erneute Questabfrage aus, solange der Questfokus gleich bleibt.",
                 }},
             }},
         { version = "1.9.18", date = "22.12.2026", sections = {
@@ -608,9 +609,10 @@ NS.PatchNotesData = {
                     "**Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.",
                 }},
                 { title = "Target picker", items = {
-                    "**New – Shortest Path Forever.** On WoW Forever, expand a quest in the target picker and **Shift-click** a mob to get directions to a known spawn outside combat.",
-                    "**New – Opening direction.** Choose **left** or **right** for a vertical bar or **down** for a horizontal bar. Near the screen edge, the picker switches sides if it needs more room. On **Bartender4**, the picker follows each bar’s orientation.",
+                    "**New – Shortest Path Forever.** Outside combat, **Shift + Left-click** a quest target or an entry in **My Targets** in the target picker to get directions to the nearest known spawn. If there’s only one known spawn, you can get directions even across continents. The tooltip shows both click actions when Shortest Path Forever is active.",
+                    "**New – Opening direction.** Open the picker **below** a horizontal bar. For vertical bars, choose **left** or **right**, or let Next! pick the side with more room. The **arrow** sits on the edge of the button where the picker opens and switches sides with it near screen edges. This also works with **Bartender4**.",
                     "You can now save and select friendly NPCs in **My Targets** without attacking them.",
+                    "When the **target picker** is closed, moving only updates the target order. Waypoint changes no longer trigger a quest log scan if the focused quest stays the same.",
                 }},
             }},
         { version = "1.9.18", date = "Dec 22, 2026", sections = {
@@ -1209,9 +1211,10 @@ NS.PatchNotesData = {
                     "Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.",
                 }},
                 { title = "Seleccionar objetivo", items = {
-                    "**Nuevo – Shortest Path Forever.** En WoW Forever, despliega una misión en el selector de objetivos. Fuera de combate, usa **Mayús + clic** en un enemigo para ir a un punto de aparición conocido.",
-                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio junto al borde de la pantalla, se abre al otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.",
+                    "**Nuevo – Shortest Path Forever.** Fuera de combate, usa **Mayús + clic izquierdo** en el selector sobre un objetivo de misión o una entrada de **Mis objetivos** para ir al punto de aparición conocido más cercano. Si solo se conoce un punto de aparición, puedes pedir una ruta aunque esté en otro continente. Con Shortest Path Forever activo, la descripción muestra ambas acciones.",
+                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **debajo** de una barra horizontal. En las barras verticales, elige **izquierda** o **derecha**, o deja que Next! elija el lado con más espacio. La **flecha** aparece en el lado del botón donde se abre el selector y cambia de lado con él junto al borde de la pantalla. También funciona con **Bartender4**.",
                     "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
+                    "Con el **selector de objetivos** cerrado, al moverte solo cambia el orden de los objetivos. Los cambios de punto de ruta ya no hacen que se vuelva a leer el registro de misiones si la misión enfocada sigue siendo la misma.",
                 }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
@@ -1810,9 +1813,10 @@ NS.PatchNotesData = {
                     "Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.",
                 }},
                 { title = "Sélection de cibles", items = {
-                    "**Nouveau – Shortest Path Forever.** Dans WoW Forever, dépliez une quête dans le sélecteur de cibles. Hors combat, faites **Maj + clic** sur un ennemi pour rejoindre un point d’apparition connu.",
-                    "**Nouveau – Sens d’ouverture.** Avec une barre verticale, vous pouvez ouvrir le sélecteur **à gauche** ou **à droite**. Avec une barre horizontale, vous pouvez l’ouvrir **vers le bas**. Près du bord de l’écran, il change de côté si nécessaire. Avec **Bartender4**, le sélecteur tient compte de l’orientation de chaque barre.",
+                    "**Nouveau – Shortest Path Forever.** Hors combat, faites **Maj + clic gauche** sur une cible de quête ou une entrée de **Mes cibles** dans le sélecteur pour rejoindre le point d’apparition connu le plus proche. Si un seul point d’apparition est connu, vous pouvez demander un itinéraire même s’il se trouve sur un autre continent. L’infobulle indique les deux actions lorsque Shortest Path Forever est actif.",
+                    "**Nouveau – Sens d’ouverture.** Ouvrez le sélecteur **sous** une barre horizontale. Pour une barre verticale, choisissez la **gauche** ou la **droite**, ou laissez Next! choisir le côté le plus dégagé. La **flèche** se place du côté où le sélecteur s’ouvre et le suit s’il change de côté au bord de l’écran. Cela fonctionne aussi avec **Bartender4**.",
                     "Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.",
+                    "Lorsque le **sélecteur de cibles** est fermé, vos déplacements mettent uniquement à jour l’ordre des cibles. Les changements de point de passage ne déclenchent plus de lecture du journal de quêtes si la quête suivie reste la même.",
                 }},
             }},
         { version = "1.9.18", date = "22 décembre 2026", sections = {
@@ -2411,9 +2415,10 @@ NS.PatchNotesData = {
                     "Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.",
                 }},
                 { title = "Hedef seçimi", items = {
-                    "**Yeni – Shortest Path Forever.** WoW Forever’da hedef seçiminde bir görevi genişlet. Savaş dışında bir düşmana **Shift + sol tıklayarak** bilinen bir doğma noktasına yol tarifi alabilirsin.",
-                    "**Yeni – Açılma yönü.** Hedef seçimini dikey çubukta **sola** veya **sağa**, yatay çubukta **aşağı** doğru açabilirsin. Ekran kenarında yeterli yer yoksa diğer tarafa açılır. **Bartender4** kullanırken her çubuğun yönü ayrı ayrı dikkate alınır.",
+                    "**Yeni – Shortest Path Forever.** Savaş dışında hedef seçicisinde bir görev hedefine veya **Hedeflerim** listesindeki bir hedefe **Shift + sol tık** ile tıklayarak bilinen en yakın doğma noktasına yol tarifi alabilirsin. Bilinen tek bir doğma noktası varsa başka bir kıtada olsa bile yol tarifi isteyebilirsin. Shortest Path Forever etkinken ipucu iki tıklama işlemini de gösterir.",
+                    "**Yeni – Açılma yönü.** Hedef seçimini yatay çubuğun **altında** açabilirsin. Dikey çubuklarda **solu** veya **sağı** seçebilir ya da daha geniş tarafı Next! uygulamasının seçmesine izin verebilirsin. **Ok**, düğmenin hedef seçiminin açıldığı kenarında görünür ve ekran kenarında pencereyle birlikte yön değiştirir. Bu özellik **Bartender4** ile de çalışır.",
                     "Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.",
+                    "**Hedef seçici** kapalıyken hareket ettiğinde yalnızca hedeflerin sırası güncellenir. Odaklanılan görev aynı kaldığı sürece yol noktası değişiklikleri görev günlüğünün tekrar okunmasına neden olmaz.",
                 }},
             }},
         { version = "1.9.18", date = "22 Aralık 2026", sections = {
@@ -3012,9 +3017,10 @@ NS.PatchNotesData = {
                     "移动 Questie 任务追踪框时，**Next! 图标**会跟随对应的任务一起移动。拖动边框缩小窗口时，放不下的图标会立即隐藏，无需松开鼠标。",
                 }},
                 { title = "选择目标", items = {
-                    "**新增 – Shortest Path Forever。** 在 WoW Forever 中展开目标选择器里的任务。脱离战斗后，**按住 Shift 左键点击**怪物，即可导航至已知刷新点。",
-                    "**新增 – 展开方向。** 按钮栏纵向排列时可选择**向左**或**向右**展开，横向排列时可选择**向下**展开。屏幕边缘空间不足时，选择器会自动换到另一侧。使用 **Bartender4** 时，选择器会根据各动作条的排列方向展开。",
+                    "**新增 – Shortest Path Forever。** 脱离战斗后，在目标选择器中**按住 Shift 并单击左键**选择任务目标或**我的目标**中的条目，即可导航至最近的已知刷新点。如果只知道一个刷新点，即使它位于其他大陆，也可以请求导航。启用 Shortest Path Forever 时，鼠标提示会显示两种点击操作。",
+                    "**新增 – 展开方向。** 横向动作条可选择**向下**展开目标选择器。纵向动作条可选择**向左**或**向右**展开，也可让 Next! 自动选择空间较大的一侧。**箭头**会显示在按钮朝向展开方向的一侧，选择器在屏幕边缘换边时，箭头也会跟着移动。**Bartender4** 同样适用。",
                     "现在可以在**我的目标**中保存并选中友方 NPC，不会对其发起攻击。",
+                    "关闭**目标选择器**后，移动时只更新目标顺序。如果当前关注的任务没有变化，更新路径点时不再重新读取任务日志。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -3613,9 +3619,10 @@ NS.PatchNotesData = {
                     "Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.",
                 }},
                 { title = "Seletor de alvos", items = {
-                    "**Novo – Shortest Path Forever.** No WoW Forever, expanda uma missão no seletor de alvos. Fora de combate, use **Shift + clique** em um inimigo para traçar uma rota até um local de surgimento conhecido.",
-                    "**Novo – Direção de abertura.** Você pode abrir o seletor **à esquerda** ou **à direita** com a barra vertical e **para baixo** com a barra horizontal. Perto da borda da tela, ele muda de lado se precisar de espaço. Com o **Bartender4**, o seletor segue a orientação de cada barra.",
+                    "**Novo – Shortest Path Forever.** Fora de combate, use **Shift + clique esquerdo** no seletor em um alvo de missão ou em **Meus alvos** para ver o caminho até o local de surgimento conhecido mais próximo. Se houver apenas um local de surgimento conhecido, você poderá pedir uma rota mesmo que ele fique em outro continente. Com o Shortest Path Forever ativo, a dica mostra as duas ações.",
+                    "**Novo – Direção de abertura.** Você pode abrir o seletor **abaixo** de uma barra horizontal. Em barras verticais, escolha **esquerda** ou **direita** ou deixe o Next! escolher o lado com mais espaço. A **seta** fica no lado do botão em que o seletor se abre e acompanha a mudança de lado na borda da tela. Também funciona com o **Bartender4**.",
                     "Agora você pode salvar e selecionar PNJs amigáveis em **Meus alvos** sem atacá-los.",
+                    "Com o **seletor de alvos** fechado, mover-se só atualiza a ordem dos alvos. Se a missão em foco continuar a mesma, mudanças de ponto de passagem não provocam mais uma nova leitura do registro de missões.",
                 }},
             }},
         { version = "1.9.18", date = "22 de dezembro de 2026", sections = {
@@ -3782,9 +3789,10 @@ NS.PatchNotesData = {
                     "Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.",
                 }},
                 { title = "Selettore dei bersagli", items = {
-                    "**Novità – Shortest Path Forever.** In WoW Forever, espandi una missione nel selettore dei bersagli. Fuori dal combattimento, usa **Maiusc + clic** su un nemico per raggiungere un punto di comparsa noto.",
-                    "**Novità – Direzione di apertura.** Con la barra verticale puoi aprire il selettore **a sinistra** o **a destra**, con quella orizzontale **verso il basso**. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato. Con **Bartender4** il selettore segue l’orientamento di ogni barra.",
+                    "**Novità – Shortest Path Forever.** Fuori dal combattimento, usa **Maiusc + clic sinistro** nel selettore su un bersaglio di missione o una voce di **I miei bersagli** per raggiungere il punto di comparsa noto più vicino. Se è noto un solo punto di comparsa, puoi richiedere un percorso anche se si trova su un altro continente. Con Shortest Path Forever attivo, il suggerimento mostra entrambe le azioni.",
+                    "**Novità – Direzione di apertura.** Puoi aprire il selettore **sotto** una barra orizzontale. Per le barre verticali scegli **sinistra** o **destra**, oppure lascia che Next! scelga il lato con più spazio. La **freccia** compare sul lato del pulsante in cui si apre il selettore e lo segue quando cambia lato al bordo dello schermo. Funziona anche con **Bartender4**.",
                     "Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.",
+                    "Con il **selettore dei bersagli** chiuso, il movimento aggiorna solo l’ordine dei bersagli. Se la missione selezionata resta la stessa, i cambi di punto di passaggio non fanno più rileggere il registro delle missioni.",
                 }},
             }},
         { version = "1.9.18", date = "22 dicembre 2026", sections = {
@@ -3951,9 +3959,10 @@ NS.PatchNotesData = {
                     "Questie 퀘스트 추적 창을 옮겨도 **Next! 아이콘**이 각 퀘스트 옆에 그대로 표시됩니다. 창 가장자리를 끌어 크기를 줄이면 창 안에 다 들어가지 않는 아이콘은 마우스 버튼을 놓기 전에도 바로 사라집니다.",
                 }},
                 { title = "대상 선택", items = {
-                    "**신규 – Shortest Path Forever.** WoW Forever의 대상 선택 창에서 퀘스트를 펼치세요. 전투 중이 아닐 때 몬스터를 **Shift + 왼쪽 클릭**하면 알려진 출현 위치로 안내합니다.",
-                    "**신규 – 열리는 방향.** 세로 막대에서는 **왼쪽** 또는 **오른쪽**으로, 가로 막대에서는 **아래쪽**으로 대상 선택 창을 열 수 있습니다. 화면 가장자리에 공간이 부족하면 반대쪽으로 열립니다. **Bartender4**에서는 각 행동 단축바의 방향에 맞춰 열립니다.",
+                    "**신규 – Shortest Path Forever.** 전투 중이 아닐 때 대상 선택 창에서 퀘스트 대상이나 **내 대상** 항목을 **Shift + 왼쪽 클릭**하면 가장 가까운 알려진 출현 위치로 안내합니다. 알려진 출현 지점이 하나뿐이라면 다른 대륙에 있어도 경로를 요청할 수 있습니다. Shortest Path Forever가 활성화되면 툴팁에 두 가지 클릭 동작이 표시됩니다.",
+                    "**신규 – 열리는 방향.** 가로 행동 단축바에서는 대상 선택 창이 **아래쪽**으로 열리도록 설정할 수 있습니다. 세로 단축바에서는 **왼쪽**이나 **오른쪽**을 선택하거나 Next!가 공간이 더 넓은 쪽을 고르도록 둘 수 있습니다. **화살표**는 버튼에서 창이 열리는 쪽에 표시되며 화면 가장자리에서 창이 반대쪽으로 열리면 함께 이동합니다. **Bartender4**에서도 작동합니다.",
                     "이제 **내 대상**에 우호적인 NPC도 저장할 수 있습니다. 해당 NPC를 선택해도 공격을 시작하지 않습니다.",
+                    "**대상 선택 창**이 닫혀 있을 때 이동하면 대상 순서만 갱신됩니다. 주시 중인 퀘스트가 그대로라면 경유지가 바뀌어도 퀘스트 목록을 다시 읽지 않습니다.",
                 }},
             }},
         { version = "1.9.18", date = "2026년 12월 22일", sections = {
@@ -4120,9 +4129,10 @@ NS.PatchNotesData = {
                     "Questie のトラッカーを移動しても、**Next! のアイコン**は各クエストの横に表示されます。枠をドラッグして縮めると、収まらなくなったアイコンはドラッグ中でもすぐに消えます。",
                 }},
                 { title = "ターゲット選択", items = {
-                    "**新機能 – Shortest Path Forever。** WoW Forever のターゲット選択でクエストを展開します。戦闘中以外にモンスターを **Shift + 左クリック**すると、既知の出現地点まで案内します。",
-                    "**新機能 – 開く方向。** 縦向きのバーでは**左**または**右**に、横向きのバーでは**下**に開くように設定できます。画面の端でスペースが足りない場合は、反対側に開きます。**Bartender4** では各バーの向きに合わせて開きます。",
+                    "**新機能 – Shortest Path Forever。** 戦闘中以外に、ターゲット選択でクエスト対象または**マイターゲット**の項目を **Shift + 左クリック**すると、既知の出現地点のうち最も近い場所まで案内します。既知の出現地点が1か所だけなら、別の大陸にあってもルートを検索できます。Shortest Path Forever が有効な場合、ツールチップに両方のクリック操作が表示されます。",
+                    "**新機能 – 開く方向。** 横向きのバーでは、ターゲット選択を**下**に開くように設定できます。縦向きの場合は**左**か**右**を選ぶか、空きの広い側を Next! に選ばせることができます。**矢印**はボタンの開く側に表示され、画面の端でウィンドウが反対側に開くと矢印も移動します。**Bartender4** にも対応しています。",
                     "**マイターゲット**に友好的な NPC も保存できるようになりました。選択しても攻撃は始まりません。",
+                    "**ターゲット選択**を閉じた状態で移動すると、対象の順序だけが更新されます。注目しているクエストが同じなら、経由地点が変わってもクエストログを読み直しません。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -4289,9 +4299,10 @@ NS.PatchNotesData = {
                     "移動 Questie 任務追蹤框時，**Next! 圖示**會跟著對應的任務一起移動。拖曳邊框縮小視窗時，放不下的圖示會立即隱藏，無須放開滑鼠按鍵。",
                 }},
                 { title = "目標選擇器", items = {
-                    "**新增 – Shortest Path Forever。** 在 WoW Forever 的目標選擇器中展開任務。非戰鬥時，**按住 Shift 並按滑鼠左鍵**點擊怪物，即可導航至已知的重生點。",
-                    "**新增 – 展開方向。** 按鈕列垂直排列時可選擇**向左**或**向右**展開，水平排列時可選擇**向下**展開。螢幕邊緣空間不足時，選擇器會改在另一側展開。使用 **Bartender4** 時，選擇器會依各快捷列的排列方向展開。",
+                    "**新增 – Shortest Path Forever。** 非戰鬥時，在目標選擇器中**按住 Shift 並按滑鼠左鍵**點選任務目標或**我的目標**中的項目，即可導航至最近的已知重生點。如果只有一個已知重生點，即使位於其他大陸，也可以要求導航。啟用 Shortest Path Forever 時，工具提示會顯示兩種點擊操作。",
+                    "**新增 – 展開方向。** 水平快捷列可選擇**向下**展開目標選擇器。垂直快捷列可選擇**向左**或**向右**展開，也可以讓 Next! 自動選擇空間較大的一側。**箭頭**會顯示在按鈕朝向展開方向的一側，選擇器在螢幕邊緣換邊時，箭頭也會跟著移動。**Bartender4** 同樣適用。",
                     "現在可以在**我的目標**中儲存並選取友方 NPC，不會對其發動攻擊。",
+                    "關閉**目標選擇器**後，移動時只會更新目標順序。若目前關注的任務沒有改變，更新路徑點時不再重新讀取任務日誌。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -4458,9 +4469,10 @@ NS.PatchNotesData = {
                     "При перемещении окна отслеживания Questie **значки Next!** остаются рядом со своими заданиями. Когда вы тянете за край окна, чтобы уменьшить его, значки исчезают, как только перестают помещаться целиком.",
                 }},
                 { title = "Выбор цели", items = {
-                    "**Новое – Shortest Path Forever.** В WoW Forever разверните задание в окне выбора цели. Вне боя **щёлкните по противнику с зажатой клавишей Shift**, чтобы проложить маршрут к известной точке появления.",
-                    "**Новое – Направление открытия.** При вертикальной панели окно выбора цели можно открывать **влево** или **вправо**, при горизонтальной — **вниз**. Если у края экрана мало места, окно откроется с другой стороны. В **Bartender4** учитывается ориентация каждой панели.",
+                    "**Новое – Shortest Path Forever.** Вне боя в окне выбора цели **щёлкните левой кнопкой мыши с зажатой Shift** по цели задания или записи в разделе **Мои цели**, чтобы проложить маршрут к ближайшей известной точке появления. Если известна лишь одна точка появления, можно запросить маршрут даже на другой континент. При включённом Shortest Path Forever подсказка показывает оба действия.",
+                    "**Новое – Направление открытия.** Окно выбора цели можно открывать **под** горизонтальной панелью. Для вертикальных панелей выберите **слева** или **справа** либо позвольте Next! выбрать сторону, где больше места. **Стрелка** на кнопке появляется со стороны открытия окна и меняет сторону вместе с ним у края экрана. Это работает и с **Bartender4**.",
                     "Теперь в **Мои цели** можно добавлять дружественных неигровых персонажей и выбирать их без атаки.",
+                    "Если **окно выбора цели** закрыто, при движении обновляется только порядок целей. Смена путевой точки больше не вызывает повторное чтение журнала заданий, пока выбранное задание остаётся прежним.",
                 }},
             }},
         { version = "1.9.18", date = "22 декабря 2026 г.", sections = {
@@ -4627,9 +4639,10 @@ NS.PatchNotesData = {
                     "Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.",
                 }},
                 { title = "Selector de objetivos", items = {
-                    "**Nuevo – Shortest Path Forever.** En WoW Forever, despliega una misión en el selector de objetivos. Fuera de combate, usa **Mayús + clic** en un enemigo para llegar a un punto de aparición conocido.",
-                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio cerca del borde de la pantalla, se abre del otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.",
+                    "**Nuevo – Shortest Path Forever.** Fuera de combate, usa **Mayús + clic izquierdo** en el selector sobre un objetivo de misión o una entrada de **Mis objetivos** para ir al punto de aparición conocido más cercano. Si solo se conoce un punto de aparición, puedes pedir una ruta aunque esté en otro continente. Con Shortest Path Forever activo, la descripción muestra ambas acciones.",
+                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **debajo** de una barra horizontal. En las barras verticales, elige **izquierda** o **derecha**, o deja que Next! elija el lado con más espacio. La **flecha** aparece en el lado del botón donde se abre el selector y cambia de lado con él cerca del borde de la pantalla. También funciona con **Bartender4**.",
                     "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
+                    "Con el **selector de objetivos** cerrado, al moverte solo cambia el orden de los objetivos. Los cambios de punto de ruta ya no hacen que se vuelva a leer el registro de misiones si la misión enfocada sigue siendo la misma.",
                 }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
@@ -4793,7 +4806,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.19"] = {types={{"fixed"}, {"added", "added", "added"}}},
+    ["1.9.19"] = {types={{"fixed"}, {"added", "added", "added", "changed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
     ["1.9.17"] = {date="2026-12-21", types={{"changed", "changed"}, {"fixed"}}},
     ["1.9.16"] = {date="2026-12-20", types={{"fixed"}, {"added"}, {"added"}, {"added"}}},

@@ -8,9 +8,10 @@ Player-facing changes, newest version first. Historical installation notes apply
 - **Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.
 
 ### Target picker
-- **New – Shortest Path Forever.** On WoW Forever, expand a quest in the target picker and **Shift-click** a mob to get directions to a known spawn outside combat.
-- **New – Opening direction.** Choose **left** or **right** for a vertical bar or **down** for a horizontal bar. Near the screen edge, the picker switches sides if it needs more room. On **Bartender4**, the picker follows each bar’s orientation.
+- **New – Shortest Path Forever.** Outside combat, **Shift + Left-click** a quest target or an entry in **My Targets** in the target picker to get directions to the nearest known spawn. If there’s only one known spawn, you can get directions even across continents. The tooltip shows both click actions when Shortest Path Forever is active.
+- **New – Opening direction.** Open the picker **below** a horizontal bar. For vertical bars, choose **left** or **right**, or let Next! pick the side with more room. The **arrow** sits on the edge of the button where the picker opens and switches sides with it near screen edges. This also works with **Bartender4**.
 - You can now save and select friendly NPCs in **My Targets** without attacking them.
+- When the **target picker** is closed, moving only updates the target order. Waypoint changes no longer trigger a quest log scan if the focused quest stays the same.
 
 ## 1.9.18 – Dec 22, 2026
 

@@ -10,9 +10,10 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen. <!-- gazette:fixed -->
 
 ### Zielauswahl
-- **Neu – Shortest Path Forever.** Klappe in WoW Forever eine Quest in der Zielauswahl auf. Mit **Umschalt + Linksklick** auf einen Mob kannst du dich außerhalb des Kampfes zu einem bekannten Spawnpunkt führen lassen. <!-- gazette:added -->
-- **Neu – Öffnungsrichtung.** Bei senkrechter Leiste kannst du die Zielauswahl **nach links** oder **nach rechts** öffnen, bei waagerechter **nach unten**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. Bei **Bartender4** zählt die Ausrichtung der jeweiligen Leiste. <!-- gazette:added -->
+- **Neu – Shortest Path Forever.** Öffne die Zielauswahl und wähle außerhalb des Kampfes per **Umschalt + Linksklick** ein Questziel oder einen Eintrag unter **Meine Ziele**. Die Route führt zum nächsten bekannten Spawnpunkt. Ist nur einer bekannt, funktioniert das auch über Kontinente hinweg. Bei aktivem Addon zeigt der Tooltip beide Klickaktionen. <!-- gazette:added -->
+- **Neu – Öffnungsrichtung.** Bei waagerechten Leisten kannst du die Zielauswahl **nach unten** öffnen. Bei senkrechten Leisten wählst du **links** oder **rechts**. Ohne Vorgabe nimmt Next! die Seite mit mehr Platz. Der **Pfeil** sitzt auf der Öffnungsseite des Buttons und wechselt mit, wenn die Zielauswahl am Bildschirmrand ausweicht. Das gilt auch für **Bartender4**. <!-- gazette:added -->
 - Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen. <!-- gazette:added -->
+- Bei geschlossener **Zielauswahl** aktualisiert Next! beim Laufen nur die Reihenfolge der Ziele. Neue Wegpunkte lösen keine erneute Questabfrage aus, solange der Questfokus gleich bleibt. <!-- gazette:changed -->
 
 ## 1.9.18 – 22.12.2026
 

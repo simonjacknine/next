@@ -8,9 +8,10 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
 
 ### Hedef seçimi
-- **Yeni – Shortest Path Forever.** WoW Forever’da hedef seçiminde bir görevi genişlet. Savaş dışında bir düşmana **Shift + sol tıklayarak** bilinen bir doğma noktasına yol tarifi alabilirsin.
-- **Yeni – Açılma yönü.** Hedef seçimini dikey çubukta **sola** veya **sağa**, yatay çubukta **aşağı** doğru açabilirsin. Ekran kenarında yeterli yer yoksa diğer tarafa açılır. **Bartender4** kullanırken her çubuğun yönü ayrı ayrı dikkate alınır.
+- **Yeni – Shortest Path Forever.** Savaş dışında hedef seçicisinde bir görev hedefine veya **Hedeflerim** listesindeki bir hedefe **Shift + sol tık** ile tıklayarak bilinen en yakın doğma noktasına yol tarifi alabilirsin. Bilinen tek bir doğma noktası varsa başka bir kıtada olsa bile yol tarifi isteyebilirsin. Shortest Path Forever etkinken ipucu iki tıklama işlemini de gösterir.
+- **Yeni – Açılma yönü.** Hedef seçimini yatay çubuğun **altında** açabilirsin. Dikey çubuklarda **solu** veya **sağı** seçebilir ya da daha geniş tarafı Next! uygulamasının seçmesine izin verebilirsin. **Ok**, düğmenin hedef seçiminin açıldığı kenarında görünür ve ekran kenarında pencereyle birlikte yön değiştirir. Bu özellik **Bartender4** ile de çalışır.
 - Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.
+- **Hedef seçici** kapalıyken hareket ettiğinde yalnızca hedeflerin sırası güncellenir. Odaklanılan görev aynı kaldığı sürece yol noktası değişiklikleri görev günlüğünün tekrar okunmasına neden olmaz.
 
 ## 1.9.18 – 22 Aralık 2026
 
