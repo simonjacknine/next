@@ -9,6 +9,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - Con **/qt intro** puedes probar tus controles o practicar el selector de objetivos y las marcas por separado. La barra y las marcas solo cambian al guardar. Los atajos guardados y las macros colocadas se conservan.
 - En **Practicar más → Efectos de Mrrml** puedes desactivar el movimiento o activar el sonido. El sonido está desactivado por defecto.
 
+### Questie
+- Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.
+
 ## 1.9.18 – 22 de diciembre de 2026
 
 ### Questie

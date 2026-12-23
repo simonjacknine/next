@@ -19,7 +19,34 @@ local function viewport(line)
 end
 
 local observed = setmetatable({}, {__mode = "k"})
-local currentView, queuedView
+local currentView, queuedView, currentBase
+local dragFrame
+
+-- A missing outer frame is valid on older layouts. A frame we cannot
+-- measure during a rebuild must not broaden the clickable area.
+local function trackerBase()
+    local base = _G.Questie_BaseFrame
+    if base == nil then return end
+    if type(base) == "table" and base ~= UIParent and type(base.IsVisible) == "function"
+        and type(base.GetBottom) == "function" and type(base.GetTop) == "function"
+        and type(base.GetEffectiveScale) == "function" then return base end
+    NS.app.trackerError = "questie"
+    return false
+end
+
+local function samplingDrag()
+    return dragFrame and dragFrame:GetScript("OnUpdate")
+end
+
+local function stopDrag()
+    if samplingDrag() then dragFrame:SetScript("OnUpdate", nil) end
+end
+
+function Integration.Suspend()
+    stopDrag()
+    queuedView = nil
+end
+
 local function syncView(view, offset)
     if view == currentView then Integration.Sync(NS.app, false, offset, view) end
 end
@@ -38,8 +65,56 @@ local function layoutChanged(view)
     end)
 end
 
-local function observe(view)
-    currentView = view
+-- Questie's header, quest rows and resize handle all move the same outer
+-- frame. During a resize Questie only updates the inner list every 120 ms.
+local function dragging(base)
+    return (base.isMoving == true or base.isSizing == true)
+        and (type(IsMouseButtonDown) ~= "function" or IsMouseButtonDown())
+end
+
+local function followDrag()
+    if InCombatLockdown() or not currentView or not currentBase then
+        Integration.Suspend()
+    elseif currentBase ~= _G.Questie_BaseFrame or not dragging(currentBase) then
+        stopDrag()
+        layoutChanged(currentView)
+    else
+        syncView(currentView)
+    end
+end
+
+local function motionChanged(base)
+    if base ~= currentBase or base ~= _G.Questie_BaseFrame or InCombatLockdown() then return end
+    if dragging(base) and base:IsVisible() and currentView:IsVisible() then
+        if not dragFrame then dragFrame = CreateFrame("Frame", nil, UIParent) end
+        if not samplingDrag() then dragFrame:SetScript("OnUpdate", followDrag) end
+    elseif samplingDrag() then
+        -- Questie also calls StopMovingOrSizing between resize ticks. Only
+        -- finish once the drag flag clears or the mouse has been released.
+        stopDrag()
+        layoutChanged(currentView)
+    end
+end
+
+local function observe(view, base)
+    if not view then base = nil end
+    if currentView ~= view or currentBase ~= base then
+        Integration.Suspend()
+        currentView, currentBase = view, base
+        if base and not observed[base] and type(hooksecurefunc) == "function" then
+            observed[base] = true
+            for _, method in ipairs({"StartMoving", "StartSizing", "StopMovingOrSizing"}) do
+                if type(base[method]) == "function" then hooksecurefunc(base, method, motionChanged) end
+            end
+        end
+    end
+    if (view and not view:IsVisible()) or (base and not base:IsVisible()) then
+        stopDrag()
+    elseif base and not samplingDrag() then
+        -- Combat can suspend a held drag without replacing either frame.
+        -- Questie won't send another drag start when combat ends.
+        motionChanged(base)
+    end
     if not view or observed[view] or not view.HookScript then return end
     observed[view] = true
     view:HookScript("OnVerticalScroll", syncView)
@@ -49,12 +124,17 @@ local function observe(view)
 end
 
 -- All lines share one viewport. Measure it once per sync in UIParent units.
-local function bounds(view, scrollOffset)
+local function bounds(view, base, scrollOffset)
+    if base == false then return end
     local overlay = NS.TrackerOverlay
     local screen = UIParent:GetHeight()
     if not overlay.Number(screen) or screen <= 0 then return end
-    -- Older flat trackers have no scroll controls to size against.
-    if not view then return {bottom = 0, top = screen, defaultSize = 22, shift = 0} end
+    if not view then
+        -- Keep the legacy flat layout, but never expand a detached scroll
+        -- child to screen height while Questie rebuilds its tracker.
+        if base or currentView or _G.TrackedQuestsScrollFrame or _G.TrackedQuestsScrollChildFrame then return end
+        return {bottom = 0, top = screen, defaultSize = 22, shift = 0}
+    end
     if not view:IsVisible() then return end
     local factor = overlay.Scale(view)
     local low, high = view:GetBottom(), view:GetTop()
@@ -71,7 +151,18 @@ local function bounds(view, scrollOffset)
         if not childScale or not overlay.Number(offset) or not overlay.Number(childTop) then return end
         shift = (high + offset) * factor - childTop * childScale
     end
-    return {bottom = math.max(0, low * factor), top = math.min(screen, high * factor), shift = shift}
+    local bottom, top = math.max(0, low * factor), math.min(screen, high * factor)
+    -- Clip after computing the scroll adjustment. Only the inner frame
+    -- determines how far the content has scrolled.
+    if base then
+        if not base:IsVisible() then return end
+        local scale = overlay.Scale(base)
+        local lower, upper = base:GetBottom(), base:GetTop()
+        if not scale or not overlay.Number(lower) or not overlay.Number(upper) then return end
+        bottom, top = math.max(bottom, lower * scale), math.min(top, upper * scale)
+    end
+    if bottom >= top then return end
+    return {bottom = bottom, top = top, shift = shift}
 end
 
 local function position(line, offset, area)
@@ -132,7 +223,7 @@ local function createButton(index, size)
         local line = self.questieLine
         local x, y, size
         if line and line.mode == "quest" and line.Quest and line.Quest.Id == self.questID then
-            x, y, size = position(line, NS.app.db.questieTrackerOffset, bounds(viewport(line)))
+            x, y, size = position(line, NS.app.db.questieTrackerOffset, bounds(viewport(line), trackerBase()))
         end
         if not x or not samePosition(self, x, y) or size ~= self.size then
             clearButton(self)
@@ -164,6 +255,11 @@ local function hideFrom(index)
     end
 end
 
+local function detach()
+    observe(nil)
+    hideFrom(1)
+end
+
 local function trackerPool()
     if type(RegisterStateDriver) ~= "function" or not Questie or not Questie.db or not Questie.db.profile
         or not Questie.db.profile.trackerEnabled or not QuestieLoader then return end
@@ -184,10 +280,9 @@ function Integration.Sync(app, periodic, scrollOffset, sourceView)
     local now = GetTime and GetTime()
     if periodic and now and Integration.nextSync and now < Integration.nextSync then return end
     Integration.nextSync = now and now + 2
-    currentView = nil
-    if not Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") then hideFrom(1); return end
+    if not Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") then detach(); return end
     local pool = trackerPool()
-    if not pool then hideFrom(1); return end
+    if not pool then detach(); return end
     local byID = {}
     for _, entry in ipairs(Core.QuestEntriesFor(app, true)) do
         byID[entry.questID] = entry
@@ -196,18 +291,19 @@ function Integration.Sync(app, periodic, scrollOffset, sourceView)
     local settings
     local overlay = NS.TrackerOverlay
     local highest = overlay.Call("questie", pool.GetHighestIndex)
-    if not overlay.Number(highest) then hideFrom(1); return end
+    if not overlay.Number(highest) then detach(); return end
+    local base = trackerBase()
     local view, area
     for i = 1, math.min(highest, 250) do
         local line, ok = overlay.Call("questie", pool.GetLine, i)
-        if not ok then hideFrom(1); return end
+        if not ok then detach(); return end
         local entry = type(line) == "table" and line.mode == "quest" and type(line.Quest) == "table"
             and byID[line.Quest.Id]
         if entry and entry.name and line.expandQuest then
             if not area then
                 view = viewport(line)
-                area = bounds(view, scrollOffset)
-                if not area then hideFrom(1); observe(view); return end
+                area = bounds(view, base, scrollOffset)
+                if not area then hideFrom(1); observe(view or currentView, base); return end
             end
             local x, y, size = position(line, app.db.questieTrackerOffset, area)
             local parentLevel, childLevel = line:GetFrameLevel(), line.expandQuest:GetFrameLevel()
@@ -258,5 +354,5 @@ function Integration.Sync(app, periodic, scrollOffset, sourceView)
     end
     hideFrom(used + 1)
     -- Questie may briefly empty the row pool while rebuilding the same view.
-    observe(view or sourceView)
+    observe(view or sourceView, base)
 end

@@ -7,6 +7,9 @@
 - Usa **/qt intro** per verificare i comandi o esercitarti separatamente con la selezione dei bersagli e i contrassegni. La barra e i contrassegni cambiano solo se salvi. I tasti salvati e le macro posizionate restano al loro posto.
 - In **Altre prove → Effetti di Mrrml** puoi disattivare il movimento o attivare il suono. Il suono è disattivato di default.
 
+### Questie
+- Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
+
 ## 1.9.18 – 22 dicembre 2026
 
 ### Questie

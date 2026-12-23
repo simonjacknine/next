@@ -9,6 +9,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - **/qt intro** ile tuşlarını dene veya hedef seçici ve işaretlemeyi ayrı ayrı çalış. Hedef çubuğu ve işaretleme ayarları yalnızca kaydedince değişir. Kaydedilen tuşlar ve yerleştirilen makrolar kalır.
 - **Alıştırmalar → Mrrml efektleri** bölümünde hareketi kapatabilir veya sesi açabilirsin. Ses varsayılan olarak kapalıdır.
 
+### Questie
+- Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
+
 ## 1.9.18 – 22 Aralık 2026
 
 ### Questie

@@ -9,6 +9,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 - Use **/qt intro** to test your setup or practice the target picker and marking separately. Your target bar and marking settings change only when you save. Saved bindings and placed macros stay in use after practice.
 - Under **Practice more → Mrrml’s effects**, turn motion off or enable sound. Sound is off by default.
 
+### Questie
+- **Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.
+
 ## 1.9.18 – Dec 22, 2026
 
 ### Questie

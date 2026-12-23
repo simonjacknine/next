@@ -7,6 +7,9 @@
 - Use **/qt intro** para testar os controles ou praticar a seleção e a marcação de alvos separadamente. A barra e as marcações só mudam ao salvar. Os atalhos salvos e as macros posicionadas permanecem.
 - Em **Praticar mais → Efeitos de Mrrml**, desative o movimento ou ative o som. O som começa desativado.
 
+### Questie
+- Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.
+
 ## 1.9.18 – 22 de dezembro de 2026
 
 ### Questie

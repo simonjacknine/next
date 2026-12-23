@@ -37,6 +37,228 @@ class QuestieTrackerTests(unittest.TestCase):
         QuestieLoader={ImportModule=function() return pool end}
     """
 
+    drag_tracker = scroll_tracker + """
+        local base=CreateFrame('Frame','Questie_BaseFrame',UIParent)
+        base:SetSize(250,140); base.top=420
+        base.GetBottom=view.GetBottom
+        view:SetParent(base)
+        local held=true
+        function IsMouseButtonDown() return held end
+        local function step()
+            for _,frame in ipairs(frames) do
+                local update=frame:GetScript('OnUpdate')
+                if update and frame:IsVisible() then update(frame,1/60) end
+            end
+        end
+    """
+
+    def test_sizer_clips_at_outer_frame_before_questie_resizes_the_scroll_frame(self):
+        self.lua.execute(self.drag_tracker + """
+            NS.app.db.focusQuestID=2
+            NS.app.db.showTooltips=true
+            lines[2].expandQuest.centerY=330
+            tracker.Sync(NS.app)
+            local a,b=unpack(tracker.buttons)
+            b.mouseOver=true
+            b.scripts.OnEnter(b)
+            assert(a:IsShown() and b:IsShown() and b.focusMark:IsShown() and GameTooltip:IsOwned(b))
+            base.isSizing=true
+            base:StartSizing('BOTTOMRIGHT')
+            -- The bottom edge moves to 340. Questie's scroll frame still ends at 300.
+            base:SetHeight(80); step()
+            assert(a:IsShown() and not b:IsShown(), 'button below the moving edge')
+            assert(not b.entry and not b:GetAttribute('macrotext1'))
+            assert(not b.focusMark:IsShown() and not GameTooltip:IsOwned(b))
+            -- Questie stops and restarts the native resize every 120 ms.
+            base:StopMovingOrSizing(); base:StartSizing('BOTTOMRIGHT')
+            base:SetHeight(98); step()
+            assert(b:IsShown() and b.questID==2 and b.focusMark:IsShown())
+            base:SetHeight(97); step()
+            assert(not b:IsShown(), 'partially clipped button')
+            base:SetHeight(160); step()
+            lines[2].expandQuest.centerY=290
+            view.scripts.OnVerticalScroll(view,0)
+            assert(not b:IsShown(), 'outer frame cannot extend the visible list')
+        """)
+
+    def test_scaled_outer_top_and_bottom_also_guard_clicks_between_layouts(self):
+        self.lua.execute(self.drag_tracker + """
+            UIParent:SetScale(0.8); base:SetScale(0.5)
+            -- Outer edges in row units are 380 and 310.
+            base.top=760; base:SetHeight(140)
+            lines[2].expandQuest.centerY=318
+            tracker.Sync(NS.app)
+            local b=tracker.buttons[1]
+            assert(b.questID==2 and not tracker.buttons[2], 'clipped at upper edge')
+            base:SetHeight(138)
+            b.scripts.PreClick(b,'RightButton',false)
+            b.scripts.PostClick(b,'RightButton',false)
+            assert(not b:IsShown() and not b:GetAttribute('macrotext1') and not NS.app.db.focusQuestID)
+            base:SetHeight(140); tracker.Sync(NS.app)
+            assert(b:IsShown() and b.questID==2)
+            base.GetBottom=function() return nil end
+            tracker.Sync(NS.app)
+            assert(not b:IsShown() and not b.entry)
+        """)
+
+    def test_move_follows_each_frame_then_checks_release_and_detaches(self):
+        self.lua.execute(self.drag_tracker + """
+            local built,make=0,NS.Core.EntryMacro
+            NS.Core.EntryMacro=function(...) built=built+1; return make(...) end
+            tracker.Sync(NS.app); tracker.Sync(NS.app)
+            local button=tracker.buttons[1]
+            local oldX=button.point[4]
+            local n,prior=built,reads
+            step()
+            assert(reads==prior)
+            base.isMoving=true
+            base:StartMoving()
+            local function move(dx,dy)
+                base.top=420+dy; view.top=400+dy
+                lines[1].expandQuest.centerY=390+dy
+                lines[1].expandQuest.left=120+dx
+                lines[2].expandQuest.centerY=290+dy
+            end
+            for _,d in ipairs({10,-12,7.5}) do
+                move(d,-d); step()
+                assert(button.point[4]==oldX+d and button.point[5]==390-d, 'stale drag position')
+            end
+            move(20,-15); base.isMoving=false; held=false
+            base:StopMovingOrSizing()
+            assert(button.point[5]==375, 'stale release position')
+            move(21,-16); flush()
+            assert(button.point[5]==374 and built==n, 'missed final layout or rebuilt macro')
+            prior=reads; step(); step()
+            assert(reads==prior and not base.protected)
+        """)
+
+    def test_lost_scroll_frame_never_turns_a_questie_list_into_a_flat_tracker(self):
+        self.lua.execute(self.drag_tracker + """
+            tracker.Sync(NS.app)
+            local b=tracker.buttons[1]
+            child:SetParent(UIParent)
+            TrackedQuestsScrollFrame=view
+            tracker.Sync(NS.app)
+            assert(b:IsShown() and not tracker.buttons[2])
+            TrackedQuestsScrollFrame=nil
+            tracker.Sync(NS.app)
+            assert(not b:IsShown() and not b:GetAttribute('macrotext1') and not b.entry)
+            tracker.Sync(NS.app)
+            assert(not b:IsShown() and not tracker.buttons[2])
+            child:SetParent(view)
+            tracker.Sync(NS.app)
+            assert(b.questID==1 and b:IsShown() and not tracker.buttons[2])
+            -- A temporary orphan at click time must not retain an action either.
+            lines[1]:SetParent(UIParent)
+            b.scripts.PreClick(b,'LeftButton',false)
+            assert(not b:IsShown() and not b:GetAttribute('macrotext1'))
+        """)
+
+    def test_scroll_child_waits_for_its_first_viewport_and_safe_base_geometry(self):
+        self.lua.execute(self.drag_tracker + """
+            Questie_BaseFrame=nil
+            TrackedQuestsScrollChildFrame=child
+            child:SetParent(UIParent)
+            tracker.Sync(NS.app)
+            assert(not tracker.buttons[1], 'detached child treated as a flat tracker')
+            child:SetParent(view)
+            Questie_BaseFrame=base
+            tracker.Sync(NS.app)
+            local b=tracker.buttons[1]
+            assert(b:IsShown())
+            base.isMoving=true; base:StartMoving()
+            Questie_BaseFrame={}
+            step()
+            assert(not b:IsShown() and not b.entry and NS.app.trackerError=='questie')
+            base.isMoving=false
+            Questie_BaseFrame=base
+            tracker.Sync(NS.app)
+            assert(b:IsShown() and b.questID==1)
+        """)
+
+    def test_drag_sampling_stops_on_cancel_hide_disable_combat_and_replacement(self):
+        for reason in ('cancel', 'hide', 'disable', 'combat', 'replace'):
+            with self.subTest(reason=reason):
+                self.setUp()
+                self.lua.globals().reason = reason
+                self.lua.execute(self.drag_tracker + """
+                    tracker.Sync(NS.app)
+                    local b=tracker.buttons[1]
+                    base.isMoving=true; base:StartMoving()
+                    lines[1].expandQuest.left=160
+                    step()
+                    assert(b.point[4]==124, 'missing drag update')
+                    if reason=='cancel' then
+                        held=false -- a missed mouse-up can leave the host flag set
+                    elseif reason=='hide' then
+                        view:Hide(); view.scripts.OnHide(view)
+                    elseif reason=='disable' then
+                        NS.app.db.questieTrackerButtons=false
+                        tracker.Sync(NS.app)
+                    elseif reason=='combat' then
+                        combat=true; event('PLAYER_REGEN_DISABLED')
+                    else
+                        local replacement=CreateFrame('Frame','Questie_BaseFrame',UIParent)
+                        replacement.top=420; replacement:SetHeight(140)
+                        replacement.GetBottom=view.GetBottom
+                        view:SetParent(replacement)
+                        tracker.Sync(NS.app)
+                    end
+                    step(); flush()
+                    held=true
+                    if reason=='combat' then combat=false end
+                    if reason=='hide' or reason=='disable' then assert(not b:IsShown() and not b.entry) end
+                    local before=reads
+                    lines[1].expandQuest.left=200
+                    if reason=='replace' then
+                        base:StartMoving()
+                        base.isMoving=false; base:StopMovingOrSizing()
+                    end
+                    step(); step(); flush()
+                    assert(reads==before, 'drag continued after '..reason)
+                """)
+
+    def test_combat_end_resumes_only_a_held_drag_on_the_same_tracker(self):
+        for action in ('move', 'resize', 'released'):
+            with self.subTest(action=action):
+                self.setUp()
+                self.lua.globals().action = action
+                self.lua.execute(self.drag_tracker + """
+                    local anchor=lines[1].expandQuest
+                    anchor.centerY=350
+                    tracker.Sync(NS.app)
+                    local b=tracker.buttons[1]
+                    if action=='resize' then
+                        base.isSizing=true; base:StartSizing('BOTTOMRIGHT')
+                    else
+                        base.isMoving=true; base:StartMoving()
+                    end
+                    combat=true; event('PLAYER_REGEN_DISABLED')
+                    local before=reads
+                    anchor.left=160
+                    if action=='released' then held=false end -- stale Questie flag
+                    step()
+                    assert(reads==before)
+                    combat=false; event('PLAYER_REGEN_ENABLED')
+                    assert(b:IsShown() and b.point[4]==124, 'missing combat-end refresh')
+                    -- Same frames, no new StartMoving/StartSizing or layout event.
+                    before=reads
+                    if action=='resize' then base:SetHeight(70) else anchor.left=180 end
+                    step()
+                    if action=='move' then
+                        assert(b.point[4]==144, 'movement stalled after combat')
+                    elseif action=='resize' then
+                        assert(not b:IsShown() and not b:GetAttribute('macrotext1'),
+                            'clipped action remained after combat')
+                    else
+                        assert(reads==before, 'released drag restarted after combat')
+                    end
+                    base.isMoving=false; base.isSizing=false; held=false
+                    base:StopMovingOrSizing(); flush()
+                    before=reads; step()
+                    assert(reads==before, 'sampling continued after release')
+                """)
+
     def test_only_complete_questie_icons_fit_the_viewport_and_screen(self):
         self.lua.execute(self.scroll_tracker + """
             assert(lines[2]:IsVisible()) -- WoW clips the row without hiding it.

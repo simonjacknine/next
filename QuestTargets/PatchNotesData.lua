@@ -8,6 +8,9 @@ NS.PatchNotesData = {
                     "Mit **/qt intro** testest du deine Belegung oder übst Zielauswahl und Markierungen einzeln. Die Zielleiste und die Markierungseinstellungen ändern sich erst, wenn du speicherst. Gespeicherte Tasten und platzierte Makros bleiben nach der Übung erhalten.",
                     "Unter **Mehr üben → Mrrmls Effekte** kannst du Bewegungen ausschalten oder den Ton einschalten. Der Ton ist standardmäßig aus.",
                 }},
+                { title = "Questie", items = {
+                    "Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen.",
+                }},
             }},
         { version = "1.9.18", date = "22.12.2026", sections = {
                 { title = "Questie", items = {
@@ -605,6 +608,9 @@ NS.PatchNotesData = {
                     "**New – Practice with Mrrml.** Try the compass, a hotkey or a macro on a quest target. On WoW Forever you can also use your controller. If nothing matches, you can practice on yourself.",
                     "Use **/qt intro** to test your setup or practice the target picker and marking separately. Your target bar and marking settings change only when you save. Saved bindings and placed macros stay in use after practice.",
                     "Under **Practice more → Mrrml’s effects**, turn motion off or enable sound. Sound is off by default.",
+                }},
+                { title = "Questie", items = {
+                    "**Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.",
                 }},
             }},
         { version = "1.9.18", date = "Dec 22, 2026", sections = {
@@ -1204,6 +1210,9 @@ NS.PatchNotesData = {
                     "Con **/qt intro** puedes probar tus controles o practicar el selector de objetivos y las marcas por separado. La barra y las marcas solo cambian al guardar. Los atajos guardados y las macros colocadas se conservan.",
                     "En **Practicar más → Efectos de Mrrml** puedes desactivar el movimiento o activar el sonido. El sonido está desactivado por defecto.",
                 }},
+                { title = "Questie", items = {
+                    "Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.",
+                }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
@@ -1801,6 +1810,9 @@ NS.PatchNotesData = {
                     "**Nouveau – Entraînement avec Mrrml.** Essaie la boussole, un raccourci ou une macro sur une cible de quête. Sur WoW Forever, tu peux aussi utiliser la manette. Si aucune cible ne convient, entraîne-toi sur ton personnage.",
                     "Avec **/qt intro**, teste tes commandes ou exerce-toi séparément à la sélection et au marquage. La barre et le marquage ne changent qu’après enregistrement. Les raccourcis enregistrés et les macros placées restent en place.",
                     "Dans **Autres exercices → Effets de Mrrml**, tu peux désactiver les animations ou activer le son. Le son est désactivé par défaut.",
+                }},
+                { title = "Questie", items = {
+                    "Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.",
                 }},
             }},
         { version = "1.9.18", date = "22 décembre 2026", sections = {
@@ -2400,6 +2412,9 @@ NS.PatchNotesData = {
                     "**/qt intro** ile tuşlarını dene veya hedef seçici ve işaretlemeyi ayrı ayrı çalış. Hedef çubuğu ve işaretleme ayarları yalnızca kaydedince değişir. Kaydedilen tuşlar ve yerleştirilen makrolar kalır.",
                     "**Alıştırmalar → Mrrml efektleri** bölümünde hareketi kapatabilir veya sesi açabilirsin. Ses varsayılan olarak kapalıdır.",
                 }},
+                { title = "Questie", items = {
+                    "Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.",
+                }},
             }},
         { version = "1.9.18", date = "22 Aralık 2026", sections = {
                 { title = "Questie", items = {
@@ -2997,6 +3012,9 @@ NS.PatchNotesData = {
                     "**新增 – 和呣噜一起练习。** 用罗盘、快捷键或宏选中任务目标。WoW Forever 还支持手柄。没有合适的目标时，可以用自己的角色练习。",
                     "输入 **/qt intro** 测试当前设置，或分别练习目标选择器与标记。目标条和标记设置只在保存后生效。已保存的按键和放置的宏会保留。",
                     "在**更多练习 → 呣噜的特效**中可关闭动画或开启音效。音效默认关闭。",
+                }},
+                { title = "Questie", items = {
+                    "移动 Questie 任务追踪框时，**Next! 图标**会跟随对应的任务一起移动。拖动边框缩小窗口时，放不下的图标会立即隐藏，无需松开鼠标。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -3596,6 +3614,9 @@ NS.PatchNotesData = {
                     "Use **/qt intro** para testar os controles ou praticar a seleção e a marcação de alvos separadamente. A barra e as marcações só mudam ao salvar. Os atalhos salvos e as macros posicionadas permanecem.",
                     "Em **Praticar mais → Efeitos de Mrrml**, desative o movimento ou ative o som. O som começa desativado.",
                 }},
+                { title = "Questie", items = {
+                    "Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.",
+                }},
             }},
         { version = "1.9.18", date = "22 de dezembro de 2026", sections = {
                 { title = "Questie", items = {
@@ -3761,6 +3782,9 @@ NS.PatchNotesData = {
                     "**Novità – Prove con Mrrml.** Prova la bussola, un tasto o una macro su un bersaglio di missione. In WoW Forever puoi anche usare il controller. Se manca un bersaglio adatto, prova su di te.",
                     "Usa **/qt intro** per verificare i comandi o esercitarti separatamente con la selezione dei bersagli e i contrassegni. La barra e i contrassegni cambiano solo se salvi. I tasti salvati e le macro posizionate restano al loro posto.",
                     "In **Altre prove → Effetti di Mrrml** puoi disattivare il movimento o attivare il suono. Il suono è disattivato di default.",
+                }},
+                { title = "Questie", items = {
+                    "Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.",
                 }},
             }},
         { version = "1.9.18", date = "22 dicembre 2026", sections = {
@@ -3928,6 +3952,9 @@ NS.PatchNotesData = {
                     "**/qt intro** 명령으로 설정을 확인하거나 대상 선택과 징표를 따로 연습하세요. 대상 바와 징표 설정은 저장할 때만 변경돼요. 저장한 단축키와 배치한 매크로는 유지돼요.",
                     "**더 연습하기 → Mrrml 효과**에서 동작을 끄거나 소리를 켤 수 있어요. 소리는 기본적으로 꺼져 있어요.",
                 }},
+                { title = "Questie", items = {
+                    "Questie 퀘스트 추적 창을 옮겨도 **Next! 아이콘**이 각 퀘스트 옆에 그대로 표시됩니다. 창 가장자리를 끌어 크기를 줄이면 창 안에 다 들어가지 않는 아이콘은 마우스 버튼을 놓기 전에도 바로 사라집니다.",
+                }},
             }},
         { version = "1.9.18", date = "2026년 12월 22일", sections = {
                 { title = "Questie", items = {
@@ -4093,6 +4120,9 @@ NS.PatchNotesData = {
                     "**新機能 – Mrrmlと練習。** コンパス、ホットキー、マクロでクエストの対象を選んでみよう。WoW Foreverではパッドも使えるよ。対象がいないときは自分で練習できるよ。",
                     "**/qt intro** で操作を試したり、ターゲット選択とマーカーを別々に練習したりできるよ。バーとマーカーの設定は保存時にだけ変わるよ。保存したキーと配置したマクロはそのまま残るよ。",
                     "**もっと練習 → Mrrmlの演出**で動きを止めたり、サウンドを有効にしたりできるよ。サウンドは初期設定でオフだよ。",
+                }},
+                { title = "Questie", items = {
+                    "Questie のトラッカーを移動しても、**Next! のアイコン**は各クエストの横に表示されます。枠をドラッグして縮めると、収まらなくなったアイコンはドラッグ中でもすぐに消えます。",
                 }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
@@ -4260,6 +4290,9 @@ NS.PatchNotesData = {
                     "輸入 **/qt intro** 測試目前的設定，或分別練習目標選擇器和標記。目標列和標記設定只有儲存後才會變更。已儲存的按鍵和放置的巨集都會保留。",
                     "在**繼續練習 → Mrrml 的效果**中可以關閉動態效果或開啟音效。音效預設為關閉。",
                 }},
+                { title = "Questie", items = {
+                    "移動 Questie 任務追蹤框時，**Next! 圖示**會跟著對應的任務一起移動。拖曳邊框縮小視窗時，放不下的圖示會立即隱藏，無須放開滑鼠按鍵。",
+                }},
             }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
                 { title = "Questie", items = {
@@ -4425,6 +4458,9 @@ NS.PatchNotesData = {
                     "**Новое – Тренировка с Мррмлом.** Выбери цель задания с помощью компаса, клавиши или макроса. В WoW Forever можно использовать геймпад. Если подходящей цели нет, потренируйся на себе.",
                     "Введи **/qt intro**, чтобы проверить управление или отдельно потренироваться выбирать и отмечать цели. Настройки панели и меток изменятся только после сохранения. Сохранённые клавиши и размещённые макросы останутся на месте.",
                     "В разделе **Ещё упражнения → Эффекты Мррмла** можно отключить анимацию или включить звук. По умолчанию звук выключен.",
+                }},
+                { title = "Questie", items = {
+                    "При перемещении окна отслеживания Questie **значки Next!** остаются рядом со своими заданиями. Когда вы тянете за край окна, чтобы уменьшить его, значки исчезают, как только перестают помещаться целиком.",
                 }},
             }},
         { version = "1.9.18", date = "22 декабря 2026 г.", sections = {
@@ -4592,6 +4628,9 @@ NS.PatchNotesData = {
                     "Con **/qt intro** puedes probar tus controles o practicar por separado el selector de objetivos y las marcas. La barra y las marcas solo cambian al guardar. Los atajos guardados y las macros colocadas se conservan.",
                     "En **Practicar más → Efectos de Mrrml** puedes desactivar el movimiento o activar el sonido. El sonido está desactivado de forma predeterminada.",
                 }},
+                { title = "Questie", items = {
+                    "Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.",
+                }},
             }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
@@ -4754,7 +4793,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.19"] = {types={{"added", "changed", "added"}}},
+    ["1.9.19"] = {types={{"added", "changed", "added"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
     ["1.9.17"] = {date="2026-12-21", types={{"changed", "changed"}, {"fixed"}}},
     ["1.9.16"] = {date="2026-12-20", types={{"fixed"}, {"added"}, {"added"}, {"added"}}},

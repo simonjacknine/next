@@ -378,6 +378,7 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         NS.ItemTree.TargetChanged(app)
         NS.MyTargets.TargetChanged(app)
     elseif event == "PLAYER_REGEN_DISABLED" then
+        NS.QuestieTracker.Suspend()
         NS.OneMoreQuestTracker.Suspend()
         UI.CancelBindingAssignment()
         NS.Tutorial.OnCombat()

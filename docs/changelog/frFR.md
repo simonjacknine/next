@@ -9,6 +9,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Avec **/qt intro**, teste tes commandes ou exerce-toi séparément à la sélection et au marquage. La barre et le marquage ne changent qu’après enregistrement. Les raccourcis enregistrés et les macros placées restent en place.
 - Dans **Autres exercices → Effets de Mrrml**, tu peux désactiver les animations ou activer le son. Le son est désactivé par défaut.
 
+### Questie
+- Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.
+
 ## 1.9.18 – 22 décembre 2026
 
 ### Questie

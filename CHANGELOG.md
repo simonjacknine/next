@@ -11,6 +11,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Mit **/qt intro** testest du deine Belegung oder übst Zielauswahl und Markierungen einzeln. Die Zielleiste und die Markierungseinstellungen ändern sich erst, wenn du speicherst. Gespeicherte Tasten und platzierte Makros bleiben nach der Übung erhalten. <!-- gazette:changed -->
 - Unter **Mehr üben → Mrrmls Effekte** kannst du Bewegungen ausschalten oder den Ton einschalten. Der Ton ist standardmäßig aus. <!-- gazette:added -->
 
+### Questie
+- Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen. <!-- gazette:fixed -->
+
 ## 1.9.18 – 22.12.2026
 
 ### Questie
