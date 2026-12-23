@@ -130,32 +130,91 @@ class GazetteBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'typo'):
             ci.markdown(rows)
 
-    @unittest.skipUnless(shutil.which('pwsh'), 'requires PowerShell')
+    def generator_fixture(self):
+        if not shutil.which('pwsh'):
+            self.skipTest('requires PowerShell')
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        root = Path(work.name)
+        addon = root / 'QuestTargets'
+        (root / 'tools').mkdir()
+        addon.mkdir()
+        for path in (ADDON / 'Locale.lua', ADDON / ci.TOC, ADDON / ci.PROVIDER):
+            shutil.copy(path, addon)
+        shutil.copytree(ADDON / 'Locales', addon / 'Locales')
+        shutil.copytree(ROOT / 'docs/changelog', root / 'docs/changelog')
+        script = shutil.copy(ROOT / 'tools/update_patch_notes.ps1', root / 'tools')
+        return root, addon, ['pwsh', '-NoProfile', '-File', script]
+
     def test_one_historical_marker_updates_all_languages_without_changing_ui_dates(self):
-        with tempfile.TemporaryDirectory() as work:
-            root = Path(work)
-            addon = root / 'QuestTargets'
-            (root / 'tools').mkdir()
-            addon.mkdir()
-            for path in (ADDON / 'Locale.lua', ADDON / ci.TOC, ADDON / ci.PROVIDER):
-                shutil.copy(path, addon)
-            shutil.copytree(ADDON / 'Locales', addon / 'Locales')
-            shutil.copytree(ROOT / 'docs/changelog', root / 'docs/changelog')
-            script = shutil.copy(ROOT / 'tools/update_patch_notes.ps1', root / 'tools')
-            log = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').replace(' [YANKED]', '')
-            (root / 'CHANGELOG.md').write_text(log.replace(
-                '## 1.9.7 – 12.12.2026', '## 1.9.7 – 12.12.2026 [YANKED]'), encoding='utf-8')
-            subprocess.run(['pwsh', '-NoProfile', '-File', script], check=True)
-            runtime = ci.NextProvider(addon)
-            for locale in runtime.locales:
-                withdrawn = runtime.releases(locale, '1.9.8')[1009007]
-                self.assertTrue(withdrawn.yanked)
-                self.assertEqual(withdrawn.date, '2026-12-12')
-            self.assertNotIn('[YANKED]', (addon / 'PatchNotesData.lua').read_text(encoding='utf-8'))
-            result = subprocess.run(['pwsh', '-NoProfile', '-File', script, '-Check', '-Version', '1.9.7'],
-                                    capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn('1.9.7', result.stderr)
+        root, addon, generate = self.generator_fixture()
+        log = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').replace(' [YANKED]', '')
+        (root / 'CHANGELOG.md').write_text(log.replace(
+            '## 1.9.7 – 12.12.2026', '## 1.9.7 – 12.12.2026 [YANKED]'), encoding='utf-8')
+        subprocess.run(generate, check=True)
+        runtime = ci.NextProvider(addon)
+        for locale in runtime.locales:
+            withdrawn = runtime.releases(locale, '1.9.8')[1009007]
+            self.assertTrue(withdrawn.yanked)
+            self.assertEqual(withdrawn.date, '2026-12-12')
+        self.assertNotIn('[YANKED]', (addon / 'PatchNotesData.lua').read_text(encoding='utf-8'))
+        result = subprocess.run([*generate, '-Check', '-Version', '1.9.7'], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('1.9.7', result.stderr)
+
+    def test_new_release_uses_german_bullet_types_without_a_provider_edit(self):
+        root, addon, generate = self.generator_fixture()
+        kinds = ['added', 'changed', 'added', 'fixed', 'deprecated', 'removed', 'security', 'important']
+        for path in [root / 'CHANGELOG.md', *(root / 'docs/changelog').glob('*.md')]:
+            locale = 'deDE' if path.name == 'CHANGELOG.md' else path.stem
+            lines = ['## 2.0.0 – Vorschau', '### First']
+            for i, kind in enumerate(kinds):
+                if i == 3:
+                    lines.append('### Second')
+                marker = f' <!-- gazette:{kind} -->' if locale == 'deDE' else ''
+                lines.append(f'- **{locale}** {i}{marker}')
+            lines.extend(['## 1.9.6 – 10.12.2026', '### Archive', '- Original', '', 'Thanks!'])
+            path.write_text('\n'.join(lines), encoding='utf-8')
+        subprocess.run(generate, check=True)
+        subprocess.run([*generate, '-Check', '-Version', '2.0.0'], check=True)
+        self.assertEqual((addon / ci.PROVIDER).read_bytes(), (ADDON / ci.PROVIDER).read_bytes())
+        self.assertNotIn('<!--', (addon / 'PatchNotesData.lua').read_text(encoding='utf-8'))
+        runtime = ci.NextProvider(addon)
+        for locale in runtime.locales:
+            with self.subTest(locale=locale):
+                rows = runtime.releases(locale, '2.0.0')
+                changes = ci.array(rows[2000000].changes)
+                self.assertEqual([change.type for change in changes], kinds)
+                self.assertEqual(changes[3].text, f'Second – {locale} 3')
+                self.assertIsNone(rows[1009006].changes)
+                self.assertEqual(rows[1009006].markdown, '### Archive\n- Original\n\nThanks!')
+        # A category-only edit must invalidate the generated file, even with identical text.
+        source = root / 'CHANGELOG.md'
+        source.write_text(source.read_text(encoding='utf-8').replace('gazette:added', 'gazette:fixed', 1),
+                          encoding='utf-8')
+        result = subprocess.run([*generate, '-Check'], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('out of date', result.stderr)
+
+    def test_invalid_or_partial_category_markers_fail_before_writing(self):
+        root, addon, generate = self.generator_fixture()
+        source = root / 'CHANGELOG.md'
+        first = '## 2.0.0 – Vorschau\n### First\n- One <!-- gazette:added -->\n'
+        for line in ('- Missing', '- Unknown <!-- gazette:typo -->', '- Broken <!-- gazette:fixed',
+                     '- Duplicate <!-- gazette:fixed --> <!-- gazette:added -->',
+                     '### Heading <!-- gazette:changed -->'):
+            with self.subTest(line=line):
+                source.write_text(first + line, encoding='utf-8')
+                result = subprocess.run(generate, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('Gazette', result.stderr)
+        source.write_text(first, encoding='utf-8')
+        (root / 'docs/changelog/enUS.md').write_text(first, encoding='utf-8')
+        result = subprocess.run(generate, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('enUS.md', result.stderr)
+        self.assertIn('Gazette', result.stderr)
+        self.assertFalse((addon / 'PatchNotesData.lua').exists())
 
     def test_plain_text_fallback_keeps_the_complete_body(self):
         runtime = self.historical_provider()
