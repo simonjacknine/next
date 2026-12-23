@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.19 – Preview
+
+### Questie
+- **Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.
+
 ## 1.9.18 – Dec 22, 2026
 
 ### Questie

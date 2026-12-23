@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.19 – Vista previa
+
+### Questie
+- Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.
+
 ## 1.9.18 – 22 de diciembre de 2026
 
 ### Questie

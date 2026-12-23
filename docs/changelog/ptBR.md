@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.19 – Prévia
+
+### Questie
+- Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.
+
 ## 1.9.18 – 22 de dezembro de 2026
 
 ### Questie

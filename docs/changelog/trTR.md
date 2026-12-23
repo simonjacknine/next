@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.19 – Önizleme
+
+### Questie
+- Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
+
 ## 1.9.18 – 22 Aralık 2026
 
 ### Questie

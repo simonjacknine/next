@@ -1,5 +1,10 @@
 # Next – Notas del parche
 
+## 1.9.19 – Vista previa
+
+### Questie
+- Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.
+
 ## 1.9.18 – 22 de diciembre de 2026
 
 ### Questie
