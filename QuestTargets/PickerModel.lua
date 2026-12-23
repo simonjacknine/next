@@ -22,6 +22,43 @@ local function currentArea()
     return zones, mapID
 end
 
+local function sortIfNeeded(list, before)
+    for i = 2, #list do
+        if before(list[i], list[i-1]) then
+            table.sort(list, before)
+            return true
+        end
+    end
+    return false
+end
+
+-- Only picker-owned lists are sorted here. The hidden combat page can
+-- refresh its order without rebuilding the zone filter on every step.
+function PickerModel.Order(quests, rankDistance)
+    local distances = {}
+    local function nameBefore(a, b)
+        if distances[a] ~= distances[b] then return distances[a] < distances[b] end
+        return a < b
+    end
+    local changed = false
+    for _, quest in ipairs(quests) do
+        for _, name in ipairs(quest.nameList) do
+            if not distances[name] then
+                distances[name] = rankDistance and Proximity.Distance(name, quest.spawnAreas[name]) or math.huge
+            end
+        end
+        if sortIfNeeded(quest.nameList, nameBefore) then
+            quest.name = quest.nameList[1]
+            changed = true
+        end
+    end
+    return sortIfNeeded(quests, function(a, b)
+        if distances[a.name] ~= distances[b.name] then return distances[a.name] < distances[b.name] end
+        if a.title ~= b.title then return a.title < b.title end
+        return a.questID < b.questID
+    end) or changed
+end
+
 -- The picker always reads the entire quest log. The advanced tracker can pass
 -- its watched quest scope. Neither view changes the shared entries used by macros.
 function PickerModel.Quests(app, includeOtherAreas, trackerScope)
@@ -36,15 +73,7 @@ function PickerModel.Quests(app, includeOtherAreas, trackerScope)
     local position = Proximity.position
     local rankDistance = position and (not mapID or mapID == position.mapID)
         and app.resolutionProvider == Proximity.provider
-    local locality, distances = {}, {}
-    local function distance(name)
-        return distances[name] or math.huge
-    end
-    local function nameBefore(a, b)
-        if distance(a) ~= distance(b) then return distance(a) < distance(b) end
-        return a < b
-    end
-    local result = {}
+    local locality, result = {}, {}
     for _, quest in ipairs(source) do
         local names, nameList, spawnAreas = {}, {}, {}
         local questZone = questZones[quest.questID]
@@ -64,26 +93,18 @@ function PickerModel.Quests(app, includeOtherAreas, trackerScope)
                     spawnAreas[name] = areas
                 end
             end
-            if not distances[name] and rankDistance then
-                distances[name] = Proximity.Distance(name, spawnAreas[name]) or math.huge
-            end
             names[name] = true
             nameList[#nameList + 1] = name
         end
         for _, name in ipairs(quest.nameList) do add(name, false) end
         for _, name in ipairs(quest.outsideZoneNameList or {}) do add(name, true) end
         if #nameList > 0 then
-            table.sort(nameList, nameBefore)
             local entry = {questID=quest.questID, title=quest.title, refs=quest.refs,
                 names=names, nameList=nameList, name=nameList[1], done=quest.done, total=quest.total,
                 distanceOrder=true, spawnAreas=spawnAreas}
             result[#result + 1] = entry
         end
     end
-    table.sort(result, function(a, b)
-        if distance(a.name) ~= distance(b.name) then return distance(a.name) < distance(b.name) end
-        if a.title ~= b.title then return a.title < b.title end
-        return a.questID < b.questID
-    end)
+    PickerModel.Order(result, rankDistance)
     return result
 end

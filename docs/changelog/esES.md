@@ -2,15 +2,16 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.9.19 – Vista previa
+## 1.9.19 – 23 de diciembre de 2026
+
+### Seleccionar objetivo
+- **Nuevo – Rutas en WoW Forever.** Con **Shortest Path Forever** y **QuestieDB** activos, usa **Mayús + clic izquierdo** fuera de combate sobre un objetivo de misión o un nombre de **Mis objetivos**. Verás la ruta al punto de aparición conocido más cercano, incluso en otro continente si solo se conoce uno. La descripción muestra ambas acciones.
+- **Nuevo – Dirección de apertura.** Puedes abrir el selector **debajo** de una barra horizontal. En las barras verticales, elige **izquierda** o **derecha**, o deja que Next! elija el lado con más espacio. La **flecha** aparece en el lado del botón donde se abre el selector y cambia de lado con él junto al borde de la pantalla. También funciona con **Bartender4**.
+- Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.
+- Con el **selector de objetivos** cerrado, al moverte solo cambia el orden de los objetivos. Los cambios de punto de ruta ya no hacen que se vuelva a leer el registro de misiones si la misión enfocada sigue siendo la misma.
 
 ### Questie
 - Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.
-
-### Seleccionar objetivo
-- **Nuevo – Shortest Path Forever.** En WoW Forever, despliega una misión en el selector de objetivos. Fuera de combate, usa **Mayús + clic** en un enemigo para ir a un punto de aparición conocido.
-- **Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio junto al borde de la pantalla, se abre al otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.
-- Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.
 
 ## 1.9.18 – 22 de diciembre de 2026
 
