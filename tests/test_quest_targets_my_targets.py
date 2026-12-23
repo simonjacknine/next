@@ -125,8 +125,13 @@ class MyTargetsTests(unittest.TestCase):
                     local function matches()
                         local macro=button:GetAttribute('macrotext1')
                         assert(macro:find('Bear',1,true))
-                        assert((macro:find('!3',1,true)~=nil)==(mode==2))
-                        assert((macro:find('/ping',1,true)~=nil)==(mode==3))
+                        if mode==2 then
+                            assert(macro:find('/tm [exists,nodead] !3',1,true), macro)
+                        elseif mode==3 then
+                            assert(macro:find('/ping [@target,exists,nodead]',1,true), macro)
+                        else
+                            assert(not macro:find('/tm ',1,true) and not macro:find('/ping ',1,true))
+                        end
                     end
                     matches()
                     button:GetScript('PreClick')(button, 'LeftButton', false)
@@ -236,6 +241,40 @@ class MyTargetsTests(unittest.TestCase):
             end
             assert(core.NextUnit(button.entry,{})=='nameplate1')
             assert(not core.NextUnit({name='Guard',names={Guard=true},refs={}},{},true))
+        """)
+
+    def test_friendly_feedback_for_personal_clicks_and_short_macro_pages(self):
+        self.lua.execute(r"""
+            C_Ping={SendMacroPing=function() error('feedback must stay in the secure macro') end}
+            SLASH_PING1='/signal'
+            QuestTargetsDB={myTargets={'Guard'},myTargetsButton=true,markerIcon=3}
+            boot()
+            local core,app=NS.Core,NS.app
+            local personal=NS.MyTargets.button.entry
+            local master=NS.UI.master.entry
+            assert(master.hostileOnlyNames.Guard)
+            local guard=plate('Guard')
+            guard.friendly=true
+            for mode,expected in pairs({[2]='/tm [exists,nodead] !3',[3]='/signal [@target,exists,nodead]'}) do
+                app.db.targetFeedback.myTargets=mode
+                local settings=core.TargetFeedbackSettings(app.db,'myTargets')
+                units.target=nil
+                local visible=core.ClickMacro(personal,{},settings)
+                assert(core.lastClick.unit=='nameplate1')
+                assert(visible:find('/targetexact Guard',1,true) and visible:find(expected,1,true),visible)
+                units.target=guard
+                local kept=core.ClickMacro(personal,{},settings,nil,nil,true,true)
+                assert(kept=='\n'..expected:gsub('exists,','nocombat,exists,'),kept)
+
+                -- A short page must fall back to a single complete name, including feedback.
+                local compact=core.Macro('Guard',settings,true)
+                local page=core.EntryMacro(personal,settings,nil,nil,#compact)
+                assert(page==compact and page:find(expected,1,true),page)
+
+                local mixed=core.EntryMacro(master,settings)
+                assert(mixed:find('/cleartarget [dead][noharm]',1,true),mixed)
+                assert(mixed:find(expected:gsub('exists,','exists,harm,'),1,true),mixed)
+            end
         """)
 
     def test_source_follows_module_settings_and_protected_refresh(self):
@@ -353,6 +392,7 @@ class MyTargetsTests(unittest.TestCase):
             local idx=assert(slots['My Targets'])
             assert(idx>120)
             assert(body[idx]:find('Bear',1,true) and not body[idx]:find('Waldwolf',1,true))
+            assert(body[idx]:find('/tm [exists,nodead] !8',1,true),body[idx])
             assert(not body[idx]:find('[noharm]',1,true) and not body[idx]:find('/startattack',1,true))
             units.target={name='Bear',friendly=true}
             NS.MyTargets.SyncMacro(app)

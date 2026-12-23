@@ -53,6 +53,7 @@ class PickerSelectionTests(unittest.TestCase):
             local function check()
                 local macro=row:GetAttribute('macrotext1')
                 assert(macro:find('/targetexact Silver Fox',1,true))
+                assert(macro:find('/tm [exists,nodead] !8',1,true),macro)
                 assert(not macro:find('[noharm]',1,true) and not macro:find('/startattack',1,true))
             end
             check()
