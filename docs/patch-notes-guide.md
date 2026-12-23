@@ -73,6 +73,7 @@ Ingame-Generator kompatibel. Nutze `## x.y.z – Vorschau` für die laufende
 Vorschau und `## x.y.z – TT.MM.JJJJ` für Veröffentlichungen. Eine Themenüberschrift
 steht als `### Funktionsbereich` direkt unter der Version.
 Jeder Listenpunkt beginnt mit `- ` und steht im Quelltext auf einer Zeile.
+Ergänze in der deutschen Fassung den [Gazette-Typ](#addon-gazette) am Zeilenende.
 Nutze `**Fettdruck**` sparsam für die Hauptfunktion, konkrete UI-Namen und
 wichtige Menüpfade. Im Spiel erscheint diese Hervorhebung goldfarben.
 Der Text soll auch ohne Farbe klar sein. Im Versionsblock funktionieren
@@ -89,17 +90,17 @@ Grenzen. Der Generator prüft die Struktur. Ob die Aussagen übereinstimmen,
 prüfst du beim Schreiben.
 
 ```markdown
-## 1.7.0 – Vorschau
+## 2.0.0 – Vorschau
 
 ### RareScanner
-- **Weltkarte:** Markiere einen Rare per Linksklick und suche ihn über den violetten **RareScanner Button**.
-- Unter **Tastenkürzel → RareScanner-Rares anvisieren** kannst du zwei Tasten für die Suche belegen.
+- **Weltkarte:** Markiere einen Rare per Linksklick und suche ihn über den violetten **RareScanner Button**. <!-- gazette:added -->
+- Unter **Tastenkürzel → RareScanner-Rares anvisieren** kannst du zwei Tasten für die Suche belegen. <!-- gazette:changed -->
 
 ### Zielleiste
-- Unter **Buttons → Zielleiste** kannst du **Bronzerahmen anzeigen** und **Trennlinien anzeigen** getrennt einschalten.
+- Unter **Buttons → Zielleiste** kannst du **Bronzerahmen anzeigen** und **Trennlinien anzeigen** getrennt einschalten. <!-- gazette:added -->
 
 ### Patchnotes-Fenster
-- Das Fenster bleibt nach dem automatischen Öffnen sichtbar, bis du es schließt.
+- Das Fenster bleibt nach dem automatischen Öffnen sichtbar, bis du es schließt. <!-- gazette:fixed -->
 ```
 
 ## Vor dem Abschluss einer Änderung
@@ -114,7 +115,7 @@ prüfst du beim Schreiben.
 
    ```powershell
    ./tools/update_patch_notes.ps1
-   ./tools/update_patch_notes.ps1 -Check -Version 1.7.0
+   ./tools/update_patch_notes.ps1 -Check -Version 2.0.0
    ```
 
    Setze bei `-Version` die jeweilige Zielversion ein. Der Paketbau prüft
@@ -125,10 +126,16 @@ prüfst du beim Schreiben.
 
 ## Addon Gazette
 
-Ab 1.9.7 bekommt jeder Listenpunkt in `QuestTargets/GazetteProvider.lua`
-unter `metadata["x.y.z"].types` einen Typ. Jede Zeile entspricht einem
-Abschnitt. Die Reihenfolge gilt für alle Sprachen. Prüfe die Zuordnung auch
-beim Verschieben von Einträgen.
+Pflege den Typ jedes Listenpunkts einmal in der deutschen `CHANGELOG.md`.
+Hänge dazu einen HTML-Kommentar wie `<!-- gazette:fixed -->` an den Text.
+Verschiebe den Kommentar zusammen mit dem Punkt. Lass die Kommentare in den
+Übersetzungen und in den CurseForge-Notizen weg.
+
+`./tools/update_patch_notes.ps1` entfernt die Kommentare aus dem Spieltext
+und speichert die Typen pro Abschnitt in `NS.GazetteReleases` in
+`QuestTargets/PatchNotesData.lua`. Alle 13 Sprachen verwenden dieselbe
+Reihenfolge, auch wenn ein Abschnitt mehrere Typen enthält.
+`QuestTargets/GazetteProvider.lua` bleibt bei neuen Patchnotes unverändert.
 
 | Änderung | Gazette API 1.1 ab Addon Gazette 1.1.1 | Ältere API 1 |
 | --- | --- | --- |
@@ -147,8 +154,10 @@ Generieren in `JJJJ-MM-TT` umgewandelt. Nur die Vorschau darf ohne Datum
 bleiben. Die Prüfung für einen Release-Tag verlangt ein gültiges Datum.
 Das Patchnotes-Fenster von Next! behält die lokalisierten Datumsangaben.
 
-Fehlt die Zuordnung, stimmt die Anzahl der Punkte nicht oder enthält ein
-Abschnitt einen Schlussabsatz, erhält Gazette die vollständige Markdown-Fassung.
+Der Generator lehnt unbekannte, doppelte und unvollständige Markierungen
+sowie Markierungen in Übersetzungen ab. Bei einer Version ganz ohne Typen
+(wie bis einschließlich 1.9.6) oder mit einem Schlussabsatz erhält Gazette
+die vollständige Markdown-Fassung.
 Bereits veröffentlichte Versionen behalten ihre IDs und Texte. Prüfe nach dem
 Versionswechsel mit `/gazette check QuestTargets` den Import und teste in der
 Suche einen Begriff zusammen mit dem passenden Änderungsfilter.
@@ -174,8 +183,11 @@ einschließlich der Vorschau. Über **Actions → Build Next! with Addon Gazette
 Run workflow** kannst du dieselbe Prüfung manuell starten. Die Versionsnummer
 der Vorschau gilt nur im Arbeitsverzeichnis des Runners.
 
+Beide Gazette-Schritte verwenden `simonjacknine/addongazette@stable`.
+Damit folgen die Generierung und die ZIP-Prüfung der stabilen Action-Version.
+
 1. `tools/gazette_ci.py` liest die 13 Sprachfassungen aus Next! und bereitet
-   die Texte für [Gazettes Generator 1.1.1](https://github.com/simonjacknine/addongazette/blob/f92144d2eaa6a222468584cb36dfe5edba3088dd/docs/GENERATION.md)
+   die Texte für [Gazettes Generator](https://github.com/simonjacknine/addongazette/blob/stable/docs/GENERATION.md)
    auf. Die ursprünglichen Markdown-Einträge stammen aus dem festgelegten
    Release v1.9.6. Bei älteren Übersetzungen wird die tatsächliche Sprache
    des Eintrags übernommen.

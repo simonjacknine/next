@@ -9,7 +9,8 @@ $locales = @('deDE', 'enUS', 'esES', 'frFR', 'trTR', 'zhCN', 'ptBR', 'itIT', 'ko
 $translationStart = @{ptBR = '1.9.4'; itIT = '1.9.4'; koKR = '1.9.4'; jaJP = '1.9.4'; zhTW = '1.9.4'; ruRU = '1.9.4'; esMX = '1.9.4'}
 $historySources = @{esMX = 'esES'}
 $lines = [System.Collections.Generic.List[string]]::new()
-$gazette = [System.Collections.Generic.List[string]]::new()
+$gazette = [ordered]@{}
+$changeTypes = @('added', 'changed', 'deprecated', 'removed', 'fixed', 'security', 'important')
 $withdrawals = 0
 $lines.Add('-- Generated from CHANGELOG.md and docs/changelog/*.md by tools/update_patch_notes.ps1.')
 $lines.Add('local _, NS = ...')
@@ -31,6 +32,19 @@ foreach ($locale in $locales) {
     $hasParagraph = $false
     $lines.Add("    $locale = {")
     foreach ($line in [IO.File]::ReadLines((Join-Path $root $relativePath))) {
+        # A category belongs to its German bullet, never to the displayed text.
+        $kind = $null
+        if ($line -match '<!--\s*gazette\b') {
+            if ($locale -ne 'deDE' -or $sections -eq 0 -or
+                $line -cnotmatch '^(- \S.*?)[ \t]+<!--\s*gazette:([a-z]+)\s*-->\s*$') {
+                throw "${relativePath}: expected one Gazette marker at the end of a German bullet: $line"
+            }
+            $line = $Matches[1]
+            $kind = $Matches[2]
+            if ($kind -cnotin $changeTypes -or $line -match '<!--\s*gazette\b') {
+                throw "${relativePath}: invalid or duplicate Gazette type '$kind' in ${number}: $line"
+            }
+        }
         if ($line -match '^## (\d+\.\d+\.\d+) . (.+)$') {
             $number = $Matches[1]
             $date = $Matches[2]
@@ -53,7 +67,12 @@ foreach ($locale in $locales) {
                     $fields += 'date=' + (LuaString $iso)
                 }
                 if ($yanked) { $fields += 'yanked=true' }
-                $gazette.Add(('    [{0}] = {{{1}}},' -f (LuaString $number), ($fields -join ', ')))
+                $entry = [pscustomobject]@{
+                    Fields = $fields
+                    Tagged = $null
+                    Sections = [System.Collections.Generic.List[object]]::new()
+                }
+                $gazette[$number] = $entry
             }
             if ($null -ne $previous) {
                 if ([version]$number -ge $previous -or $items -eq 0) {
@@ -77,12 +96,25 @@ foreach ($locale in $locales) {
                 $shape.Add("items=$items")
             }
             $lines.Add(('                {{ title = {0}, items = {{' -f (LuaString $Matches[1])))
+            if ($locale -eq 'deDE') {
+                $sectionTypes = [System.Collections.Generic.List[string]]::new()
+                $entry.Sections.Add($sectionTypes)
+            }
             $sections += 1
             $items = 0
             $hasParagraph = $false
         } elseif ($sections -gt 0 -and $line -match '^- (.+)$') {
             if ($hasParagraph) { throw "$($relativePath): bullets must precede the section paragraph." }
             $lines.Add(('                    {0},' -f (LuaString $Matches[1])))
+            if ($locale -eq 'deDE') {
+                # Preserve untyped Markdown releases. A partial mapping would
+                # silently drop all categories for the release in the adapter.
+                if ($null -eq $entry.Tagged) { $entry.Tagged = [bool]$kind }
+                if ($entry.Tagged -ne [bool]$kind) {
+                    throw "CHANGELOG.md: mark every bullet or none with a Gazette type in ${number}: $line"
+                }
+                if ($kind) { $sectionTypes.Add($kind) }
+            }
             $items += 1
         } elseif ($items -gt 0 -and -not $hasParagraph -and $line -match '^([^#\s-].*)$') {
             $lines.Add(('                    paragraph = {0},' -f (LuaString $Matches[1])))
@@ -123,7 +155,18 @@ foreach ($locale in $locales) {
 $lines.Add('}')
 $lines.Add('')
 $lines.Add('NS.GazetteReleases = {')
-$lines.AddRange($gazette)
+foreach ($number in $gazette.Keys) {
+    $entry = $gazette[$number]
+    $fields = $entry.Fields
+    if ($entry.Tagged) {
+        $rows = foreach ($section in $entry.Sections) {
+            $types = foreach ($kind in $section) { LuaString $kind }
+            '{' + ($types -join ', ') + '}'
+        }
+        $fields += 'types={' + ($rows -join ', ') + '}'
+    }
+    $lines.Add(('    [{0}] = {{{1}}},' -f (LuaString $number), ($fields -join ', ')))
+}
 $lines.Add('}')
 $lines.Add('')
 $lines.Add('-- Reuse entries published before these translations were added.')

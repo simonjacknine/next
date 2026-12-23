@@ -246,8 +246,10 @@ The build produces `dist/Next-<version>.zip` with only the runtime files under
 `QuestTargets/`. To create a timestamped test build, pass `-PreviewVersion` with
 the intended version number.
 
-Follow the [patch notes guide](docs/patch-notes-guide.md) for player-facing changes
-and run `./tools/update_patch_notes.ps1` after editing the translations.
+Set each [Gazette category](docs/patch-notes-guide.md#addon-gazette) once in the
+German `CHANGELOG.md`. After updating the translations, run
+`./tools/update_patch_notes.ps1` and commit the generated `PatchNotesData.lua`
+with the notes. New releases need no edits to `GazetteProvider.lua`.
 The [release workflow](.github/workflows/release-assets.yml) validates the packaged
 add-on and Addon Gazette data. See [CurseForge publishing](docs/curseforge-publishing.md)
 for distribution.
