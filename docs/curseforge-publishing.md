@@ -146,7 +146,7 @@ python tools/publish_curseforge.py --tag v1.5.0 --dry-run
   Header-Authentifizierung, Versionsabfrage und multipart-Upload.
 - [GitHub release-Ereignisse](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)
   und [GITHUB_TOKEN-Ereignisregeln](https://docs.github.com/en/actions/concepts/security/github_token).
-- XERJ-Referenz: `Questie/upload-cf.sh` im gepinnten `qtrefs`-Korpus. Verwendet
+- Historische Quellreferenz: `Questie/upload-cf.sh` in der damals geprüften Upstream-Version. Verwendet
   wurde der Ansatz „existierendes Artefakt prüfen und Upload vorher reservieren“;
   kein fremder Implementierungscode wurde übernommen.
 
