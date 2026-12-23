@@ -5,11 +5,11 @@
 **Projekt:** NEXT! / jackNine  
 **Dokumentstatus:** Masterkonzept, Architekturentscheidung vom 23. Dezember 2026  
 **Zielrelease:** NEXT! 2.0 (kein zugesagtes Datum)  
-**Dokumentrevision:** 2.0.0-Entwurf, Revision 2 · korrigierte Pflichtabhängigkeit und angekündigter harter Cutover (ADR-01/02/03/10)  
-**Repository:** [simonjacknine/next](https://github.com/simonjacknine/next)  
+**Dokumentrevision:** 2.0.0-Entwurf, Revision 3 · Pflichtabhängigkeit, angekündigter harter Cutover und eigenständige Produkt-Repositories (G5, ADR-01/02/03/07/10)  
+**Masterkonzept- und Core-Repository:** [simonjacknine/next](https://github.com/simonjacknine/next)  
 **Verantwortung:** Produktentscheidung Simon/jackNine; Ausführung nach diesem Konzept mit Codex und den bestehenden Repository-Regeln.
 
-> Dieses Dokument ist die maßgebliche Architektur- und Implementierungsgrundlage für NEXT! 2.0. Der Projektinhaber hat die korrigierte Drei-Ebenen-Hierarchie mit **NEXT! Connect als zwingender Abhängigkeit von NEXT!** und einem **angekündigten harten Funktionsschnitt in 2.0** ausdrücklich entschieden. Alle ausgelagerten Hostintegrationen erfordern dann ihr eigenes optionales Plugin; kein produktiver Legacy-Adapter-Fallback in 2.0. Die Ankündigung findet bereits in mindestens einer Pre-2.0-Version statt. Die gegenseitige funktionale Bindung wird azyklisch umgesetzt. Detailnamen und APIs sind Architekturentwürfe; keine vorhandenen Funktionen oder Releasezusagen.
+> Dieses Dokument ist die maßgebliche Architektur- und Implementierungsgrundlage für NEXT! 2.0. Der Projektinhaber hat die korrigierte Drei-Ebenen-Hierarchie mit **NEXT! Connect als zwingender Abhängigkeit von NEXT!** und einem **angekündigten harten Funktionsschnitt in 2.0** ausdrücklich entschieden. Alle ausgelagerten Hostintegrationen erfordern dann ihr eigenes optionales Plugin; kein produktiver Legacy-Adapter-Fallback in 2.0. Die Ankündigung findet bereits in mindestens einer Pre-2.0-Version statt. Die gegenseitige funktionale Bindung wird azyklisch umgesetzt. Jedes von jackNine auf CurseForge veröffentlichte Addon erhält nach G5/ADR-07 ein eigenes GitHub-Repository; diese Repository-Trennung verändert die Laufzeitabhängigkeiten nicht. Detailnamen und APIs sind Architekturentwürfe; keine vorhandenen Funktionen oder Releasezusagen.
 
 ---
 
@@ -48,7 +48,7 @@ Das Vorbild ist [BagBrother](https://www.curseforge.com/wow/addons/bagbrother) m
 - **G2 – Modularität:** NEXT! 2.0 benötigt NEXT! Connect zwingend. Connect bootstrapt unabhängig und wartet ohne Engine in einem sicheren, funktionsinaktiven Zustand. Mit kompatiblem NEXT! + Connect und null Plugins steht die native Basis bereit; Nutzer installieren weitere Integrationen nur nach Bedarf.
 - **G3 – Isolation:** Drittanbieteränderungen sollen den betroffenen Adapter betreffen, nicht zwangsläufig andere Zielquellen. Klare Fehlergrenzen, Diagnose, Disable und Recovery.
 - **G4 – Transparenter Major-Wechsel und Datenerhalt:** Vor einer 2.0-Veröffentlichung in mindestens einer Pre-2.0-Version die Pflichtabhängigkeit und den Funktionsschnitt ausdrücklich ankündigen. In 2.0 entfallen eingebettete Hostintegrationen ohne Plugin; Settings, persönliche Ziellisten, Bindings und Makroownership bleiben erhalten. Keine ungekennzeichnete Entfernung, kein Legacy-Adapter-Fallback in 2.0.
-- **G5 – Wartbarkeit:** Ein gemeinsames GitHub-Monorepository, eine Quelle je Adapter, standardisierte Kontrakte, isolierte Tests und projektbezogene Releases.
+- **G5 – Wartbarkeit und unabhängige Produkt-Repositories:** Jedes von jackNine auf CurseForge veröffentlichte Addon erhält ein eigenes GitHub-Repository (NEXT!, NEXT! Connect und jedes einzeln veröffentlichte Integrationsplugin). Ein Repository ↔ ein CurseForge-Projekt ↔ ein verantwortlicher Laufzeitordner/Releasepaket. Keine Monorepository-Struktur. Jedes Produkt besitzt seine eigene Historie, Issues/PRs, Tests, CI, Releases und Dokumentation; gemeinsame versionierte API-Verträge, Buildvorlagen und eine zentrale Kompatibilitätsmatrix verhindern divergierende Standards und doppelte Runtime-Logik.
 - **G6 – Entwickler-Ökosystem:** Externe Addon-Entwickler können selbst Integrationen implementieren oder gemeinsame Datenquellen anbieten, ohne interne NEXT!-Tabellen kennen zu müssen.
 - **G7 – WoW-Regelkonformität:** Schutzmechanismen, Hardwareaktionen, Makrolimits, Client-/Flavor-Unterschiede und Combat Lockdown werden zentral berücksichtigt.
 - **G8 – Produktklarheit:** Jedes veröffentlichte Plugin hat eine reale, erklärbare Aufgabe und eigene Kompatibilitätsangaben. Kein künstliches Vervielfachen von Downloads; separate Zahlen sind keine zusätzlichen eindeutigen Spieler.
@@ -97,7 +97,7 @@ Das Vorbild ist [BagBrother](https://www.curseforge.com/wow/addons/bagbrother) m
 | ADR-04 | Single Engine Owner | Nur Core entscheidet Zielzusammenführung, Priorität, sichere Aktion, Makro-/Binding-Ownership. Connect und Plugins liefern deklarative Beiträge. |
 | ADR-05 | Ein logischer Provider | Niemals zwei aktive Adapter für dieselbe logische Integration. In Entwicklungs-/Pre-2.0-Tests darf ein kontrollierter Handoff die Migration prüfen; in 2.0 sind ausschließlich die neuen Plugin-Provider aktiv. |
 | ADR-06 | Single Source of Truth | Ein Eigentümer pro Settingsfeld, klar definierte API, keine Direktzugriffe auf private `NS.app`/SavedVariables fremder Ebenen, keine Forks des Engine-Codes. |
-| ADR-07 | Unabhängige Pakete | Ein technischer Addon-Ordner je offizielles ZIP/CurseForge-Projekt; ein gemeinsames Repository. Keine überschneidenden Installationspfade. |
+| ADR-07 | Unabhängige Produkte, Repositories und Pakete | **Ein eigenes GitHub-Repository pro von jackNine veröffentlichtem CurseForge-Addon**, ein technischer Laufzeitordner je offiziellem ZIP/CurseForge-Projekt. Jedes Produkt besitzt unabhängige Versionen, Tags, Tests, Issues/PRs, CI und Veröffentlichung. Das Core-Repository hält Masterkonzept und Produktkatalog; keine Monorepository-Struktur, keine Runtime-Duplikation, keine überschneidenden Installationspfade. |
 | ADR-08 | Fehlerbehandlung und Daten | Verfügbarkeits- und Fehlerzustände werden getrennt von korrekt leeren Ergebnissen behandelt. Fehlerhafte Quellen werden deaktiviert/eingegrenzt, andere Quellen bleiben nutzbar. |
 | ADR-09 | API statt Interna | Offizielle und externe Integrationen konsumieren versionierte öffentliche API(s); optionaler direkter Core-API-Zugriff für Anwendungen, die Connect-Adapterdienste nicht selbst aufrufen müssen, setzt weiterhin das obligatorische Basispaar voraus. |
 | ADR-10 | Angekündigter harter Funktionsschnitt | In mindestens einer **Pre-2.0-Version** (z. B. letztes 1.9.x-Release) Pflicht-Connect und die Auslagerung ausdrücklich ankündigen. Mit **NEXT! 2.0** werden die eingebetteten externen Integrationen und hostbezogenen Altadapter abrupt aus dem Core entfernt. Kein Legacy-Adapter-Fallback im produktiven 2.0; ohne das jeweilige Plugin entfällt dessen Integration. Bestehende Daten, Bindings und Makroownership bleiben für Wiederaktivierung per Plugin erhalten. |
@@ -644,81 +644,82 @@ Technische IDs, bestehendes `Next!`-Makro, vorhandene Modulmakros, Buttonnamen, 
 
 ---
 
-## 11. GitHub-Monorepository, Packaging, Versionierung und Veröffentlichung
+## 11. Eigenständige GitHub-Repositories, Packaging, Versionierung und Veröffentlichung
 
 ### 11.1 Repository-Struktur (Ziel)
 
+**Verbindliche Produktentscheidung (G5/ADR-07):** Jedes von jackNine separat auf CurseForge veröffentlichte Addon hat genau ein eigenes GitHub-Repository. Das bestehende `simonjacknine/next` bleibt Core-Repository, Eigentümer der Masterarchitektur und zentraler Einstieg in die Produktfamilie. Die anderen Produkte werden in ihren eigenen Repositories entwickelt, getestet, versioniert und veröffentlicht. Keine neuen Addon-Repositories werden allein aufgrund dieses Katalogs öffentlich angelegt; dies geschieht bei tatsächlichem Entwicklungsbedarf bzw. vor Veröffentlichung durch den Projektinhaber.
+
+Vorgeschlagene Repository-Namen (noch nicht angelegt bzw. verifiziert; endgültige Namen legt der Projektinhaber fest):
+
+| GitHub-Repository | Zugehöriges CurseForge-Addon | Laufzeitordner |
+|---|---|---|
+| `simonjacknine/next` (bestehend) | NEXT! | `QuestTargets` |
+| `simonjacknine/next-connect` | NEXT! Connect | `NextConnect` |
+| `simonjacknine/next-for-restedxp` | NEXT! for RestedXP | `NextRestedXP` |
+| `simonjacknine/next-for-polestar` | NEXT! for Polestar | `NextPolestar` |
+| `simonjacknine/next-for-followthearrow` | NEXT! for FollowTheArrow | `NextFollowTheArrow` |
+| `simonjacknine/next-for-guidelime` | NEXT! for Guidelime | `NextGuidelime` |
+| `simonjacknine/next-for-adventureguideforever` | NEXT! for AdventureGuideForever | `NextAdventureGuide` |
+| `simonjacknine/next-for-wow-pro` | NEXT! for WoW-Pro | `NextWoWPro` |
+| `simonjacknine/next-for-openxp` | NEXT! for OpenXP | `NextOpenXP` |
+| `simonjacknine/next-for-questie` | NEXT! for Questie | `NextQuestie` |
+| `simonjacknine/next-for-ellesmereui` | NEXT! for EllesmereUI | `NextEllesmere` |
+| `simonjacknine/next-for-flareui` | NEXT! for FlareUI | `NextFlareUI` |
+| `simonjacknine/next-for-onemorequest` | NEXT! for OneMoreQuest | `NextOneMoreQuest` |
+| `simonjacknine/next-for-daylightui` | NEXT! for DaylightUI | `NextDaylightUI` |
+| `simonjacknine/next-for-queston` | NEXT! for Queston | `NextQueston` |
+| `simonjacknine/next-for-rarescanner` | NEXT! for RareScanner | `NextRareScanner` |
+| `simonjacknine/next-for-silverdragon` | NEXT! for SilverDragon | `NextSilverDragon` |
+| `simonjacknine/next-for-itemtree` | NEXT! for ItemTree | `NextItemTree` |
+| `simonjacknine/next-for-bartender4` | NEXT! for Bartender4 (falls freigegeben) | `NextBartender4` |
+
+Schematische Zielstruktur (jedes Wurzelverzeichnis ist ein **eigenständiges GitHub-Repository**, kein Verzeichnis in einem gemeinsamen Repo):
+
 ```text
-next/
-├── AGENTS.md                         # projektweite verbindliche Implementierungsregeln
-├── README.md                         # Core & Ökosystem-Index
-├── QuestTargets/                     # bestehender Core-Installationsordner
+next/                               # bestehendes GitHub-Repository
+├── QuestTargets/                   # bestehender Core-Installationsordner unverändert
 │   ├── QuestTargets.toc
 │   ├── API.lua
-│   ├── Core/ …                      # als Refactoring schrittweise einführen
-│   ├── UI/ …
-│   └── …                            # bestehende Dateien/Assets
-├── NextConnect/                     # Connect Runtime-Ordner
-│   ├── NextConnect.toc
-│   ├── ConnectAPI.lua
-│   └── …
-├── NextRestedXP/                    # einzelnes Plugin
-├── NextPolestar/
-├── NextFollowTheArrow/
-├── NextGuidelime/
-├── NextAdventureGuide/
-├── NextWoWPro/
-├── NextOpenXP/
-├── NextQuestie/
-├── NextEllesmere/
-├── NextFlareUI/
-├── NextOneMoreQuest/
-├── NextDaylightUI/
-├── NextQueston/
-├── NextRareScanner/
-├── NextSilverDragon/
-├── NextItemTree/
-├── NextBartender4/                  # sofern Plugin nach Migrationsprüfung freigegeben; sonst angekündigte Funktionslücke
-├── shared-dev/                      # gemeinsame Buildvorlagen, ggf. Pre-2.0-Test-/Migrationsfixtures (NICHT selbst Addon)
-├── tools/
-│   ├── client-versions.json
-│   ├── packages.json                # neuer zentraler Produkt-/Paketkatalog
-│   ├── curseforge.json              # bestehende CF-Core-Konfiguration/Übergang
-│   ├── package_quest_targets.ps1    # kompatibler Core-Einstieg
-│   ├── package_product.ps1          # Vorschlag generischer Packager
-│   ├── publish_curseforge.py        # produktspezifisch erweitern
-│   └── …
-├── tests/
-│   ├── core/ …
-│   ├── connect/ …
-│   ├── plugins/ …
-│   ├── contracts/ …
-│   ├── migrations/ …
-│   └── packages/ …
-├── docs/
-│   ├── architecture/                # ADRs, Masterkonzept nach Nutzerfreigabe synchronisieren
-│   ├── sdk/                         # API- und Plugin-Entwicklerdokumentation
-│   ├── plugins/                     # Host-/Flavor-/API-Matrix und Adapter-READMEs
-│   └── releases/ …
+│   ├── Core/ …
+│   └── UI/ …
+├── docs/architecture/              # Masterkonzept und ADRs
+├── docs/sdk/                       # öffentliche API-Verträge, SDK, Kompatibilitätsmatrix
+├── tools/                          # bestehende Core-Tools; zentraler Ökosystem-Index
+├── tests/                          # Core-, Contract-, Migrations- und Integrationsmatrix
+├── AGENTS.md · README.md · LICENSE
+└── .github/workflows/ …
+
+next-connect/                       # eigenes GitHub-Repository
+├── NextConnect/                    # nur Connect-Runtime (TOC, Lua, Assets)
+├── docs/ · tools/ · tests/          # API- und Lifecycle-Tests, eigenes Produktmanifest
+├── AGENTS.md · README.md · LICENSE · Changelog
+└── .github/workflows/ …
+
+next-for-restedxp/                   # eigenes GitHub-Repository, exemplarisch für jedes Plugin
+├── NextRestedXP/                   # ausschließlich dieser Adapter (TOC, Lua, Assets)
+├── docs/ · tools/ · tests/          # Host- und Contract-Tests, eigenes Produktmanifest
+├── AGENTS.md · README.md · LICENSE · Changelog
 └── .github/workflows/ …
 ```
 
-Das ist ein Zielbaum, nicht bereits vorhandene Dateien. Verzeichnisumstrukturierung kleinschrittig und kompatibel mit bestehenden Mocks/Builds. Während Pre-2.0 können gemeinsame Quellen in Entwicklungs-/Migrationsfixtures helfen. 2.0-GA enthält keine eingebetteten ausgelagerten alten Hostadapter. Unfertige Plugin-Ordner nur bei tatsächlichem Entwicklungsbedarf anlegen, keine leeren Release-Artefakte. Keine erzwungene große Restrukturierung allein wegen neuer Dateinamenskonvention.
+Jedes Repository besitzt eigene Repository-Regeln, Branch Protection, Lizenz-/NOTICE-Dateien, Issues/PRs, Changelog, Tooling und Build-/Publish-Workflows. Wiederverwendbare GitHub-Actions-Workflows, SDK-/Contract-Test-Fixtures und Buildvorlagen werden versioniert (Tag/Commit-SHA fixiert) aus einer gemeinsamen autoritativen Quelle bezogen; ein separates reines Tooling-Repository ist optional und kein CurseForge-Addon. Kein Kopieren der Core-/Connect-Runtime in Plugin-Repositories. Repo-übergreifende Änderungen mit verlinkten Issues/PRs und abgestimmter Kompatibilitätsmatrix koordinieren; kein atomarer Multi-Repository-Commit vorausgesetzt. Entwicklungs-/Migrationsfixtures bleiben privat im Test-/Entwicklungsbereich und gelangen nicht in Runtime-ZIPs. Bestehende Ordner, Mocks und Build-Einstiege kleinschrittig bewahren.
 
 ### 11.2 Aktuelle Build-/CI-Constraints zu berücksichtigen
 
 [`tools/package_quest_targets.ps1`](https://github.com/simonjacknine/next/blob/bc716bed15835a7fc07e332dd49103edff8afa6d/tools/package_quest_targets.ps1) nutzt eine Runtime-Allowlist und akzeptiert aktuell nur `QuestTargets/` als ZIP-Root. [`tools/publish_curseforge.py`](https://github.com/simonjacknine/next/blob/bc716bed15835a7fc07e332dd49103edff8afa6d/tools/publish_curseforge.py) prüft TOC, Versionsnummer, Bindings.xml, Checksummen und Paketpfad; publiziert mit projektbezogenen CF-Game-Version-IDs. Bestehende Preview-/Release-/Hotfix- und Tagregeln, Upload-Reservierung, dry run und Checks müssen für den Core weiterhin funktionieren.
 
-Betroffen sind `.github/workflows/addon-tests.yml`, `release-assets.yml`, `curseforge-checks.yml`, `curseforge-publish.yml`, `discord-patchnotes.yml`, `tools/update_patch_notes.ps1`, `tools/gazette_ci.py`, weitere Manifeste und die vorhandenen `docs/curseforge-publishing.md`-/Patchnote-Regeln. Bei Änderungen des Releaseverfahrens alle Tagregexes, Versionen, Pfade, Produktzuordnung und Schutz vor mehrfachen Uploads gemeinsam prüfen.
+Betroffen sind `.github/workflows/addon-tests.yml`, `release-assets.yml`, `curseforge-checks.yml`, `curseforge-publish.yml`, `discord-patchnotes.yml`, `tools/update_patch_notes.ps1`, `tools/gazette_ci.py`, weitere Manifeste und die vorhandenen `docs/curseforge-publishing.md`-/Patchnote-Regeln. Bei Änderungen des Releaseverfahrens alle Tagregexes, Versionen, Pfade, Produktzuordnung und Schutz vor mehrfachen Uploads gemeinsam prüfen. Neue Produkt-Repositories übernehmen versionierte generische CI-/Packager-Vorlagen, passen deren TOC, Flavor, Manifest und Tests explizit an und erhalten ausschließlich für das jeweilige CurseForge-Projekt autorisierte Publishing-Secrets. Jeder Repo-Build prüft seine eigene Identität und veröffentlicht ausschließlich das eigene Produkt. Repo-übergreifende Contract-/Integrationstests beziehen reproduzierbar kompatible Tags, Commit-SHAs oder geprüfte Artefakte von Core, Connect und Plugins; kein ungepinnter Checkout von fremdem `main` als Release-Input.
 
 ### 11.3 Produktmanifest und Paketgrenzen
 
-Neuer zentraler Manifest-Katalog, z. B. `tools/packages.json` (Beispiel, keine realen neuen IDs):
+Das Core-Repository führt einen zentralen Ökosystem-Katalog, z. B. `tools/packages.json`, als Index für GitHub-Repository-Zuordnung, CF-Projekt-ID, API-Verträge und Kompatibilitätsmatrix. Die alleinige operative Build-/Release-Konfiguration liegt in jedem Produkt-Repository in einem eigenen Produktmanifest (z. B. `tools/product.json` bzw. bestehendes Core-Manifest). Der Katalog wird daraus überprüfbar synchronisiert, enthält keine Secrets und publiziert keine fremden Produkte. Beispiel-Katalog (neue Repository-Namen nur Vorschläge, keine realen neuen CF-IDs):
 
 ```json
 {
   "core": {
     "displayName": "NEXT!",
+    "repository": "simonjacknine/next",
     "directory": "QuestTargets",
     "toc": "QuestTargets.toc",
     "curseforgeProjectId": 1709717,
@@ -731,10 +732,11 @@ Neuer zentraler Manifest-Katalog, z. B. `tools/packages.json` (Beispiel, keine r
   },
   "connect": {
     "displayName": "NEXT! Connect",
+    "repository": "simonjacknine/next-connect",
     "directory": "NextConnect",
     "toc": "NextConnect.toc",
     "curseforgeProjectId": null,
-    "tagPrefix": "connect-v",
+    "tagPrefix": "v",
     "artifactPrefix": "NextConnect",
     "requiredProductIds": [],
     "runtimeEngineHandshake": {"next": {"major": 1, "minMinor": 0}},
@@ -743,7 +745,7 @@ Neuer zentraler Manifest-Katalog, z. B. `tools/packages.json` (Beispiel, keine r
 }
 ```
 
-Pro Produkt: technische Ordner-/TOC-Namen, Core/Connect/Host-Abhängigkeiten, API-Anforderungen und Capabilities, Ziel-Flavors (nur validierte), CF-ID/Spielversionsmapping, Release-Tag-/Artifactpräfix, Versionsschema, Laufzeitdateien/Assets/Locales/Lizenzen, ggf. eigene Patchnote-Pfade, Testkategorien und Upload-Status. Nicht angelegtes CF-Projekt `null` blockiert öffentliche Veröffentlichung. Reports für Manifestabweichungen, doppelte IDs, falsche Versions-/TOC-Angaben, ungültige Flavors und zyklische Required Dependencies.
+Pro Produkt-Repository: eindeutige GitHub-Repository-ID/-Zuordnung zum eigenen CurseForge-Projekt, technische Ordner-/TOC-Namen, Core/Connect/Host-Abhängigkeiten, API-Anforderungen und Capabilities, Ziel-Flavors (nur validierte), CF-ID/Spielversionsmapping, Release-Tag-/Artifactpräfix, Versionsschema, Laufzeitdateien/Assets/Locales/Lizenzen, ggf. eigene Patchnote-Pfade, Testkategorien und Upload-Status. Nicht angelegtes CF-Projekt `null` blockiert öffentliche Veröffentlichung. Reports für Manifestabweichungen zwischen Repository und Katalog, doppelte Repo-/CF-/Laufzeitordner-Zuordnungen, falsche Versions-/TOC-Angaben, ungültige Flavors und zyklische Required Dependencies. Temporär fehlende Zuordnungen bleiben als nicht veröffentlicht markiert; Freigabe erst bei vollständig bestätigter 1:1-Zuordnung.
 
 ### 11.4 ZIP-Regeln und Veröffentlichung
 
@@ -758,9 +760,9 @@ NextQuestie-1.0.0.zip   → NextQuestie/…
 - **Genau ein zuständiger Laufzeitordner pro separat veröffentlichtem ZIP.** Keine Plugin-ZIPs mit mitgeliefertem `QuestTargets`- oder `NextConnect`-Ordner; kein überschneidender Installationspfad. App-Update/Deinstallation darf keine Dateien anderer CF-Projekte löschen oder ersetzen.
 - Manifeste TOC/XML/Assets/Locales und Lizenz/NOTICE vollständig; ausschließlich für Laufzeit benötigte Dateien. Keine Dev-Tools, lokalen Secrets, `.git`/Cache/-Debugdateien oder fremde unautorisierte Addons. Quell-/Build-Historie und Integrität dokumentieren. Lua 5.1 kompatibel.
 - **Cutover-Gate:** 2.0-GA-Core- und Connect-Manifeste dürfen keine ausgelagerten host-spezifischen Legacy-Adapter enthalten. Pre-2.0-Release enthält noch den bisherigen Funktionsumfang und die Ankündigung; Preview-/Fixtures für Migration sind erlaubt, aber nicht Bestandteil der produktiven 2.0-ZIPs. Veraltete Hostmodule beim regulären Ordner-Replace entfernen, nicht SavedVariables oder Nutzer-Makros.
-- Endanwenderpakete mit Checksums, Artifaktnamen, zugehörigem Commit/Tag, CF-Metadaten und nachvollziehbaren Release Notes. Build reproducible soweit möglich, Prüfung `SHA256SUMS.txt`; keine Überschreibung bereits veröffentlichter Versionen. CI-Matrix pro Produkt/Flavor/API-Vertrag. Projekt-IDs und Tokens niemals raten/loggen; Secrets nur in GitHub-Secrets. Veröffentliche erst mit tatsächlichem Release-Approval.
+- Endanwenderpakete mit Checksums, Artifaktnamen, zugehörigem GitHub-Repository, eindeutigem Commit/Tag, CF-Metadaten und nachvollziehbaren Release Notes. Build reproducible soweit möglich, Prüfung `SHA256SUMS.txt`; keine Überschreibung bereits veröffentlichter Versionen. Eigene CI-Matrix pro Produkt-Repository/Flavor/API-Vertrag und abgestimmte repo-übergreifende Matrix kompatibler Release-Artefakte. Projekt-IDs und Tokens niemals raten/loggen; Secrets nur in GitHub-Secrets. Veröffentliche erst mit tatsächlichem Release-Approval.
 - Release-Reihenfolge bei neuer API: zuerst kompatibles Connect veröffentlichen (vor Core 2.0 muss es in der tatsächlichen CF-App verfügbar sein), dann anzuwendende `NEXT! → Connect` Required Relation auf das relevante 2.0-Paket festlegen und Core veröffentlichen, dann optionale kompatible Plugins. Die Beziehung nach Möglichkeit datei-/versionsbezogen korrekt setzen, damit ältere Core-Versionen nicht unbeabsichtigt als abhängig gelten. Fachlich neue Hostplugins müssen spätestens beim 2.0-Cutover verfügbar sein, soweit als Ersatz zugesagt; Veröffentlichung koordinieren und keine Lücken durch verzögerte Updates verschweigen. Installation und Update einschließlich Erwerb der neuen Connect-Pflichtabhängigkeit in der CF-App wirklich testen. Gemischte Versionsstände durch Handshake fail-safe: inkompatibler Core/Connect → Basispaar inaktiv; inkompatible Plugins → nur Plugin inaktiv.
-- Bestehendes CF-Projekt, Downloads, Favoriten, URL-/Support-Historie und Installationsordner bleiben erhalten. Separate neue Projekte erst nach jeweiligem MVP, mit eigener ehrlicher Beschreibung und relevanten Kategorien, Lizenz, Kompatibilitätsangaben, Required Relation und Links. Keine leeren Placeholder-Projekte, keine erzwungene Installation unwichtiger Erweiterungen.
+- Bestehendes CF-Projekt, Downloads, Favoriten, URL-/Support-Historie und Installationsordner bleiben erhalten. Separate neue CurseForge-Projekte mit je eigenem GitHub-Repository erst nach jeweiligem MVP, mit eigener ehrlicher Beschreibung und relevanten Kategorien, Lizenz, Kompatibilitätsangaben, Required Relation und Links. Keine leeren Placeholder-Projekte, keine erzwungene Installation unwichtiger Erweiterungen.
 
 ### 11.5 Versionen, Tags und Kompatibilitätsmatrix
 
@@ -773,13 +775,13 @@ NextQuestie-1.0.0.zip   → NextQuestie/…
 | Connect API | 1.0 | Plugin-API unabhängig von Releaseversion |
 | Settings Schema | integer 1, 2, … | Explizite idempotente Datenmigration je Owner |
 
-Vorgeschlagene Tag-Schemata: `v2.0.0` für Core wie bisher `v…`, `connect-v1.0.0`, `openxp-v1.0.0`, `restedxp-v1.0.0` usw. CI filtert tags exakt und ordnet jedes Artefakt genau einem Produkt und dessen CF-ID zu. Tests für Preview/RC/Hotfix/Revision-Tagkonventionen über alle betroffenen Workflows. Keine Publish-Tag-Kollision; gemeinsamer Repo-Commit kann mehrere Produkte berühren, aber nur autorisierte, tatsächlich geplante Artefakte veröffentlichen.
+Vorgeschlagenes Tag-Schema pro eigenständigem Repository: `v2.0.0` im Core-Repository, `v1.0.0` im jeweiligen Connect-/Plugin-Repository (unabhängige SemVer-Historie). Gleichlautende Tags in verschiedenen Repositories sind eindeutig durch die vollständige Repo-/Tag-Kombination. CI prüft die eigene Repository-/CF-Projekt-Zuordnung und filtert die Tags exakt. Preview-/RC-/Hotfix-/Revision-Tagkonventionen je Repository validieren. Jeder Build und jedes Release referenziert Repository, Tag, Commit-SHA und Checksums. Repo-übergreifende API-Updates über verlinkte PRs, Versionen und getestete Kompatibilitätssets koordinieren; kein gemeinsamer Multi-Produkt-Commit und kein automatisches Publizieren anderer Produkte.
 
 Dokumentierte Matrix enthält pro Release: Core-/Connect-/Plugin-Version, benötigte API Major/min Minor und Capabilities, unterstützte Flavors und getestete Builds, Host-Version/ABI/Capability, erwartetes Verhalten bei fehlender/inkompatibler Komponente. TOC allein kennt keine Semver-Verträge – preflight prüft sie vor Aktivierung. Zwischen kompatiblen Majors Additionen erlauben, keine ungeplanten Breaking Changes in Minor-Releases. Bei breaking Major neue Migration/Release Notes und Ko-Installationsmatrix, ggf. befristete Legacy-API bereitstellen. Produkt-Marketing darf Familie als NEXT! 2.0-Ökosystem bezeichnen, ohne alle Plugins künstlich auf 2.0.0 zu setzen.
 
 ### 11.6 Patchnotes, Übersetzungen und Support-Veröffentlichung
 
-Repository-AGENTS, Patchnotes-Guide und Addon-Gazette-Editor-Regeln weiterhin befolgen. Jede Spieleränderung in passendem projektspezifischen Changelog (deutsche Quelle + vollständige unterstützte Lokalisierungen, gemäß bestehender Generatorprüfung); keine Ankündigung rein interner Refactorings als für Spieler sichtbare Features. `docs/curseforge/<version>.md` für Core erhalten; eigene klar benannte Connect-/Plugin-Release Notes ergänzen. Gazette-Provider eindeutige Projekt-/Release-IDs, API-Kompatibilitäts-/Withdrawals-Verhalten beibehalten, keine doppelten Einträge. Keine bloßen GitHub-Commits als Spielerpatchnotes. Discord- und CF-Releaseworkflows produktspezifisch und nur autorisiert. Hinweise auf Migration/Installation und Inkompatibilität in den Notes zuerst, konkrete Anleitung mit geprüften Pfaden, tatsächlichen Funktionen und getesteten Flavors. Entwicklernotes können technische Details separat führen.
+Jeweils eigene Repository-AGENTS, versionierte gemeinsame Patchnotes-Guide- und Addon-Gazette-Editor-Regeln befolgen. Jede Spieleränderung in passendem projektspezifischen Changelog (deutsche Quelle + vollständige unterstützte Lokalisierungen, gemäß bestehender Generatorprüfung); keine Ankündigung rein interner Refactorings als für Spieler sichtbare Features. `docs/curseforge/<version>.md` für Core erhalten; Connect-/Plugin-Release Notes in deren jeweiligen Repositories pflegen; zentraler Index verlinkt auf die Original-Releases. Gazette-Provider eindeutige Projekt-/Release-IDs, API-Kompatibilitäts-/Withdrawals-Verhalten beibehalten, keine doppelten Einträge. Keine bloßen GitHub-Commits als Spielerpatchnotes. Discord- und CF-Releaseworkflows produktspezifisch und nur autorisiert. Hinweise auf Migration/Installation und Inkompatibilität in den Notes zuerst, konkrete Anleitung mit geprüften Pfaden, tatsächlichen Funktionen und getesteten Flavors. Entwicklernotes können technische Details separat führen.
 
 ---
 
@@ -790,7 +792,7 @@ Repository-AGENTS, Patchnotes-Guide und Addon-Gazette-Editor-Regeln weiterhin be
 **Vom Projektinhaber festgelegt:** NEXT! 2.0 wird nicht ohne Connect funktionieren. Die externen Hostintegrationen werden beim Wechsel **abrupt** aus dem Hauptaddon entfernt und als separat installierbare Plugins bereitgestellt. Kein produktiver Legacy-Fallback und keine spätere Entscheidung über dessen Abschaltung. Ein Spieler mit bisher integrierten RestedXP-/Questie-/Rare- oder anderen Hostfunktionen muss nach dem Major-Update das entsprechende Plugin installieren, wenn er diese Funktion weiter verwenden möchte. Native Quest-/Master-/MyTargets-Funktionen bleiben mit NEXT! + Connect erhalten. Kein weiterer Plugin-Zwang.
 
 1. **Vorankündigung in einer Pre-2.0-Version:** Mindestens ein tatsächlich ausgeliefertes Pre-2.0-Release (Ziel letzte 1.9.x-Version) trägt klare Ingame-/Addon-Gazette-/CF-Patchnotes und eine unmissverständliche Aktualisierungsmeldung mit Inhalt: NEXT! benötigt Connect ab 2.0; Auflistung der exakt entfernten Hostintegrationen, benötigte Plugins, Installationsweg, Daten-/Bindungserhalt und Rückrollhinweis. Vorversion weiterhin mit bisherigem Featureumfang. Nutzer sollen den Schnitt vor dem Update kennen. Keine Werbezwangs-Popups; Nutzerbestätigung oder Wegklicken gemäß bisherigem UX-Vertrag. Exakte Publikationsphase und Releasezeitpunkt nach erfolgreichem Beta-Gate festlegen.
-2. **Connect vorbereiten:** Eigenständiges CF-Projekt mit kompatiblem Release für alle unterstützten Core-Flavors, Repository-Artefakt, überprüfter Required Relation und manuelle Anleitung. Nicht freigeben, bevor die App ein neues/bestehendes NEXT! 2.0 korrekt mit Connect installiert; fehlendes/deaktiviertes/inkompatibles Connect muss als Fail-safe ohne Targeting sichtbar sein.
+2. **Connect vorbereiten:** Eigenständiges GitHub-Repository und CF-Projekt mit kompatiblem Release für alle unterstützten Core-Flavors, Repo-/Tag-/Commit-bezogenem Artefakt, überprüfter Required Relation und manuelle Anleitung. Nicht freigeben, bevor die App ein neues/bestehendes NEXT! 2.0 korrekt mit Connect installiert; fehlendes/deaktiviertes/inkompatibles Connect muss als Fail-safe ohne Targeting sichtbar sein.
 3. **Plugin-Verfügbarkeit:** Nach der Vorankündigung und zum Cutover alle als Ersatz zugesagten Integrationen in getesteter Form auf die tatsächlichen Projektlinks verweisen. Wenn ein Plugin noch nicht bereit ist, die konkrete Funktionslücke und Flavor-/Hostgrenze vor dem Schnitt ausdrücklich ankündigen, Freigabe dafür einholen; keine unerwartete fehlende Ersatzintegration. Plugins werden nicht automatisch durch die Core/Connect-Dependency installiert.
 4. **2.0-GA:** Connect zuerst, dann NEXT! mit Required Dependency, dann kompatible Plugin-Releases koordiniert bereitstellen. Entferne alle alten hostbezogenen Adapter, deren konkreten TOC-Host-Abhängigkeiten und Dispatchpfade aus Core. Connect enthält ausschließlich generische Services. Core und Connect ohne Plugins bilden die native Basis. Nicht installierte Hostplugins liefern keine Integration; ein inaktives historisches Binding darf nicht heimlich eine andere Quelle durchsuchen.
 5. **Nach dem Cutover:** Nutzer kann die einzelnen Plugins freiwillig installieren. Settings und technisches Binding/Action-ID-Mapping bleiben vorhanden und werden bei Aktivierung des neuen Providers idempotent übernommen. Entfernte Plugins deaktivieren ihre Quellen; **kein Legacy-Fallback in 2.0**, auch wenn der Host weiterhin installiert ist. Rollback nur durch bewusstes Wiederherstellen eines dokumentierten kompatiblen früheren Paketsets. Eine frühere 1.9.x-Version bleibt als Rückrollmöglichkeit erhalten (vorher Save-Daten sichern).
@@ -815,25 +817,25 @@ Pre-2.0: bisherige Integrationen aktiv + Ankündigung des Cutovers
 
 ### 12.3 Epics und Durchführung für Codex
 
-Die folgenden Aufgaben sind der Implementierungs-Backlog; das übergeordnete 2.0-Issue verfolgt die Phasen. Einzelne Aufgaben werden im Zuge der Entwicklung als eigene Issues konkretisiert. Jede Implementierungsphase wird als kleine PRs mit Tests, klaren Akzeptanzkriterien und dokumentierter Revision durchgeführt; `main` bleibt nach den vorhandenen Repo-Regeln geschützt. Codex darf keine Folgephase beginnen, wenn die Abnahmekriterien des vorherigen Gates nicht erfüllt sind. Neue oder geänderte Player-Features erst nach separater Entscheidung und Regressionstest.
+Die folgenden Aufgaben sind der Implementierungs-Backlog; das übergeordnete 2.0-Issue verfolgt die Phasen. Einzelne Aufgaben werden im Zuge der Entwicklung als eigene Issues im jeweiligen Produkt-Repository konkretisiert und mit dem übergeordneten Issue im Core-Repository verlinkt. Jede Implementierungsphase wird als kleine PRs mit Tests, klaren Akzeptanzkriterien und dokumentierter Revision durchgeführt; `main` bleibt nach den vorhandenen Repo-Regeln geschützt. Codex darf keine Folgephase beginnen, wenn die Abnahmekriterien des vorherigen Gates nicht erfüllt sind. Neue oder geänderte Player-Features erst nach separater Entscheidung und Regressionstest.
 
 | Epic | Aufgaben | Abnahme / Gate |
 |---|---|---|
 | E00 – Baseline | Aktuellen stabilen Stand/tag/ZIP/Checksums sichern; Modul-, Hook-, Settings-, Macro-/Bindings- und Hostinventar vollständig; aktuelle Test- und Performancebaseline; Quellen/Flavors/Tooling prüfen. | Baseline reproduzierbar; aktuelle Release-Schnittstellen dokumentiert; bestehende Tests laufen (Abweichungen explizit dokumentieren). |
 | E01 – Core-Entkopplung | `TargetEngine`/`TargetSources` intern extrahieren, RestedXP generische Ranking-/Sync-/Masterlogik migrieren, Main/Native Macro/UI/Diagnostics-abhängige Stellen auf interne Registry/Dispatch umstellen; Core-Actions/Overlay-Fabrik definieren. | Gleiche Kandidaten, Ranking, Makro-/Frame-/Binding-Verhalten, UI/Gameplay und Live-Clients gegenüber Baseline. Keine neue Integration nötig. |
 | E02 – Öffentliche APIs | Core API v1, Connect-bootstrap/Engine-Handshake-Vertrag, Snapshot-/Validation-/Ownership-/Generation-Kontrakt, Capability, Invalidation/Scheduler, Events, Action/UI-Descriptors und Mock-Provider. | Version-/Capability-Fehler, duplicate reg, valid empty, error/late load etc. isoliert geprüft. Connect kann ohne Core bootstrappen; Core-API setzt Connect-Vertrag voraus. |
-| E03 – Connect Alpha | Framework, Plugin-Registry, Lifecycle, Bridge, gemeinsamer Settings-/Diagnose-/UI-Slot-Vertrag; eigenes TOC/Manifest/Build, Integration Manager; `WAITING_CORE`, RegisterEngine und API-Capability-Gates; vollständiges Basispaar. | Connect-alone sicher inaktiv, NEXT! ohne Connect lädt nicht, Core+Connect-no-plugins / Dummy-Plugin, Incompatibility, Enable/Disable/Pending, missing Host, keine zyklische Dependency. Pakete konfliktfrei. |
-| E04 – Pilot Plugins | OpenXP (oder nach Baseline einfachster verifizierter Guide-Provider) und ein geeigneter, geprüfter Tracker-Adapter für Overlay-Capability. Forevers tatsächliche Clients zuerst als Pilot; jede weitere unterstützte Plugin-Flavor dort testen, wo Host real verfügbar ist. | Zwei unterschiedliche Capability-Familien, Settings-Migration 1.9.x→Plugin und Paket-Rollback, gleiche Bedienung mit Plugin, Host-Hooks/Rows, Profiling, Tests. Adapterstatus/Fehler nachvollziehbar. Kein RareScanner als erster Pilot wegen höherer UI-/DB-/Macro-Komplexität. |
-| E05 – Guides | RestedXP, Polestar, FollowTheArrow, Guidelime sowie AdventureGuideForever/WoW-Pro und restliche Guidequellen einzeln migrieren; Prioritäts-/Fallback-/Masterkombinationen. | Pro Quelle Paritätsfixtures, Host-API-Versionsmatrix, keine direkt verdrahteten Hostzugriffe im 2.0-Core; vorhandene Adapter nur in Pre-2.0-Version bis Cutover. |
-| E06 – Tracker-Plugins | Questie, EllesmereUI, FlareUI, OneMoreQuest, DaylightUI, Queston; shared Overlay-Helfer, Verhalten bei Bewegung, Recycling und Combat. | Je Host nachgewiesene aktuelle Event-/Layoutbeobachtung, Scroll/Drag, Fokus/Tooltip/Action synchron, sichere Verbergung, keine Duplikate. |
-| E07 – Rare und Farming | RareScanner/SilverDragon trennen, aktuelle Host-APIs und Rare-Kartenpfad abgesichert; ItemTree und Import/Makroownership; zusammengeführte Scope-Aktionen und Grenzen. | Keine doppelten Rare-/Farm-Aktionen, bounded DB-Abfragen, Fehlerquarantäne und gezielte Rückfälle; alte Bindings/Modulemappings. |
-| E08 – UI-Bridge & Polishing | Bartender4-Host-Pfad als Plugin isolieren; falls nicht sicher separat realisierbar, Funktionsentzug vorab ankündigen und Freigabe einholen (ADR-10); Picker, Settings/Locale/Tutorial/Gazette/Diagnose und Support-UX vollständig. | Core+Connect mit nativen Actionbars; Plugin mit Hostbars oder vorab angekündigte und freigegebene Funktionslücke. Keine hostbezogenen Altadapter in 2.0. |
-| E09 – Distribution Beta und Pre-2.0-Ankündigung | Produktmanifest/CF-/CI-Pipeline, Release- & Installationsmatrix, Migrations-/Upgrade-Notes, Entwickler-Dokumentation, versionsgeprüfte Preview-ZIPs; Pilotnutzer, Gate-Metriken. Tatsächlich ausgelieferte Pre-2.0-Version kündigt Pflicht-Connect, alle Entzüge und Ersatzplugins an. | Beta-Testmatrix inkl. realer CF-Fresh-/Update-Installation neuer Required Relation, inkompatibler Paketsets, manuellem Basispaar, dokumentiertem Cutover, Vorankündigung. |
-| E10 – NEXT! 2.0 GA / Hard Cut | Bereitstellung Connect → NEXT! (Required Connect) → kompatible Plugins koordiniert. Alle ausgelagerten Legacy-Hostadapter aus Runtime entfernen; keine Bridge/Fallback in GA. | Ausgelieferte Pre-2.0-Ankündigung verifiziert, Connect verfügbar, Basispaar-only vollständig, Plugins gleichwertig soweit zugesagt, alle Releasegates/CF-Relationen, Macro- und Settings-Migration, Rückrollpaket. |
+| E03 – Connect Alpha | Framework, Plugin-Registry, Lifecycle, Bridge, gemeinsamer Settings-/Diagnose-/UI-Slot-Vertrag; eigenes GitHub-Repository mit eigenem TOC/Manifest/Build/CI, Integration Manager; `WAITING_CORE`, RegisterEngine und API-Capability-Gates; vollständiges Basispaar. | Connect-alone sicher inaktiv, NEXT! ohne Connect lädt nicht, Core+Connect-no-plugins / Dummy-Plugin, Incompatibility, Enable/Disable/Pending, missing Host, keine zyklische Dependency. Pakete konfliktfrei. |
+| E04 – Pilot Plugins | OpenXP (oder nach Baseline einfachster verifizierter Guide-Provider) und ein geeigneter, geprüfter Tracker-Adapter für Overlay-Capability. Forevers tatsächliche Clients zuerst als Pilot; jede weitere unterstützte Plugin-Flavor dort testen, wo Host real verfügbar ist. | Zwei unterschiedliche Capability-Familien in je eigenem Pilotplugin-Repository, Settings-Migration 1.9.x→Plugin und Paket-Rollback, gleiche Bedienung mit Plugin, Host-Hooks/Rows, Profiling, Tests. Adapterstatus/Fehler nachvollziehbar. Kein RareScanner als erster Pilot wegen höherer UI-/DB-/Macro-Komplexität. |
+| E05 – Guides | RestedXP, Polestar, FollowTheArrow, Guidelime sowie AdventureGuideForever/WoW-Pro und restliche Guidequellen einzeln migrieren; Prioritäts-/Fallback-/Masterkombinationen. Je veröffentlichtes Guideplugin eigenes GitHub-Repository. | Pro Quelle Paritätsfixtures, Host-API-Versionsmatrix, keine direkt verdrahteten Hostzugriffe im 2.0-Core; vorhandene Adapter nur in Pre-2.0-Version bis Cutover. |
+| E06 – Tracker-Plugins | Questie, EllesmereUI, FlareUI, OneMoreQuest, DaylightUI, Queston; shared Overlay-Helfer, Verhalten bei Bewegung, Recycling und Combat; je veröffentlichtes Trackerplugin eigenes Repository. | Je Host nachgewiesene aktuelle Event-/Layoutbeobachtung, Scroll/Drag, Fokus/Tooltip/Action synchron, sichere Verbergung, keine Duplikate. |
+| E07 – Rare und Farming | RareScanner/SilverDragon trennen, aktuelle Host-APIs und Rare-Kartenpfad abgesichert; ItemTree und Import/Makroownership; zusammengeführte Scope-Aktionen und Grenzen; je veröffentlichtes Rare-/Farming-Addon eigenes Repository. | Keine doppelten Rare-/Farm-Aktionen, bounded DB-Abfragen, Fehlerquarantäne und gezielte Rückfälle; alte Bindings/Modulemappings. |
+| E08 – UI-Bridge & Polishing | Bartender4-Host-Pfad als Plugin in eigenem Repository isolieren; falls nicht sicher separat realisierbar, Funktionsentzug vorab ankündigen und Freigabe einholen (ADR-10); Picker, Settings/Locale/Tutorial/Gazette/Diagnose und Support-UX vollständig. | Core+Connect mit nativen Actionbars; Plugin mit Hostbars oder vorab angekündigte und freigegebene Funktionslücke. Keine hostbezogenen Altadapter in 2.0. |
+| E09 – Distribution Beta und Pre-2.0-Ankündigung | 1:1 GitHub-/CurseForge-Produktzuordnungen, eigene Produktmanifeste/CF-/CI-Pipelines je Repository, repo-übergreifende Contract-Tests und koordinierte Release- & Installationsmatrix, Migrations-/Upgrade-Notes, Entwickler-Dokumentation, versionsgeprüfte Preview-ZIPs; Pilotnutzer, Gate-Metriken. Tatsächlich ausgelieferte Pre-2.0-Version kündigt Pflicht-Connect, alle Entzüge und Ersatzplugins an. | Beta-Testmatrix inkl. realer CF-Fresh-/Update-Installation neuer Required Relation, inkompatibler Paketsets, manuellem Basispaar, dokumentiertem Cutover, Vorankündigung. |
+| E10 – NEXT! 2.0 GA / Hard Cut | Bereitstellung Connect → NEXT! (Required Connect) → kompatible Plugins koordiniert. Alle ausgelagerten Legacy-Hostadapter aus Runtime entfernen; keine Bridge/Fallback in GA. | Ausgelieferte Pre-2.0-Ankündigung verifiziert, Connect verfügbar, Basispaar-only vollständig, Plugins gleichwertig soweit zugesagt, alle Releasegates/CF-Relationen und eigenständige Produkt-Repositories verifiziert, Macro- und Settings-Migration, Rückrollpaket. |
 | E11 – Post-Cutover Stabilisierung | Stabilität, Adoption nur aus realen Daten, Daten-/Supportfeedback, unabhängige Plugin-Updates, Diagnose und Hotfixes. | Kein produktiver Legacy-Adapter vorhanden; kompatible Sets dokumentiert, Recovery/Support für fehlende Plugins und Connect, offene Fehler gezielt lösen. |
 | E12 – Plattformausbau | Neues Plugin SDK, externe Entwickler gewinnen; `NEXT! for DungeonJournal`/Dungeons und Target Studio als getrennte Konzepte bei bestätigter Machbarkeit. | Keine unbelegte neue Featurezusage; separate Feature-Spezifikation und Tests pro Produkt. |
 
-Vorgeschlagene Detailreihenfolge kann nach Baseline und Runtime-Erkenntnissen angepasst werden. Keine geschätzten Fristen als Versprechen. 2.0-Release-Termin erst aus bestandenen Gates statt beliebiger Deadline ableiten. Vor jedem Code-Task: `AGENTS.md` in seinem aktuellen Stand lesen, XERJ/Hated WoW MCP bzw. native API-Referenzen nach Repo-Regeln verwenden, benötigte Flavors und Regressionstests definieren.
+Vorgeschlagene Detailreihenfolge kann nach Baseline und Runtime-Erkenntnissen angepasst werden. Keine geschätzten Fristen als Versprechen. 2.0-Release-Termin erst aus bestandenen Gates statt beliebiger Deadline ableiten. Vor jedem Code-Task: `AGENTS.md` des jeweiligen Produkt-Repositories in seinem aktuellen Stand lesen, XERJ/Hated WoW MCP bzw. native API-Referenzen nach Repo-Regeln verwenden, benötigte Flavors und Regressionstests definieren.
 
 ### 12.4 Rollback und Incident-Management
 
@@ -855,7 +857,7 @@ Vorgeschlagene Detailreihenfolge kann nach Baseline und Runtime-Erkenntnissen an
 4. **Regressionstest der bestehenden `pytest`-Suite** (insb. `test_quest_targets.py`, `test_master_activation.py`, `test_quest_targets_master_macro.py`, `test_quest_targets_taint.py`, `test_target_picker_ui.py`, `test_picker_model.py`, `test_picker_launchers.py`, `test_gamepad_picker.py`, `test_startup_refresh.py`, `test_shared_preferences.py`, `test_quest_targets_packages.py`, `test_feedback_diagnostics.py`, `test_zone_performance.py`, hostbezogene `test_quest_targets_*`/OpenXP/WoW-Pro-Tests, Gazette/Locale/Publishing-Tests). Bisherige Tests nicht abschwächen, um Refactoring schnell grün zu bekommen; echte Verhaltensänderung separat begründen.
 5. **Integrations-/Lifecycle-Tests:** Core + Connect + echte oder realitätsnah gemockte Hostquellen, gemischte Versionen, `/reload`, Race-/Lifetime-/Combat-Szenarien, deaktivierte Plugins, Updates/Uninstall/Rollback.
 6. **Live Tests:** alle fünf unterstützten Core-Flavors, Plugin je offiziell unterstütztem Flavor/Host mit passenden Builds. Forever-Pilot zuerst ist kein Ersatz für Retail/TBC/Mists/Classic. Taint, Macroeditor, sichere Frame-/UI-Nutzung, Capture der sichtbaren und tatsächlichen Ergebnisse. Wir unterscheiden getestete Szenarien von offenen, unbestätigten Fällen.
-7. **Packaging und reale CurseForge App:** Testarchive (Alpha/Beta), transitive Installation und Versionsreihenfolge, existierende Nutzer, manuell, keine doppelte Ordnerownership; korrekte CF Projekt-ID und GameVersion-Zuordnung.
+7. **Packaging und reale CurseForge App:** Testarchive (Alpha/Beta), transitive Installation und Versionsreihenfolge, existierende Nutzer, manuell, keine doppelte Ordnerownership; korrekte CF-Projekt-ID und GameVersion-Zuordnung, eigenständige GitHub-Repositories und Prüfung der Repository-/Tag-/Commit-/Artefakt-Zuordnung sowie repo-übergreifende Contract-/Kompatibilitätstests.
 
 ### 13.2 Konkrete Akzeptanzmatrix (Pflicht)
 
@@ -884,7 +886,7 @@ Vorgeschlagene Detailreihenfolge kann nach Baseline und Runtime-Erkenntnissen an
 | A21 | RareScanner / SilverDragon simultan, ItemTree-Import | Core dedupliziert über Provenienz; mögliche Host-/UI-Konflikte kontrolliert, Macro-/Button-Ownership erhalten; begrenzte Host-DB-Zugriffe und Rückfall. |
 | A22 | Ein-/Ausschalten, Settings, Lokalisierung, Tutorial, Feedback, Patchnotes/Gazette | Nutzerkonsistente UI, korrekte Live-Sprache und projektbezogene News, kein unvollständiges Locale-/Schema-/Gazette-Update. |
 | A23 | before/after Core/Connect/Plugins Performance | Dokumentierte CPU-/RAM-/Refresh-/Frame-/Ticker-/Macro-Messung, definierte Regressionstoleranz, keine nicht erklärbare Verschlechterung; belastbare Messwerte pro Szenario. |
-| A24 | Package build & CI / Graph | Ein Top-Level-Ordner, passende TOC/Bindings/Versionsstrings, Lizenz/NOTICE, alle Referenzen vorhanden; SHA stimmt, keine Dev-Dateien, kein Dependency-Kreis, korrekte CF-Flavors und projektbezogene Tags/Secrets; Fehlkonfiguration blockiert Upload. |
+| A24 | Package build & CI / Graph | Ein Top-Level-Ordner, passende TOC/Bindings/Versionsstrings, Lizenz/NOTICE, alle Referenzen vorhanden; SHA stimmt, keine Dev-Dateien, kein Dependency-Kreis, korrekte CF-Flavors, eindeutige GitHub-Repo ↔ CF-Projekt ↔ Release-Tag/Commit ↔ ZIP-Root-Zuordnung sowie ausschließlich produktspezifische Publishing-Secrets; Fehlkonfiguration blockiert Upload. |
 | A25 | Reale CF-Installation: NEXT! 2.0 oder Plugin, dazu manuelle ZIPs | Neue Required Relation NEXT!→Connect beim Fresh Install und Update vom alten NEXT! tatsächlich nachweisen; Connect vor Core verfügbar, Plugin→beide; manuell immer beide ZIPs. Keine automatische Plugin-Installation; keine überlappenden Ordner. |
 | A26 | Deinstallation oder Rückversion / bereits alte SV | Versehentlich fehlendes Connect verhindert Core-Start; entfernte Hostplugins sicher inaktiv statt Legacy-Rückfall. Dokumentierte Anleitung zur bewussten Rückversion auf kompatibles Paketset; kein destruktives Löschen persönlicher Daten. |
 | A27 | Externes Beispielplugin + API-Dokumentation | Ein Entwickler kann aus Template korrekt registrieren, invalidieren, diagnostizieren und deaktivieren; kein Zugriff auf private Tabellen/Secure Frames nötig. |
@@ -893,7 +895,7 @@ Performance, externe Host-APIs, Combatsicherheit und App-Installation sind ausdr
 
 ### 13.3 Definition of Done je Implementierungs-PR
 
-- Relevante ADR, Epic und Akzeptanz-ID(s) referenziert; Scope/Featureabsicht nachvollziehbar.
+- Relevante ADR, Epic und Akzeptanz-ID(s) referenziert; Scope/Featureabsicht nachvollziehbar. Bei repo-übergreifenden Änderungen zugehörige Issues/PRs, kompatible API-/Release-Versionen, Tags/Commit-SHAs und Contract-Testresultate verlinkt.
 - Aktuelle Repo-AGENTS-Regeln eingehalten, Referenzen/API-/UI-Prüfungen mit Flavor und Grenzen notiert.
 - Keine neue umgekehrte Dependency, kein Direktzugriff auf private andere Addon-Namespace/SV, nicht geprüfte externe API behandelt.
 - Regression + neue gezielte Tests; wenn Live-Client nicht verfügbar, offen als ungetestet markieren und Release-Gate nicht fälschlich abhaken.
@@ -904,7 +906,7 @@ Performance, externe Host-APIs, Combatsicherheit und App-Installation sind ausdr
 
 ### 13.4 Go/No-Go für öffentliche 2.0
 
-Go nur wenn: nachweislich ausgelieferte Pre-2.0-Ankündigung des Hard Cuts, Core+Connect ohne Plugins mit nativer Basisparität, Connect allein sicher inaktiv, kein Core-Start ohne Connect, ausgewählte veröffentlichungsreife Plugins mit zugesagter Hostparität und angekündigte bekannte Funktionslücken, keine ausgelagerten Legacy-Adapter im 2.0-Runtimepaket, funktionsfähige Settings-/Makro-Konformität, tatsächliche unterstützte Client-/Hostmatrix, Sicherheits-/Taint-Testfälle, reale CF-Neu-/Upgrade-Installation der neuen Pflichtabhängigkeit sowie Paket-Rollback nachgewiesen sind. Keine ungelösten kritischen Startup-, Datenverlust-, Provider-Ownership- oder Protected-Action-Fehler. Alle übrigen bekannten Einschränkungen stehen verständlich in Release Notes und Plugin-Kompatibilitätsseite. Ausnahmen nur mit expliziter Produktentscheidung und begründetem Risiko.
+Go nur wenn: nachweislich ausgelieferte Pre-2.0-Ankündigung des Hard Cuts, Core+Connect ohne Plugins mit nativer Basisparität, Connect allein sicher inaktiv, kein Core-Start ohne Connect, ausgewählte veröffentlichungsreife Plugins mit zugesagter Hostparität und angekündigte bekannte Funktionslücken, keine ausgelagerten Legacy-Adapter im 2.0-Runtimepaket, funktionsfähige Settings-/Makro-Konformität, tatsächliche unterstützte Client-/Hostmatrix, bestätigte 1:1-Zuordnung jedes veröffentlichten Addons zu eigenem GitHub-Repository und getestete repo-übergreifende Kompatibilität, Sicherheits-/Taint-Testfälle, reale CF-Neu-/Upgrade-Installation der neuen Pflichtabhängigkeit sowie Paket-Rollback nachgewiesen sind. Keine ungelösten kritischen Startup-, Datenverlust-, Provider-Ownership- oder Protected-Action-Fehler. Alle übrigen bekannten Einschränkungen stehen verständlich in Release Notes und Plugin-Kompatibilitätsseite. Ausnahmen nur mit expliziter Produktentscheidung und begründetem Risiko.
 
 ---
 
@@ -926,7 +928,7 @@ Positionierung (Entwürfe, nicht veröffentlichen ohne Freigabe):
 - **NEXT! Connect** — zwingendes Integrationsframework, zentrale Registry, gemeinsame Pluginverwaltung und erweiterbare SDK-Services. Lädt vor NEXT!, wartet ohne Engine ohne Targeting. Keine konkreten Hostadapter.
 - **NEXT! for <Host>** — eigenständiges, kleines freiwilliges Plugin für einen konkreten Host. Benötigt NEXT! und NEXT! Connect, aktiven Host in kompatibler Version. Konkrete belegbare Funktionen und aktuelle Flavors; Hostrelation/Installation klar erklären.
 
-Connect und bestehende NEXT!-Projektbeschreibung verlinken passende veröffentlichte Plugins; Plugins verlinken Core, Connect, Host und Dokumentation. CF-Required-Relations nur für technisch notwendige Projekte. Community-Kooperation: Hostentwickler nach öffentlicher Schnittstelle/offiziellen Integrationsmöglichkeiten fragen, Transparenz zur jackNine-Rolle, kein Spam oder vorausgesetztes Promotionversprechen. Eigene Projekte erst nach funktionalem MVP und belegter Nutzerrelevanz freischalten. Einheitliche visuelle Familie (eigenes Design, Hostname und klare Abhängigkeitsangabe), keine unberechtigte Übernahme von Hostlogos/Grafiken. Eigene Release- und Supportpfade, aber zentraler Issue-Tracker mit Produkt-/Provider-/Flavor-Labels, gemeinsamer Discord und gemeinsame FAQ. Bestehende Produktbeschreibung beschreibt den tatsächlichen Übergang und nicht vorschnell den Endzustand.
+Connect und bestehende NEXT!-Projektbeschreibung verlinken passende veröffentlichte Plugins; Plugins verlinken Core, Connect, Host und Dokumentation. CF-Required-Relations nur für technisch notwendige Projekte. Community-Kooperation: Hostentwickler nach öffentlicher Schnittstelle/offiziellen Integrationsmöglichkeiten fragen, Transparenz zur jackNine-Rolle, kein Spam oder vorausgesetztes Promotionversprechen. Eigene Projekte erst nach funktionalem MVP und belegter Nutzerrelevanz freischalten. Einheitliche visuelle Familie (eigenes Design, Hostname und klare Abhängigkeitsangabe), keine unberechtigte Übernahme von Hostlogos/Grafiken. Eigene Release-, Issue-Tracker- und Supportpfade pro Addon-Repository mit konsistenten Produkt-/Provider-/Flavor-Labels. Übergeordnetes 2.0-Issue und Ökosystem-Index zentral in `simonjacknine/next`; betroffene Issues und PRs repositoryübergreifend verlinken. Gemeinsamer Discord und gemeinsame FAQ. Bestehende Produktbeschreibung beschreibt den tatsächlichen Übergang und nicht vorschnell den Endzustand.
 
 ### 14.3 Support, Diagnose und Erfolgsmessung
 
@@ -949,7 +951,7 @@ Messung anhand tatsächlicher, verifizierbarer Werte: Anteil gemeldeter provider
 | Inkompatible gemischte Paketversionen | Hoch / hoch | Connect-first-Release, API-/Capability-Handshake des Pflichtpaars, Updatefolge testen; inkompatibles Core/Connect sicher inaktiv, inkompatible Plugins einzeln isolieren. |
 | Taint / geschützte Action-/Binding-/Overlayfehler | Mittel–hoch / sehr hoch | Core-only secure Ownership, Row/Combat/Editor/Actual-client-Matrix, AGENTS-Regeln; keine unbelegte Taint-Free-Garantie. |
 | Settings/Bindungs-/Macro-Datenverlust oder Rollbackproblem | Mittel / sehr hoch | unveränderte Ordner und IDs, explizite schema-/Scope-Migration, nichtdestruktive Projections, fixtures, Restore-Anleitung. |
-| Zu viele Projekte erhöhen Wartungs-/Supportaufwand | Hoch / mittel–hoch | Monorepo, generische Packing/CI, gemeinsame SDK-/Issue-/Discord-Struktur, reale MVPs statt leere Projekte, getrennte Releases nur wenn nötig. |
+| Zu viele Projekte erhöhen Wartungs-/Supportaufwand | Hoch / mittel–hoch | Versionierte gemeinsame Packager-/CI-Vorlagen und SDK-Verträge, produktspezifische Repositories mit verlinkten Issues/PRs, abgestimmte Contract-/Integrationstests und Release-Sets, gemeinsamer Discord, reale MVPs statt leerer Projekte. Expliziter Mehraufwand für Repo-Pflege und Versionskoordination. |
 | Connect ohne ausreichenden eigenen Nutzen | Mittel / mittel | echte gemeinsame Services (Registry, Lifecycle, Settings, Diagnose, Helper), null Plugins ohne zusätzliche Verarbeitung, Core API direkt für schlanke Anbieter. |
 | Build-/CF-Paketkollision oder falsche Abhängigkeiten | Mittel / hoch | ein eindeutiger Ordner pro ZIP, Manifestprüfung, reale CF-Installations-/Updatetests, saubere DAG. |
 | Leistungsverschlechterung trotz Modulsplit | Mittel / hoch | Baseline- und Budgetmessung; keine zusätzlichen Dauerloops/Allokationen, zentrale Cache-Invalidation, nachvollziehbare Perf-Gates. |
@@ -963,6 +965,7 @@ Messung anhand tatsächlicher, verifizierbarer Werte: Anteil gemeldeter provider
 |---|---|---|
 | Zielarchitektur Connect als Foundation ← Required von NEXT! ← optionale Plugins (benötigen beide) | **Vom Nutzer bestätigt, korrigiert** | Festgelegt für NEXT! 2.0, ohne zirkuläre TOC-/CF-Dependency. |
 | NEXT! benötigt Connect zwingend; unveränderte technische Identität | **Vom Nutzer bestätigt** | Core `QuestTargets`; Connect bootstrapt zuerst und wartet auf registrierte Engine; beide notwendig für Targeting. |
+| Eigenständige GitHub-Repositories je CurseForge-Addon (G5/ADR-07) | **Vom Nutzer bestätigt**: 1:1-Zuordnung, kein Monorepository. | Verbindliches Ziel für jedes veröffentlichte Produkt; konkrete Repo-Namen sind Vorschläge, Anlage durch Projektinhaber. |
 | Endgültige Namen/Ordner/CF-Slugs, Marken-/Host-Namensregeln | Vorschlag, CF-IDs/Slugs noch nicht vorhanden | Vor Anlegen erster separater Produkte. |
 | API-Signaturen/Capabilities/SDK-Versionen | Entwurf mit verbindlichen Zuständigkeitsgrenzen | API-Review/Freigabe in E02/E03. |
 | Pilotadapter und Reihenfolge | OpenXP + passender geprüfter Tracker empfohlen | Nach Baseline-/Host-Risikoanalyse (E00). |
@@ -997,4 +1000,4 @@ Messung anhand tatsächlicher, verifizierbarer Werte: Anteil gemeldeter provider
 
 **E00 und E01 beginnen: den heutigen vollständigen NEXT!-Funktionsstand als Baseline sichern und die generische Ranking-/Targeting- und Aktionslogik zunächst innerhalb des bestehenden Addons aus RestedXP/Main/Master/MasterMacro entkoppeln.** Darauf bauen Core-API, Connect und die Pilotplugins auf. Keine sofortige Dateiauslagerung oder öffentliche rechtzeitige Ankündigung eines nicht getesteten Features.
 
-Das Masterkonzept definiert den Umfang und klare Verantwortlichkeiten für das spätere Refactoring. Der bestätigte Kern ist die Drei-Ebenen-Hierarchie mit verpflichtendem Connect für NEXT! und angekündigtem Hard Cut der Hostadapter in 2.0 (ADR-01/02/03/10). Die API-Verträge, Namen, Reihenfolge und Migration sind konkrete Entwürfe mit dokumentierten offenen Entscheidungen. Erst die Umsetzung, automatisierten Tests, tatsächlichen Client-/Host-Überprüfungen und CF-Installation können die endgültige technische Machbarkeit und Featureparität belegen.
+Das Masterkonzept definiert den Umfang und klare Verantwortlichkeiten für das spätere Refactoring. Der bestätigte Kern ist die Drei-Ebenen-Hierarchie mit verpflichtendem Connect für NEXT!, angekündigtem Hard Cut der Hostadapter in 2.0 und eigenem GitHub-Repository je veröffentlichtem CurseForge-Addon (G5, ADR-01/02/03/07/10). Die API-Verträge, Namen, Reihenfolge und Migration sind konkrete Entwürfe mit dokumentierten offenen Entscheidungen. Erst die Umsetzung, automatisierten Tests, tatsächlichen Client-/Host-Überprüfungen und CF-Installation können die endgültige technische Machbarkeit und Featureparität belegen.
