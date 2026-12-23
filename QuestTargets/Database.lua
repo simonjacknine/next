@@ -220,7 +220,7 @@ function Database.Provider()
     return db
 end
 
-local function resolveQuest(db, quest)
+local function resolveQuest(db, quest, npcIDs)
     local result, outsideZoneNames = {}, {}
     -- IDs may be reused or changed in Forever. A mismatching localized quest title
     -- is evidence against applying the Classic record to the running quest.
@@ -291,7 +291,7 @@ local function resolveQuest(db, quest)
                 for npcID in pairs(match.ids) do
                     local name = Core.SafeName(db.Npc.Get(npcID, "name"))
                     if name then
-                        if NS.Proximity then NS.Proximity.Register(db, npcID, name) end
+                        if NS.Proximity then NS.Proximity.Register(db, npcID, name, npcIDs) end
                         if Database.InZone(db, npcID, quest.id) then
                             names[name] = true
                         else
@@ -311,13 +311,13 @@ local function resolveQuest(db, quest)
     return result, outsideZoneNames
 end
 
-function Database.Resolve(quest)
+function Database.Resolve(quest, npcIDs)
     Database.zoneBlocked[quest.id] = {}
     local db = Database.Provider()
     if not db then return {} end
     -- A broken/new provider must not break the rest of the UI. Expose the failure
     -- instead of silently claiming that the database answered an empty query.
-    local ok, result, outsideZoneNames = pcall(resolveQuest, db, quest)
+    local ok, result, outsideZoneNames = pcall(resolveQuest, db, quest, npcIDs)
     if not ok then
         Database.status = NS.L("dbRead")
         NS.Proximity.RetryLater()

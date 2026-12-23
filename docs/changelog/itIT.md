@@ -6,6 +6,7 @@
 - Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
 
 ### Selettore dei bersagli
+- **Novità – Shortest Path Forever.** In WoW Forever, espandi una missione nel selettore dei bersagli. Fuori dal combattimento, usa **Maiusc + clic** su un nemico per raggiungere un punto di comparsa noto.
 - **Novità – Direzione di apertura.** Con la barra verticale puoi aprire il selettore **a sinistra** o **a destra**, con quella orizzontale **verso il basso**. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato. Con **Bartender4** il selettore segue l’orientamento di ogni barra.
 - Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
 

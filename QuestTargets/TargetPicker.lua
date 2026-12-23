@@ -131,8 +131,9 @@ local function filterRows(panel, app)
     local rows = {}
     local query = panel.query
     local function match(value) return lower(value):find(query, 1, true) ~= nil end
-    local function mob(name, personal)
-        rows[#rows + 1] = {name=name, refs={}, personal=personal}
+    local navigation = not panel.personal and NS.ShortestPath.Available()
+    local function mob(name, personal, quest)
+        rows[#rows + 1] = {name=name, refs={}, personal=personal, routeQuest=navigation and quest or nil}
     end
     if panel.personal then
         for _, name in ipairs(app.db.myTargets) do
@@ -148,7 +149,7 @@ local function filterRows(panel, app)
             if #matches > 0 then
                 rows[#rows + 1] = quest
                 if expanded(panel, quest) then
-                    for _, name in ipairs(matches) do mob(name, false) end
+                    for _, name in ipairs(matches) do mob(name, false, quest) end
                 end
             end
         end
@@ -159,6 +160,9 @@ end
 local function updateRowTooltip(entry)
     GameTooltip:SetText(entry.title or entry.name)
     for _, name in ipairs(entry.nameList or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
+    if entry.routeQuest and not InCombatLockdown() then
+        GameTooltip:AddLine(L("pickerRouteHint"), 1, 0.82, 0, true)
+    end
     GameTooltip:Show()
 end
 
@@ -189,6 +193,10 @@ local function render(panel, app)
         row.feedback = entry and entry.personal and "myTargets" or "questList"
         local macro = preparedMacro(app, row)
         if row:GetAttribute("macrotext1") ~= macro then row:SetAttribute("macrotext1", macro) end
+        -- Blizzard SecureTemplates: an empty modified type explicitly suppresses
+        -- the secure action, including on failure or during combat lockdown.
+        local shiftType = entry and entry.routeQuest and "" or nil
+        if row:GetAttribute("shift-type1") ~= shiftType then row:SetAttribute("shift-type1", shiftType) end
         row:SetShown(entry ~= nil)
         row.arrow:SetShown(entry ~= nil and entry.questID ~= nil)
         row.remove:SetShown(entry ~= nil and entry.personal == true)
@@ -401,6 +409,10 @@ local function addRow(panel, app, index)
     if row.caption.SetWordWrap then row.caption:SetWordWrap(false) end
     row:SetScript("PreClick", function(self, mouse, down)
         if mouse ~= "LeftButton" or down or not self.entry or self.entry.tutorial then return end
+        if self.entry.routeQuest and IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
+            panel.selection = not InCombatLockdown() and {row=self, entry=self.entry, route=true} or nil
+            return
+        end
         panel.selection = {row=self, entry=self.entry}
         if InCombatLockdown() then
             Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
@@ -416,6 +428,14 @@ local function addRow(panel, app, index)
         end
         local attempt = panel.selection
         if not attempt or attempt.row ~= self then return end
+        if attempt.route then
+            panel.selection = nil
+            if self.entry == attempt.entry and NS.ShortestPath.Navigate(app, self.entry.routeQuest, self.entry.name)
+                and not InCombatLockdown() then
+                panel:Hide()
+            end
+            return
+        end
         if not InCombatLockdown() then
             Core.RecordClickResult()
             -- The panel may next open in combat, before another query is possible.

@@ -8,6 +8,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.
 
 ### Seleccionar objetivo
+- **Nuevo – Shortest Path Forever.** En WoW Forever, despliega una misión en el selector de objetivos. Fuera de combate, usa **Mayús + clic** en un enemigo para ir a un punto de aparición conocido.
 - **Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio junto al borde de la pantalla, se abre al otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.
 - Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.
 

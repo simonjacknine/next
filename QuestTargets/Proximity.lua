@@ -89,8 +89,15 @@ function P.RetrySpawns(resolutionCache, db)
     end
 end
 
-function P.Register(db, npcID, name)
+function P.Register(db, npcID, name, npcIDsByName)
     reset(db)
+    -- The ranking index pools names from all quests and guides. Keep the
+    -- quest-local identity even when another quest registered this NPC first.
+    if npcIDsByName then
+        local previous = npcIDsByName[name]
+        if previous == nil then npcIDsByName[name] = npcID
+        elseif previous ~= npcID then npcIDsByName[name] = false end
+    end
     if not P.names[name] then P.names[name] = {} end
     if P.names[name][npcID] then return end
     P.names[name][npcID] = true
@@ -309,33 +316,46 @@ function P.NpcMapPoints(db, npcID, mapID)
 end
 
 -- Squared world-yard distance; no sqrt and no assumed universal targeting radius.
+local function distanceToPoints(points, pos, areas)
+    if not pos or not points then return end
+    local best, nearest
+    for _, point in ipairs(points) do
+        if point.continent == pos.continent and (not areas or areas[point.areaID]) then
+            local distance = (point.x - pos.x)^2 + (point.y - pos.y)^2
+            if not best or distance < best then best, nearest = distance, point end
+        end
+    end
+    return best, nearest
+end
+
 function P.Distance(name, areas)
     if not P.position or not P.names or not P.names[name] then return end
     if not areas and P.distances[name] ~= nil then return P.distances[name] or nil end
     local best, pos = nil, P.position
     for npcID in pairs(P.names[name]) do
-        for _, point in ipairs(npcPoints(npcID)) do
-            if point.continent == pos.continent and (not areas or areas[point.areaID]) then
-                local distance = (point.x - pos.x)^2 + (point.y - pos.y)^2
-                if not best or distance < best then best = distance end
-            end
-        end
+        local distance = distanceToPoints(npcPoints(npcID), pos, areas)
+        if distance and (not best or distance < best) then best = distance end
     end
     if not areas then P.distances[name] = best or false end
     return best
 end
 
-local function distanceToPoints(points)
-    local pos = P.position
-    if not pos or not points then return end
-    local best
-    for _, point in ipairs(points) do
-        if point.continent == pos.continent then
-            local distance = (point.x - pos.x)^2 + (point.y - pos.y)^2
-            if not best or distance < best then best = distance end
-        end
-    end
-    return best
+-- Route only a known quest NPC. Reuse the projected spawn cache and convert
+-- just the nearest point back from world yards to normalized UI map units.
+function P.NearestSpawn(db, npcID, areas)
+    if not db or db ~= P.provider or not P.spawns[npcID] or not P.position
+        or not C_Map or type(C_Map.GetMapPosFromWorldPos) ~= "function" then return end
+    local ok, pos = pcall(playerPosition)
+    if not ok or not pos or pos.mapID ~= P.position.mapID or pos.continent ~= P.position.continent then return end
+    local _, nearest = distanceToPoints(npcPoints(npcID), pos, areas)
+    if not nearest then return end
+    local valid, map, x, y = pcall(function()
+        local id, xy = C_Map.GetMapPosFromWorldPos(pos.continent, {x=nearest.x, y=nearest.y}, nearest.mapID)
+        if NS.Core.Readable(xy) and xy then return id, xy.x, xy.y end
+    end)
+    if valid and number(map) and map == nearest.mapID and map % 1 == 0
+        and number(x) and x >= 0 and x <= 1 and number(y) and y >= 0 and y <= 1
+        and (x ~= 0 or y ~= 0) then return map, x, y end
 end
 
 -- The first exact-name lookup can build QuestieDB's full NPC index. Warm
@@ -372,7 +392,7 @@ function P.RegisterName(db, name)
 end
 
 function P.EntryDistance(entry, name)
-    return distanceToPoints(entry.mapPoints and entry.mapPoints[name])
+    return distanceToPoints(entry.mapPoints and entry.mapPoints[name], P.position)
         or P.Distance(name, entry.spawnAreas and entry.spawnAreas[name])
 end
 

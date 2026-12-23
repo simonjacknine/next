@@ -6,6 +6,7 @@
 - Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.
 
 ### Seletor de alvos
+- **Novo – Shortest Path Forever.** No WoW Forever, expanda uma missão no seletor de alvos. Fora de combate, use **Shift + clique** em um inimigo para traçar uma rota até um local de surgimento conhecido.
 - **Novo – Direção de abertura.** Você pode abrir o seletor **à esquerda** ou **à direita** com a barra vertical e **para baixo** com a barra horizontal. Perto da borda da tela, ele muda de lado se precisar de espaço. Com o **Bartender4**, o seletor segue a orientação de cada barra.
 - Agora você pode salvar e selecionar PNJs amigáveis em **Meus alvos** sem atacá-los.
 

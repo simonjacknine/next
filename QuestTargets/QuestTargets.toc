@@ -24,7 +24,7 @@
 ## Author: jackNine
 ## Version: 1.9.18
 ## X-AddonGazette: 1
-## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests, QuestonForever, WoWPro, WoWPro_Leveling, OpenXP, Bartender4
+## OptionalDeps: QuestieDB, Questie, RXPGuides, Polestar, FollowTheArrow, Guidelime, AdventureGuideForever, ItemTree, EllesmereUIQuestTracker, RareScanner, FlareUI, SilverDragon, OneMoreQuest, DaylightUI, DaylightUI_Quests, QuestonForever, WoWPro, WoWPro_Leveling, OpenXP, Bartender4, ShortestPathForever
 ## SavedVariablesPerCharacter: QuestTargetsDB
 ## SavedVariables: QuestTargetsNewsDB, QuestTargetsSettingsDB
 
@@ -52,6 +52,7 @@ Proximity.lua
 PickerModel.lua
 PickerDismiss.lua
 Gamepad.lua
+ShortestPath.lua
 TargetPicker.lua
 PickerLaunchers.lua
 Resolvers.lua

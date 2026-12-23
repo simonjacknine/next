@@ -902,9 +902,9 @@ function Core.SameQuestInput(snapshot, quest)
     return true
 end
 
-local function resolutionSnapshot(quest, names, outsideZoneNames)
+local function resolutionSnapshot(quest, names, outsideZoneNames, npcIDs)
     local snapshot = {id = quest.id, title = quest.title, objectives = {}, typeCounts = {},
-        names = names, outsideZoneNames = outsideZoneNames}
+        names = names, outsideZoneNames = outsideZoneNames, npcIDs = npcIDs}
     for index, objective in ipairs(quest.objectives) do
         snapshot.objectives[index] = {index = objective.index, type = objective.type, text = objective.text}
     end
@@ -912,20 +912,21 @@ local function resolutionSnapshot(quest, names, outsideZoneNames)
     return snapshot
 end
 
-function Core.BuildEntries(quests, learned, resolutionCache)
+function Core.BuildEntries(quests, learned, resolutionCache, collectIDs)
     local entries, byName, activeKeys = {}, {}, {}
     local unresolved, objectives = 0, 0
     for _, quest in ipairs(quests) do
         local cached = resolutionCache and resolutionCache[quest.id]
         local databaseNames, outsideZoneNames
-        if Core.SameQuestInput(cached, quest) then
+        if Core.SameQuestInput(cached, quest) and (not collectIDs or cached.npcIDs) then
             databaseNames, outsideZoneNames = cached.names, cached.outsideZoneNames
         else
             local resolve = NS.Resolvers and NS.Resolvers.Resolve or NS.Database and NS.Database.Resolve
-            if resolve then databaseNames, outsideZoneNames = resolve(quest) end
+            local npcIDs = collectIDs and {} or nil
+            if resolve then databaseNames, outsideZoneNames = resolve(quest, npcIDs) end
             databaseNames = databaseNames or {}
             if resolutionCache then
-                resolutionCache[quest.id] = resolutionSnapshot(quest, databaseNames, outsideZoneNames)
+                resolutionCache[quest.id] = resolutionSnapshot(quest, databaseNames, outsideZoneNames, npcIDs)
             end
         end
         for _, objective in ipairs(quest.objectives) do
