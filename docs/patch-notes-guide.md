@@ -183,11 +183,12 @@ einschließlich der Vorschau. Über **Actions → Build Next! with Addon Gazette
 Run workflow** kannst du dieselbe Prüfung manuell starten. Die Versionsnummer
 der Vorschau gilt nur im Arbeitsverzeichnis des Runners.
 
-Beide Gazette-Schritte verwenden `simonjacknine/addongazette@stable`.
-Damit folgen die Generierung und die ZIP-Prüfung der stabilen Action-Version.
+Die Generierung und die ZIP-Prüfung verwenden denselben festgelegten Commit
+der Gazette Action. Prüfe bei einem Update die Änderungen der Action und
+aktualisiere die vollständige Commit-SHA in beiden `uses`-Zeilen zusammen.
 
 1. `tools/gazette_ci.py` liest die 13 Sprachfassungen aus Next! und bereitet
-   die Texte für [Gazettes Generator](https://github.com/simonjacknine/addongazette/blob/stable/docs/GENERATION.md)
+   die Texte für [Gazettes Generator](https://github.com/simonjacknine/addongazette/blob/c6fca7b2d9282a7b19005301d7ef22e6469070e7/docs/GENERATION.md)
    auf. Die ursprünglichen Markdown-Einträge stammen aus dem festgelegten
    Release v1.9.6. Bei älteren Übersetzungen wird die tatsächliche Sprache
    des Eintrags übernommen.
