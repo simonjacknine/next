@@ -282,18 +282,22 @@ local function updateQuests(panel, app, retain)
     panel.language = NS.Language()
 end
 
--- The restricted launcher needs the active layout even when the first
--- click after a settings change happens in combat.
+local function setDirection(panel, key, value)
+    if panel:GetAttribute(key) ~= value then panel:SetAttribute(key, value) end
+end
+
+-- A Bartender4 slot can be on a different axis from the Next! bar. Prepare
+-- both choices so a first click in combat needs no addon API calls.
 function Picker.SyncDirection(app)
     local panel = Picker.frame
     if not panel or not app.db or InCombatLockdown() then return end
-    local direction
-    if app.db.masterOrientation == "vertical" then
-        if app.db.pickerOpenLeft then direction = "left" end
-    elseif app.db.pickerOpenDown then
-        direction = "down"
-    end
-    if panel:GetAttribute("qtDirection") ~= direction then panel:SetAttribute("qtDirection", direction) end
+    local horizontal = app.db.pickerOpenDown and "down" or nil
+    local vertical = app.db.pickerOpenRight and "right" or app.db.pickerOpenLeft and "left" or nil
+    local direction = horizontal
+    if app.db.masterOrientation == "vertical" then direction = vertical end
+    setDirection(panel, "qtDirection", direction)
+    setDirection(panel, "qtHorizontalDirection", horizontal)
+    setDirection(panel, "qtVerticalDirection", vertical)
 end
 
 local function reset(panel, app, sample)
@@ -725,7 +729,8 @@ end
 -- Use the opposite edge when the preferred side is too small. If neither
 -- fits, use the larger side and let SetClampedToScreen keep the menu usable.
 local function placePicker(panel, anchor)
-    local direction = panel:GetAttribute("qtDirection")
+    local key = anchor and anchor.pickerBound and anchor:GetAttribute("qtDirectionKey")
+    local direction = panel:GetAttribute(key or "qtDirection")
     local scale = UIParent:GetEffectiveScale()
     local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
     local pw, ph = panel:GetWidth(), panel:GetHeight()
@@ -751,8 +756,12 @@ local function placePicker(panel, anchor)
         x, y, width, height, gap = (x or 0) / scale, (y or 0) / scale, 0, 0, 0
     end
     local point, edge, dx, dy
-    if direction == "left" then
-        if x >= pw + gap or x >= sw - x - width then
+    if direction == "left" or direction == "right" then
+        local roomRight = sw - x - width
+        local openLeft = direction == "left"
+        local available = openLeft and x or roomRight
+        if available < pw + gap and x ~= roomRight then openLeft = x > roomRight end
+        if openLeft then
             point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
         else
             point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0
@@ -832,12 +841,16 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
                 if control:GetAttribute("qtPad") or not sw or not sh or not pw or not ph then
                     control:SetPoint("CENTER", screen, "CENTER", 0, 0)
                 else
-                    local direction = control:GetAttribute("qtDirection")
+                    local direction = control:GetAttribute(self:GetAttribute("qtDirectionKey") or "qtDirection")
                     local ref
             ]] .. position .. [[
                     local point, edge, dx, dy
-                    if direction == "left" then
-                        if x >= pw + gap or x >= sw - x - w then
+                    if direction == "left" or direction == "right" then
+                        local roomRight = sw - x - w
+                        local openLeft = direction == "left"
+                        local available = openLeft and x or roomRight
+                        if available < pw + gap and x ~= roomRight then openLeft = x > roomRight end
+                        if openLeft then
                             point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
                         else
                             point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0

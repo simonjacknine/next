@@ -8,7 +8,7 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.
 
 ### Sélection de cibles
-- Vous pouvez ouvrir le sélecteur **vers le bas** avec une barre horizontale ou **à gauche** avec une barre verticale. Près du bord de l’écran, il change de côté si nécessaire.
+- **Nouveau – Sens d’ouverture.** Avec une barre verticale, vous pouvez ouvrir le sélecteur **à gauche** ou **à droite**. Avec une barre horizontale, vous pouvez l’ouvrir **vers le bas**. Près du bord de l’écran, il change de côté si nécessaire. Avec **Bartender4**, le sélecteur tient compte de l’orientation de chaque barre.
 - Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.
 
 ## 1.9.18 – 22 décembre 2026

@@ -19,7 +19,8 @@ end
 booleans([[hidden groupQuestZones masterBackground masterBorder masterDividers rareScannerZone
     showTooltips showPickerArrow showPickerMacroArrow pickerCloseOutside muteDeadTargetSound
     autoMark myTargetsIntegration]], true)
-booleans("transparencyMode watchedOnly masterHidden questHighContrast masterLocked minimapHidden autoPing pickerOpenDown pickerOpenLeft", false)
+booleans([[transparencyMode watchedOnly masterHidden questHighContrast masterLocked minimapHidden autoPing
+    pickerOpenDown pickerOpenLeft pickerOpenRight]], false)
 booleans([[openXPIntegration wowProIntegration adventureGuideIntegration daylightUITrackerButtons questonTrackerButtons ellesmereTrackerButtons flareUITrackerButtons
     followTheArrowIntegration guidelimeIntegration hotkeysOnly itemTreeButton itemTreeIntegration masterAllModules
     myTargetsButton myTargetsCollapsed oneMoreQuestTrackerButtons polestarIntegration questieTrackerButtons
@@ -99,6 +100,7 @@ local function settings(source, legacy)
     end
     result.minimapHidden = result.minimap.hide
     if result.autoPing then result.autoMark = false end
+    if result.pickerOpenRight then result.pickerOpenLeft = false end
     return result
 end
 

@@ -4,7 +4,7 @@ NS.SettingsNews = SettingsNews
 
 -- List the changed setting keys for each release that introduces them.
 local changes = {
-    ["1.9.19"] = {pickerOpenDown = true, pickerOpenLeft = true},
+    ["1.9.19"] = {pickerOpenDown = true, pickerOpenLeft = true, pickerOpenRight = true},
     ["1.9.16"] = {rareScannerIntegration = true, wowProIntegration = true, openXPIntegration = true},
     ["1.9.15"] = {rareScannerIntegration = true},
     ["1.9.8"] = {patchNotes = true},

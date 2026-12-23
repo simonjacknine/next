@@ -8,7 +8,7 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.
 
 ### Seleccionar objetivo
-- Puedes abrir el selector **hacia abajo** con la barra horizontal o **a la izquierda** con la barra vertical. Si falta espacio junto al borde de la pantalla, se abre al otro lado.
+- **Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio junto al borde de la pantalla, se abre al otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.
 - Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.
 
 ## 1.9.18 – 22 de diciembre de 2026

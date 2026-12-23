@@ -328,6 +328,10 @@ class TargetPickerUITests(unittest.TestCase):
                     if method=='GetParent' then return function()
                         return frame.parent and handle(frame.parent)
                     end end
+                    if method=='RunAttribute' then return function(_,key)
+                        local fn=assert(loadstring(frame:GetAttribute(key)))
+                        return setfenv(fn,{self=proxy,GetActionInfo=GetActionInfo})()
+                    end end
                     if method=='GetFrameRef' then return function(_, key)
                         local ref=frame.refs and frame.refs[key]
                         return ref and handle(ref)
@@ -364,6 +368,7 @@ class TargetPickerUITests(unittest.TestCase):
                     if not code then return end
                     local fn=assert(loadstring(code))
                     return setfenv(fn,setmetatable({self=handle(frame),control=handle(header),
+                        name=event=='OnAttributeChanged' and mouse or nil,
                         button=mouse,down=down,message=message},{__index=_G}))()
                 end
                 frame.scripts[event]=function(f, mouse, down)
@@ -417,26 +422,40 @@ class TargetPickerUITests(unittest.TestCase):
                 assert(panel:IsShown() and panel.point[1]==expected,'secure cursor '..expected)
                 press(screen)
             end
-            for _,orientation in ipairs({'horizontal','vertical'}) do
-                app.db.masterOrientation=orientation
+            for _,direction in ipairs({'down','left','right'}) do
+                app.db.masterOrientation=direction=='down' and 'horizontal' or 'vertical'
+                if direction=='right' then
+                    app.db.pickerOpenLeft,app.db.pickerOpenRight=false,true
+                end
                 picker.Prepare(app)
+                assert(panel:GetAttribute('qtDirection')==direction, direction)
                 master:SetScale(0.75)
                 for _,locked in ipairs({false,true}) do
                     combat=locked
                     master.left,master.top=620,700
                     screen.mouseX,screen.mouseY=0.5,0.5
-                    if orientation=='horizontal' then
+                    if direction=='down' then
                         check('TOPLEFT','BOTTOMLEFT')
                         cursor('TOPLEFT')
                         master.top=45;screen.mouseY=0.01
                         check('BOTTOMLEFT','TOPLEFT')
                         cursor('BOTTOMLEFT')
-                    else
+                    elseif direction=='left' then
                         check('TOPRIGHT','TOPLEFT')
                         cursor('TOPRIGHT')
                         master.left=300;screen.mouseX=0.01 -- only 225 UI units left
                         check('TOPLEFT','TOPRIGHT')
                         cursor('TOPLEFT')
+                    else
+                        -- Prefer right even when both sides have room.
+                        check('TOPLEFT','TOPRIGHT')
+                        cursor('TOPLEFT')
+                        master.left=0;screen.mouseX=0
+                        check('TOPLEFT','TOPRIGHT')
+                        cursor('TOPLEFT')
+                        master.left=2460;screen.mouseX=0.99
+                        check('TOPRIGHT','TOPLEFT')
+                        cursor('TOPRIGHT')
                     end
                     master.GetRect=function() return nil end
                     check('CENTER','CENTER')
@@ -444,6 +463,111 @@ class TargetPickerUITests(unittest.TestCase):
                 end
                 combat=false
             end
+        """)
+
+    def test_bartender_uses_each_live_bar_layout_independently_of_next(self):
+        self.install_secure_clicks()
+        self.lua.execute("""
+            QuestTargetsDB={masterOrientation='horizontal',pickerOpenDown=true,pickerOpenRight=true,
+                showPickerMacroArrow=true,masterMacroEnabled=true}
+            local slots={[1]=121,[13]=121}
+            function GetActionInfo(slot) return 'macro',slots[slot] end
+            NS.MasterMacro.OwnedIndex=function() return 121 end
+            boot()
+            local app,picker=NS.app,NS.TargetPicker
+            QuestTargetsOpenPicker:SetSize(1920,1080)
+            local panel=picker.frame
+            local function bartender(id,width,height)
+                local bar=CreateFrame('Frame','BT4Bar'..id,UIParent,'SecureHandlerStateTemplate')
+                -- BT4 4.19.3 uses a 1x1 anchor. Its GetSize returns the layout dimensions.
+                bar:SetSize(1,1)
+                function bar:GetSize() return self.w,self.h end
+                function bar:UpdateButtonLayout(w,h) self.w,self.h=w,h end
+                bar:UpdateButtonLayout(width,height)
+                local slot=(id-1)*12+1
+                local button=CreateFrame('Button','BT4Button'..slot,bar,'SecureActionButtonTemplate')
+                function button:GetName() return 'BT4Button'..slot end
+                button:SetSize(36,36)
+                button:SetScale(0.75)
+                button.left,button.top=15,850
+                button:SetAttribute('type','action')
+                button:SetAttribute('action',slot)
+                return bar,button
+            end
+            local vertical,a=bartender(1,44,462)
+            local horizontal,b=bartender(2,462,44)
+            local lab={GetAllButtons=function() return {[a]=true,[b]=true} end,
+                RegisterCallback=function() end}
+            local prior=LibStub
+            LibStub=setmetatable({GetLibrary=function(_,name)
+                if name=='LibActionButton-1.0' then return lab end
+            end},{__call=function(_,...) return prior(...) end})
+            event('ADDON_LOADED','Bartender4'); flush()
+            local function arrowFor(owner)
+                for _,frame in ipairs(frames) do
+                    if frame.parent==owner and frame.pickerBound then return frame end
+                end
+            end
+            local function check(owner,point,relative)
+                local arrow=assert(arrowFor(owner))
+                assert(arrow:IsVisible())
+                if not combat then
+                    picker.Toggle(app,arrow)
+                    assert(panel.point[1]==point and panel.point[2]==owner and panel.point[3]==relative,
+                        'normal '..tostring(panel.point[3])..' expected '..relative)
+                    picker.Toggle(app,arrow)
+                end
+                press(arrow)
+                assert(panel:IsShown() and panel.point[1]==point and panel.point[3]==relative,
+                    'secure '..tostring(panel.point[3])..' expected '..relative)
+                press(arrow)
+                assert(not panel:IsShown())
+            end
+            check(a,'TOPLEFT','TOPRIGHT')
+            check(b,'TOPLEFT','BOTTOMLEFT')
+            a.left=2380 -- scaled button close to the right edge
+            check(a,'TOPRIGHT','TOPLEFT')
+            a.left=520
+            assert(panel:GetAttribute('qtDirection')=='down')
+            horizontal:UpdateButtonLayout(44,462)
+            combat=true
+            check(b,'TOPLEFT','TOPRIGHT') -- first click after a layout change, no timer
+            check(a,'TOPLEFT','TOPRIGHT')
+            local arrow=arrowFor(a)
+            a.attributes.action=25
+            a.scripts.OnAttributeChanged(a,'action',25)
+            assert(not arrow:IsShown())
+            press(arrow)
+            assert(not panel:IsShown())
+            slots[25]=121
+            a.scripts.OnAttributeChanged(a,'pressAndHoldAction',false)
+            check(a,'TOPLEFT','TOPRIGHT')
+            -- A layout notification in combat cannot rewrite a protected attribute.
+            horizontal:UpdateButtonLayout(462,44)
+            check(b,'TOPLEFT','TOPRIGHT')
+            combat=false; event('PLAYER_REGEN_ENABLED'); flush()
+            check(b,'TOPLEFT','BOTTOMLEFT')
+            app.db.masterOrientation='vertical'
+            app.db.pickerOpenLeft,app.db.pickerOpenRight=true,false
+            picker.SyncDirection(app)
+            check(a,'TOPRIGHT','TOPLEFT')
+            check(b,'TOPLEFT','BOTTOMLEFT')
+            app.db.masterOrientation='horizontal'
+            picker.SyncDirection(app)
+            vertical:UpdateButtonLayout(44,44) -- a single slot inherits the Next! preference
+            check(a,'TOPLEFT','BOTTOMLEFT')
+            vertical:UpdateButtonLayout(44,462)
+            check(a,'TOPRIGHT','TOPLEFT')
+            vertical:UpdateButtonLayout(nil,462)
+            check(a,'TOPLEFT','BOTTOMLEFT')
+            app.db.showPickerMacroArrow=false
+            NS.PickerLaunchers.Sync(app)
+            assert(not arrow:IsShown())
+            vertical:UpdateButtonLayout(44,462)
+            assert(not arrow:GetAttribute('qtDirectionKey'))
+            app.db.showPickerMacroArrow=true
+            NS.PickerLaunchers.Sync(app)
+            check(a,'TOPRIGHT','TOPLEFT')
         """)
 
     def test_prepared_hardware_actions_and_escape_in_combat(self):

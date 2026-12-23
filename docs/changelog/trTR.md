@@ -8,7 +8,7 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.
 
 ### Hedef seçimi
-- Hedef seçimini yatay çubukta **aşağı**, dikey çubukta **sola** doğru açabilirsin. Ekran kenarında yer kalmazsa diğer tarafa açılır.
+- **Yeni – Açılma yönü.** Hedef seçimini dikey çubukta **sola** veya **sağa**, yatay çubukta **aşağı** doğru açabilirsin. Ekran kenarında yeterli yer yoksa diğer tarafa açılır. **Bartender4** kullanırken her çubuğun yönü ayrı ayrı dikkate alınır.
 - Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.
 
 ## 1.9.18 – 22 Aralık 2026

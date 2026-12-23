@@ -7,7 +7,7 @@ NS.PatchNotesData = {
                     "Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen.",
                 }},
                 { title = "Zielauswahl", items = {
-                    "Bei waagerechter Leiste kannst du die Zielauswahl **nach unten** öffnen, bei senkrechter **nach links**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus.",
+                    "**Neu – Öffnungsrichtung.** Bei senkrechter Leiste kannst du die Zielauswahl **nach links** oder **nach rechts** öffnen, bei waagerechter **nach unten**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. Bei **Bartender4** zählt die Ausrichtung der jeweiligen Leiste.",
                     "Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen.",
                 }},
             }},
@@ -607,7 +607,7 @@ NS.PatchNotesData = {
                     "**Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.",
                 }},
                 { title = "Target picker", items = {
-                    "Choose **down** for a horizontal bar or **left** for a vertical bar. The picker switches sides when it needs more room.",
+                    "**New – Opening direction.** Choose **left** or **right** for a vertical bar or **down** for a horizontal bar. Near the screen edge, the picker switches sides if it needs more room. On **Bartender4**, the picker follows each bar’s orientation.",
                     "You can now save and select friendly NPCs in **My Targets** without attacking them.",
                 }},
             }},
@@ -1207,7 +1207,7 @@ NS.PatchNotesData = {
                     "Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.",
                 }},
                 { title = "Seleccionar objetivo", items = {
-                    "Puedes abrir el selector **hacia abajo** con la barra horizontal o **a la izquierda** con la barra vertical. Si falta espacio junto al borde de la pantalla, se abre al otro lado.",
+                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio junto al borde de la pantalla, se abre al otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.",
                     "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
                 }},
             }},
@@ -1807,7 +1807,7 @@ NS.PatchNotesData = {
                     "Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.",
                 }},
                 { title = "Sélection de cibles", items = {
-                    "Vous pouvez ouvrir le sélecteur **vers le bas** avec une barre horizontale ou **à gauche** avec une barre verticale. Près du bord de l’écran, il change de côté si nécessaire.",
+                    "**Nouveau – Sens d’ouverture.** Avec une barre verticale, vous pouvez ouvrir le sélecteur **à gauche** ou **à droite**. Avec une barre horizontale, vous pouvez l’ouvrir **vers le bas**. Près du bord de l’écran, il change de côté si nécessaire. Avec **Bartender4**, le sélecteur tient compte de l’orientation de chaque barre.",
                     "Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.",
                 }},
             }},
@@ -2407,7 +2407,7 @@ NS.PatchNotesData = {
                     "Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.",
                 }},
                 { title = "Hedef seçimi", items = {
-                    "Hedef seçimini yatay çubukta **aşağı**, dikey çubukta **sola** doğru açabilirsin. Ekran kenarında yer kalmazsa diğer tarafa açılır.",
+                    "**Yeni – Açılma yönü.** Hedef seçimini dikey çubukta **sola** veya **sağa**, yatay çubukta **aşağı** doğru açabilirsin. Ekran kenarında yeterli yer yoksa diğer tarafa açılır. **Bartender4** kullanırken her çubuğun yönü ayrı ayrı dikkate alınır.",
                     "Artık **Hedeflerim** bölümünde dost NPC’leri kaydedebilir ve onlara saldırmadan onları hedefleyebilirsin.",
                 }},
             }},
@@ -3007,7 +3007,7 @@ NS.PatchNotesData = {
                     "移动 Questie 任务追踪框时，**Next! 图标**会跟随对应的任务一起移动。拖动边框缩小窗口时，放不下的图标会立即隐藏，无需松开鼠标。",
                 }},
                 { title = "选择目标", items = {
-                    "按钮栏横向排列时可选择**向下**展开，纵向排列时可选择**向左**展开。屏幕边缘空间不足时，选择器会自动换到另一侧。",
+                    "**新增 – 展开方向。** 按钮栏纵向排列时可选择**向左**或**向右**展开，横向排列时可选择**向下**展开。屏幕边缘空间不足时，选择器会自动换到另一侧。使用 **Bartender4** 时，选择器会根据各动作条的排列方向展开。",
                     "现在可以在**我的目标**中保存并选中友方 NPC，不会对其发起攻击。",
                 }},
             }},
@@ -3607,7 +3607,7 @@ NS.PatchNotesData = {
                     "Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.",
                 }},
                 { title = "Seletor de alvos", items = {
-                    "Você pode abrir o seletor **para baixo** com a barra horizontal ou **à esquerda** com a barra vertical. Perto da borda da tela, ele muda de lado se precisar de espaço.",
+                    "**Novo – Direção de abertura.** Você pode abrir o seletor **à esquerda** ou **à direita** com a barra vertical e **para baixo** com a barra horizontal. Perto da borda da tela, ele muda de lado se precisar de espaço. Com o **Bartender4**, o seletor segue a orientação de cada barra.",
                     "Agora você pode salvar e selecionar PNJs amigáveis em **Meus alvos** sem atacá-los.",
                 }},
             }},
@@ -3775,7 +3775,7 @@ NS.PatchNotesData = {
                     "Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.",
                 }},
                 { title = "Selettore dei bersagli", items = {
-                    "Puoi aprire il selettore **verso il basso** con la barra orizzontale o **a sinistra** con la barra verticale. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato.",
+                    "**Novità – Direzione di apertura.** Con la barra verticale puoi aprire il selettore **a sinistra** o **a destra**, con quella orizzontale **verso il basso**. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato. Con **Bartender4** il selettore segue l’orientamento di ogni barra.",
                     "Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.",
                 }},
             }},
@@ -3943,7 +3943,7 @@ NS.PatchNotesData = {
                     "Questie 퀘스트 추적 창을 옮겨도 **Next! 아이콘**이 각 퀘스트 옆에 그대로 표시됩니다. 창 가장자리를 끌어 크기를 줄이면 창 안에 다 들어가지 않는 아이콘은 마우스 버튼을 놓기 전에도 바로 사라집니다.",
                 }},
                 { title = "대상 선택", items = {
-                    "가로 막대에서는 **아래쪽**, 세로 막대에서는 **왼쪽**으로 대상 선택 창을 열 수 있습니다. 화면 가장자리에 공간이 부족하면 반대쪽으로 열립니다.",
+                    "**신규 – 열리는 방향.** 세로 막대에서는 **왼쪽** 또는 **오른쪽**으로, 가로 막대에서는 **아래쪽**으로 대상 선택 창을 열 수 있습니다. 화면 가장자리에 공간이 부족하면 반대쪽으로 열립니다. **Bartender4**에서는 각 행동 단축바의 방향에 맞춰 열립니다.",
                     "이제 **내 대상**에 우호적인 NPC도 저장할 수 있습니다. 해당 NPC를 선택해도 공격을 시작하지 않습니다.",
                 }},
             }},
@@ -4111,7 +4111,7 @@ NS.PatchNotesData = {
                     "Questie のトラッカーを移動しても、**Next! のアイコン**は各クエストの横に表示されます。枠をドラッグして縮めると、収まらなくなったアイコンはドラッグ中でもすぐに消えます。",
                 }},
                 { title = "ターゲット選択", items = {
-                    "横向きのバーでは**下**に、縦向きのバーでは**左**に開くように設定できます。画面の端でスペースが足りない場合は、反対側に開きます。",
+                    "**新機能 – 開く方向。** 縦向きのバーでは**左**または**右**に、横向きのバーでは**下**に開くように設定できます。画面の端でスペースが足りない場合は、反対側に開きます。**Bartender4** では各バーの向きに合わせて開きます。",
                     "**マイターゲット**に友好的な NPC も保存できるようになりました。選択しても攻撃は始まりません。",
                 }},
             }},
@@ -4279,7 +4279,7 @@ NS.PatchNotesData = {
                     "移動 Questie 任務追蹤框時，**Next! 圖示**會跟著對應的任務一起移動。拖曳邊框縮小視窗時，放不下的圖示會立即隱藏，無須放開滑鼠按鍵。",
                 }},
                 { title = "目標選擇器", items = {
-                    "按鈕列水平排列時可選擇**向下**展開，垂直排列時可選擇**向左**展開。螢幕邊緣空間不足時，選擇器會改在另一側展開。",
+                    "**新增 – 展開方向。** 按鈕列垂直排列時可選擇**向左**或**向右**展開，水平排列時可選擇**向下**展開。螢幕邊緣空間不足時，選擇器會改在另一側展開。使用 **Bartender4** 時，選擇器會依各快捷列的排列方向展開。",
                     "現在可以在**我的目標**中儲存並選取友方 NPC，不會對其發動攻擊。",
                 }},
             }},
@@ -4447,7 +4447,7 @@ NS.PatchNotesData = {
                     "При перемещении окна отслеживания Questie **значки Next!** остаются рядом со своими заданиями. Когда вы тянете за край окна, чтобы уменьшить его, значки исчезают, как только перестают помещаться целиком.",
                 }},
                 { title = "Выбор цели", items = {
-                    "Окно выбора цели можно открывать **вниз** при горизонтальной панели и **влево** при вертикальной. Если у края экрана мало места, окно откроется с другой стороны.",
+                    "**Новое – Направление открытия.** При вертикальной панели окно выбора цели можно открывать **влево** или **вправо**, при горизонтальной — **вниз**. Если у края экрана мало места, окно откроется с другой стороны. В **Bartender4** учитывается ориентация каждой панели.",
                     "Теперь в **Мои цели** можно добавлять дружественных неигровых персонажей и выбирать их без атаки.",
                 }},
             }},
@@ -4615,7 +4615,7 @@ NS.PatchNotesData = {
                     "Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.",
                 }},
                 { title = "Selector de objetivos", items = {
-                    "Puedes abrir el selector **hacia abajo** con la barra horizontal o **a la izquierda** con la barra vertical. Si falta espacio cerca del borde de la pantalla, se abre del otro lado.",
+                    "**Nuevo – Dirección de apertura.** Puedes abrir el selector **a la izquierda** o **a la derecha** con la barra vertical y **hacia abajo** con la barra horizontal. Si falta espacio cerca del borde de la pantalla, se abre del otro lado. Con **Bartender4** se tiene en cuenta la orientación de cada barra.",
                     "Ahora puedes guardar y seleccionar PNJ amistosos en **Mis objetivos** sin atacarlos.",
                 }},
             }},

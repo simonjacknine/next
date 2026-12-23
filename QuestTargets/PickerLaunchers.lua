@@ -101,6 +101,46 @@ local secureUpdate = [[
     if control:RunAttribute("qtMatchesSlot") then control:Show() else control:Hide() end
 ]]
 
+-- Bartender4 4.19.3 keeps the frame at 1x1 when locked. Bar:GetSize()
+-- reports the visible layout, including row changes and profile switches.
+local observedBars = {}
+local function bartenderDirectionKey(bar)
+    local width, height = bar:GetSize()
+    if not NS.Core.Readable(width) or not NS.Core.Readable(height)
+        or type(width) ~= "number" or type(height) ~= "number"
+        or width <= 0 or height <= 0 or width == height then return end
+    return height > width and "qtVerticalDirection" or "qtHorizontalDirection"
+end
+
+local function setDirectionKey(arrow, key)
+    if arrow:GetAttribute("qtDirectionKey") ~= key then arrow:SetAttribute("qtDirectionKey", key) end
+end
+
+local function bartenderLayoutChanged(bar)
+    if not lastPickerIndex or InCombatLockdown() or (bar.IsForbidden and bar:IsForbidden()) then return end
+    local key = bartenderDirectionKey(bar)
+    for owner in pairs(bartenderButtons) do
+        local arrow = arrows[owner]
+        if arrow and not (owner.IsForbidden and owner:IsForbidden()) and owner:GetParent() == bar then
+            setDirectionKey(arrow, key)
+        end
+    end
+end
+
+local function syncBartenderLayout(owner, arrow)
+    local bar = owner:GetParent()
+    if not bar or bar == UIParent or (bar.IsForbidden and bar:IsForbidden())
+        or type(bar.GetSize) ~= "function" or type(bar.UpdateButtonLayout) ~= "function" then
+        setDirectionKey(arrow, nil)
+        return
+    end
+    if not observedBars[bar] and type(hooksecurefunc) == "function" then
+        hooksecurefunc(bar, "UpdateButtonLayout", bartenderLayoutChanged)
+        observedBars[bar] = true
+    end
+    setDirectionKey(arrow, bartenderDirectionKey(bar))
+end
+
 local function createArrow(app, owner, actionBar, mainBar)
     local bartender = actionBar == "bartender"
     local arrow = CreateFrame("Button", nil, owner, "SecureActionButtonTemplate")
@@ -154,7 +194,8 @@ local function createArrow(app, owner, actionBar, mainBar)
     NS.TargetPicker.BindLauncher(app, arrow, arrow, native)
     if bartender and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
         arrow:SetAttribute("qtMatchesSlot", secureBartenderMatch .. secureActionMatch)
-        local attributeChanged = [[if name == "action" or name == "type" or name == "pressandholdaction" then return nil, true end]]
+        local attributeChanged = [[if name == "action" or name == "type"
+            or name == "pressAndHoldAction" or name == "pressandholdaction" then return nil, true end]]
         SecureHandlerWrapScript(owner, "OnAttributeChanged", arrow, attributeChanged, secureUpdate)
         SecureHandlerWrapScript(arrow, "OnClick", arrow,
             [[if not self:RunAttribute("qtMatchesSlot") then return false end]])
@@ -294,6 +335,7 @@ function Launchers.Sync(app)
             layoutChanged = true
         end
         if not arrow then return end
+        if bartender and index then syncBartenderLayout(owner, arrow) end
         sizeArrow(arrow, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
         if arrow:GetAttribute("qtMacroIndex") ~= index then arrow:SetAttribute("qtMacroIndex", index) end
         if not bartender and shown ~= (arrow.combatHideRegistered == true) then
