@@ -53,9 +53,10 @@ local function showMissingDatabase()
 end
 
 local function rebuildEntries(app)
-    app.entries, app.metadata = Core.BuildEntries(app.quests, app.learned, app.resolutionCache)
+    local collectIDs = NS.ShortestPath.Available() ~= nil
+    app.entries, app.metadata = Core.BuildEntries(app.quests, app.learned, app.resolutionCache, collectIDs)
     app.allEntries = app.quests == app.allQuests and app.entries
-        or Core.BuildEntries(app.allQuests, app.learned, app.resolutionCache)
+        or Core.BuildEntries(app.allQuests, app.learned, app.resolutionCache, collectIDs)
 end
 
 local function sampleVisibleQuestLists(app)

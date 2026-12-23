@@ -10,6 +10,7 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen. <!-- gazette:fixed -->
 
 ### Zielauswahl
+- **Neu – Shortest Path Forever.** Klappe in WoW Forever eine Quest in der Zielauswahl auf. Mit **Umschalt + Linksklick** auf einen Mob kannst du dich außerhalb des Kampfes zu einem bekannten Spawnpunkt führen lassen. <!-- gazette:added -->
 - **Neu – Öffnungsrichtung.** Bei senkrechter Leiste kannst du die Zielauswahl **nach links** oder **nach rechts** öffnen, bei waagerechter **nach unten**. Am Bildschirmrand weicht sie bei Bedarf auf die andere Seite aus. Bei **Bartender4** zählt die Ausrichtung der jeweiligen Leiste. <!-- gazette:added -->
 - Unter **Meine Ziele** kannst du jetzt auch freundliche NPCs speichern und anvisieren, ohne sie anzugreifen. <!-- gazette:added -->
 

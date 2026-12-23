@@ -22,10 +22,10 @@ local function merge(result, resolved)
     end
 end
 
-function Resolvers.Resolve(quest)
+function Resolvers.Resolve(quest, npcIDs)
     local result, outsideZoneNames = {}, {}
     for _, provider in ipairs(Resolvers.providers) do
-        local ok, resolved, outsideZone = pcall(provider.resolve, quest, result)
+        local ok, resolved, outsideZone = pcall(provider.resolve, quest, result, npcIDs)
         if ok then
             merge(result, resolved)
             merge(outsideZoneNames, outsideZone)
@@ -36,13 +36,15 @@ function Resolvers.Resolve(quest)
     return result, outsideZoneNames
 end
 
-Resolvers.Register("QuestieDB direct", Database.Resolve)
+Resolvers.Register("QuestieDB direct", function(quest, _, npcIDs)
+    return Database.Resolve(quest, npcIDs)
+end)
 
 -- QuestieDB stores quest-level required source items but no explicit edge from
 -- each source to a finished objective item. Infer that edge only for a single
 -- DB item objective with one matching, still-open live item objective that has
 -- no direct NPC source. This applies to every quest with that unambiguous shape.
-local function conversionSources(quest, resolved)
+local function conversionSources(quest, resolved, npcIDs)
     if not quest.objectives or #quest.objectives == 0 then return {} end
     local db = Database.Provider()
     if not db or Core.Clean(db.Quest.Get(quest.id, "name")) ~= Core.Clean(quest.title) then return {} end
@@ -70,7 +72,7 @@ local function conversionSources(quest, resolved)
                 if type(npcID) == "number" and npcID > 0 then
                     local name = Core.SafeName(db.Npc.Get(npcID, "name"))
                     if name then
-                        if NS.Proximity then NS.Proximity.Register(db, npcID, name) end
+                        if NS.Proximity then NS.Proximity.Register(db, npcID, name, npcIDs) end
                         if Database.InZone(db, npcID, quest.id) then
                             names[name] = true
                         else

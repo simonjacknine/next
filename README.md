@@ -140,6 +140,7 @@ In gamepad mode, bind **Open target picker** instead.
 | [ItemTree](https://www.curseforge.com/wow/addons/itemtree) | On WoW Forever, open an ingredient's **Sources** tab and click **Import mobs**. Use **Target ItemTree mobs** to find mobs that drop it. [Issue tracker](https://github.com/Rockjaw-Bonesnapper-Co/ItemTree) |
 | [QuestieDB](https://github.com/Questie/QuestieDB) | Install the matching database for Classic or Forever to look up quest NPCs, item sources and spawn locations. Retail uses WoW's quest log. |
 | [RareScanner](https://www.curseforge.com/wow/addons/rarescanner) | Mark a rare on the world map, then click the purple compass. On WoW Forever, you can also [click a rare on the minimap](docs/rarescanner-integration.md) to target it within range. |
+| [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) | On WoW Forever, expand a quest in the **Target picker** and **Shift-click a mob** outside combat to [get directions to a known spawn](docs/shortest-path-integration.md). A normal click still targets the mob. |
 | [SilverDragon](https://github.com/kemayo/wow-silverdragon) | Focus a rare on the world map, then click the purple compass or press **Target rares**. RareScanner takes priority when both are active. |
 
 To include unmarked rares, enable **Scan all rares in zone** under
