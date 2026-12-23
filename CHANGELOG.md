@@ -7,122 +7,122 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ## 1.9.18 – 22.12.2026
 
 ### Questie
-- Die **Next!-Symbole** passen sich der Größe der Questie-Schaltflächen an und folgen den Quests beim Scrollen. Wenn du den Tracker verkleinerst oder ausblendest, verschwinden Symbole außerhalb des sichtbaren Bereichs sofort.
+- Die **Next!-Symbole** passen sich der Größe der Questie-Schaltflächen an und folgen den Quests beim Scrollen. Wenn du den Tracker verkleinerst oder ausblendest, verschwinden Symbole außerhalb des sichtbaren Bereichs sofort. <!-- gazette:fixed -->
 
 ### Feedback
-- **Diagnose kopieren** markiert die Daten fürs Feedbackformular. Kopiere sie mit **Strg+C** oder **Cmd+C**. Für den Support kannst du den **Vollbericht** auswählen.
+- **Diagnose kopieren** markiert die Daten fürs Feedbackformular. Kopiere sie mit **Strg+C** oder **Cmd+C**. Für den Support kannst du den **Vollbericht** auswählen. <!-- gazette:fixed -->
 
 ## 1.9.17 – 21.12.2026
 
 ### RareScanner
-- In WoW Forever nutzt die **Gebietssuche** jetzt auch RareScanner-Symbole auf der Weltkarte. So kann Next! nahe Rares beim Anvisieren bevorzugen.
-- Entfernst du eine Markierung, fällt das Ziel sofort aus der Suche nach markierten Rares. Die Gebietssuche merkt sich die bekannten Fundorte, bis du dich ausloggst oder die Oberfläche neu lädst.
+- In WoW Forever nutzt die **Gebietssuche** jetzt auch RareScanner-Symbole auf der Weltkarte. So kann Next! nahe Rares beim Anvisieren bevorzugen. <!-- gazette:changed -->
+- Entfernst du eine Markierung, fällt das Ziel sofort aus der Suche nach markierten Rares. Die Gebietssuche merkt sich die bekannten Fundorte, bis du dich ausloggst oder die Oberfläche neu lädst. <!-- gazette:changed -->
 
 ### WoW-Pro
-- Wenn Next! den aktuellen Schritt deines Guides nicht lesen kann, zeigt der **Master-Button** WoW-Pro vorübergehend nicht mehr als aktiv an.
+- Wenn Next! den aktuellen Schritt deines Guides nicht lesen kann, zeigt der **Master-Button** WoW-Pro vorübergehend nicht mehr als aktiv an. <!-- gazette:fixed -->
 
 ## 1.9.16 – 20.12.2026
 
 ### RareScanner
-- Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder.
+- Die **Rare-Zielsuche** funktioniert in WoW Forever wieder mit RareScanner 1.60.1.24. Next! verwendet Markierungen und QuestieDB für die Entfernung, ohne beim Gebietswechsel Spawnflächen zu zeichnen. Deine gespeicherte Einstellung gilt wieder. <!-- gazette:fixed -->
 
 ### WoW-Pro
-- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen das aktuelle Levelziel, wenn QuestieDB es erkennt. Du kannst **WoW-Pro-Zielen folgen** in den Modulen ausschalten.
+- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen das aktuelle Levelziel, wenn QuestieDB es erkennt. Du kannst **WoW-Pro-Zielen folgen** in den Modulen ausschalten. <!-- gazette:added -->
 
 ### OpenXP
-- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen die Ziele von OpenXP ab Version 2.1.3. Pausierst du den Guide, fallen seine Ziele weg. Unter Module kannst du **OpenXP-Zielen folgen** ausschalten.
+- **Neu – WoW Forever.** Der Masterbutton, sein Hotkey und das Next!-Makro berücksichtigen die Ziele von OpenXP ab Version 2.1.3. Pausierst du den Guide, fallen seine Ziele weg. Unter Module kannst du **OpenXP-Zielen folgen** ausschalten. <!-- gazette:added -->
 
 ### Patchnotes-Fenster
-- **Neu** – Klick auf die Frage unter der aktuellen Version, um zu erfahren, wo du die Patchnotes weiterer Add-ons findest.
+- **Neu** – Klick auf die Frage unter der aktuellen Version, um zu erfahren, wo du die Patchnotes weiterer Add-ons findest. <!-- gazette:added -->
 
 ## 1.9.15 – 19.12.2026
 
 ### RareScanner
-- Bei RareScanner-Versionen mit der neuen Anzeige für Spawngebiete (ab 1.60.1.24) ist **Rare-Zielsuche aktivieren** in WoW Forever vorübergehend ausgeschaltet und gesperrt. Das soll Hänger beim Gebietswechsel vermeiden. Deine Einstellung bleibt gespeichert.
+- Bei RareScanner-Versionen mit der neuen Anzeige für Spawngebiete (ab 1.60.1.24) ist **Rare-Zielsuche aktivieren** in WoW Forever vorübergehend ausgeschaltet und gesperrt. Das soll Hänger beim Gebietswechsel vermeiden. Deine Einstellung bleibt gespeichert. <!-- gazette:important -->
 
 ## 1.9.14 – 19.12.2026
 
 ### Leistung
-- Next! berechnet beim Wechsel der Zone oder Unterzone weniger Ziele neu. Fehlen in QuestieDB Spawnpunkte, prüft Next! gezielt die betroffenen Gegner erneut.
+- Next! berechnet beim Wechsel der Zone oder Unterzone weniger Ziele neu. Fehlen in QuestieDB Spawnpunkte, prüft Next! gezielt die betroffenen Gegner erneut. <!-- gazette:fixed -->
 
 ## 1.9.13 – 16.12.2026
 
 ### WoW Forever 1.60.1.71427
-- Aktualisiere **QuestieDB** separat auf **1.1.15**, damit Next! für **Der Status der Minen** (Quest 92745) beide korrigierten Ziele anzeigen kann.
+- Aktualisiere **QuestieDB** separat auf **1.1.15**, damit Next! für **Der Status der Minen** (Quest 92745) beide korrigierten Ziele anzeigen kann. <!-- gazette:important -->
 
 ## 1.9.12 – 16.12.2026
 
 ### Makros
-- Das **Next!-Makro** auf der Aktionsleiste kommt jetzt ohne **/run** aus. Du musst dafür Blizzards Skriptwarnung nicht mehr bestätigen.
+- Das **Next!-Makro** auf der Aktionsleiste kommt jetzt ohne **/run** aus. Du musst dafür Blizzards Skriptwarnung nicht mehr bestätigen. <!-- gazette:fixed -->
 
 ## 1.9.11 – 15.12.2026
 
 ### Gamepad · WoW Forever
-- Das **Next!-Makro** erfasst per Gamepad wieder Quest-NPCs, wenn du sie direkt ansiehst und ihre Namensplaketten ausgeblendet sind.
+- Das **Next!-Makro** erfasst per Gamepad wieder Quest-NPCs, wenn du sie direkt ansiehst und ihre Namensplaketten ausgeblendet sind. <!-- gazette:fixed -->
 
 ## 1.9.10 – 15.12.2026
 
 ### Gamepad · WoW Forever
-- **Neu** – Das **Next!-Intro** unterstützt jetzt Gamepads. Starte **/qt intro** und lass dir von Mrrml zeigen, wie du Next! per Taste oder Makro nutzt und die Zielauswahl öffnest.
+- **Neu** – Das **Next!-Intro** unterstützt jetzt Gamepads. Starte **/qt intro** und lass dir von Mrrml zeigen, wie du Next! per Taste oder Makro nutzt und die Zielauswahl öffnest. <!-- gazette:added -->
 
 ### Makros
-- Außerhalb des Kampfes prüfen das **Next!-Makro**, der Masterbutton und sein Tastenkürzel die Ziele in derselben Reihenfolge. Findest du kein Ziel, kannst du mit jeder der drei Varianten an derselben Stelle weitersuchen.
+- Außerhalb des Kampfes prüfen das **Next!-Makro**, der Masterbutton und sein Tastenkürzel die Ziele in derselben Reihenfolge. Findest du kein Ziel, kannst du mit jeder der drei Varianten an derselben Stelle weitersuchen. <!-- gazette:changed -->
 
 ## 1.9.9 – 14.12.2026
 
 ### Makros
-- Die Makros von **Next!** aktualisieren ihre Ziele weiter, wenn WoW ein Makro nach einer Änderung kurzzeitig nicht unter seinem Namen findet.
-- Nach **/qt macro off** und **/qt macro** funktioniert das Makro auch dann wieder, wenn WoW die Änderung verzögert bestätigt und dein Ziel gleich bleibt.
+- Die Makros von **Next!** aktualisieren ihre Ziele weiter, wenn WoW ein Makro nach einer Änderung kurzzeitig nicht unter seinem Namen findet. <!-- gazette:fixed -->
+- Nach **/qt macro off** und **/qt macro** funktioniert das Makro auch dann wieder, wenn WoW die Änderung verzögert bestätigt und dein Ziel gleich bleibt. <!-- gazette:fixed -->
 
 ### Zielsuche
-- Fehlen noch Gebietsnamen, bleiben mögliche lokale Questziele vorerst in der Suche. Next! prüft die Gebiete erneut und entfernt bestätigte auswärtige Ziele aus der lokalen Suche.
+- Fehlen noch Gebietsnamen, bleiben mögliche lokale Questziele vorerst in der Suche. Next! prüft die Gebiete erneut und entfernt bestätigte auswärtige Ziele aus der lokalen Suche. <!-- gazette:fixed -->
 
 ### Addon Gazette
-- In **Addon Gazette 1.1.1** kannst du die Patchnotes von Next! nach den neuen Kategorien filtern. Neu importierte Einträge zeigen in jeder Sprache das richtige Veröffentlichungsdatum.
+- In **Addon Gazette 1.1.1** kannst du die Patchnotes von Next! nach den neuen Kategorien filtern. Neu importierte Einträge zeigen in jeder Sprache das richtige Veröffentlichungsdatum. <!-- gazette:changed -->
 
 ## 1.9.8 – 13.12.2026
 
 ### Makros
-- **Meine Ziele**, **ItemTree** und **Next! Rares** aktualisieren ihre Makros auch bei verzögerter Bestätigung durch WoW. Bei langen Listen läuft die Suche nach einem Fehlschlag weiter, auch wenn ein Name zu lang ist.
-- **Makros zurücksetzen** zeigt im Chat getrennt an, welche Makros erstellt wurden und welche noch auf Bestätigung warten.
+- **Meine Ziele**, **ItemTree** und **Next! Rares** aktualisieren ihre Makros auch bei verzögerter Bestätigung durch WoW. Bei langen Listen läuft die Suche nach einem Fehlschlag weiter, auch wenn ein Name zu lang ist. <!-- gazette:fixed -->
+- **Makros zurücksetzen** zeigt im Chat getrennt an, welche Makros erstellt wurden und welche noch auf Bestätigung warten. <!-- gazette:changed -->
 
 ### Zielsuche
-- Lädt eine Quest kurzzeitig nicht, bleiben **Fokus**, gelernte Namen und die letzten bekannten Ziele erhalten.
-- Nach einem Gebietswechsel bleiben auswärtige Ziele in der Übersicht, ohne die lokale Suche zu stören. Fehlende Ortsdaten werden erneut abgefragt.
-- **ItemTree** erkennt gleiche Namen auch bei unterschiedlicher Großschreibung von Umlauten und kyrillischen Buchstaben.
+- Lädt eine Quest kurzzeitig nicht, bleiben **Fokus**, gelernte Namen und die letzten bekannten Ziele erhalten. <!-- gazette:fixed -->
+- Nach einem Gebietswechsel bleiben auswärtige Ziele in der Übersicht, ohne die lokale Suche zu stören. Fehlende Ortsdaten werden erneut abgefragt. <!-- gazette:fixed -->
+- **ItemTree** erkennt gleiche Namen auch bei unterschiedlicher Großschreibung von Umlauten und kyrillischen Buchstaben. <!-- gazette:fixed -->
 
 ### Quest-Tracker
-- Fehler einer **Questtracker-Integration** unterbrechen die Aktualisierung deiner Makros nicht mehr.
-- Bei Bewegung und unverändertem Questlog aktualisiert Next! ausgeblendete Listen und Namensplaketten seltener.
+- Fehler einer **Questtracker-Integration** unterbrechen die Aktualisierung deiner Makros nicht mehr. <!-- gazette:fixed -->
+- Bei Bewegung und unverändertem Questlog aktualisiert Next! ausgeblendete Listen und Namensplaketten seltener. <!-- gazette:changed -->
 
 ### Patchnotes
-- Ziehe das **Patchnotes-Fenster** an der Titelleiste. Es bleibt offen, wenn du die Optionen schließt. Mit **X** schließt du die Patchnotes.
+- Ziehe das **Patchnotes-Fenster** an der Titelleiste. Es bleibt offen, wenn du die Optionen schließt. Mit **X** schließt du die Patchnotes. <!-- gazette:changed -->
 
 ## 1.9.7 – 12.12.2026
 
 ### Makros
-- **Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen.
-- Nach **/reload** und bei Queständerungen aktualisiert Next! dein **Aktionsleistenmakro** auch dann, wenn WoW den Makrotext verzögert lädt oder anzeigt.
+- **Neu – Zielauswahl per Makro.** Mit **/qt picker** öffnest du die Liste außerhalb des Kampfes. Im Kampf kannst du den Hotkey **Zielauswahl öffnen** nutzen. <!-- gazette:added -->
+- Nach **/reload** und bei Queständerungen aktualisiert Next! dein **Aktionsleistenmakro** auch dann, wenn WoW den Makrotext verzögert lädt oder anzeigt. <!-- gazette:fixed -->
 
 ### Zielsuche
-- Bei langen Listen verdrängen Einträge aus **Meine Ziele** keine Questziele mehr aus dem ersten Suchversuch des Hauptbuttons. Ein gefundener Abgabe-NPC bleibt ausgewählt.
-- Wenn du Questziele und persönliche Ziele gemeinsam suchst, setzt der Hauptbutton die Suche nach ein paar Schritten fort, solange die Reihenfolge gleich bleibt. Doppelte Namen ändern die Priorität der Questziele nicht mehr.
+- Bei langen Listen verdrängen Einträge aus **Meine Ziele** keine Questziele mehr aus dem ersten Suchversuch des Hauptbuttons. Ein gefundener Abgabe-NPC bleibt ausgewählt. <!-- gazette:fixed -->
+- Wenn du Questziele und persönliche Ziele gemeinsam suchst, setzt der Hauptbutton die Suche nach ein paar Schritten fort, solange die Reihenfolge gleich bleibt. Doppelte Namen ändern die Priorität der Questziele nicht mehr. <!-- gazette:fixed -->
 
 ### RareScanner
-- Die **Gebietssuche** fragt fehlende Spawnpunkte nach wenigen Sekunden erneut ab. Wenn die Gebietsliste nicht geladen werden kann, kannst du weiterhin manuell markierte Rares anvisieren.
-- Die Namen **markierter Rares** stehen sofort zur Auswahl. Next! lädt ihre Spawnpunkte in kleinen Gruppen nach.
+- Die **Gebietssuche** fragt fehlende Spawnpunkte nach wenigen Sekunden erneut ab. Wenn die Gebietsliste nicht geladen werden kann, kannst du weiterhin manuell markierte Rares anvisieren. <!-- gazette:fixed -->
+- Die Namen **markierter Rares** stehen sofort zur Auswahl. Next! lädt ihre Spawnpunkte in kleinen Gruppen nach. <!-- gazette:changed -->
 
 ### Quest-Tracker
-- Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann.
-- Wenn du in **/qt intro** nur Hotkeys oder das Makro wählst, bleiben deine Einstellungen für die **Quest-Tracker-Buttons** unverändert.
+- Sobald du die fokussierte Quest abgeben kannst, wählt **Fokus-Quest anvisieren** auch ohne aktive Queston-Forever-Integration den passenden Abgabe-NPC aus, sofern Next! ihn ermitteln kann. <!-- gazette:fixed -->
+- Wenn du in **/qt intro** nur Hotkeys oder das Makro wählst, bleiben deine Einstellungen für die **Quest-Tracker-Buttons** unverändert. <!-- gazette:fixed -->
 
 ### Bedienung und Diagnose
-- Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt.
-- Die **Zielauswahl** kann sich nach dem Kampf schließen, sobald Next! dasselbe Ziel als gültig bestätigt. Du kannst das Tutorial auch vor dem Öffnen der Zielauswahl beenden.
-- Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton.
-- Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr.
-- **Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds.
-- **Neu – Addon Gazette 1.0.** Das Archiv zeigt die Patchnotes in deiner Next!-Sprache. Ab 1.9.7 kannst du die Änderungen nach Typ filtern.
+- Die **Zielleiste** behält ihre letzte Position, wenn du sie loslässt, während die Oberfläche noch lädt. <!-- gazette:fixed -->
+- Die **Zielauswahl** kann sich nach dem Kampf schließen, sobald Next! dasselbe Ziel als gültig bestätigt. Du kannst das Tutorial auch vor dem Öffnen der Zielauswahl beenden. <!-- gazette:fixed -->
+- Next! warnt dich, wenn eine **Controller-Taste** nach dem Zuweisen nicht aktiv ist. Mit **/qt debug** prüfst du die Belegungen für die Zielauswahl und den Hauptbutton. <!-- gazette:changed -->
+- Der experimentelle Befehl **/qt macro position** wurde entfernt. Next! erfasst dafür keine Tastendrücke mehr. <!-- gazette:important -->
+- **Diagnose kopieren** unterscheidet deaktivierte Tracker von im Kampf ausgeblendeten Buttons. Lokale Fehlerberichte verfallen nach sieben Tagen oder bei einem Wechsel des WoW-Builds. <!-- gazette:changed -->
+- **Neu – Addon Gazette 1.0.** Das Archiv zeigt die Patchnotes in deiner Next!-Sprache. Ab 1.9.7 kannst du die Änderungen nach Typ filtern. <!-- gazette:added -->
 
 ## 1.9.6 – 11.12.2026
 
