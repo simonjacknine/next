@@ -80,7 +80,7 @@ jobs:
           if [[ -z "$RELEASE_TAG" ]]; then cp "$stage/QuestTargets.toc" QuestTargets/QuestTargets.toc; fi
           echo "version=$(sed -n 's/^## Version: //p' "$stage/QuestTargets.toc")" >> "$GITHUB_OUTPUT"
       - name: Generate the standalone reference and validate all translations
-        uses: simonjacknine/addongazette@stable
+        uses: simonjacknine/addongazette@c6fca7b2d9282a7b19005301d7ef22e6469070e7 # Action v1.5.2
         with:
           mode: generate
           source: changelog
@@ -127,7 +127,7 @@ jobs:
           test "${#archives[@]}" -eq 1
           echo "archive=${archives[0]}" >> "$GITHUB_OUTPUT"
       - name: Verify the actual Next! provider and TOC in the final game ZIP
-        uses: simonjacknine/addongazette@stable
+        uses: simonjacknine/addongazette@c6fca7b2d9282a7b19005301d7ef22e6469070e7 # Action v1.5.2
         with:
           mode: verify-zip
           toc: QuestTargets/QuestTargets.toc
