@@ -58,8 +58,13 @@ Beim Ziehen meldet Questie den Beginn und das Ende am äußeren Rahmen.
 Nur während `isMoving` oder `isSizing` aktiv ist, prüft Next! die Position
 in jedem Bild auf einem eigenen Frame. Questies kurze Unterbrechungen
 beim Anpassen der Größe beenden den Abgleich nicht. Beim Loslassen prüft
-Next! die letzte Position sofort und im folgenden Bild. Auch bei Abbruch,
-Ausblenden, Abschalten oder Kampfbeginn endet der laufende Abgleich.
+Next! die letzte Position sofort und im folgenden Bild. Bei Abbruch,
+Ausblenden oder Abschalten endet der Abgleich.
+
+Im Kampf pausiert der Abgleich. Ziehst du den Tracker nach Kampfende
+mit gedrückter Maustaste weiter, folgen die Symbole wieder ab dem ersten
+Bild. Das gilt auch beim Verkleinern. Hast du die Maustaste im Kampf
+losgelassen, genügt die einmalige Aktualisierung bei Kampfende.
 
 ## Prüfung von [#134](https://github.com/simonjacknine/next/issues/134)
 
@@ -73,7 +78,8 @@ WoW-Fenstern, Eingaben und Timern.
 Im Spiel mit einer langen Liste schnell verkleinern, kurz gedrückt halten
 und loslassen. Die unterste Zeile beim Ziehen und nach dem Loslassen
 prüfen. Mit und ohne Kopfzeile wiederholen, dann den Tracker verschieben,
-scrollen und den Wechsel in und aus dem Kampf testen.
+scrollen und den Wechsel in und aus dem Kampf testen. Dabei einmal die
+Maustaste bis nach Kampfende gedrückt halten und einmal im Kampf loslassen.
 
 ## Verfügbarkeit und Quellen
 

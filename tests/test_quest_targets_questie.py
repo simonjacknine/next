@@ -218,6 +218,47 @@ class QuestieTrackerTests(unittest.TestCase):
                     assert(reads==before, 'drag continued after '..reason)
                 """)
 
+    def test_combat_end_resumes_only_a_held_drag_on_the_same_tracker(self):
+        for action in ('move', 'resize', 'released'):
+            with self.subTest(action=action):
+                self.setUp()
+                self.lua.globals().action = action
+                self.lua.execute(self.drag_tracker + """
+                    local anchor=lines[1].expandQuest
+                    anchor.centerY=350
+                    tracker.Sync(NS.app)
+                    local b=tracker.buttons[1]
+                    if action=='resize' then
+                        base.isSizing=true; base:StartSizing('BOTTOMRIGHT')
+                    else
+                        base.isMoving=true; base:StartMoving()
+                    end
+                    combat=true; event('PLAYER_REGEN_DISABLED')
+                    local before=reads
+                    anchor.left=160
+                    if action=='released' then held=false end -- stale Questie flag
+                    step()
+                    assert(reads==before)
+                    combat=false; event('PLAYER_REGEN_ENABLED')
+                    assert(b:IsShown() and b.point[4]==124, 'missing combat-end refresh')
+                    -- Same frames, no new StartMoving/StartSizing or layout event.
+                    before=reads
+                    if action=='resize' then base:SetHeight(70) else anchor.left=180 end
+                    step()
+                    if action=='move' then
+                        assert(b.point[4]==144, 'movement stalled after combat')
+                    elseif action=='resize' then
+                        assert(not b:IsShown() and not b:GetAttribute('macrotext1'),
+                            'clipped action remained after combat')
+                    else
+                        assert(reads==before, 'released drag restarted after combat')
+                    end
+                    base.isMoving=false; base.isSizing=false; held=false
+                    base:StopMovingOrSizing(); flush()
+                    before=reads; step()
+                    assert(reads==before, 'sampling continued after release')
+                """)
+
     def test_only_complete_questie_icons_fit_the_viewport_and_screen(self):
         self.lua.execute(self.scroll_tracker + """
             assert(lines[2]:IsVisible()) -- WoW clips the row without hiding it.

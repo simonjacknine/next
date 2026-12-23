@@ -34,8 +34,12 @@ local function trackerBase()
     return false
 end
 
+local function samplingDrag()
+    return dragFrame and dragFrame:GetScript("OnUpdate")
+end
+
 local function stopDrag()
-    if dragFrame and dragFrame:GetScript("OnUpdate") then dragFrame:SetScript("OnUpdate", nil) end
+    if samplingDrag() then dragFrame:SetScript("OnUpdate", nil) end
 end
 
 function Integration.Suspend()
@@ -83,8 +87,8 @@ local function motionChanged(base)
     if base ~= currentBase or base ~= _G.Questie_BaseFrame or InCombatLockdown() then return end
     if dragging(base) and base:IsVisible() and currentView:IsVisible() then
         if not dragFrame then dragFrame = CreateFrame("Frame", nil, UIParent) end
-        if not dragFrame:GetScript("OnUpdate") then dragFrame:SetScript("OnUpdate", followDrag) end
-    elseif dragFrame and dragFrame:GetScript("OnUpdate") then
+        if not samplingDrag() then dragFrame:SetScript("OnUpdate", followDrag) end
+    elseif samplingDrag() then
         -- Questie also calls StopMovingOrSizing between resize ticks. Only
         -- finish once the drag flag clears or the mouse has been released.
         stopDrag()
@@ -103,9 +107,14 @@ local function observe(view, base)
                 if type(base[method]) == "function" then hooksecurefunc(base, method, motionChanged) end
             end
         end
-        if base and dragging(base) then motionChanged(base) end
     end
-    if (view and not view:IsVisible()) or (base and not base:IsVisible()) then stopDrag() end
+    if (view and not view:IsVisible()) or (base and not base:IsVisible()) then
+        stopDrag()
+    elseif base and not samplingDrag() then
+        -- Combat can suspend a held drag without replacing either frame.
+        -- Questie won't send another drag start when combat ends.
+        motionChanged(base)
+    end
     if not view or observed[view] or not view.HookScript then return end
     observed[view] = true
     view:HookScript("OnVerticalScroll", syncView)
