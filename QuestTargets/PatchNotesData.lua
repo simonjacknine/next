@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.19", date = "Vorschau", sections = {
+                { title = "Questie", items = {
+                    "Beim Verschieben des Questie-Trackers bleiben die **Next!-Symbole** neben ihren Quests. Beim Verkleinern verschwinden sie schon während des Ziehens, sobald sie nicht mehr in den Rahmen passen.",
+                }},
+            }},
         { version = "1.9.18", date = "22.12.2026", sections = {
                 { title = "Questie", items = {
                     "Die **Next!-Symbole** passen sich der Größe der Questie-Schaltflächen an und folgen den Quests beim Scrollen. Wenn du den Tracker verkleinerst oder ausblendest, verschwinden Symbole außerhalb des sichtbaren Bereichs sofort.",
@@ -593,6 +598,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.19", date = "Preview", sections = {
+                { title = "Questie", items = {
+                    "**Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.",
+                }},
+            }},
         { version = "1.9.18", date = "Dec 22, 2026", sections = {
                 { title = "Questie", items = {
                     "**Next! icons** match the size of Questie’s buttons and move with each quest as you scroll. When you shrink or hide the tracker, icons that no longer fit disappear immediately.",
@@ -1184,6 +1194,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.19", date = "Vista previa", sections = {
+                { title = "Questie", items = {
+                    "Los **iconos de Next!** permanecen junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para reducirlo, los iconos desaparecen en cuanto dejan de caber.",
+                }},
+            }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
                     "Los **iconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los iconos que quedan fuera de la zona visible desaparecen al instante.",
@@ -1775,6 +1790,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.19", date = "Aperçu", sections = {
+                { title = "Questie", items = {
+                    "Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.",
+                }},
+            }},
         { version = "1.9.18", date = "22 décembre 2026", sections = {
                 { title = "Questie", items = {
                     "Les **icônes de Next!** s’adaptent à la taille des boutons de Questie et suivent les quêtes pendant le défilement. Quand vous réduisez ou masquez le suivi des quêtes, les icônes hors de la zone visible disparaissent aussitôt.",
@@ -2366,6 +2386,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.19", date = "Önizleme", sections = {
+                { title = "Questie", items = {
+                    "Questie görev takipçisini taşırken **Next! simgeleri** ilgili görevlerin yanında kalıyor. Takipçiyi küçültmek için kenarını sürüklerken çerçeveye artık sığmayan simgeler hemen kayboluyor.",
+                }},
+            }},
         { version = "1.9.18", date = "22 Aralık 2026", sections = {
                 { title = "Questie", items = {
                     "**Next! simgeleri** Questie düğmelerinin boyutuna uyum sağlıyor ve listeyi kaydırırken görevlerle birlikte hareket ediyor. Görev takipçisini küçülttüğünde veya gizlediğinde görünür alanın dışında kalan simgeler hemen kayboluyor.",
@@ -2957,6 +2982,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.19", date = "预览", sections = {
+                { title = "Questie", items = {
+                    "移动 Questie 任务追踪框时，**Next! 图标**会跟随对应的任务一起移动。拖动边框缩小窗口时，放不下的图标会立即隐藏，无需松开鼠标。",
+                }},
+            }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
                 { title = "Questie", items = {
                     "**Next! 图标**会随 Questie 按钮的大小调整，滚动列表时会与任务同步移动。缩小或隐藏任务追踪框时，超出显示范围的图标会立即消失。",
@@ -3548,6 +3578,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.19", date = "Prévia", sections = {
+                { title = "Questie", items = {
+                    "Os **ícones do Next!** ficam ao lado das respectivas missões quando você move o rastreador do Questie. Ao arrastar a borda para diminuir o rastreador, os ícones somem assim que deixam de caber.",
+                }},
+            }},
         { version = "1.9.18", date = "22 de dezembro de 2026", sections = {
                 { title = "Questie", items = {
                     "Os **ícones do Next!** se ajustam ao tamanho dos botões do Questie e acompanham as missões ao rolar a lista. Ao reduzir ou ocultar o rastreador, os ícones que ficam fora da área visível desaparecem na hora.",
@@ -3707,6 +3742,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.19", date = "Anteprima", sections = {
+                { title = "Questie", items = {
+                    "Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.",
+                }},
+            }},
         { version = "1.9.18", date = "22 dicembre 2026", sections = {
                 { title = "Questie", items = {
                     "Le **icone di Next!** si adattano alle dimensioni dei pulsanti di Questie e seguono le missioni mentre scorri la lista. Quando riduci o nascondi il pannello, le icone fuori dall’area visibile scompaiono subito.",
@@ -3866,6 +3906,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.19", date = "미리 보기", sections = {
+                { title = "Questie", items = {
+                    "Questie 퀘스트 추적 창을 옮겨도 **Next! 아이콘**이 각 퀘스트 옆에 그대로 표시됩니다. 창 가장자리를 끌어 크기를 줄이면 창 안에 다 들어가지 않는 아이콘은 마우스 버튼을 놓기 전에도 바로 사라집니다.",
+                }},
+            }},
         { version = "1.9.18", date = "2026년 12월 22일", sections = {
                 { title = "Questie", items = {
                     "**Next! 아이콘**이 Questie 버튼 크기에 맞춰 조정되고, 목록을 스크롤하면 퀘스트와 함께 움직입니다. 퀘스트 추적 창을 줄이거나 숨기면 표시 영역을 벗어난 아이콘이 즉시 사라집니다.",
@@ -4025,6 +4070,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.19", date = "プレビュー", sections = {
+                { title = "Questie", items = {
+                    "Questie のトラッカーを移動しても、**Next! のアイコン**は各クエストの横に表示されます。枠をドラッグして縮めると、収まらなくなったアイコンはドラッグ中でもすぐに消えます。",
+                }},
+            }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
                 { title = "Questie", items = {
                     "**Next! のアイコン**が Questie のボタンに合わせて拡大・縮小し、スクロールするとクエストと一緒に移動します。トラッカーを縮小したり非表示にしたりすると、表示範囲に収まらないアイコンはすぐに消えます。",
@@ -4184,6 +4234,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.19", date = "預覽", sections = {
+                { title = "Questie", items = {
+                    "移動 Questie 任務追蹤框時，**Next! 圖示**會跟著對應的任務一起移動。拖曳邊框縮小視窗時，放不下的圖示會立即隱藏，無須放開滑鼠按鍵。",
+                }},
+            }},
         { version = "1.9.18", date = "2026年12月22日", sections = {
                 { title = "Questie", items = {
                     "**Next! 圖示**會配合 Questie 按鈕的大小調整，捲動清單時會與任務同步移動。縮小或隱藏任務追蹤框時，超出顯示範圍的圖示會立即消失。",
@@ -4343,6 +4398,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.19", date = "Предпросмотр", sections = {
+                { title = "Questie", items = {
+                    "При перемещении окна отслеживания Questie **значки Next!** остаются рядом со своими заданиями. Когда вы тянете за край окна, чтобы уменьшить его, значки исчезают, как только перестают помещаться целиком.",
+                }},
+            }},
         { version = "1.9.18", date = "22 декабря 2026 г.", sections = {
                 { title = "Questie", items = {
                     "**Значки Next!** подстраиваются под размер кнопок Questie и при прокрутке перемещаются вместе с заданиями. Если уменьшить или скрыть окно отслеживания заданий, значки за пределами видимой области сразу исчезнут.",
@@ -4502,6 +4562,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.19", date = "Vista previa", sections = {
+                { title = "Questie", items = {
+                    "Los **íconos de Next!** se quedan junto a sus misiones al mover el rastreador de Questie. Si arrastras el borde para hacerlo más pequeño, los íconos desaparecen en cuanto dejan de caber.",
+                }},
+            }},
         { version = "1.9.18", date = "22 de diciembre de 2026", sections = {
                 { title = "Questie", items = {
                     "Los **íconos de Next!** se ajustan al tamaño de los botones de Questie y se mueven con las misiones al desplazarte por la lista. Al reducir u ocultar el rastreador, los íconos que quedan fuera del área visible desaparecen de inmediato.",
@@ -4663,6 +4728,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.19"] = {types={{"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
     ["1.9.17"] = {date="2026-12-21", types={{"changed", "changed"}, {"fixed"}}},
     ["1.9.16"] = {date="2026-12-20", types={{"fixed"}, {"added"}, {"added"}, {"added"}}},
@@ -4725,13 +4791,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 15},
-    itIT = {locale = "enUS", translated = 15},
-    koKR = {locale = "enUS", translated = 15},
-    jaJP = {locale = "enUS", translated = 15},
-    zhTW = {locale = "enUS", translated = 15},
-    ruRU = {locale = "enUS", translated = 15},
-    esMX = {locale = "esES", translated = 15},
+    ptBR = {locale = "enUS", translated = 16},
+    itIT = {locale = "enUS", translated = 16},
+    koKR = {locale = "enUS", translated = 16},
+    jaJP = {locale = "enUS", translated = 16},
+    zhTW = {locale = "enUS", translated = 16},
+    ruRU = {locale = "enUS", translated = 16},
+    esMX = {locale = "esES", translated = 16},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

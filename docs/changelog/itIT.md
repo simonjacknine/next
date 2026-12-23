@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.19 – Anteprima
+
+### Questie
+- Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
+
 ## 1.9.18 – 22 dicembre 2026
 
 ### Questie
