@@ -1,5 +1,12 @@
 # Next – Note di aggiornamento
 
+## 1.9.20 – 24 dicembre 2026
+
+### I miei bersagli
+- Se includi **I miei bersagli** nella ricerca, puoi selezionare di nuovo i PNG amichevoli salvati con il **pulsante principale**, la sua scorciatoia o la **macro di Next!**.
+- Se una pressione non basta per scorrere tutta la lista, il **pulsante principale** dà la precedenza ai bersagli delle missioni rispetto a quelli salvati. Per cercare solo nella tua lista, attiva il pulsante **I miei bersagli** in **Pulsanti e barra**.
+- Se non trovi un bersaglio mentre ti muovi, alla pressione successiva la ricerca prosegue con i nomi rimanenti anche nelle liste lunghe.
+
 ## 1.9.19 – 23 dicembre 2026
 
 ### Selettore dei bersagli

@@ -2,6 +2,13 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.20 – 24 décembre 2026
+
+### Mes cibles
+- Si vous incluez **Mes cibles** dans la recherche, vous pouvez à nouveau cibler les PNJ amicaux enregistrés avec le **bouton principal**, son raccourci ou la **macro Next!**.
+- Si un clic ne suffit pas pour parcourir toute la liste, le **bouton principal** donne la priorité aux cibles de quête sur les cibles enregistrées. Pour limiter la recherche à votre liste, activez le bouton **Mes cibles** dans **Boutons et barre**.
+- Si la recherche échoue en cours de déplacement, la prochaine pression poursuit la recherche parmi les noms restants, même dans une longue liste.
+
 ## 1.9.19 – 23 décembre 2026
 
 ### Sélection de cibles

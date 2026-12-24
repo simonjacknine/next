@@ -113,8 +113,7 @@ local function targetEntry(app)
         if #names > 0 then
             local pool, list = {}, {}
             for index, name in ipairs(names) do pool[name], list[index] = true, name end
-            -- Only direct My Targets actions accept non-attackable NPCs. The
-            -- combined Master search builds its own hostile-only name set.
+            -- The whole list is personal here. The Master tracks this per name.
             entry = {name=list[1], nameList=list, names=pool, refs={}, personal=true, distanceOrder=true}
         end
         app.personalTargetEntry, app.personalTargetSource, app.personalTargetCount = entry, names, #names

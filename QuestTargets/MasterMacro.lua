@@ -636,8 +636,10 @@ function Native.Completed(app, generation)
         Native.lastResult = {selected=pending.selected == true, commands=table.concat(names, ", ")}
         -- A live search already advanced in UI.CompleteMaster. Only a pre-armed
         -- page executed without preparation needs to register a miss here.
-        if not live and not pending.selected then
-            Core.SetSearchStart(ready.entry, NS.UI.master, ready.nextIndex, ready.nextFinisher)
+        if pending.selected then
+            NS.UI.master.searchPass = nil
+        elseif not live then
+            Core.SetSearchStart(ready.entry, NS.UI.master, ready.nextIndex, ready.nextFinisher, ready.macro)
         end
         Native.Sync(app, NS.UI.master.entry)
     end)

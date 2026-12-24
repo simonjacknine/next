@@ -2,6 +2,13 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.20", date = "24.12.2026", sections = {
+                { title = "Meine Ziele", items = {
+                    "Wenn du **Meine Ziele** in die Suche einbeziehst, kannst du gespeicherte freundliche NPCs mit dem **Master-Button**, seinem Tastenkürzel oder dem **Next!-Makro** erneut anvisieren.",
+                    "Wenn ein Klick nicht für alle Ziele reicht, gibt der **Master-Button** Questzielen Vorrang vor gespeicherten Zielen. Möchtest du nur deine eigene Liste durchsuchen, aktiviere unter **Buttons & Leiste** den Button **Meine Ziele**.",
+                    "Findet Next! beim Laufen kein Ziel, durchsucht es beim nächsten Klick die übrigen Namen in der Liste.",
+                }},
+            }},
         { version = "1.9.19", date = "23.12.2026", sections = {
                 { title = "Zielauswahl", items = {
                     "**Neu – Routen in WoW Forever.** Mit **Shortest Path Forever** und **QuestieDB** kannst du dir außerhalb des Kampfes per **Umschalt + Linksklick** auf ein Questziel oder einen Eintrag unter **Meine Ziele** den Weg zum nächsten bekannten Spawnpunkt zeigen lassen. Ist nur einer bekannt, geht das auch über Kontinente hinweg. Der Tooltip zeigt beide Klickaktionen.",
@@ -604,6 +611,13 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.20", date = "Dec 24, 2026", sections = {
+                { title = "My Targets", items = {
+                    "When you include **My Targets** in your search, you can select saved friendly NPCs again with the **Master button**, its keybind or the **Next! macro**.",
+                    "If one press can’t cover the whole list, the **Master button** gives quest targets priority over saved targets. To search only your saved targets, enable the **My Targets** button under **Buttons & Bar**.",
+                    "If a search misses while you’re moving, the next press continues through the remaining names in long lists.",
+                }},
+            }},
         { version = "1.9.19", date = "Dec 23, 2026", sections = {
                 { title = "Target picker", items = {
                     "**New – Directions in WoW Forever.** With **Shortest Path Forever** and **QuestieDB** enabled, **Shift + left-click** a quest target or a name in **My Targets** outside combat. You’ll get directions to the nearest known spawn, even across continents if there’s only one. The tooltip shows both click actions.",
@@ -1206,6 +1220,13 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
+                { title = "Mis objetivos", items = {
+                    "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
+                    "Si una pulsación no basta para revisar toda la lista, el **botón principal** da prioridad a los objetivos de misión sobre los guardados. Para buscar solo en tu lista, activa el botón **Mis objetivos** en **Botones y barra**.",
+                    "Si no encuentras un objetivo mientras te mueves, la siguiente pulsación continúa la búsqueda con los nombres restantes de la lista.",
+                }},
+            }},
         { version = "1.9.19", date = "23 de diciembre de 2026", sections = {
                 { title = "Seleccionar objetivo", items = {
                     "**Nuevo – Rutas en WoW Forever.** Con **Shortest Path Forever** y **QuestieDB** activos, usa **Mayús + clic izquierdo** fuera de combate sobre un objetivo de misión o un nombre de **Mis objetivos**. Verás la ruta al punto de aparición conocido más cercano, incluso en otro continente si solo se conoce uno. La descripción muestra ambas acciones.",
@@ -1808,6 +1829,13 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.20", date = "24 décembre 2026", sections = {
+                { title = "Mes cibles", items = {
+                    "Si vous incluez **Mes cibles** dans la recherche, vous pouvez à nouveau cibler les PNJ amicaux enregistrés avec le **bouton principal**, son raccourci ou la **macro Next!**.",
+                    "Si un clic ne suffit pas pour parcourir toute la liste, le **bouton principal** donne la priorité aux cibles de quête sur les cibles enregistrées. Pour limiter la recherche à votre liste, activez le bouton **Mes cibles** dans **Boutons et barre**.",
+                    "Si la recherche échoue en cours de déplacement, la prochaine pression poursuit la recherche parmi les noms restants, même dans une longue liste.",
+                }},
+            }},
         { version = "1.9.19", date = "23 décembre 2026", sections = {
                 { title = "Sélection de cibles", items = {
                     "**Nouveau – Itinéraires dans WoW Forever.** Avec **Shortest Path Forever** et **QuestieDB** activés, faites **Maj + clic gauche** hors combat sur une cible de quête ou un nom dans **Mes cibles**. Vous obtiendrez un itinéraire vers le point d’apparition connu le plus proche, même sur un autre continent s’il n’y en a qu’un. L’infobulle indique les deux actions.",
@@ -2410,6 +2438,13 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.20", date = "24 Aralık 2026", sections = {
+                { title = "Hedeflerim", items = {
+                    "**Hedeflerim** listesini aramaya dahil ettiğinde, kaydettiğin dost NPC’leri **ana düğmeyle**, kısayol tuşuyla veya **Next! makrosuyla** tekrar hedefleyebilirsin.",
+                    "Tek basışta tüm liste taranamıyorsa **ana düğme** önce görev hedeflerini, ardından kayıtlı hedefleri arar. Yalnızca kendi listende arama yapmak için **Düğmeler ve çubuk** bölümünde **Hedeflerim** düğmesini etkinleştir.",
+                    "Hareket ederken hedef bulunamazsa bir sonraki basışta arama uzun listelerde de kalan adlarla devam eder.",
+                }},
+            }},
         { version = "1.9.19", date = "23 Aralık 2026", sections = {
                 { title = "Hedef seçimi", items = {
                     "**Yeni – WoW Forever’da yol tarifi.** **Shortest Path Forever** ve **QuestieDB** etkinken savaş dışında bir görev hedefine veya **Hedeflerim** listesindeki bir isme **Shift + sol tık** ile tıkla. Bilinen en yakın doğma noktasına giden rotayı görürsün. Bilinen tek bir nokta varsa başka bir kıtada olsa bile yol tarifi alabilirsin. İpucu iki tıklama işlemini de gösterir.",
@@ -3012,6 +3047,13 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.20", date = "2026年12月24日", sections = {
+                { title = "我的目标", items = {
+                    "将**我的目标**纳入搜索后，你可以用**主按钮**、对应的快捷键或 **Next! 宏**再次选中已保存的友方 NPC。",
+                    "如果按一次无法搜索完整个列表，**主按钮**会先查找任务目标，再查找已保存的目标。要只搜索自己的列表，请在**按钮与按钮栏**中启用**我的目标**按钮。",
+                    "移动时若未找到目标，下次按键会继续搜索长列表中剩余的名字。",
+                }},
+            }},
         { version = "1.9.19", date = "2026年12月23日", sections = {
                 { title = "选择目标", items = {
                     "**新增 – WoW Forever 路线导航。** 启用 **Shortest Path Forever** 和 **QuestieDB** 后，在非战斗状态下**按住 Shift 并单击左键**选择任务目标或**我的目标**中的名字，即可导航至最近的已知刷新点。如果只知道一个刷新点，即使它位于其他大陆，也可以导航。鼠标提示会显示两种点击操作。",
@@ -3614,6 +3656,13 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.20", date = "24 de dezembro de 2026", sections = {
+                { title = "Meus alvos", items = {
+                    "Ao incluir **Meus alvos** na busca, você pode voltar a selecionar PNJs amigáveis salvos com o **botão principal**, o atalho dele ou a **macro do Next!**.",
+                    "Se um toque não for suficiente para percorrer a lista, o **botão principal** dá prioridade aos alvos de missão sobre os alvos salvos. Para buscar apenas na sua lista, ative o botão **Meus alvos** em **Botões e barra**.",
+                    "Se nenhum alvo for encontrado enquanto você se move, o próximo toque continua a busca pelos nomes restantes, mesmo em listas longas.",
+                }},
+            }},
         { version = "1.9.19", date = "23 de dezembro de 2026", sections = {
                 { title = "Seletor de alvos", items = {
                     "**Novo – Rotas no WoW Forever.** Com **Shortest Path Forever** e **QuestieDB** ativos, use **Shift + clique esquerdo** fora de combate em um alvo de missão ou em um nome de **Meus alvos**. Você verá a rota até o local de surgimento conhecido mais próximo, mesmo em outro continente se só houver um. A dica mostra as duas ações.",
@@ -3784,6 +3833,13 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.20", date = "24 dicembre 2026", sections = {
+                { title = "I miei bersagli", items = {
+                    "Se includi **I miei bersagli** nella ricerca, puoi selezionare di nuovo i PNG amichevoli salvati con il **pulsante principale**, la sua scorciatoia o la **macro di Next!**.",
+                    "Se una pressione non basta per scorrere tutta la lista, il **pulsante principale** dà la precedenza ai bersagli delle missioni rispetto a quelli salvati. Per cercare solo nella tua lista, attiva il pulsante **I miei bersagli** in **Pulsanti e barra**.",
+                    "Se non trovi un bersaglio mentre ti muovi, alla pressione successiva la ricerca prosegue con i nomi rimanenti anche nelle liste lunghe.",
+                }},
+            }},
         { version = "1.9.19", date = "23 dicembre 2026", sections = {
                 { title = "Selettore dei bersagli", items = {
                     "**Novità – Percorsi in WoW Forever.** Con **Shortest Path Forever** e **QuestieDB** attivi, usa **Maiusc + clic sinistro** fuori dal combattimento su un bersaglio di missione o un nome in **I miei bersagli**. Vedrai il percorso verso il punto di comparsa noto più vicino, anche su un altro continente se se ne conosce uno solo. Il suggerimento mostra entrambe le azioni.",
@@ -3954,6 +4010,13 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.20", date = "2026년 12월 24일", sections = {
+                { title = "내 대상", items = {
+                    "검색에 **내 대상**을 포함하면 **기본 버튼**이나 해당 단축키, **Next! 매크로**로 저장한 우호적인 NPC를 다시 선택할 수 있습니다.",
+                    "한 번에 목록 전체를 검색할 수 없으면 **기본 버튼**은 저장한 대상보다 퀘스트 대상을 먼저 찾습니다. 저장한 대상만 검색하려면 **버튼 및 단축바**에서 **내 대상** 버튼을 켜세요.",
+                    "이동 중 대상을 찾지 못하면 다음에 버튼을 눌렀을 때 긴 목록에서도 남은 이름을 이어서 검색합니다.",
+                }},
+            }},
         { version = "1.9.19", date = "2026년 12월 23일", sections = {
                 { title = "대상 선택", items = {
                     "**신규 – WoW Forever 길 안내.** **Shortest Path Forever**와 **QuestieDB**를 활성화한 상태에서 전투 중이 아닐 때 퀘스트 대상이나 **내 대상**의 이름을 **Shift + 왼쪽 클릭**하면 알려진 출현 지점 중 가장 가까운 곳으로 안내합니다. 알려진 지점이 하나뿐이라면 다른 대륙에 있어도 안내할 수 있습니다. 툴팁에 두 가지 클릭 동작이 표시됩니다.",
@@ -4124,6 +4187,13 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.20", date = "2026年12月24日", sections = {
+                { title = "マイターゲット", items = {
+                    "**マイターゲット**を検索対象に含めると、保存した友好的な NPC を**メインボタン**、そのショートカットキー、または **Next! マクロ**で再び選択できます。",
+                    "1 回でリスト全体を検索できない場合、**メインボタン**は保存したターゲットよりもクエスト対象を優先します。保存したターゲットだけを検索するには、**ボタンとバー**で**マイターゲット**ボタンを有効にしてください。",
+                    "移動中に対象が見つからなかった場合は、リストが長くても次にボタンを押すと残りの名前から検索を続けます。",
+                }},
+            }},
         { version = "1.9.19", date = "2026年12月23日", sections = {
                 { title = "ターゲット選択", items = {
                     "**新機能 – WoW Forever のルート案内。** **Shortest Path Forever** と **QuestieDB** を有効にし、戦闘中以外にクエスト対象または**マイターゲット**の名前を **Shift + 左クリック**すると、既知の出現地点のうち最も近い場所まで案内します。既知の出現地点が1か所だけなら、別の大陸にあっても案内できます。ツールチップに両方のクリック操作が表示されます。",
@@ -4294,6 +4364,13 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.20", date = "2026年12月24日", sections = {
+                { title = "我的目標", items = {
+                    "將**我的目標**納入搜尋後，你可以用**主按鈕**、對應的快捷鍵或 **Next! 巨集**再次選取已儲存的友方 NPC。",
+                    "如果按一次無法搜尋整份清單，**主按鈕**會優先搜尋任務目標，再搜尋已儲存的目標。若只想搜尋自己的清單，請在**按鈕與目標列**中啟用**我的目標**按鈕。",
+                    "移動時若找不到目標，下次按鍵會繼續搜尋清單中剩餘的名稱，即使清單很長也不會從頭開始。",
+                }},
+            }},
         { version = "1.9.19", date = "2026年12月23日", sections = {
                 { title = "目標選擇器", items = {
                     "**新增 – WoW Forever 路線導航。** 啟用 **Shortest Path Forever** 和 **QuestieDB** 後，在非戰鬥狀態下**按住 Shift 並按滑鼠左鍵**點選任務目標或**我的目標**中的名稱，即可導航至最近的已知重生點。如果只有一個已知重生點，即使位於其他大陸，也可以導航。工具提示會顯示兩種點擊操作。",
@@ -4464,6 +4541,13 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.20", date = "24 декабря 2026 г.", sections = {
+                { title = "Мои цели", items = {
+                    "Если включить список **«Мои цели»** в поиск, сохранённых дружественных NPC можно повторно выбрать **главной кнопкой**, назначенной ей клавишей или **макросом Next!**.",
+                    "Если за одно нажатие не удаётся проверить весь список, **главная кнопка** отдаёт приоритет целям заданий перед сохранёнными целями. Чтобы искать только в своём списке, включите кнопку **«Мои цели»** в разделе **«Кнопки и панель»**.",
+                    "Если во время движения цель не найдена, при следующем нажатии поиск продолжится по оставшимся именам даже в длинном списке.",
+                }},
+            }},
         { version = "1.9.19", date = "23 декабря 2026 г.", sections = {
                 { title = "Выбор цели", items = {
                     "**Новое – Маршруты в WoW Forever.** Включите **Shortest Path Forever** и **QuestieDB**. Вне боя **щёлкните левой кнопкой мыши с зажатой Shift** по цели задания или имени в разделе **Мои цели**. Вы увидите маршрут к ближайшей известной точке появления. Если известна только одна точка, она может быть и на другом континенте. В подсказке указаны оба действия.",
@@ -4634,6 +4718,13 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
+                { title = "Mis objetivos", items = {
+                    "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
+                    "Si una pulsación no basta para revisar toda la lista, el **botón principal** da prioridad a los objetivos de misión sobre los guardados. Para buscar solo en tu lista, activa el botón **Mis objetivos** en **Botones y barra**.",
+                    "Si no encuentras un objetivo mientras te mueves, la siguiente pulsación continúa la búsqueda con los nombres restantes de la lista.",
+                }},
+            }},
         { version = "1.9.19", date = "23 de diciembre de 2026", sections = {
                 { title = "Selector de objetivos", items = {
                     "**Nuevo – Rutas en WoW Forever.** Con **Shortest Path Forever** y **QuestieDB** activos, usa **Mayús + clic izquierdo** fuera de combate sobre un objetivo de misión o un nombre de **Mis objetivos**. Verás la ruta al punto de aparición conocido más cercano, incluso en otro continente si solo se conoce uno. La descripción muestra ambas acciones.",
@@ -4806,6 +4897,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
     ["1.9.17"] = {date="2026-12-21", types={{"changed", "changed"}, {"fixed"}}},
@@ -4869,13 +4961,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 16},
-    itIT = {locale = "enUS", translated = 16},
-    koKR = {locale = "enUS", translated = 16},
-    jaJP = {locale = "enUS", translated = 16},
-    zhTW = {locale = "enUS", translated = 16},
-    ruRU = {locale = "enUS", translated = 16},
-    esMX = {locale = "esES", translated = 16},
+    ptBR = {locale = "enUS", translated = 17},
+    itIT = {locale = "enUS", translated = 17},
+    koKR = {locale = "enUS", translated = 17},
+    jaJP = {locale = "enUS", translated = 17},
+    zhTW = {locale = "enUS", translated = 17},
+    ruRU = {locale = "enUS", translated = 17},
+    esMX = {locale = "esES", translated = 17},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

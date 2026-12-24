@@ -107,6 +107,131 @@ class MasterActivationTests(unittest.TestCase):
             assert(calls==1)
         """)
 
+    def test_saved_friendly_survives_guide_change_on_all_master_inputs(self):
+        for gamepad in (False, True):
+            with self.subTest(gamepad=gamepad):
+                self.setUp()
+                self.setup_actions()
+                self.lua.execute(r"""
+                    local pad=...
+                    InputUtil={IsGamepadUIEnabled=function() return pad end}
+                    targets={dane}
+                    local npc={name=dane,friendly=true,guid='npc6373'}
+                    units.target=npc
+                    QuestTargets_AddCurrentTarget()
+                    assert(NS.app.db.myTargets[1]==dane)
+                    assert(NS.Core.ValidCurrentTarget(master.entry))
+                    targets={}
+                    NS.RestedXP.Sync(NS.app)
+                    local hotkey=function() return click(true) end
+                    for _,press in ipairs({slot,click,hotkey,slot}) do
+                        units.target=nil
+                        event('PLAYER_TARGET_CHANGED'); flush()
+                        local body=assert(press())
+                        assert(body:find(dane..'\n/cleartarget [dead]',1,true),body)
+                        assert(not body:find('[noharm]',1,true) and not body:find('/startattack',1,true),body)
+                        assert(body:find('/tm [exists,nodead] !8',1,true),body)
+                        if pad then assert(body:find('/targetexact '..dane,1,true),body) end
+                        units.target=npc
+                        event('PLAYER_TARGET_CHANGED'); flush()
+                        assert(NS.Core.ValidCurrentTarget(master.entry))
+                        assert(not press():find('/targetexact',1,true))
+                        flush()
+                    end
+                    plate(dane).friendly=true
+                    units.target=nil
+                    assert(slot():find(dane,1,true) and NS.Core.lastClick.unit=='nameplate1')
+                    flush()
+                    NS.app.db.myTargetsIntegration=false
+                    NS.RestedXP.Sync(NS.app)
+                    assert(not master.entry.names[dane])
+                    units.target=npc
+                    assert(not NS.Core.ValidCurrentTarget(master.entry))
+                """, gamepad)
+
+    def test_personal_pages_progress_on_the_move_across_inputs_and_stop_on_success(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            targets={dane}
+            local saved={'Unseen mob '..string.rep('x',65),'Other mob '..string.rep('y',65),
+                'Frostmane Troll Whelp'}
+            for _,name in ipairs(saved) do assert(NS.MyTargets.Add(NS.app,name)) end
+            local function press(input)
+                py=py+.016
+                local body=assert(input())
+                flush()
+                return body
+            end
+            local first=press(click)
+            assert(first:find(dane,1,true) and not first:find(saved[1],1,true),first)
+            for i,input in ipairs({slot,function() return click(true) end,click}) do
+                local body=press(input)
+                assert(body:find(saved[i],1,true),body)
+            end
+            units.target={name=saved[3]}
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(not slot():find('/targetexact',1,true))
+            units.target=nil
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(press(click)==first,'a confirmed hit must release the old search position')
+        """)
+
+    def test_changing_distance_between_missed_names_cannot_starve_a_saved_target(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local saved='Other mob '..string.rep('x',65)
+            assert(NS.MyTargets.Add(NS.app,saved))
+            local first=slot()
+            assert(first:find(dane,1,true) and first:find(drusilla,1,true))
+            assert(not first:find(saved,1,true))
+            flush()
+            px=.501
+            local nextPage=click(true)
+            assert(master.entry.name==dane)
+            assert(nextPage:find(saved,1,true),nextPage)
+            px=.497
+            assert(slot()==first,'the next pass must use the live ranking')
+            flush()
+            targets={'New guide target'}
+            local fresh=click()
+            assert(fresh:find('New guide target',1,true),fresh)
+        """)
+
+    def test_hit_after_distance_change_can_be_reacquired_on_the_same_page(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local saved='Other mob '..string.rep('x',65)
+            assert(NS.MyTargets.Add(NS.app,saved))
+            click()
+            px=.501
+            local page=slot()
+            assert(page:find(saved,1,true),page)
+            units.target={name=saved,friendly=true}
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(NS.MasterMacro.lastResult.selected)
+            units.target=nil
+            event('PLAYER_TARGET_CHANGED'); flush()
+            assert(click(true)==page,'repeat the actual successful page after deselecting')
+        """)
+
+    def test_prepared_slot_hit_ends_a_moving_search_even_without_live_preparation(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local saved='Other mob '..string.rep('x',65)
+            assert(NS.MyTargets.Add(NS.app,saved))
+            local first=click()
+            flush()
+            assert(macroBody:find(saved,1,true),macroBody)
+            units.target={name=saved,friendly=true}
+            SlashCmdList.QUESTTARGETSMASTER('c '..NS.MasterMacro.generation)
+            flush()
+            assert(NS.MasterMacro.lastResult.selected)
+            units.target=nil
+            event('PLAYER_TARGET_CHANGED'); flush()
+            py=py+.02
+            assert(click(true)==first,'a pre-armed hit must end the previous pass')
+        """)
+
     def test_gamepad_turn_in_skips_empty_clear_with_hidden_nameplates(self):
         self.setup_actions()
         self.lua.execute(r"""
