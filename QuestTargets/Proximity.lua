@@ -496,13 +496,7 @@ function P.Order(entry, force)
     if entry.distanceOrder or mixedQuests then entry.name = entry.nameList[1] end
     entry.proximityRevision = P.revision
     entry.proximityKey = table.concat(entry.nameList, "\n")
-    if entry.mixedPersonal then
-        -- A name changing role can change the macro pages without changing
-        -- the ranked names. A saved cursor is only valid for the same layout.
-        local roles = {}
-        for i, name in ipairs(entry.nameList) do
-            roles[i] = entry.hostileOnlyNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
-        end
-        entry.proximityKey = entry.proximityKey .. "\0" .. (entry.distanceOrder and "d" or "q") .. table.concat(roles)
+    if entry.searchKey then
+        entry.proximityKey = entry.proximityKey .. "\0" .. (entry.distanceOrder and "d" or "q") .. entry.searchKey
     end
 end

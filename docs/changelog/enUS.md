@@ -2,6 +2,13 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.20 – Dec 24, 2026
+
+### My Targets
+- When you include **My Targets** in your search, you can select saved friendly NPCs again with the **Master button**, its keybind or the **Next! macro**.
+- If one press can’t cover the whole list, the **Master button** gives quest targets priority over saved targets. To search only your saved targets, enable the **My Targets** button under **Buttons & Bar**.
+- If a search misses while you’re moving, the next press continues through the remaining names in long lists.
+
 ## 1.9.19 – Dec 23, 2026
 
 ### Target picker

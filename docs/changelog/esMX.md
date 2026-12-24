@@ -1,5 +1,12 @@
 # Next – Notas del parche
 
+## 1.9.20 – 24 de diciembre de 2026
+
+### Mis objetivos
+- Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.
+- Si una pulsación no basta para revisar toda la lista, el **botón principal** da prioridad a los objetivos de misión sobre los guardados. Para buscar solo en tu lista, activa el botón **Mis objetivos** en **Botones y barra**.
+- Si no encuentras un objetivo mientras te mueves, la siguiente pulsación continúa la búsqueda con los nombres restantes de la lista.
+
 ## 1.9.19 – 23 de diciembre de 2026
 
 ### Selector de objetivos

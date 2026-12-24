@@ -235,7 +235,7 @@ class ProximityTests(unittest.TestCase):
                             local second=click()
                             assert(second:find('Alter Waldwolf',1,true))
                             if personal and saved then
-                                assert(second:find(other,1,true) and second:find('[dead][noharm]',1,true))
+                                assert(second:find(other,1,true) and not second:find('[noharm]',1,true))
                             end
                             px=.501
                             assert(click()==first,'movement should restart with the objective page')
@@ -248,7 +248,7 @@ class ProximityTests(unittest.TestCase):
                             assert(click():find(mob,1,true) and NS.Core.lastClick.unit=='nameplate1')
                         """, saved, personal, rxp)
 
-    def test_mixed_master_continues_moving_until_rank_or_location_changes(self):
+    def test_mixed_master_continues_moving_until_next_search(self):
         for interface, flavor in ((16001,'Forever'), (11509,'Vanilla'), (20506,'TBC'), (50504,'Mists')):
             with self.subTest(interface=interface):
                 self.setUp()
@@ -280,7 +280,7 @@ class ProximityTests(unittest.TestCase):
                         assert((body:find(other,1,true)~=nil)==(i%2==1),body)
                     end
                     py=.6
-                    assert(press()==first,'a large move must restart the search')
+                    assert(press():find(other,1,true),'movement must not keep the next page out of reach')
                     px=.51
                     assert(press():find('Junger Waldwolf',1,true) and b.entry.name=='Waldwolf',
                         'a new nearest candidate takes priority even on a short step')
@@ -385,10 +385,11 @@ class ProximityTests(unittest.TestCase):
             b.scripts.PreClick(b,'LeftButton',false)
             local full=b.attributes.macrotext1
             assert(#b.entry.nameList==2 and full:find(other,1,true)<full:find('Waldwolf',1,true))
-            local first,nextIndex=NS.Core.EntryMacro(b.entry,{},nil,nil,170)
-            assert(first:find('Waldwolf',1,true) and not first:find(other,1,true) and #first<=170)
-            local second=NS.Core.EntryMacro(b.entry,{},nextIndex,nil,170)
-            assert(second:find(other,1,true) and #second<=170)
+            -- The shorter friendly-safe cleanup now lets both names fit in 170 bytes.
+            local first,nextIndex=NS.Core.EntryMacro(b.entry,{},nil,nil,150)
+            assert(first:find('Waldwolf',1,true) and not first:find(other,1,true) and #first<=150)
+            local second=NS.Core.EntryMacro(b.entry,{},nextIndex,nil,150)
+            assert(second:find(other,1,true) and #second<=150)
             assert(NS.Core.EntryMacro(b.entry,{}):find(other,1,true)<full:find('Waldwolf',1,true))
         """)
 
@@ -431,16 +432,33 @@ class ProximityTests(unittest.TestCase):
             assert(b.attributes.macrotext1:find('Bear',1,true))
         """)
 
-    def test_personal_cleanup_does_not_cut_off_the_next_objective(self):
-        self.lua.execute("""
+    def test_saved_npc_between_two_objectives_keeps_all_three_names_on_a_short_page(self):
+        self.lua.execute(r"""
             local entry={name='Dughan',nameList={'Dughan','Bear','Wolf'},names={Dughan=true,Bear=true,Wolf=true},
                 fixedOrder=true,distanceOrder=true,finisherNames={Dughan=true},
-                hostileOnlyNames={Bear=true},mixedPersonal=true}
-            local first,nextIndex=NS.Core.EntryMacro(entry,{})
-            assert(first:find('Dughan',1,true) and first:find('Wolf',1,true))
-            assert(not first:find('[noharm]',1,true))
-            local second=NS.Core.EntryMacro(entry,{},nextIndex)
-            assert(second:find('Bear',1,true) and second:find('[dead][noharm]',1,true))
+                personalNames={Bear=true},mixedPersonal=true}
+            local body=NS.Core.EntryMacro(entry,{})
+            assert(body:find('Dughan',1,true) and body:find('Bear',1,true) and body:find('Wolf',1,true))
+            assert(not body:find('[noharm]',1,true))
+        """)
+
+    def test_saved_hostile_quest_name_does_not_make_friendly_namesakes_eligible(self):
+        self.lua.execute("""
+            QuestTargetsDB={myTargets={'Waldwolf','Guard'}}
+            boot()
+            local b,core=NS.UI.master,NS.Core
+            units.target={name='Waldwolf',friendly=true}
+            plate('Waldwolf').friendly=true
+            assert(b.entry.names.Waldwolf and not core.ValidCurrentTarget(b.entry))
+            assert(not core.NextUnit(b.entry,{}))
+            local guard=plate('Guard')
+            guard.friendly=true
+            assert(core.NextUnit(b.entry,{})=='nameplate2')
+            units.target=guard
+            assert(core.ValidCurrentTarget(b.entry))
+            NS.MyTargets.Remove(NS.app,'Guard')
+            assert(not core.ValidCurrentTarget(b.entry))
+            assert(not core.NextUnit(b.entry,{}))
         """)
 
     def test_serialized_maps_are_parsed_without_executing_lua(self):

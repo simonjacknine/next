@@ -1,5 +1,12 @@
 # Next – Notas da atualização
 
+## 1.9.20 – 24 de dezembro de 2026
+
+### Meus alvos
+- Ao incluir **Meus alvos** na busca, você pode voltar a selecionar PNJs amigáveis salvos com o **botão principal**, o atalho dele ou a **macro do Next!**.
+- Se um toque não for suficiente para percorrer a lista, o **botão principal** dá prioridade aos alvos de missão sobre os alvos salvos. Para buscar apenas na sua lista, ative o botão **Meus alvos** em **Botões e barra**.
+- Se nenhum alvo for encontrado enquanto você se move, o próximo toque continua a busca pelos nomes restantes, mesmo em listas longas.
+
 ## 1.9.19 – 23 de dezembro de 2026
 
 ### Seletor de alvos

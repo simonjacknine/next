@@ -4,6 +4,13 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.20 – 24.12.2026
+
+### Meine Ziele
+- Wenn du **Meine Ziele** in die Suche einbeziehst, kannst du gespeicherte freundliche NPCs mit dem **Master-Button**, seinem Tastenkürzel oder dem **Next!-Makro** erneut anvisieren. <!-- gazette:fixed -->
+- Wenn ein Klick nicht für alle Ziele reicht, gibt der **Master-Button** Questzielen Vorrang vor gespeicherten Zielen. Möchtest du nur deine eigene Liste durchsuchen, aktiviere unter **Buttons & Leiste** den Button **Meine Ziele**. <!-- gazette:fixed -->
+- Findet Next! beim Laufen kein Ziel, durchsucht es beim nächsten Klick die übrigen Namen in der Liste. <!-- gazette:fixed -->
+
 ## 1.9.19 – 23.12.2026
 
 ### Zielauswahl

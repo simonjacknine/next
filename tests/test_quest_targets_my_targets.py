@@ -204,7 +204,7 @@ class MyTargetsTests(unittest.TestCase):
             assert(ui.rows[2].removePersonal:IsShown() and not row.removePersonal:IsShown())
         """)
 
-    def test_friendly_npc_capture_personal_actions_and_separate_master_search(self):
+    def test_friendly_npc_capture_and_scoped_master_search(self):
         self.lua.execute(r"""
             QuestTargetsDB={myTargetsButton=true,groupQuestZones=false}
             boot()
@@ -221,9 +221,14 @@ class MyTargetsTests(unittest.TestCase):
             local button=NS.MyTargets.button
             assert(core.ValidCurrentTarget(button.entry))
             assert(not core.ValidCurrentTarget({name='Guard'}))
-            assert(not core.ValidCurrentTarget(NS.UI.master.entry))
-            assert(NS.UI.master.entry.hostileOnlyNames.Guard)
-            assert(core.EntryMacro(NS.UI.master.entry,{}):find('/cleartarget [dead][noharm]',1,true))
+            local master=NS.UI.master.entry
+            assert(core.ValidCurrentTarget(master))
+            assert(not core.ValidCurrentTarget(NS.UI.master.defaultEntry))
+            for _,bad in ipairs({{name='Guard',friendly=true,dead=true}, {name='Guard',friendly=true,player=true},
+                    {name='Guard',player=SECRET}, {name='Stranger',friendly=true}}) do
+                units.target=bad
+                assert(not core.ValidCurrentTarget(master))
+            end
             units.target=nil
             plate('Guard').friendly=true
             for _,b in ipairs({NS.UI.rows[2],button}) do
@@ -240,7 +245,13 @@ class MyTargetsTests(unittest.TestCase):
                 check()
             end
             assert(core.NextUnit(button.entry,{})=='nameplate1')
+            assert(core.NextUnit(master,{})=='nameplate1')
             assert(not core.NextUnit({name='Guard',names={Guard=true},refs={}},{},true))
+            units.nameplate1.player=true
+            assert(not core.NextUnit(master,{}))
+            units.nameplate1.player=nil
+            units.nameplate1.dead=true
+            assert(not core.NextUnit(master,{}))
         """)
 
     def test_friendly_feedback_for_personal_clicks_and_short_macro_pages(self):
@@ -252,7 +263,6 @@ class MyTargetsTests(unittest.TestCase):
             local core,app=NS.Core,NS.app
             local personal=NS.MyTargets.button.entry
             local master=NS.UI.master.entry
-            assert(master.hostileOnlyNames.Guard)
             local guard=plate('Guard')
             guard.friendly=true
             for mode,expected in pairs({[2]='/tm [exists,nodead] !3',[3]='/signal [@target,exists,nodead]'}) do
@@ -272,8 +282,10 @@ class MyTargetsTests(unittest.TestCase):
                 assert(page==compact and page:find(expected,1,true),page)
 
                 local mixed=core.EntryMacro(master,settings)
-                assert(mixed:find('/cleartarget [dead][noharm]',1,true),mixed)
-                assert(mixed:find(expected:gsub('exists,','exists,harm,'),1,true),mixed)
+                assert(mixed:find('Guard\n/cleartarget [dead]',1,true) and not mixed:find('[noharm]',1,true),mixed)
+                assert(mixed:find(expected,1,true),mixed)
+                local keptMaster=core.ClickMacro(master,{},settings,nil,nil,true,true)
+                assert(keptMaster=='\n'..expected:gsub('exists,','nocombat,exists,'),keptMaster)
             end
         """)
 
@@ -308,7 +320,7 @@ class MyTargetsTests(unittest.TestCase):
             boot()
             local app, ui, native = NS.app, NS.UI, NS.MasterMacro
             assert(macroBody:find('Waldwolf',1,true) and #macroBody<=255)
-            assert(macroBody:find('/cleartarget [dead][noharm]',1,true))
+            assert(not macroBody:find('[noharm]',1,true))
             local tried = {}
             for _=1,8 do
                 for target in macroBody:gmatch('/targetexact [^\n]+') do tried[target:match('([^ ]+)$')]=true end

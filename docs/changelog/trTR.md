@@ -2,6 +2,13 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.20 – 24 Aralık 2026
+
+### Hedeflerim
+- **Hedeflerim** listesini aramaya dahil ettiğinde, kaydettiğin dost NPC’leri **ana düğmeyle**, kısayol tuşuyla veya **Next! makrosuyla** tekrar hedefleyebilirsin.
+- Tek basışta tüm liste taranamıyorsa **ana düğme** önce görev hedeflerini, ardından kayıtlı hedefleri arar. Yalnızca kendi listende arama yapmak için **Düğmeler ve çubuk** bölümünde **Hedeflerim** düğmesini etkinleştir.
+- Hareket ederken hedef bulunamazsa bir sonraki basışta arama uzun listelerde de kalan adlarla devam eder.
+
 ## 1.9.19 – 23 Aralık 2026
 
 ### Hedef seçimi
