@@ -14,12 +14,18 @@ local guides = {
     {id="wowPro", label="WoW-Pro"},
     {id="openXP", label="OpenXP", first=true},
 }
-local owners = {["tracker:questie"]="jacknine.next.questie"}
+local owners = {}
 NS.pilotOwners = owners
 
-local fields = {
-    ["tracker:questie"] = {["$enabled"]="questieTrackerButtons", offset="questieTrackerOffset"},
-}
+local fields = {}
+local trackers = {"questie","ellesmere","flareUI","oneMoreQuest","daylightUI","queston"}
+for _, id in ipairs(trackers) do
+    local key = id:lower()
+    local logical = "tracker:" .. key
+    owners[logical] = "jacknine.next." .. key
+    fields[logical] = {["$enabled"]=id .. "TrackerButtons"}
+    if id == "questie" or id == "ellesmere" then fields[logical].offset = id .. "TrackerOffset" end
+end
 for _, guide in ipairs(guides) do
     local key = guide.id:lower()
     guide.slot = "guide:" .. key
@@ -126,3 +132,20 @@ end
 
 NS.EngineAPI.Connect()
 NS.engineBlocked = NS.EngineAPI.state ~= "READY"
+
+-- An addon loaded after login may become ready while the options are open.
+-- The alpha no longer watches the host's ADDON_LOADED event directly.
+local peer = _G.NextConnectAPI
+if not NS.engineBlocked and type(peer.Subscribe) == "function" then
+    local watched = {}
+    for logical, keys in pairs(fields) do watched[owners[logical]] = keys end
+    peer.Subscribe("PLUGIN_STATUS", function(info)
+        local keys = watched[info.id]
+        local app = NS.app
+        if not keys or not app or not app.loggedIn or InCombatLockdown() then return end
+        NS.UI.UpdateSettings(app)
+        if NS.UI.nativeCategory and Settings and type(Settings.NotifyUpdate) == "function" then
+            for _, field in pairs(keys) do Settings.NotifyUpdate("QUESTTARGETS_" .. field) end
+        end
+    end)
+end

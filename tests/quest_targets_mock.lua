@@ -41,6 +41,7 @@ function methods:SetDisabledFontObject(value) self.disabledFont = value end
 function methods:SetScrollChild(child) self.scrollChild = child end
 function methods:RegisterEvent(event) self.events[event] = true end
 function methods:UnregisterEvent(event) self.events[event] = nil end
+function methods:UnregisterAllEvents() self.events = {} end
 function methods:SetAttribute(key, value) guard(self); self.attributes[key] = value end
 function methods:SetPoint(...) guard(self); self.point = {...} end
 function methods:GetPoint() return unpack(self.point or {}) end

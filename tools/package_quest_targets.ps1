@@ -20,7 +20,7 @@ if ($PreviewVersion) {
 & (Join-Path $PSScriptRoot 'update_patch_notes.ps1') -Check -Version $taskVersion
 if ($ConnectAlpha) {
     if ($CurseForge -or $PreviewVersion -or $Revision) { throw 'Connect alpha is local only' }
-    $taskVersion = '2.0.0-alpha.3'
+    $taskVersion = '2.0.0-alpha.4'
 }
 $taskClientPins = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-versions.json') -Raw | ConvertFrom-Json
 $taskInterfaces = (Select-String -LiteralPath (Join-Path $taskAddon 'QuestTargets.toc') -Pattern '^## Interface: (.+)$').Matches[0].Groups[1].Value -split ',\s*'
@@ -36,8 +36,10 @@ $taskRuntimeFiles += @(Get-ChildItem -LiteralPath (Join-Path $taskAddon 'Libs') 
     $_.FullName.Substring($taskAddon.Length + 1).Replace('\', '/')
 })
 if ($ConnectAlpha) {
-    $pilotFiles = @('OpenXP.lua', 'QuestieTracker.lua', 'RestedXP.lua', 'AdventureGuide.lua', 'WoWPro.lua')
-    $taskRuntimeFiles = @($taskRuntimeFiles | Where-Object { $_ -notin $pilotFiles })
+    $delegatedFiles = @('OpenXP.lua','RestedXP.lua','AdventureGuide.lua','WoWPro.lua',
+        'QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua',
+        'DaylightUITracker.lua','QuestonTracker.lua')
+    $taskRuntimeFiles = @($taskRuntimeFiles | Where-Object { $_ -notin $delegatedFiles })
     $taskRuntimeFiles += @('GuideQueries.lua', 'ConnectRequired.lua')
 }
 if ($AddonOnly -or $CurseForge) { $Flavor = 'Minimal' }
@@ -54,10 +56,11 @@ function Add-FileEntry($archive, [string]$sourcePath, [string]$entryName) {
         if ($ConnectAlpha) {
             $text = $text.Replace('## OptionalDeps:', "## Dependencies: NextConnect`n## OptionalDeps:")
             $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nGuideQueries.lua`nConnectRequired.lua")
-            foreach ($file in $pilotFiles) {
+            foreach ($file in $delegatedFiles) {
                 $text = [regex]::Replace($text, '(?m)^' + [regex]::Escape($file) + '\r?\n', '')
             }
-            $delegated = @('Questie','RXPGuides','Polestar','FollowTheArrow','Guidelime','AdventureGuideForever','WoWPro','WoWPro_Leveling','OpenXP')
+            $delegated = @('Questie','RXPGuides','Polestar','FollowTheArrow','Guidelime','AdventureGuideForever','WoWPro','WoWPro_Leveling','OpenXP',
+                'EllesmereUIQuestTracker','FlareUI','OneMoreQuest','DaylightUI','DaylightUI_Quests','QuestonForever')
             $text = [regex]::Replace($text, '(?m)^## OptionalDeps: ([^\r\n]+)', {
                 param($line)
                 $keep = $line.Groups[1].Value -split ',\s*' | Where-Object { $_ -notin $delegated }

@@ -46,7 +46,8 @@ local function negotiate(peer)
     local accepted = peer.RegisterEngine({
         guideQueries=NS.GuideQueries,
         preferences=NS.pilotPreferences, registerSource=NS.connectAlpha and Registry.RegisterFromConnect,
-        overlays=NS.connectAlpha and {Open=service.Open, Update=service.Update, Close=service.Close},
+        overlays=NS.connectAlpha and {Open=service.Open, Update=service.Update, Close=service.Close,
+            HasTarget=service.HasTarget},
         apiMajor=1, apiMinor=0, api=API, capabilities=API.GetCapabilities(),
     })
     return accepted == true and peer.GetEngineStatus() == "READY"

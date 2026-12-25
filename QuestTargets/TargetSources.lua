@@ -59,6 +59,7 @@ function Sources.SyncTrackers(app, idle)
 end
 
 function Sources.SuspendTrackers()
+    NS.ConnectOverlays.Suspend()
     for _, tracker in ipairs(trackers) do
         if tracker.Suspend then tracker.Suspend() end
     end

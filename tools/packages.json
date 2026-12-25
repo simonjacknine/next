@@ -113,5 +113,66 @@
     "host": "WoWPro",
     "hostAliases": ["WoWPro_Leveling"],
     "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "ellesmereui": {
+    "repository": "simonjacknine/next-for-ellesmereui",
+    "repositoryId": 1508646024,
+    "directory": "NextEllesmere",
+    "toc": "NextEllesmere.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "EllesmereUIQuestTracker",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "flareui": {
+    "repository": "simonjacknine/next-for-flareui",
+    "repositoryId": 1508700901,
+    "directory": "NextFlareUI",
+    "toc": "NextFlareUI.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "FlareUI",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "onemorequest": {
+    "repository": "simonjacknine/next-for-onemorequest",
+    "repositoryId": 1508702178,
+    "directory": "NextOneMoreQuest",
+    "toc": "NextOneMoreQuest.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "OneMoreQuest",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "daylightui": {
+    "repository": "simonjacknine/next-for-daylightui",
+    "repositoryId": 1508705855,
+    "directory": "NextDaylightUI",
+    "toc": "NextDaylightUI.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "DaylightUI_Quests",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}},
+    "hostAliases": ["DaylightUI"]
+  },
+  "questonforever": {
+    "repository": "simonjacknine/next-for-questonforever",
+    "repositoryId": 1508704184,
+    "directory": "NextQueston",
+    "toc": "NextQueston.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "QuestonForever",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
   }
 }

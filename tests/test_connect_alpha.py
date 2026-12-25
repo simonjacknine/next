@@ -41,16 +41,20 @@ class AlphaTests(unittest.TestCase):
         with ZipFile(self.archive) as z:
             toc = z.read('QuestTargets/QuestTargets.toc').decode()
             self.assertIn('## Dependencies: NextConnect\n', toc)
-            self.assertIn('## Version: 2.0.0-alpha.3\n', toc)
+            self.assertIn('## Version: 2.0.0-alpha.4\n', toc)
             self.assertTrue(all(f.startswith('QuestTargets/') for f in z.namelist()))
         self.assertNotIn('## Dependencies: NextConnect', (addon.ROOT / 'QuestTargets/QuestTargets.toc').read_text())
 
-    def test_alpha_delegates_all_guides_and_questie(self):
+    def test_alpha_delegates_all_guides_and_trackers(self):
         with ZipFile(self.archive) as z:
             toc = z.read('QuestTargets/QuestTargets.toc').decode()
             deps = next(line for line in toc.splitlines() if line.startswith("## OptionalDeps:")).split(": ")[1].split(", ")
             self.assertIn("QuestieDB", deps)
-            for host, file in (("Questie", "QuestieTracker.lua"), ("OpenXP", "OpenXP.lua"),
+            for host, file in (("Questie", "QuestieTracker.lua"),
+                               ("EllesmereUIQuestTracker", "EllesmereTracker.lua"),
+                               ("FlareUI", "FlareUITracker.lua"), ("OneMoreQuest", "OneMoreQuestTracker.lua"),
+                               ("DaylightUI", "DaylightUITracker.lua"), ("DaylightUI_Quests", "DaylightUITracker.lua"),
+                               ("QuestonForever", "QuestonTracker.lua"), ("OpenXP", "OpenXP.lua"),
                                ("RXPGuides", "RestedXP.lua"), ("Polestar", "RestedXP.lua"),
                                ("FollowTheArrow", "RestedXP.lua"), ("Guidelime", "RestedXP.lua"),
                                ("AdventureGuideForever", "AdventureGuide.lua"), ("WoWPro", "WoWPro.lua"),
@@ -66,6 +70,9 @@ class AlphaTests(unittest.TestCase):
             OpenXP={API={version=2,GetTargets=function() error("fallback") end}}
             boot()
             assert(not NS.OpenXP and not NS.QuestieTracker)
+            assert(not NS.EllesmereTracker and not NS.FlareUITracker and not NS.OneMoreQuestTracker)
+            assert(not NS.DaylightUITracker and not NS.QuestonTracker)
+            assert(not next(NS.TargetSources.trackers))
             assert(not NS.RestedXP and not NS.AdventureGuide and not NS.WoWPro)
             assert(not NS.TargetSources.Watches("RXPGuides") and not NS.TargetSources.Watches("WoWPro"))
             assert(not NS.TargetSources.Watches("Questie") and not NS.TargetSources.Watches("OpenXP"))
