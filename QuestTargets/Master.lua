@@ -318,6 +318,7 @@ end
 local function placeMaster(position)
     UI.master:ClearAllPoints()
     UI.master:SetPoint("CENTER", UIParent, "CENTER", position.x, position.y)
+    NS.PickerLaunchers.LayoutMaster()
 end
 
 local function actionBarBounds(bar)
@@ -380,7 +381,7 @@ end
 function UI.ArmMaster(app, entry)
     if InCombatLockdown() then return end
     local master = UI.master
-    local start, finisher = Core.SearchStart(entry, master)
+    local start, finisher, tried = Core.SearchStart(entry, master)
     local settings = UI.MasterSettings(app)
     local keep = ""
     if settings.macroBudget and entry and Core.ValidCurrentTarget(entry) then
@@ -391,7 +392,7 @@ function UI.ArmMaster(app, entry)
         end
     end
     local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings,
-        start, finisher, (settings.macroBudget or Core.MACRO_BYTES) - #keep)
+        start, finisher, (settings.macroBudget or Core.MACRO_BYTES) - #keep, tried)
     if macro then macro = keep .. macro end
     if master:GetAttribute("macrotext1") ~= macro then master:SetAttribute("macrotext1", macro) end
     return macro, nextIndex, nextFinisher
@@ -634,7 +635,10 @@ function UI.StopMaster(app)
     updateBarLock()
     frame.pendingStop = false
     local position = relativePosition(frame)
-    if position then app.db.masterPosition = position end
+    if position then
+        app.db.masterPosition = position
+        NS.PickerLaunchers.LayoutMaster()
+    end
 end
 
 -- Editor controls have no protected children or anchors to the secure button.

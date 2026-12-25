@@ -2,15 +2,23 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.19 – Preview
+## 1.9.20 – Dec 24, 2026
+
+### My Targets
+- When you include **My Targets** in your search, you can select saved friendly NPCs again with the **Master button**, its keybind or the **Next! macro**.
+- If one press can’t cover the whole list, the **Master button** gives quest targets priority over saved targets. To search only your saved targets, enable the **My Targets** button under **Buttons & Bar**.
+- If a search misses while you’re moving, the next press continues through the remaining names in long lists.
+
+## 1.9.19 – Dec 23, 2026
+
+### Target picker
+- **New – Directions in WoW Forever.** With **Shortest Path Forever** and **QuestieDB** enabled, **Shift + left-click** a quest target or a name in **My Targets** outside combat. You’ll get directions to the nearest known spawn, even across continents if there’s only one. The tooltip shows both click actions.
+- **New – Opening direction.** Open the picker **below** a horizontal bar. For vertical bars, choose **left** or **right**, or let Next! pick the side with more room. The **arrow** moves to the opening side of the button, even when the picker switches sides near the screen edge. This also works with **Bartender4**.
+- You can now save and select friendly NPCs in **My Targets** without attacking them.
+- When the **target picker** is closed, moving only updates the target order. Waypoint changes no longer trigger a quest log scan if the focused quest stays the same.
 
 ### Questie
 - **Next! icons** stay beside their quests as you move the Questie tracker. When you drag the frame to make it smaller, icons disappear as soon as they no longer fit.
-
-### Target picker
-- **New – Shortest Path Forever.** On WoW Forever, expand a quest in the target picker and **Shift-click** a mob to get directions to a known spawn outside combat.
-- **New – Opening direction.** Choose **left** or **right** for a vertical bar or **down** for a horizontal bar. Near the screen edge, the picker switches sides if it needs more room. On **Bartender4**, the picker follows each bar’s orientation.
-- You can now save and select friendly NPCs in **My Targets** without attacking them.
 
 ## 1.9.18 – Dec 22, 2026
 

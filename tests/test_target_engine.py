@@ -17,10 +17,10 @@ class EngineTests(unittest.TestCase):
             local personal={"Wolf","Bear","Scout"}
             local entry=rank(base,nil,"Quests",personal)
             assert(entry.mobCount==2 and entry.finisherNames.Scout)
-            assert(entry.hostileOnlyNames.Bear and not entry.hostileOnlyNames.Wolf)
+            assert(entry.personalNames.Bear and not entry.personalNames.Wolf)
             assert(table.concat(entry.nameList,"|")=="Wolf|Bear|Scout")
             assert(rank(base,entry,"Quests",personal)==entry)
-            assert(not base.names.Bear and not base.hostileOnlyNames)
+            assert(not base.names.Bear and not base.personalNames)
         """)
 
     def test_first_source_preference_and_snapshot_reuse(self):

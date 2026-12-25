@@ -14,14 +14,35 @@ local bartenderLibrary
 local events, pending, lastPickerIndex
 local expanded = false
 local tabGap = 3
-local lastScreenHeight
+local lastScreenWidth, lastScreenHeight, lastScale
+local sides = {
+    up    = {edge="TOP",    opposite="down",  x=0,  y=1,  uv={0,1,0,1}},
+    down  = {edge="BOTTOM", opposite="up",    x=0,  y=-1, uv={0,1,1,0}},
+    left  = {edge="LEFT",   opposite="right", x=-1, y=0,  uv={1,0,0,0,1,1,0,1}},
+    right = {edge="RIGHT",  opposite="left",  x=1,  y=0,  uv={0,1,1,1,0,0,1,0}},
+}
+
+-- Return the opening side and the room left for the tab after the panel.
+-- The restricted click handler in TargetPicker mirrors this edge decision.
+function Launchers.OpenSide(direction, x, y, w, h, sw, sh, pw, ph, gap)
+    if direction == "left" or direction == "right" or direction == "auto" then
+        local right = sw - x - w
+        local left = direction == "left"
+        if direction == "auto" or ((left and x or right) < pw + gap and x ~= right) then left = x > right end
+        return left and "left" or "right", (left and x or right) - pw - gap
+    end
+    local above = sh - y - h
+    local below = direction == "down" and (y >= ph + gap or y >= above)
+        or (not direction and above < ph + gap)
+    return below and "down" or "up", (below and y or above) - ph - gap
+end
 
 local function orientArrow(arrow)
-    local top, bottom = 0, 1
-    if expanded then top, bottom = 1, 0 end
-    arrow:GetNormalTexture():SetTexCoord(0, 1, top, bottom)
-    arrow:GetPushedTexture():SetTexCoord(0, 1, top, bottom)
-    arrow:GetHighlightTexture():SetTexCoord(0, 1, top, bottom)
+    local side = sides[arrow.pickerSide or "up"]
+    local uv = (expanded and sides[side.opposite] or side).uv
+    arrow:GetNormalTexture():SetTexCoord(unpack(uv))
+    arrow:GetPushedTexture():SetTexCoord(unpack(uv))
+    arrow:GetHighlightTexture():SetTexCoord(unpack(uv))
 end
 
 function Launchers.SetExpanded(shown)
@@ -113,38 +134,46 @@ local function bartenderDirectionKey(bar)
 end
 
 local function setDirectionKey(arrow, key)
-    if arrow:GetAttribute("qtDirectionKey") ~= key then arrow:SetAttribute("qtDirectionKey", key) end
+    if arrow:GetAttribute("qtDirectionKey") == key then return false end
+    arrow:SetAttribute("qtDirectionKey", key)
+    return true
 end
 
+local measureSlot
 local function bartenderLayoutChanged(bar)
     if not lastPickerIndex or InCombatLockdown() or (bar.IsForbidden and bar:IsForbidden()) then return end
     local key = bartenderDirectionKey(bar)
+    local changed = false
     for owner in pairs(bartenderButtons) do
         local arrow = arrows[owner]
         if arrow and not (owner.IsForbidden and owner:IsForbidden()) and owner:GetParent() == bar then
-            setDirectionKey(arrow, key)
+            if setDirectionKey(arrow, key) then changed = true end
+            if measureSlot(owner) then changed = true end
         end
     end
+    if changed then Launchers.RefreshLayout() end
 end
 
 local function syncBartenderLayout(owner, arrow)
     local bar = owner:GetParent()
     if not bar or bar == UIParent or (bar.IsForbidden and bar:IsForbidden())
         or type(bar.GetSize) ~= "function" or type(bar.UpdateButtonLayout) ~= "function" then
-        setDirectionKey(arrow, nil)
-        return
+        return setDirectionKey(arrow, nil)
     end
     if not observedBars[bar] and type(hooksecurefunc) == "function" then
         hooksecurefunc(bar, "UpdateButtonLayout", bartenderLayoutChanged)
+        -- Dragging or restoring a bar can change the available side without
+        -- changing its row count (Bartender4 4.19.3, Bar.lua).
+        if type(bar.SavePosition) == "function" then hooksecurefunc(bar, "SavePosition", bartenderLayoutChanged) end
+        if type(bar.LoadPosition) == "function" then hooksecurefunc(bar, "LoadPosition", bartenderLayoutChanged) end
         observedBars[bar] = true
     end
-    setDirectionKey(arrow, bartenderDirectionKey(bar))
+    return setDirectionKey(arrow, bartenderDirectionKey(bar))
 end
 
 local function createArrow(app, owner, actionBar, mainBar)
     local bartender = actionBar == "bartender"
     local arrow = CreateFrame("Button", nil, owner, "SecureActionButtonTemplate")
-    arrows[owner] = arrow
     arrow:Hide()
     arrow:EnableMouse(true)
     arrow:RegisterForClicks("LeftButtonUp")
@@ -152,13 +181,7 @@ local function createArrow(app, owner, actionBar, mainBar)
     if arrow.SetPassThroughButtons then
         arrow:SetPassThroughButtons("RightButton", "MiddleButton", "Button4", "Button5")
     end
-    if actionBar then
-        -- A slot without screen coordinates starts with the tab inside its own rim.
-        arrow:SetPoint("TOP", owner, "TOP", 0, -tabGap)
-    else
-        arrow:SetPoint("BOTTOM", owner, "TOP", 0, tabGap)
-        arrow:SetClampedToScreen(true)
-    end
+    if not actionBar then arrow:SetClampedToScreen(true) end
     arrow:SetFrameLevel(owner:GetFrameLevel() + 2)
     local texture = "Interface\\AddOns\\QuestTargets\\Textures\\PickerMasterChevron"
     arrow:SetNormalTexture(texture)
@@ -169,7 +192,6 @@ local function createArrow(app, owner, actionBar, mainBar)
     end
     arrow:GetPushedTexture():SetVertexColor(0.72, 0.72, 0.72)
     arrow:GetHighlightTexture():SetAlpha(0.3)
-    orientArrow(arrow)
     arrow:SetScript("OnEnter", function(self)
         if not app.db.showTooltips then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -200,22 +222,21 @@ local function createArrow(app, owner, actionBar, mainBar)
         SecureHandlerWrapScript(arrow, "OnClick", arrow,
             [[if not self:RunAttribute("qtMatchesSlot") then return false end]])
     end
+    arrows[owner] = arrow
     return arrow
 end
 
-local function sizeArrow(arrow, width)
-    local height = width / 2
-    if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
-end
-
-local function measureSlot(owner)
-    local bounds = slotBounds[owner] or {}
-    slotBounds[owner] = bounds
+measureSlot = function(owner, bounds)
+    if not bounds then
+        bounds = slotBounds[owner] or {}
+        slotBounds[owner] = bounds
+    end
     local left, bottom, right, top, scale
     if owner:IsVisible() then
         local x, y, width, height = owner:GetRect()
-        if x and y then
-            scale = owner:GetEffectiveScale()
+        local factor = owner:GetEffectiveScale()
+        if x and y and width and height and width > 0 and height > 0 and factor and factor > 0 then
+            scale = factor
             left, bottom = x * scale, y * scale
             right, top = (x + width) * scale, (y + height) * scale
         end
@@ -226,19 +247,110 @@ local function measureSlot(owner)
     return true
 end
 
-local function fitsAbove(owner, arrow, screenHeight)
-    local bounds = slotBounds[owner]
-    if not bounds or not bounds.slotTop then return false end
-    local bottom = bounds.slotTop + tabGap * bounds.slotScale
-    local top = bottom + arrow:GetHeight() * bounds.slotScale
-    if top > screenHeight then return false end
-    local center = (bounds.slotLeft + bounds.slotRight) / 2
-    local halfWidth = arrow:GetWidth() * bounds.slotScale / 2
+-- Edit Mode can rotate each native bar independently. A square layout or a
+-- single visible slot has no clear axis and inherits the Next! bar settings.
+local function nativeDirectionKey(start)
+    local left, bottom, right, top
+    for i = start, start + 11 do
+        local b = slotBounds[_G[slotNames[i]]]
+        if b and b.slotTop then
+            local x, y = (b.slotLeft + b.slotRight) / 2, (b.slotBottom + b.slotTop) / 2
+            left, right = math.min(left or x, x), math.max(right or x, x)
+            bottom, top = math.min(bottom or y, y), math.max(top or y, y)
+        end
+    end
+    if left and math.abs((right - left) - (top - bottom)) > 1 then
+        return top - bottom > right - left and "qtVerticalDirection" or "qtHorizontalDirection"
+    end
+end
+
+local function fitsOutside(bounds, side, width, height, sw, sh)
+    local scale = bounds.slotScale
+    local halfWidth, halfHeight = width * scale / 2, height * scale / 2
+    local x = (bounds.slotLeft + bounds.slotRight) / 2
+        + side.x * ((bounds.slotRight - bounds.slotLeft) / 2 + tabGap * scale + halfWidth)
+    local y = (bounds.slotBottom + bounds.slotTop) / 2
+        + side.y * ((bounds.slotTop - bounds.slotBottom) / 2 + tabGap * scale + halfHeight)
+    local left, right, bottom, top = x - halfWidth, x + halfWidth, y - halfHeight, y + halfHeight
+    if left < 0 or bottom < 0 or right > sw or top > sh then return false end
     for _, other in pairs(slotBounds) do
         if other ~= bounds and other.slotTop and other.slotTop > bottom and other.slotBottom < top
-            and other.slotLeft < center + halfWidth and other.slotRight > center - halfWidth then return false end
+            and other.slotLeft < right and other.slotRight > left then return false end
     end
     return true
+end
+
+local masterBounds = {}
+local function layoutArrow(owner, arrow, bounds, sw, sh, scale)
+    local ow, oh = owner:GetWidth(), owner:GetHeight()
+    if not ow or not oh or ow <= 0 or oh <= 0 then return end
+    local master = bounds == masterBounds
+    local length = master and math.min(24, ow * 0.8) or math.min(18, ow * 0.65, oh * 0.6)
+    local panel = NS.TargetPicker.frame
+    local key = arrow:GetAttribute("qtDirectionKey") or (panel and panel:GetAttribute("qtLauncherKey"))
+    local direction = panel and panel:GetAttribute(key or "qtDirection")
+    local name = direction == "auto" and "right" or direction or "up"
+    local measured = bounds and bounds.slotTop and sw and sh and scale and scale > 0
+    local pw, ph = panel and panel:GetWidth(), panel and panel:GetHeight()
+    local remaining
+    if measured and pw and ph and pw > 0 and ph > 0 then
+        name, remaining = Launchers.OpenSide(direction, bounds.slotLeft, bounds.slotBottom,
+            bounds.slotRight - bounds.slotLeft, bounds.slotTop - bounds.slotBottom,
+            sw, sh, pw * scale, ph * scale, 3 * scale)
+    end
+    local side = sides[name]
+    local width, height = length, length / 2
+    if side.x ~= 0 then width, height = height, width end
+    -- If only the panel fits, keep the tab inside so screen clamping
+    -- cannot push the menu back over the click target.
+    local room = not remaining or remaining >= (tabGap + length / 2) * bounds.slotScale
+    local outside = room and (master or (measured and fitsOutside(bounds, side, width, height, sw, sh))) or false
+    local space = outside and (tabGap + length / 2) or 0
+    if arrow:GetWidth() ~= width or arrow:GetHeight() ~= height then arrow:SetSize(width, height) end
+    if arrow.pickerSide ~= name or arrow.outside ~= outside then
+        arrow:ClearAllPoints()
+        local offset = outside and tabGap or -tabGap
+        arrow:SetPoint(outside and sides[side.opposite].edge or side.edge, owner, side.edge,
+            side.x * offset, side.y * offset)
+        arrow.pickerSide, arrow.outside = name, outside
+        orientArrow(arrow)
+    end
+    if arrow:GetAttribute("qtTabSpace") ~= space then arrow:SetAttribute("qtTabSpace", space) end
+    if master then
+        local inset = arrow:IsShown() and space or 0
+        if owner.pickerInset ~= inset or owner.pickerEdge ~= name then
+            owner:SetClampRectInsets(math.min(0, side.x * inset), math.max(0, side.x * inset),
+                math.max(0, side.y * inset), math.min(0, side.y * inset))
+            owner.pickerInset, owner.pickerEdge = inset, name
+        end
+    end
+end
+
+local function screenSize()
+    local width, height, scale = UIParent:GetWidth(), UIParent:GetHeight(), UIParent:GetEffectiveScale()
+    if width and height and width > 0 and height > 0 and scale and scale > 0 then
+        return width * scale, height * scale, scale
+    end
+end
+
+function Launchers.LayoutMaster()
+    local master = NS.UI.master
+    local arrow = arrows[master]
+    if not arrow or InCombatLockdown() then return end
+    measureSlot(master, masterBounds)
+    layoutArrow(master, arrow, masterBounds, screenSize())
+end
+
+function Launchers.RefreshLayout()
+    if InCombatLockdown() then return end
+    Launchers.LayoutMaster()
+    if not lastPickerIndex then return end
+    local sw, sh, scale = screenSize()
+    for owner, arrow in pairs(arrows) do
+        if arrow.isPickerSlotCurrent and not (owner.IsForbidden and owner:IsForbidden()) then
+            layoutArrow(owner, arrow, slotBounds[owner], sw, sh, scale)
+        end
+    end
 end
 
 local function queueSync(app)
@@ -266,7 +378,11 @@ local function watchBars(app)
     end
     if C_EditMode then events:RegisterEvent("EDIT_MODE_LAYOUTS_UPDATED") end
     events:SetScript("OnEvent", function(_, event, loadedName)
-        if InCombatLockdown() or (not macroArrowEnabled(app) and not lastPickerIndex) then return end
+        if InCombatLockdown() then return end
+        if event == "DISPLAY_SIZE_CHANGED" or event == "UI_SCALE_CHANGED" or event == "PLAYER_REGEN_ENABLED" then
+            Launchers.LayoutMaster()
+        end
+        if not macroArrowEnabled(app) and not lastPickerIndex then return end
         if event == "ADDON_LOADED" and loadedName ~= "Bartender4" then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
         -- macro identity now, even if a bar repaint is already queued.
@@ -301,16 +417,11 @@ function Launchers.SyncMaster(app, visible)
     if InCombatLockdown() then return end
     local master = NS.UI.master
     if not master then return end
+    watchBars(app)
     local arrow = arrows[master] or createArrow(app, master)
-    local width = math.min(24, master:GetWidth() * 0.8)
-    sizeArrow(arrow, width)
     visible = visible and not NS.Gamepad.Enabled() and (app.db.showPickerArrow ~= false or app.tutorialPickerRoute == "master")
-    local headroom = visible and (tabGap + arrow:GetHeight()) or 0
-    if master.pickerHeadroom ~= headroom then
-        master:SetClampRectInsets(0, 0, headroom, 0)
-        master.pickerHeadroom = headroom
-    end
     if arrow:IsShown() ~= visible then arrow:SetShown(visible) end
+    Launchers.LayoutMaster()
 end
 
 function Launchers.Sync(app)
@@ -322,9 +433,9 @@ function Launchers.Sync(app)
     local index = GetActionInfo and pickerIndex(app)
     if not index and not lastPickerIndex then return end
     lastPickerIndex = index
-    local screenHeight = UIParent:GetHeight() * UIParent:GetEffectiveScale()
-    local layoutChanged = screenHeight ~= lastScreenHeight
-    lastScreenHeight = index and screenHeight
+    local sw, sh, scale = screenSize()
+    local layoutChanged = sw ~= lastScreenWidth or sh ~= lastScreenHeight or scale ~= lastScale
+    lastScreenWidth, lastScreenHeight, lastScale = sw, sh, index and scale
     local function syncSlot(owner, bartender, mainBar)
         if not owner or (owner.IsForbidden and owner:IsForbidden()) or (not bartender and not owner.GetPagedID) then return end
         local arrow = arrows[owner]
@@ -335,8 +446,7 @@ function Launchers.Sync(app)
             layoutChanged = true
         end
         if not arrow then return end
-        if bartender and index then syncBartenderLayout(owner, arrow) end
-        sizeArrow(arrow, math.min(18, owner:GetWidth() * 0.65, owner:GetHeight() * 0.6))
+        if bartender and index and syncBartenderLayout(owner, arrow) then layoutChanged = true end
         if arrow:GetAttribute("qtMacroIndex") ~= index then arrow:SetAttribute("qtMacroIndex", index) end
         if not bartender and shown ~= (arrow.combatHideRegistered == true) then
             if shown then RegisterStateDriver(arrow, "visibility", "[combat] hide")
@@ -348,15 +458,14 @@ function Launchers.Sync(app)
     for position, name in ipairs(slotNames) do syncSlot(_G[name], false, position <= 12) end
     for owner in pairs(bartenderButtons) do syncSlot(owner, true) end
     if index and layoutChanged then
-        for owner, arrow in pairs(arrows) do
-            if arrow.isPickerSlotCurrent then
-                local above = fitsAbove(owner, arrow, screenHeight)
-                if arrow.aboveSlot ~= above then
-                    arrow:ClearAllPoints()
-                    arrow:SetPoint(above and "BOTTOM" or "TOP", owner, "TOP", 0, above and tabGap or -tabGap)
-                    arrow.aboveSlot = above
-                end
+        for start = 1, #slotNames, 12 do
+            local key = nativeDirectionKey(start)
+            for i = start, start + 11 do
+                local owner = _G[slotNames[i]]
+                local arrow = arrows[owner]
+                if arrow and not (owner.IsForbidden and owner:IsForbidden()) then setDirectionKey(arrow, key) end
             end
         end
+        Launchers.RefreshLayout()
     end
 end

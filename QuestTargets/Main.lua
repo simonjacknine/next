@@ -72,14 +72,18 @@ local function renderEntries(app)
     app.renderedProximityRevision = NS.Proximity.QuestRevision()
 end
 
-local function syncNativeQuestFocus(app, active)
+local function nativeQuestID()
     local getQuestID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID
     if type(getQuestID) ~= "function" then return end
     local questID = getQuestID()
     if not Core.Readable(questID) then return end
-    questID = type(questID) == "number" and questID > 0 and questID or 0
+    return type(questID) == "number" and questID > 0 and questID or 0
+end
+
+local function syncNativeQuestFocus(app, active)
+    local questID = nativeQuestID()
     local previous = app.nativeFocusQuestID
-    if questID == previous then return end
+    if questID == nil or questID == previous then return end
     app.nativeFocusQuestID = questID
     if active[questID] then
         app.db.focusQuestID = questID
@@ -335,6 +339,11 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         app:Schedule(app.zoneDirty == "check")
     elseif not app.loggedIn then
         return
+    elseif event == "SUPER_TRACKING_CHANGED" then
+        -- Moving navigation waypoints share this event with quest focus.
+        -- Only a changed quest needs the normal deferred refresh.
+        local questID = nativeQuestID()
+        if questID == nil or questID ~= app.nativeFocusQuestID then app:Schedule() end
     elseif event == "QUEST_REMOVED" or event == "QUEST_TURNED_IN" then
         if Core.Readable(loadedName) and type(loadedName) == "number" then
             app.removedQuests = app.removedQuests or {}

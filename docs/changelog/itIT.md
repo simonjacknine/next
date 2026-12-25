@@ -1,14 +1,22 @@
 # Next – Note di aggiornamento
 
-## 1.9.19 – Anteprima
+## 1.9.20 – 24 dicembre 2026
+
+### I miei bersagli
+- Se includi **I miei bersagli** nella ricerca, puoi selezionare di nuovo i PNG amichevoli salvati con il **pulsante principale**, la sua scorciatoia o la **macro di Next!**.
+- Se una pressione non basta per scorrere tutta la lista, il **pulsante principale** dà la precedenza ai bersagli delle missioni rispetto a quelli salvati. Per cercare solo nella tua lista, attiva il pulsante **I miei bersagli** in **Pulsanti e barra**.
+- Se non trovi un bersaglio mentre ti muovi, alla pressione successiva la ricerca prosegue con i nomi rimanenti anche nelle liste lunghe.
+
+## 1.9.19 – 23 dicembre 2026
+
+### Selettore dei bersagli
+- **Novità – Percorsi in WoW Forever.** Con **Shortest Path Forever** e **QuestieDB** attivi, usa **Maiusc + clic sinistro** fuori dal combattimento su un bersaglio di missione o un nome in **I miei bersagli**. Vedrai il percorso verso il punto di comparsa noto più vicino, anche su un altro continente se se ne conosce uno solo. Il suggerimento mostra entrambe le azioni.
+- **Novità – Direzione di apertura.** Puoi aprire il selettore **sotto** una barra orizzontale. Per le barre verticali scegli **sinistra** o **destra**, oppure lascia che Next! scelga il lato con più spazio. La **freccia** compare sul lato del pulsante in cui si apre il selettore e lo segue quando cambia lato al bordo dello schermo. Funziona anche con **Bartender4**.
+- Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
+- Con il **selettore dei bersagli** chiuso, il movimento aggiorna solo l’ordine dei bersagli. Se la missione selezionata resta la stessa, i cambi di punto di passaggio non fanno più rileggere il registro delle missioni.
 
 ### Questie
 - Le **icone di Next!** restano accanto alle rispettive missioni quando sposti il pannello di Questie. Se trascini il bordo per rimpicciolirlo, le icone scompaiono appena non c’è più spazio per mostrarle per intero.
-
-### Selettore dei bersagli
-- **Novità – Shortest Path Forever.** In WoW Forever, espandi una missione nel selettore dei bersagli. Fuori dal combattimento, usa **Maiusc + clic** su un nemico per raggiungere un punto di comparsa noto.
-- **Novità – Direzione di apertura.** Con la barra verticale puoi aprire il selettore **a sinistra** o **a destra**, con quella orizzontale **verso il basso**. Se manca spazio vicino al bordo dello schermo, si apre dall’altro lato. Con **Bartender4** il selettore segue l’orientamento di ogni barra.
-- Ora puoi salvare e selezionare PNG amichevoli in **I miei bersagli** senza attaccarli.
 
 ## 1.9.18 – 22 dicembre 2026
 

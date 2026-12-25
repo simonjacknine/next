@@ -131,9 +131,10 @@ local function filterRows(panel, app)
     local rows = {}
     local query = panel.query
     local function match(value) return lower(value):find(query, 1, true) ~= nil end
-    local navigation = not panel.personal and NS.ShortestPath.Available()
+    local navigation = NS.ShortestPath.Available() ~= nil
+    if navigation and #app.db.myTargets > 0 then NS.Proximity.PrepareNameIndex(app.resolutionProvider) end
     local function mob(name, personal, quest)
-        rows[#rows + 1] = {name=name, refs={}, personal=personal, routeQuest=navigation and quest or nil}
+        rows[#rows + 1] = {name=name, refs={}, personal=personal, canRoute=navigation, routeQuest=quest}
     end
     if panel.personal then
         for _, name in ipairs(app.db.myTargets) do
@@ -160,7 +161,8 @@ end
 local function updateRowTooltip(entry)
     GameTooltip:SetText(entry.title or entry.name)
     for _, name in ipairs(entry.nameList or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
-    if entry.routeQuest and not InCombatLockdown() then
+    if entry.canRoute and not InCombatLockdown() and NS.ShortestPath.Available() then
+        GameTooltip:AddLine(L("pickerTargetHint"), 1, 1, 1, true)
         GameTooltip:AddLine(L("pickerRouteHint"), 1, 0.82, 0, true)
     end
     GameTooltip:Show()
@@ -184,18 +186,19 @@ local function render(panel, app)
             row.save:SetPoint("TOPRIGHT", -6, y)
         end
         local entry = entries[offset + i]
-        if entry then entry.proximityKey = entry.nameList and table.concat(entry.nameList, "\n") or entry.name end
+        local key = entry and (entry.nameList and table.concat(entry.nameList, "\n") or entry.name)
         if not row.entry or not entry or row.entry.questID ~= entry.questID
-            or row.entry.personal ~= entry.personal or row.entry.proximityKey ~= entry.proximityKey then
+            or row.entry.personal ~= entry.personal or row.entry.proximityKey ~= key then
             row.fallbackIndex, row.fallbackFinisherIndex, row.proximityKey = nil, nil, nil
         end
+        if entry then entry.proximityKey = key end
         row.entry = entry
         row.feedback = entry and entry.personal and "myTargets" or "questList"
         local macro = preparedMacro(app, row)
         if row:GetAttribute("macrotext1") ~= macro then row:SetAttribute("macrotext1", macro) end
         -- Blizzard SecureTemplates: an empty modified type explicitly suppresses
         -- the secure action, including on failure or during combat lockdown.
-        local shiftType = entry and entry.routeQuest and "" or nil
+        local shiftType = entry and entry.canRoute and "" or nil
         if row:GetAttribute("shift-type1") ~= shiftType then row:SetAttribute("shift-type1", shiftType) end
         row:SetShown(entry ~= nil)
         row.arrow:SetShown(entry ~= nil and entry.questID ~= nil)
@@ -251,7 +254,13 @@ local function render(panel, app)
     panel.next:SetAlpha(panel.page < pages and 1 or 0.4)
     local count = math.max(1, math.min(ROWS, #entries - offset))
     local padHeight = Pad.Refresh(panel, math.min(ROWS, #entries - offset), pages)
-    panel:SetHeight(listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3) + padHeight)
+    local height = listTop + count * ROW_HEIGHT + ((pages > 1 or panel.personal) and 27 or 3) + padHeight
+    panel:SetHeight(height)
+    -- Expanding a quest must not move the close tab under the pointer.
+    if not panel:IsShown() and panel.closedHeight ~= height then
+        panel.closedHeight = height
+        NS.PickerLaunchers.RefreshLayout()
+    end
 end
 
 -- Keep surviving quests and mobs in their displayed order under the pointer.
@@ -291,7 +300,9 @@ local function updateQuests(panel, app, retain)
 end
 
 local function setDirection(panel, key, value)
-    if panel:GetAttribute(key) ~= value then panel:SetAttribute(key, value) end
+    if panel:GetAttribute(key) == value then return false end
+    panel:SetAttribute(key, value)
+    return true
 end
 
 -- A Bartender4 slot can be on a different axis from the Next! bar. Prepare
@@ -301,11 +312,13 @@ function Picker.SyncDirection(app)
     if not panel or not app.db or InCombatLockdown() then return end
     local horizontal = app.db.pickerOpenDown and "down" or nil
     local vertical = app.db.pickerOpenRight and "right" or app.db.pickerOpenLeft and "left" or nil
-    local direction = horizontal
-    if app.db.masterOrientation == "vertical" then direction = vertical end
+    local direction, key = horizontal, "qtHorizontalDirection"
+    if app.db.masterOrientation == "vertical" then direction, key = vertical, "qtVerticalDirection" end
     setDirection(panel, "qtDirection", direction)
-    setDirection(panel, "qtHorizontalDirection", horizontal)
-    setDirection(panel, "qtVerticalDirection", vertical)
+    local changed = setDirection(panel, "qtLauncherKey", key)
+    if setDirection(panel, "qtHorizontalDirection", horizontal) then changed = true end
+    if setDirection(panel, "qtVerticalDirection", vertical or "auto") then changed = true end
+    if changed then NS.PickerLaunchers.RefreshLayout() end
 end
 
 local function reset(panel, app, sample)
@@ -409,7 +422,7 @@ local function addRow(panel, app, index)
     if row.caption.SetWordWrap then row.caption:SetWordWrap(false) end
     row:SetScript("PreClick", function(self, mouse, down)
         if mouse ~= "LeftButton" or down or not self.entry or self.entry.tutorial then return end
-        if self.entry.routeQuest and IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
+        if self.entry.canRoute and IsShiftKeyDown() and not IsControlKeyDown() and not IsAltKeyDown() then
             panel.selection = not InCombatLockdown() and {row=self, entry=self.entry, route=true} or nil
             return
         end
@@ -430,7 +443,7 @@ local function addRow(panel, app, index)
         if not attempt or attempt.row ~= self then return end
         if attempt.route then
             panel.selection = nil
-            if self.entry == attempt.entry and NS.ShortestPath.Navigate(app, self.entry.routeQuest, self.entry.name)
+            if self.entry == attempt.entry and NS.ShortestPath.Navigate(app, self.entry)
                 and not InCombatLockdown() then
                 panel:Hide()
             end
@@ -649,6 +662,14 @@ local function create(app)
             return
         end
         local locked = event == "PLAYER_REGEN_DISABLED"
+        if panel:IsShown() and app.db and app.db.showTooltips then
+            for _, row in ipairs(panel.rows) do
+                if row.entry and row.entry.canRoute and GameTooltip:IsOwned(row) then
+                    updateRowTooltip(row.entry)
+                    break
+                end
+            end
+        end
         if not locked then Pad.SyncShortcuts() end
         if locked then panel.search:ClearFocus() end
         controls:SetShown(not locked and not panel.tutorial)
@@ -718,6 +739,12 @@ function Picker.Prepare(app)
     if not changed and not panel.orderHeld then return end
     if not panel:IsShown() then
         if newContent or panel.orderHeld then reset(panel, app); return end
+        if NS.Proximity.OnlyMovedSince(panel.revision) and app.resolutionProvider == NS.Proximity.provider
+            and not app.zoneDirty then
+            panel.revision = viewRevision(panel)
+            if NS.PickerModel.Order(panel.quests, true) then render(panel, app) end
+            return
+        end
         -- Keep the hidden combat page ready, without resetting controls or
         -- touching protected rows when movement left their order unchanged.
         local old = panel.quests
@@ -749,7 +776,8 @@ end
 -- Use the opposite edge when the preferred side is too small. If neither
 -- fits, use the larger side and let SetClampedToScreen keep the menu usable.
 local function placePicker(panel, anchor)
-    local key = anchor and anchor.pickerBound and anchor:GetAttribute("qtDirectionKey")
+    local tab = anchor and anchor.pickerBound and anchor:GetAttribute("qtTabSpace")
+    local key = tab and (anchor:GetAttribute("qtDirectionKey") or panel:GetAttribute("qtLauncherKey"))
     local direction = panel:GetAttribute(key or "qtDirection")
     local scale = UIParent:GetEffectiveScale()
     local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
@@ -758,11 +786,9 @@ local function placePicker(panel, anchor)
         panel:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         return
     end
-    local x, y, width, height, gap
+    local x, y, width, height, gap, clearance
     if anchor then
-        -- The arrow sits inside or above its button. Clear the whole
-        -- button when opening below it or to its side.
-        if direction and anchor.pickerBound then anchor = anchor:GetParent() or anchor end
+        if tab then anchor = anchor:GetParent() or anchor end
         local factor = anchor:GetEffectiveScale()
         x, y, width, height = anchor:GetRect()
         if not x or not y or not width or not height or not factor or factor <= 0 then
@@ -771,30 +797,22 @@ local function placePicker(panel, anchor)
         end
         factor = factor / scale
         x, y, width, height, gap = x * factor, y * factor, width * factor, height * factor, 3
+        clearance = (tab or 0) * factor
     else
         x, y = GetCursorPosition()
         x, y, width, height, gap = (x or 0) / scale, (y or 0) / scale, 0, 0, 0
     end
+    local side = NS.PickerLaunchers.OpenSide(direction, x, y, width, height, sw, sh, pw, ph, gap)
+    gap = gap + (clearance or 0)
     local point, edge, dx, dy
-    if direction == "left" or direction == "right" then
-        local roomRight = sw - x - width
-        local openLeft = direction == "left"
-        local available = openLeft and x or roomRight
-        if available < pw + gap and x ~= roomRight then openLeft = x > roomRight end
-        if openLeft then
-            point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
-        else
-            point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0
-        end
+    if side == "left" then
+        point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
+    elseif side == "right" then
+        point, edge, dx, dy = "TOPLEFT", "TOPRIGHT", gap, 0
+    elseif side == "down" then
+        point, edge, dx, dy = "TOPLEFT", "BOTTOMLEFT", 0, -gap
     else
-        local above = sh - y - height
-        local below = direction == "down" and (y >= ph + gap or y >= above)
-            or (not direction and above < ph + gap)
-        if below then
-            point, edge, dx, dy = "TOPLEFT", "BOTTOMLEFT", 0, -gap
-        else
-            point, edge, dx, dy = "BOTTOMLEFT", "TOPLEFT", 0, gap
-        end
+        point, edge, dx, dy = "BOTTOMLEFT", "TOPLEFT", 0, gap
     end
     if anchor then panel:SetPoint(point, anchor, edge, dx, dy)
     else panel:SetPoint(point, UIParent, "BOTTOMLEFT", x, y) end
@@ -832,7 +850,11 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
         -- Restricted handlers cannot call placePicker. The same edge rules
         -- apply to the live button rectangle and the normalized cursor.
         local position = anchor and [[
-                ref = direction and self:GetParent() or self
+                local tab = self:GetAttribute("qtTabSpace")
+                if tab then
+                    direction = control:GetAttribute(self:GetAttribute("qtDirectionKey") or control:GetAttribute("qtLauncherKey"))
+                end
+                ref = tab and self:GetParent() or self
                 local x, y, w, h = ref:GetRect()
                 local scale, parentScale = ref:GetEffectiveScale(), screen:GetEffectiveScale()
                 if not x or not y or not w or not h or not scale or scale <= 0 or not parentScale or parentScale <= 0 then
@@ -842,11 +864,11 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
                 end
                 local f = scale / parentScale
                 x, y, w, h = x*f, y*f, w*f, h*f
-                local gap = 3
+                local gap, clearance = 3, (tab or 0) * f
             ]] or [[
                 local x, y = self:GetMousePosition()
                 x, y = (x or 0.5) * sw, (y or 0.5) * sh
-                local w, h, gap = 0, 0, 0
+                local w, h, gap, clearance = 0, 0, 0, 0
             ]]
         -- Toggling is the entire action. Returning false consumes the click
         -- before the unused SecureActionButtonTemplate handler runs.
@@ -861,15 +883,16 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
                 if control:GetAttribute("qtPad") or not sw or not sh or not pw or not ph then
                     control:SetPoint("CENTER", screen, "CENTER", 0, 0)
                 else
-                    local direction = control:GetAttribute(self:GetAttribute("qtDirectionKey") or "qtDirection")
+                    local direction = control:GetAttribute("qtDirection")
                     local ref
             ]] .. position .. [[
                     local point, edge, dx, dy
-                    if direction == "left" or direction == "right" then
+                    if direction == "left" or direction == "right" or direction == "auto" then
                         local roomRight = sw - x - w
                         local openLeft = direction == "left"
                         local available = openLeft and x or roomRight
-                        if available < pw + gap and x ~= roomRight then openLeft = x > roomRight end
+                        if direction == "auto" or (available < pw + gap and x ~= roomRight) then openLeft = x > roomRight end
+                        gap = gap + clearance
                         if openLeft then
                             point, edge, dx, dy = "TOPRIGHT", "TOPLEFT", -gap, 0
                         else
@@ -879,6 +902,7 @@ function Picker.BindLauncher(app, launcher, anchor, outOfCombatOnly)
                         local above = sh - y - h
                         local below = direction == "down" and (y >= ph + gap or y >= above)
                             or (not direction and above < ph + gap)
+                        gap = gap + clearance
                         if below then
                             point, edge, dx, dy = "TOPLEFT", "BOTTOMLEFT", 0, -gap
                         else

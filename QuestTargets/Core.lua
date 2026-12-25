@@ -249,6 +249,10 @@ function Core.TapAvailable(unit)
     return Core.TapDenied(unit) == false
 end
 
+local function personalName(entry, name)
+    return entry.personal or (entry.personalNames and entry.personalNames[name])
+end
+
 -- Rebuild on each hardware click: nameplate tokens can disappear or be reused.
 -- Never retain a token for combat targeting or estimate distance from list order.
 function Core.NextUnit(entry, entries, requireTap, rejectedName)
@@ -280,7 +284,7 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
                 local name, guid = Core.SafeName(UnitName(unit)), UnitGUID and UnitGUID(unit)
                 local identity = readable(guid) and type(guid) == "string" and guid or unit
                 local questNPC = not hostile and entry.finisherNames and entry.finisherNames[name]
-                if name and names[name] and (hostile or questNPC or (entry.personal and hostile == false))
+                if name and names[name] and (hostile or questNPC or (hostile == false and personalName(entry, name)))
                     and not seen[identity] then
                     if not requireTap or Core.TapAvailable(unit) then
                         seen[identity] = true
@@ -314,9 +318,18 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
     return candidates[1] and candidates[1].unit, candidates[1] and candidates[1].friendly, closestDenied
 end
 
--- Allow roughly two seconds of running between failed mixed Master attempts.
--- A ranking change, map change or larger jump always starts a fresh search.
+-- Keep the successful page within a short walk. On a miss, finish searching
+-- the remaining names on this map even if the player travels farther.
 local MIXED_STEP_YARDS = 15
+
+local function continuingPass(entry, state)
+    local pass = state.searchPass
+    if not pass or pass.key ~= entry.searchKey or state.fallbackMobCount ~= entry.mobCount then return end
+    local old, now = state.fallbackPosition, NS.Proximity and NS.Proximity.position
+    if old == now or (old and now and old.mapID == now.mapID and old.continent == now.continent) then
+        return pass
+    end
+end
 
 -- Reading the next page (e.g. to pre-arm a slot) must not spend a click.
 -- All Master inputs use the same cursor and invalidate it on the same move.
@@ -327,13 +340,33 @@ function Core.SearchStart(entry, state)
     local proximity = NS.Proximity
     if proximity then
         proximity.Order(entry)
-        if state.proximityKey ~= entry.proximityKey
-            or proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then return end
+        local pass = continuingPass(entry, state)
+        if state.proximityKey ~= entry.proximityKey then
+            -- A numeric cursor no longer identifies the same names after a re-sort.
+            if pass and entry.distanceOrder then return nil, nil, pass.tried end
+            return
+        end
+        if not pass and proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then return end
     end
     return state.fallbackIndex, state.fallbackFinisherIndex
 end
 
-function Core.SetSearchStart(entry, state, index, finisher)
+function Core.SetSearchStart(entry, state, index, finisher, macro)
+    local pass
+    if entry.searchKey and macro and index and #entry.nameList > 1 then
+        pass = continuingPass(entry, state) or {key=entry.searchKey, tried={}, count=0}
+        -- Only count commands that fit the actual secure page, including the
+        -- gamepad's unconditional first name and compact single-name fallback.
+        for target in macro:gmatch("/targetexact ([^\n]+)") do
+            local name = target:gsub("^%[noexists%] ", "")
+            if entry.names[name] and not pass.tried[name] then
+                pass.tried[name] = true
+                pass.count = pass.count + 1
+            end
+        end
+        if pass.count >= #entry.nameList then pass = nil end
+    end
+    state.searchPass = pass
     state.proximityKey = entry.proximityKey
     state.fallbackMobCount = entry.mobCount
     state.fallbackPosition = NS.Proximity and NS.Proximity.position
@@ -344,15 +377,14 @@ end
 -- in PostClick or the matching macro callback. A stale edit never spends it.
 function Core.BeginSearch(attempt)
     if not attempt or attempt.click ~= Core.lastClick then return end
-    Core.SetSearchStart(attempt.entry, attempt.state, attempt.nextIndex, attempt.nextFinisher)
+    Core.SetSearchStart(attempt.entry, attempt.state, attempt.nextIndex, attempt.nextFinisher, attempt.macro)
     Core.pendingSearch = attempt
 end
 
--- Only called for a verified current target. In a combined search, a saved
--- name alone never qualifies for friendly feedback.
+-- Only called for a verified current target. Check its role, not the whole list.
 local function currentTargetFeedback(entry, settings)
-    local allowFriendly = entry.personal or (entry.finisherNames
-        and entry.finisherNames[Core.SafeName(UnitName("target"))])
+    local name = Core.SafeName(UnitName("target"))
+    local allowFriendly = personalName(entry, name) or (entry.finisherNames and entry.finisherNames[name])
     return Core.MarkerMacro(settings, true, allowFriendly)
 end
 
@@ -390,6 +422,7 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
     if validCurrent and not unit then
         -- A distant valid target may have no nameplate. Never clear it merely
         -- because there are no visible alternatives to cycle to.
+        if state then state.searchPass = nil end
         return currentTargetFeedback(entry, settings)
     end
     if not validCurrent and not unit and preserveEntry
@@ -401,14 +434,15 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         return currentTargetFeedback(preserveEntry, settings)
     end
     if not validCurrent and not unit then
-        local startIndex, finisherIndex = Core.SearchStart(entry, state)
+        local startIndex, finisherIndex, tried = Core.SearchStart(entry, state)
         if rejectedName and entry.nameList and entry.nameList[startIndex or 1] == rejectedName then
             startIndex = (startIndex or 1) % #entry.nameList + 1
         end
-        local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
+        local macro, nextIndex, nextFinisher, pageStart =
+            Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried)
         if state then
             local attempt = {state = state, entry = entry, macro = macro,
-                startIndex = startIndex, finisherIndex = finisherIndex,
+                startIndex = pageStart or startIndex, finisherIndex = finisherIndex,
                 nextIndex = nextIndex, nextFinisher = nextFinisher,
                 proximityKey = entry.proximityKey, click = Core.lastClick, requireTap = requireTap}
             if settings and settings.deferSearch then return macro, attempt end
@@ -416,16 +450,17 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         end
         return macro
     end
-    if state then state.fallbackIndex = nil; state.fallbackFinisherIndex = nil end
+    if state then state.fallbackIndex, state.fallbackFinisherIndex, state.searchPass = nil, nil, nil end
     -- A readable nameplate token is useful for detection, but direct secure
     -- targeting of that token fails on the tested client. Use its verified name.
     -- This is a name search, NOT selection of a particular same-name instance.
     local name = Core.SafeName(UnitName(unit))
     if not name then return (Core.EntryMacro(entry, settings, nil, nil, budget)) end
-    if requireTap or entry.personal or (entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
+    local personal = personalName(entry, name)
+    if requireTap or personal then
         Core.lastClick.name = name
         local restore = validCurrent and "\n/targetlasttarget [nocombat,noexists]" or ""
-        local macro = Core.Macro(name, settings, entry.personal, budget - #restore, not entry.personal)
+        local macro = Core.Macro(name, settings, personal, budget - #restore, not personal)
         return macro and macro .. restore or nil
     end
     Core.lastClick.path = "Namenssuche aus Namensplakette"
@@ -474,10 +509,8 @@ function Core.ValidCurrentTarget(entry, allowFriendly)
         or not readable(player) or player or not readable(hostile) then return false end
     local name = Core.SafeName(UnitName("target"))
     if not name then return false end
-    -- A saved personal row may target a friendly NPC directly. Its name
-    -- alone must never qualify a friendly for quest or guide searches.
     if entry.finisherNames and entry.finisherNames[name] then return true end
-    if not hostile and not allowFriendly and not (entry.personal and hostile == false) then return false end
+    if not hostile and not allowFriendly and not (hostile == false and personalName(entry, name)) then return false end
     return entry.names and entry.names[name] == true or (not entry.names and entry.name == name)
 end
 
@@ -504,6 +537,7 @@ function Core.ConfirmSearchResult()
         or not Core.SearchMacroMatches(entry, attempt.macro) then return end
     attempt.state.fallbackIndex = attempt.startIndex
     attempt.state.fallbackFinisherIndex = attempt.finisherIndex
+    attempt.state.searchPass = nil
     attempt.click.selected = "true"
     Core.pendingSearch = nil
 end
@@ -535,11 +569,9 @@ local function macroNames(entry, room, targetLine)
     if entry.macroOrders[room] then return entry.macroOrders[room] end
 
     local first, left, personalBytes = {}, room, 0
-    local displaced, friendly = false, false
+    local displaced = false
     for _, name in ipairs(names) do
-        if entry.hostileOnlyNames[name] then
-            -- A personal cleanup after a friendly ends the page (see below).
-            if friendly then displaced = true end
+        if entry.personalNames[name] then
             if personalBytes <= room then personalBytes = personalBytes + #targetLine(name) end
         else
             local cost = #targetLine(name)
@@ -547,14 +579,13 @@ local function macroNames(entry, room, targetLine)
             if cost > left and #first > 0 then break end
             first[#first + 1] = name
             left = left - cost
-            if entry.finisherNames[name] then friendly = true end
             if personalBytes > 0 and personalBytes > left then displaced = true end
         end
     end
     if displaced then
         local remaining = #first
         for _, name in ipairs(names) do
-            if remaining > 0 and not entry.hostileOnlyNames[name] then
+            if remaining > 0 and not entry.personalNames[name] then
                 remaining = remaining - 1
             else
                 first[#first + 1] = name
@@ -566,7 +597,7 @@ local function macroNames(entry, room, targetLine)
     return names
 end
 
-local function entryPage(entry, settings, startIndex, finisherIndex, budget)
+local function entryPage(entry, settings, startIndex, finisherIndex, budget, tried)
     if not entry or not entry.name then return end
     if not entry.names then return Core.Macro(entry.name, settings, entry.personal, budget) end
     budget = budget or Core.MACRO_BYTES
@@ -581,6 +612,7 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     local count = #entry.nameList
     if count == 0 then return end
     local function targetLine(name)
+        -- Legacy Master pages are still rebuilt to verify ownership at login.
         local cleanup = entry.hostileOnlyNames and entry.hostileOnlyNames[name] and "[dead][noharm]" or "[dead]"
         return "\n/targetexact [noexists] " .. name .. "\n/cleartarget " .. cleanup
     end
@@ -603,7 +635,7 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget)
             + #reserved + #tail > budget then
             for _ = 1, mobCount do
                 local name = entry.nameList[mobIndex]
-                local macro = Core.Macro(name, settings, nil, budget, entry.hostileOnlyNames and entry.hostileOnlyNames[name])
+                local macro = Core.Macro(name, settings, personalName(entry, name), budget)
                 mobIndex = mobIndex % mobCount + 1
                 if macro then return macro, mobIndex, -firstFinisher end
             end
@@ -639,7 +671,14 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     end
     local index = type(startIndex) == "number" and ((startIndex - 1) % count + 1) or 1
     local names = macroNames(entry, budget - #commands - #tail, targetLine)
-    local retryClosest, triedFriendly = false, false
+    if tried then
+        for i, name in ipairs(names) do
+            if not tried[name] then index = i; break end
+        end
+    end
+    -- If this page succeeds, reacquire from where the re-ranked search began.
+    local pageStart = tried and index or nil
+    local retryClosest, triedPersonal = false, false
     if entry.retryClosest and index ~= 1 then
         local closest = targetLine(names[1])
         -- Keep at least one slot for the next candidate, even with long names.
@@ -651,37 +690,37 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget)
     for offset = 1, count do
         if not retryClosest or index ~= 1 then
             local name = names[index]
-            -- [noexists] guards /targetexact only. The personal [noharm]
-            -- cleanup would otherwise clear an earlier friendly quest NPC.
-            if triedFriendly and entry.hostileOnlyNames[name] then break end
             local line = targetLine(name)
             if #commands + #line + #tail > budget then
                 if offset == 1 then return Core.Macro(name, settings,
-                    entry.personal or (entry.finisherNames and entry.finisherNames[name] == true), budget,
-                    entry.hostileOnlyNames and entry.hostileOnlyNames[name]), index % count + 1 end
+                    personalName(entry, name) or (entry.finisherNames and entry.finisherNames[name] == true), budget,
+                    entry.hostileOnlyNames and entry.hostileOnlyNames[name]), index % count + 1, nil, pageStart end
                 break
             end
             commands = commands .. line
-            if entry.mixedPersonal and entry.finisherNames[name] then triedFriendly = true end
+            if entry.personalNames and entry.personalNames[name] then triedPersonal = true end
         end
         index = index % count + 1
     end
-    return commands .. tail, index
+    -- A page of quest mobs alone must still require harm for pings and marks.
+    if triedPersonal and not hasFinishers then tail = Core.MarkerMacro(settings, false, true) end
+    return commands .. tail, index, nil, pageStart
 end
 
-function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget)
+function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried)
     -- A single name can exceed the remaining bytes even in compact mode.
     -- Follow the same cursors as a missed page, including alternating roles.
     -- Bound retries when no complete candidate fits; never split a UTF-8 name.
     local remaining
     repeat
-        local macro, nextIndex, nextFinisher = entryPage(entry, settings, startIndex, finisherIndex, budget)
+        local macro, nextIndex, nextFinisher, pageStart = entryPage(entry, settings, startIndex, finisherIndex, budget, tried)
+        tried = nil
         if macro and settings and settings.startEmpty then
             -- The first name on this page is unconditional. Later names must
             -- still respect a successful match, including on rotated pages.
             macro = macro:gsub("\n/targetexact %[noexists%] ", "\n/targetexact ", 1)
         end
-        if macro or not nextIndex then return macro, nextIndex, nextFinisher end
+        if macro or not nextIndex then return macro, nextIndex, nextFinisher, pageStart end
         remaining = (remaining or #entry.nameList * (nextFinisher and 2 or 1)) - 1
         startIndex, finisherIndex = nextIndex, nextFinisher
     until remaining <= 0

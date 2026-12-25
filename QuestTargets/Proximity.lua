@@ -13,6 +13,7 @@ local function reset(db)
         and P.converter == db.EraToForever then return end
     P.provider, P.flavor, P.support, P.converter = db, flavor, db.Support, db.EraToForever
     P.spawns, P.names, P.points, P.distances, P.maps, P.lookedUpNames = {}, {}, {}, {}, nil, nil
+    P.nearestAreas = {}
     P.failedSpawns, P.retryAt, P.retryDelay, P.mapsPending, P.fullRetry = {}, nil, nil, nil, nil
     P.incompletePoints = {}
     P.revision = P.revision + 1
@@ -218,6 +219,12 @@ function P.QuestRevision()
     return P.mapRevision or 0
 end
 
+-- Only reuse the zone filter when a move on this map was the sole change
+-- since the last view. New names, retries and map transitions need a rebuild.
+function P.OnlyMovedSince(revision)
+    return revision ~= nil and P.revision == revision + 1 and P.moveRevision == P.revision
+end
+
 -- Sample from targeting clicks and opt-in action bar macro updates.
 function P.Sample()
     local ok, position = pcall(playerPosition)
@@ -237,7 +244,11 @@ function P.Sample()
         P.mapContinents = {[position.mapID] = position.continent}
     end
     if not previous or not position or position.mapID ~= previous.mapID
-        or position.continent ~= previous.continent then P.mapRevision = P.revision + 1 end
+        or position.continent ~= previous.continent then
+        P.mapRevision = P.revision + 1
+    else
+        P.moveRevision = P.revision + 1
+    end
     P.position, P.distances = position, {}
     P.revision = P.revision + 1
     return true
@@ -258,27 +269,47 @@ local function isOnCurrentContinent(mapID)
     return not continent or continent == P.position.continent
 end
 
+local function needsConversion()
+    if P.flavor ~= "Vanilla" then return false end
+    local interface = GetBuildInfo and select(4, GetBuildInfo())
+    return not (type(interface) == "number" and interface >= 11500 and interface < 11600)
+end
+
+local function validCoordinates(x, y)
+    return number(x) and number(y) and x >= 0 and y >= 0 and x <= 100 and y <= 100
+end
+
+local function spawnCoordinates(coord)
+    if type(coord) ~= "table" then return end
+    local x, y = coord[1], coord[2]
+    if validCoordinates(x, y) then return x, y end
+end
+
+local function normalizedSpawn(areaID, x, y, convert)
+    if convert then
+        if type(P.converter) == "function" then x, y = P.converter(areaID, x, y)
+        elseif changedFrames[areaID] then return end
+        if not validCoordinates(x, y) then return end
+    end
+    return x / 100, y / 100
+end
+
+local function projectSpawn(mapID, areaID, x, y, convert)
+    x, y = normalizedSpawn(areaID, x, y, convert)
+    if x then return world(mapID, CreateVector2D(x, y)) end
+end
+
 local function projectSpawns(spawns, onlyMap)
     local result, incomplete = {}, nil
-    local mapping = maps()
-    local interface = GetBuildInfo and select(4, GetBuildInfo())
-    local classicEra = type(interface) == "number" and interface >= 11500 and interface < 11600
+    local mapping, convert = maps(), needsConversion()
     for areaID, coords in pairs(spawns or {}) do
         local mapID = mapping[areaID]
         if number(mapID) and mapID > 0 and type(coords) == "table" and #coords > 0
             and (onlyMap == mapID or (not onlyMap and isOnCurrentContinent(mapID))) then
             for _, coord in ipairs(coords) do
-                local x, y = type(coord) == "table" and coord[1], type(coord) == "table" and coord[2]
-                if number(x) and number(y) and x >= 0 and y >= 0 and x <= 100 and y <= 100 then
-                    local ok, point = pcall(function()
-                        if P.flavor == "Vanilla" and not classicEra then
-                            if type(P.converter) == "function" then x, y = P.converter(areaID, x, y)
-                            elseif changedFrames[areaID] then return end
-                        end
-                        if number(x) and number(y) then
-                            return world(mapID, CreateVector2D(x / 100, y / 100))
-                        end
-                    end)
+                local x, y = spawnCoordinates(coord)
+                if x then
+                    local ok, point = pcall(projectSpawn, mapID, areaID, x, y, convert)
                     if ok and point then
                         point.areaID = areaID
                         result[#result + 1] = point
@@ -330,17 +361,36 @@ end
 
 function P.Distance(name, areas)
     if not P.position or not P.names or not P.names[name] then return end
-    if not areas and P.distances[name] ~= nil then return P.distances[name] or nil end
-    local best, pos = nil, P.position
+    -- The master has often just found the nearest point. A filtered picker
+    -- can reuse that result only when its zone filter admits that point.
+    local cached = P.distances[name]
+    if cached ~= nil and (not areas or not cached or areas[P.nearestAreas[name]]) then return cached or nil end
+    local best, nearest, pos = nil, nil, P.position
     for npcID in pairs(P.names[name]) do
-        local distance = distanceToPoints(npcPoints(npcID), pos, areas)
-        if distance and (not best or distance < best) then best = distance end
+        local distance, point = distanceToPoints(npcPoints(npcID), pos, areas)
+        if distance and (not best or distance < best) then best, nearest = distance, point end
     end
-    if not areas then P.distances[name] = best or false end
+    if not areas then
+        P.distances[name], P.nearestAreas[name] = best or false, nearest and nearest.areaID
+    end
     return best
 end
 
--- Route only a known quest NPC. Reuse the projected spawn cache and convert
+-- World distances cannot be compared across continents. A single known
+-- destination needs no distance comparison and SPF can plan the crossing.
+local function uniqueDestination(spawns, areas)
+    local area, coords = next(spawns)
+    if not area or next(spawns, area) or (areas and not areas[area])
+        or type(coords) ~= "table" or #coords ~= 1 then return end
+    local map = maps()[area]
+    if not number(map) or map <= 0 or map % 1 ~= 0 then return end
+    local rawX, rawY = spawnCoordinates(coords[1])
+    if not rawX then return end
+    local ok, x, y = pcall(normalizedSpawn, area, rawX, rawY, needsConversion())
+    if ok and x and (x ~= 0 or y ~= 0) then return map, x, y end
+end
+
+-- Route only a resolved NPC. Reuse the projected spawn cache and convert
 -- just the nearest point back from world yards to normalized UI map units.
 function P.NearestSpawn(db, npcID, areas)
     if not db or db ~= P.provider or not P.spawns[npcID] or not P.position
@@ -348,7 +398,7 @@ function P.NearestSpawn(db, npcID, areas)
     local ok, pos = pcall(playerPosition)
     if not ok or not pos or pos.mapID ~= P.position.mapID or pos.continent ~= P.position.continent then return end
     local _, nearest = distanceToPoints(npcPoints(npcID), pos, areas)
-    if not nearest then return end
+    if not nearest then return uniqueDestination(P.spawns[npcID], areas) end
     local valid, map, x, y = pcall(function()
         local id, xy = C_Map.GetMapPosFromWorldPos(pos.continent, {x=nearest.x, y=nearest.y}, nearest.mapID)
         if NS.Core.Readable(xy) and xy then return id, xy.x, xy.y end
@@ -362,7 +412,7 @@ end
 -- current providers in batches so clicking a guide button does not do that work.
 local indexState = setmetatable({}, {__mode = "k"})
 function P.PrepareNameIndex(db)
-    if not db or type(db.Npc.IdsByName) ~= "function" then return end
+    if not db or not db.Npc or type(db.Npc.IdsByName) ~= "function" then return end
     local build = db.Npc.BuildNameIndexAsync
     if type(build) ~= "function" or not C_Timer or not C_Timer.After then return true end
     if not indexState[db] then
@@ -377,6 +427,24 @@ function P.PrepareNameIndex(db)
         C_Timer.After(0, advance)
     end
     return indexState[db] == "ready"
+end
+
+-- Saved targets only store a name. Resolve it against the complete localized
+-- index, never a partial set of IDs from active quests or guide steps.
+function P.NearestNamedSpawn(db, name)
+    if not P.PrepareNameIndex(db) then
+        if db and indexState[db] == "loading" then return nil, "loading" end
+        return
+    end
+    local ok, ids = pcall(db.Npc.IdsByName, name)
+    if not ok or type(ids) ~= "table" or #ids ~= 1 then return end
+    local id = ids[1]
+    if not number(id) or id <= 0 or id % 1 ~= 0 then return end
+    reset(db)
+    -- Read only this NPC on demand, without registering it for quest ranking
+    -- or scheduling repeated quest refreshes for a missing optional spawn.
+    if not P.spawns[id] and not P.failedSpawns[id] then readSpawns(db, id) end
+    return P.NearestSpawn(db, id)
 end
 
 function P.RegisterName(db, name)
@@ -428,13 +496,7 @@ function P.Order(entry, force)
     if entry.distanceOrder or mixedQuests then entry.name = entry.nameList[1] end
     entry.proximityRevision = P.revision
     entry.proximityKey = table.concat(entry.nameList, "\n")
-    if entry.mixedPersonal then
-        -- A name changing role can change the macro pages without changing
-        -- the ranked names. A saved cursor is only valid for the same layout.
-        local roles = {}
-        for i, name in ipairs(entry.nameList) do
-            roles[i] = entry.hostileOnlyNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
-        end
-        entry.proximityKey = entry.proximityKey .. "\0" .. (entry.distanceOrder and "d" or "q") .. table.concat(roles)
+    if entry.searchKey then
+        entry.proximityKey = entry.proximityKey .. "\0" .. (entry.distanceOrder and "d" or "q") .. entry.searchKey
     end
 end

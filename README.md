@@ -60,7 +60,7 @@ hotkey and macro without restarting the search.
 | Search one quest | Open the **Target Tracker** with `/qt` and click the compass beside the quest. |
 | Keep targeting that quest | Right-click its icon to focus it and bind **Target focused quest** to a second key. Your main key still searches all enabled sources. |
 | Pick one mob from a quest | Click the three gold arrows above the master compass. Expand the quest in the **Target picker** and choose a mob. |
-| Find an NPC again | Save your current target in the tracker or add it by name. Open **My Targets** in the picker to select it again. This also works for friendly NPCs without attacking them. |
+| Find an NPC again | Save your current target in the tracker or add it by name. Select it from **My Targets** in the picker. With **Search all modules** and **Search My Targets** enabled, the master compass, its keybind and the Next! macro also find saved friendly NPCs without attacking them. |
 
 Under **Buttons & Bar → Target picker**, choose **left** or **right** for a
 vertical bar and **down** for a horizontal bar. If your vertical bar sits on

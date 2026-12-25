@@ -9,8 +9,8 @@ local function sameRanking(entry, previous)
         or previous.title ~= entry.title or previous.mobCount ~= entry.mobCount then return false end
     for _, name in ipairs(entry.nameList) do
         if entry.finisherNames[name] ~= previous.finisherNames[name]
-            or (entry.hostileOnlyNames and entry.hostileOnlyNames[name])
-                ~= (previous.hostileOnlyNames and previous.hostileOnlyNames[name]) then return false end
+            or (entry.personalNames and entry.personalNames[name])
+                ~= (previous.personalNames and previous.personalNames[name]) then return false end
         local points, old = entry.mapPoints[name], previous.mapPoints[name]
         if points ~= old then
             if not points or not old or #points ~= #old then return false end
@@ -76,14 +76,25 @@ function Engine.Rank(base, previous, title, personalNames, collect, ...)
         add(base.nameList, base.finisherNames)
     end
     if personal then
-        entry.hostileOnlyNames = {}
-        for _, name in ipairs(personal) do entry.hostileOnlyNames[name] = true end
+        -- Only names contributed by My Targets inherit its friendly NPC rule.
+        -- Quest and module duplicates keep their own role and spawn data.
+        entry.personalNames = {}
+        for _, name in ipairs(personal) do entry.personalNames[name] = true end
         entry.mixedPersonal = #entry.nameList > 0
         add(personal, nil, {})
     end
     if #entry.nameList == 0 then return base end
     entry.sourceOrder = table.concat(entry.nameList, "\n")
     if sameRanking(entry, previous) then return previous end
+    if personal then
+        -- Identify a pass before distance sorting. A quest or guide change can
+        -- reassign a name without adding or removing it.
+        local roles = {}
+        for i, name in ipairs(entry.nameList) do
+            roles[i] = entry.personalNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
+        end
+        entry.searchKey = entry.sourceOrder .. "\0" .. table.concat(roles)
+    end
     Proximity.Order(entry)
     if base and not hasModules and not Proximity.EntryDistance(entry, entry.name) then
         base.noDistanceRevision = Proximity.revision

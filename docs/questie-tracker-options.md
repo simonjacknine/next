@@ -44,7 +44,7 @@ teilen sich diese Nachprüfung. Rückrufe eines ersetzten Fensters bleiben ohne 
 Im Kampf blendet der sichere Zustandswechsel die Buttons aus. Erst nach
 Kampfende wird die Zuordnung neu berechnet.
 
-## Verschieben und Verkleinern ab 1.9.19 (Vorschau)
+## Verschieben und Verkleinern ab 1.9.19
 
 Beim Verkleinern bewegt sich der äußere Rahmen bereits, während die Liste
 noch ihre alte Höhe hat. In [Questie 12.21.0](https://github.com/Questie/Questie/blob/0ad55d74bb72e85d2711c8aa8b2291d40352a25e/Modules/Tracker/TrackerBaseFrame.lua#L403-L517)

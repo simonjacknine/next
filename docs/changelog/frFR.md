@@ -2,15 +2,23 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.19 – Aperçu
+## 1.9.20 – 24 décembre 2026
+
+### Mes cibles
+- Si vous incluez **Mes cibles** dans la recherche, vous pouvez à nouveau cibler les PNJ amicaux enregistrés avec le **bouton principal**, son raccourci ou la **macro Next!**.
+- Si un clic ne suffit pas pour parcourir toute la liste, le **bouton principal** donne la priorité aux cibles de quête sur les cibles enregistrées. Pour limiter la recherche à votre liste, activez le bouton **Mes cibles** dans **Boutons et barre**.
+- Si la recherche échoue en cours de déplacement, la prochaine pression poursuit la recherche parmi les noms restants, même dans une longue liste.
+
+## 1.9.19 – 23 décembre 2026
+
+### Sélection de cibles
+- **Nouveau – Itinéraires dans WoW Forever.** Avec **Shortest Path Forever** et **QuestieDB** activés, faites **Maj + clic gauche** hors combat sur une cible de quête ou un nom dans **Mes cibles**. Vous obtiendrez un itinéraire vers le point d’apparition connu le plus proche, même sur un autre continent s’il n’y en a qu’un. L’infobulle indique les deux actions.
+- **Nouveau – Sens d’ouverture.** Ouvrez le sélecteur **sous** une barre horizontale. Pour une barre verticale, choisissez la **gauche** ou la **droite**, ou laissez Next! choisir le côté le plus dégagé. La **flèche** se place du côté où le sélecteur s’ouvre et le suit s’il change de côté au bord de l’écran. Cela fonctionne aussi avec **Bartender4**.
+- Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.
+- Lorsque le **sélecteur de cibles** est fermé, vos déplacements mettent uniquement à jour l’ordre des cibles. Les changements de point de passage ne déclenchent plus de lecture du journal de quêtes si la quête suivie reste la même.
 
 ### Questie
 - Les **icônes de Next!** restent à côté de leurs quêtes quand vous déplacez le suivi de Questie. Si vous faites glisser le bord pour réduire la fenêtre, les icônes disparaissent dès qu’elles ne tiennent plus dans le cadre.
-
-### Sélection de cibles
-- **Nouveau – Shortest Path Forever.** Dans WoW Forever, dépliez une quête dans le sélecteur de cibles. Hors combat, faites **Maj + clic** sur un ennemi pour rejoindre un point d’apparition connu.
-- **Nouveau – Sens d’ouverture.** Avec une barre verticale, vous pouvez ouvrir le sélecteur **à gauche** ou **à droite**. Avec une barre horizontale, vous pouvez l’ouvrir **vers le bas**. Près du bord de l’écran, il change de côté si nécessaire. Avec **Bartender4**, le sélecteur tient compte de l’orientation de chaque barre.
-- Vous pouvez désormais enregistrer et cibler des PNJ amicaux dans **Mes cibles** sans les attaquer.
 
 ## 1.9.18 – 22 décembre 2026
 
