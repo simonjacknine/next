@@ -34,6 +34,7 @@ NS.Locale.jaJP = {
     showPickerArrow = "メインボタンに矢印を表示",
     showPickerArrowTip = "メインボタンの上にある矢印をクリックすると、ターゲット選択が開きます。",
     showPickerMacroArrow = "Next! マクロに矢印を表示",
+    pickerPluginArrowTip = "Next! マクロの矢印をクリックするとターゲット選択が開きます。Bartender4 のバーで使うには NextBartender4 をインストールして有効にしてください。",
     showPickerMacroArrowTip = "Blizzard 標準および Bartender4 のアクションバー上の Next! マクロに矢印を表示します。矢印をクリックすると、ターゲット選択が開きます。",
     pickerCloseOutside = "ウィンドウの外をクリックして閉じる",
     pickerCloseOutsideTip = "ターゲット選択はウィンドウの外をクリックすると閉じます。戦闘中にクリックした場合は、戦闘終了後に閉じます。",

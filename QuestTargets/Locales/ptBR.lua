@@ -34,6 +34,7 @@ NS.Locale.ptBR = {
     showPickerArrow = "Mostrar seta no botão principal",
     showPickerArrowTip = "Clique na seta acima do botão principal para abrir o seletor de alvos.",
     showPickerMacroArrow = "Mostrar seta na macro Next!",
+    pickerPluginArrowTip = "Clique na seta da macro do Next! para abrir o seletor de alvos. Para as barras do Bartender4, instale e ative o NextBartender4.",
     showPickerMacroArrowTip = "Adiciona uma seta à macro Next! nas barras de ação da Blizzard e do Bartender4. Clique nela para abrir o seletor de alvos.",
     pickerCloseOutside = "Fechar o seletor ao clicar fora",
     pickerCloseOutsideTip = "Clique fora da janela para fechar o seletor de alvos. Se você clicar durante o combate, ele fecha quando o combate terminar.",

@@ -8,7 +8,7 @@ class PickerLauncherTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / "tests/quest_targets_mock.lua").read_text(encoding="utf-8"))
-        for name in ("Core", "MasterMacro", "Gamepad", "PickerLaunchers"):
+        for name in ("Core", "MasterMacro", "Gamepad", "Bartender", "PickerLaunchers"):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / "QuestTargets" / (name + ".lua")).read_text(encoding="utf-8"))
         self.lua.execute('''

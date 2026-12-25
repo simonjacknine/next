@@ -34,6 +34,7 @@ NS.Locale.koKR = {
     showPickerArrow = "주 버튼에 화살표 표시",
     showPickerArrowTip = "주 버튼 위의 화살표를 클릭하면 대상 선택 창이 열립니다.",
     showPickerMacroArrow = "Next! 매크로에 화살표 표시",
+    pickerPluginArrowTip = "Next! 매크로의 화살표를 클릭하면 대상 선택기가 열립니다. Bartender4 바에서는 NextBartender4를 설치하고 활성화하세요.",
     showPickerMacroArrowTip = "블리자드와 Bartender4 행동 단축바의 Next! 매크로에 화살표를 추가합니다. 화살표를 클릭하면 대상 선택 창이 열립니다.",
     pickerCloseOutside = "창 밖을 클릭하면 대상 선택 창 닫기",
     pickerCloseOutsideTip = "창 바깥을 클릭하면 대상 선택 창이 닫힙니다. 전투 중에 클릭하면 전투가 끝난 뒤 닫힙니다.",

@@ -131,7 +131,7 @@ local function filterRows(panel, app)
     local rows = {}
     local query = panel.query
     local function match(value) return lower(value):find(query, 1, true) ~= nil end
-    local navigation = NS.ShortestPath.Available() ~= nil
+    local navigation = NS.PickerNavigation.Available() ~= nil
     if navigation and #app.db.myTargets > 0 then NS.Proximity.PrepareNameIndex(app.resolutionProvider) end
     local function mob(name, personal, quest)
         rows[#rows + 1] = {name=name, refs={}, personal=personal, canRoute=navigation, routeQuest=quest}
@@ -161,7 +161,7 @@ end
 local function updateRowTooltip(entry)
     GameTooltip:SetText(entry.title or entry.name)
     for _, name in ipairs(entry.nameList or {}) do GameTooltip:AddLine(name, 1, 1, 1) end
-    if entry.canRoute and not InCombatLockdown() and NS.ShortestPath.Available() then
+    if entry.canRoute and not InCombatLockdown() and NS.PickerNavigation.Available() then
         GameTooltip:AddLine(L("pickerTargetHint"), 1, 1, 1, true)
         GameTooltip:AddLine(L("pickerRouteHint"), 1, 0.82, 0, true)
     end
@@ -305,7 +305,7 @@ local function setDirection(panel, key, value)
     return true
 end
 
--- A Bartender4 slot can be on a different axis from the Next! bar. Prepare
+-- An external slot can be on a different axis from the Next! bar. Prepare
 -- both choices so a first click in combat needs no addon API calls.
 function Picker.SyncDirection(app)
     local panel = Picker.frame
@@ -443,7 +443,7 @@ local function addRow(panel, app, index)
         if not attempt or attempt.row ~= self then return end
         if attempt.route then
             panel.selection = nil
-            if self.entry == attempt.entry and NS.ShortestPath.Navigate(app, self.entry)
+            if self.entry == attempt.entry and NS.PickerNavigation.Navigate(app, self.entry)
                 and not InCombatLockdown() then
                 panel:Hide()
             end

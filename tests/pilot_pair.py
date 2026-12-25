@@ -240,6 +240,14 @@ def recovery(products):
         anchor.centerY=380
         q.view:GetScript("OnVerticalScroll")(q.view,0)
         assert(b.size==22 and b.focusMark:GetHeight()==22,"focus size")
+        event("QUEST_LOG_UPDATE")
+        anchor.centerY=375
+        q.view:GetScript("OnVerticalScroll")(q.view,0)
+        assert(app.dirty and b:IsShown() and b.entry.questID==1 and b.y==375)
+        b:GetScript("PreClick")(b,"LeftButton",false)
+        assert(not b:GetAttribute("macrotext1"))
+        flush()
+        assert(b:IsShown() and b.y==375 and b:GetAttribute("macrotext1"):find("Waldwolf"))
         app.db.showTooltips=true
         b.mouseOver=true
         b:GetScript("OnEnter")(b)

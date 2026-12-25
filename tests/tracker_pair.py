@@ -210,6 +210,49 @@ def layout(args, key):
     inactive.execute('assert(status()=="UNSUPPORTED" and not onlyButton())')
 
 
+def pending_quest_log(args, key):
+    lua = session(args,key)
+    lua.execute("""
+        draw(1,450,280,1)
+        local b=check(1,450,280)
+        b.scripts.PostClick(b,"RightButton",false)
+        app.db.showTooltips=true
+        b.mouseOver=true
+        b.scripts.OnEnter(b)
+        assert(GameTooltip:IsOwned(b))
+        -- FlareUI 7.0.17 and 7.4.4 render at 100 ms. Next! batches the same
+        -- event for 150 ms. There may be no further host layout after this.
+        local goal=quests[1].objectives[1]
+        goal.text,goal.numFulfilled="Waldwolf getötet: 3/8",3
+        event("QUEST_LOG_UPDATE")
+        assert(app.dirty)
+        draw(1,455,290,1)
+        assert(onlyButton()==b and b.x==455 and b.y==290 and b.focusMark:IsShown(),
+            "a live quest row must follow its host during the pending refresh")
+        assert(GameTooltip:IsOwned(b),"pending layout dropped the live tooltip")
+        b.scripts.PreClick(b,"LeftButton",false)
+        assert(not b:GetAttribute("macrotext1"),"pending quest data cannot authorize a click")
+        flush()
+        assert(not app.dirty and check(1,455,290)==b and GameTooltip:IsOwned(b))
+        b.mouseOver=false
+        b.scripts.PreClick(b,"LeftButton",false)
+        assert(b:GetAttribute("macrotext1"):find("Waldwolf",1,true))
+        b.scripts.PostClick(b,"LeftButton",false)
+
+        event("QUEST_LOG_UPDATE")
+        draw(2,520,340,1)
+        assert(not b:IsShown() and not b:GetAttribute("macrotext1"),"recycled action")
+        flush()
+        local second=check(2,520,340)
+        assert(not second.focusMark:IsShown())
+        event("QUEST_LOG_UPDATE")
+        detach()
+        flush()
+        assert(not onlyButton() and not second:GetAttribute("macrotext1"),"collapsed tracker")
+    """)
+    print(key,"pending quest update, secure click, recycling and collapse passed")
+
+
 def eligibility(args):
     q = session(args, "questonforever")
     q.execute("""
@@ -363,6 +406,7 @@ if __name__ == "__main__":
     for key in args.only or TRACKERS:
         print(key,flush=True)
         layout(args,key)
+        pending_quest_log(args,key)
         movement_profile(args,key)
     if not args.only:
         eligibility(args)

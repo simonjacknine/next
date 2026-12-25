@@ -14,7 +14,10 @@ local guides = {
     {id="wowPro", label="WoW-Pro"},
     {id="openXP", label="OpenXP", first=true},
 }
-local owners = {}
+local owners = {
+    ["launcher:bartender4"]="jacknine.next.bartender4",
+    ["navigation:shortestpathforever"]="jacknine.next.shortestpathforever",
+}
 NS.pilotOwners = owners
 
 local fields = {}

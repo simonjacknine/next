@@ -182,6 +182,12 @@ local delegated = {Questie="tracker:questie", EllesmereUIQuestTracker="tracker:e
     FollowTheArrow="guide:followthearrow", Guidelime="guide:guidelime", WoWPro="guide:wowpro",
     OpenXP="guide:openxp", AdventureGuideForever="guide:adventureguide",
     RareScanner="rare:rarescanner", SilverDragon="rare:silverdragon", ItemTree="farm:itemtree"}
+if NS.connectAlpha then
+    addons[#addons+1] = "Bartender4"
+    addons[#addons+1] = "ShortestPathForever"
+    delegated.Bartender4 = "launcher:bartender4"
+    delegated.ShortestPathForever = "navigation:shortestpathforever"
+end
 local trackers = NS.TargetSources.trackers
 
 local function trackerStatus(spec, db, loaded, installed, combat)
@@ -290,6 +296,7 @@ end
 -- The deployed form uses the older NEXT2 allowlist. Keep newer integration
 -- details in the full support report and derive both copies from one capture.
 local supportOnly = {
+    Bartender4=true, ["Bartender4.version"]=true, ShortestPathForever=true, ["ShortestPathForever.version"]=true,
     wowProIntegration=true, openXPIntegration=true, wowProError=true, trackerError=true,
     WoWPro=true, ["WoWPro.version"]=true, OpenXP=true, ["OpenXP.version"]=true,
 }
@@ -298,7 +305,10 @@ function D.FeedbackFormText(snapshot)
     local parts = {}
     for field in snapshot:gmatch("[^;]+") do
         local key = field:match("^([^=]+)=")
-        if not supportOnly[key] and field ~= "locale=jaJP" then
+        -- The deployed form cannot decode Connect-only error and disable states.
+        local extended = NS.connectAlpha and delegated[key] and
+            (field == key.."=error" or (field == key.."=disabled" and not delegated[key]:match("^tracker:")))
+        if not extended and not supportOnly[key] and field ~= "locale=jaJP" then
             parts[#parts + 1] = field
         end
     end

@@ -54,6 +54,8 @@ PickerDismiss.lua
 Gamepad.lua
 SourceContract.lua
 ShortestPath.lua
+PickerNavigation.lua
+Bartender.lua
 TargetPicker.lua
 PickerLaunchers.lua
 Resolvers.lua

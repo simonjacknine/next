@@ -8,9 +8,8 @@ local slotNames = {}
 for _, prefix in ipairs(prefixes) do
     for number = 1, 12 do slotNames[#slotNames + 1] = prefix .. number end
 end
-local arrows, bartenderButtons = {}, {}
+local arrows, externalButtons = {}, {}
 local slotBounds = {}
-local bartenderLibrary
 local events, pending, lastPickerIndex
 local expanded = false
 local tabGap = 3
@@ -61,10 +60,10 @@ local function pickerIndex(app)
     if macroArrowEnabled(app) and app.db.masterMacroEnabled then return NS.MasterMacro.OwnedIndex(app) end
 end
 
-local function matches(owner, index, bartender, mainBar)
+local function matches(owner, index, external, mainBar)
     if not index then return false end
     local slot
-    if bartender then
+    if external then
         local kind = owner:GetAttribute("type")
         if not NS.Core.Readable(kind) or kind ~= "action" then return false end
         slot = owner:GetAttribute("action")
@@ -86,25 +85,25 @@ function Launchers.TutorialArrow(app, route)
     elseif route == "macro" then
         local index = pickerIndex(app)
         if not index then return end
-        local function visibleArrow(owner, bartender, mainBar)
+        local function visibleArrow(owner, external, mainBar)
             local arrow = arrows[owner]
             if arrow and not (owner.IsForbidden and owner:IsForbidden()) and arrow:IsVisible()
-                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index, bartender, mainBar) then return arrow end
+                and arrow:GetAttribute("qtMacroIndex") == index and matches(owner, index, external, mainBar) then return arrow end
         end
         for position, name in ipairs(slotNames) do
             local arrow = visibleArrow(_G[name], false, position <= 12)
             if arrow then return arrow end
         end
-        for owner in pairs(bartenderButtons) do
+        for owner in pairs(externalButtons) do
             local arrow = visibleArrow(owner, true)
             if arrow then return arrow end
         end
     end
 end
 
--- LibActionButton's UpdateState writes the active slot and button type. An
+-- The owner supplies its active slot and button type as attributes. An
 -- empty or custom button can still have an action attribute from its old page.
-local secureBartenderMatch = [[
+local secureSlotMatch = [[
     local index = self:GetAttribute("qtMacroIndex")
     local owner = self:GetParent()
     if not index or owner:GetAttribute("type") ~= "action" then return false end
@@ -117,21 +116,10 @@ local secureActionMatch = [[
     return kind == "macro" and id == index and subType ~= "spell" and subType ~= "item"
 ]]
 
--- Bartender updates only the visibility of our child.
+-- Attribute changes update only the visibility of our child.
 local secureUpdate = [[
     if control:RunAttribute("qtMatchesSlot") then control:Show() else control:Hide() end
 ]]
-
--- Bartender4 4.19.3 keeps the frame at 1x1 when locked. Bar:GetSize()
--- reports the visible layout, including row changes and profile switches.
-local observedBars = {}
-local function bartenderDirectionKey(bar)
-    local width, height = bar:GetSize()
-    if not NS.Core.Readable(width) or not NS.Core.Readable(height)
-        or type(width) ~= "number" or type(height) ~= "number"
-        or width <= 0 or height <= 0 or width == height then return end
-    return height > width and "qtVerticalDirection" or "qtHorizontalDirection"
-end
 
 local function setDirectionKey(arrow, key)
     if arrow:GetAttribute("qtDirectionKey") == key then return false end
@@ -139,40 +127,8 @@ local function setDirectionKey(arrow, key)
     return true
 end
 
-local measureSlot
-local function bartenderLayoutChanged(bar)
-    if not lastPickerIndex or InCombatLockdown() or (bar.IsForbidden and bar:IsForbidden()) then return end
-    local key = bartenderDirectionKey(bar)
-    local changed = false
-    for owner in pairs(bartenderButtons) do
-        local arrow = arrows[owner]
-        if arrow and not (owner.IsForbidden and owner:IsForbidden()) and owner:GetParent() == bar then
-            if setDirectionKey(arrow, key) then changed = true end
-            if measureSlot(owner) then changed = true end
-        end
-    end
-    if changed then Launchers.RefreshLayout() end
-end
-
-local function syncBartenderLayout(owner, arrow)
-    local bar = owner:GetParent()
-    if not bar or bar == UIParent or (bar.IsForbidden and bar:IsForbidden())
-        or type(bar.GetSize) ~= "function" or type(bar.UpdateButtonLayout) ~= "function" then
-        return setDirectionKey(arrow, nil)
-    end
-    if not observedBars[bar] and type(hooksecurefunc) == "function" then
-        hooksecurefunc(bar, "UpdateButtonLayout", bartenderLayoutChanged)
-        -- Dragging or restoring a bar can change the available side without
-        -- changing its row count (Bartender4 4.19.3, Bar.lua).
-        if type(bar.SavePosition) == "function" then hooksecurefunc(bar, "SavePosition", bartenderLayoutChanged) end
-        if type(bar.LoadPosition) == "function" then hooksecurefunc(bar, "LoadPosition", bartenderLayoutChanged) end
-        observedBars[bar] = true
-    end
-    return setDirectionKey(arrow, bartenderDirectionKey(bar))
-end
-
 local function createArrow(app, owner, actionBar, mainBar)
-    local bartender = actionBar == "bartender"
+    local external = actionBar == "external"
     local arrow = CreateFrame("Button", nil, owner, "SecureActionButtonTemplate")
     arrow:Hide()
     arrow:EnableMouse(true)
@@ -203,19 +159,23 @@ local function createArrow(app, owner, actionBar, mainBar)
     end)
     if actionBar then
         arrow.isPickerSlotCurrent = function(self)
-            if not bartender and InCombatLockdown() then return false end
+            if external and not externalButtons[owner] then return false end
+            if not external and InCombatLockdown() then return false end
             local current = pickerIndex(app)
             -- UPDATE_MACROS can still be queued when the player clicks.
-            if self:GetAttribute("qtMacroIndex") ~= current then self:SetAttribute("qtMacroIndex", current) end
-            return matches(owner, current, bartender, mainBar)
+            if self:GetAttribute("qtMacroIndex") ~= current then
+                if InCombatLockdown() then return false end
+                self:SetAttribute("qtMacroIndex", current)
+            end
+            return matches(owner, current, external, mainBar)
         end
     end
     -- GetPagedID reads the native button's displayed slot. Restricted click
     -- handlers cannot read it during lockdown, especially on override bars.
     local native = actionBar == "blizzard"
     NS.TargetPicker.BindLauncher(app, arrow, arrow, native)
-    if bartender and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
-        arrow:SetAttribute("qtMatchesSlot", secureBartenderMatch .. secureActionMatch)
+    if external and SecureHandlerWrapScript and SecureHandlerSetFrameRef then
+        arrow:SetAttribute("qtMatchesSlot", secureSlotMatch .. secureActionMatch)
         local attributeChanged = [[if name == "action" or name == "type"
             or name == "pressAndHoldAction" or name == "pressandholdaction" then return nil, true end]]
         SecureHandlerWrapScript(owner, "OnAttributeChanged", arrow, attributeChanged, secureUpdate)
@@ -226,7 +186,7 @@ local function createArrow(app, owner, actionBar, mainBar)
     return arrow
 end
 
-measureSlot = function(owner, bounds)
+local function measureSlot(owner, bounds)
     if not bounds then
         bounds = slotBounds[owner] or {}
         slotBounds[owner] = bounds
@@ -341,24 +301,48 @@ function Launchers.LayoutMaster()
     layoutArrow(master, arrow, masterBounds, screenSize())
 end
 
+-- While a bar moves, only the rectangles change. Keep the cached slot
+-- identities and axes, then prepare hidden pages on the final layout event.
+local moved
+function Launchers.MoveExternal()
+    if not lastPickerIndex or InCombatLockdown() then return end
+    local changed
+    for owner in pairs(externalButtons) do
+        if not (owner.IsForbidden and owner:IsForbidden()) and measureSlot(owner) then changed = true end
+    end
+    if not changed then return end
+    moved = true
+    local sw, sh, scale = screenSize()
+    for owner, arrow in pairs(arrows) do
+        if arrow.isPickerSlotCurrent and not (owner.IsForbidden and owner:IsForbidden()) and arrow:IsShown() then
+            layoutArrow(owner, arrow, slotBounds[owner], sw, sh, scale)
+        end
+    end
+end
+
 function Launchers.RefreshLayout()
     if InCombatLockdown() then return end
     Launchers.LayoutMaster()
     if not lastPickerIndex then return end
     local sw, sh, scale = screenSize()
     for owner, arrow in pairs(arrows) do
-        if arrow.isPickerSlotCurrent and not (owner.IsForbidden and owner:IsForbidden()) then
+        if arrow.isPickerSlotCurrent and slotBounds[owner] and not (owner.IsForbidden and owner:IsForbidden()) then
             layoutArrow(owner, arrow, slotBounds[owner], sw, sh, scale)
         end
     end
 end
 
-local function queueSync(app)
-    if pending or InCombatLockdown() then return end
-    pending = true
+local function queueSync(app, slotsOnly)
+    if InCombatLockdown() then return end
+    if pending then
+        if not slotsOnly then pending = "layout" end
+        return
+    end
+    pending = slotsOnly and "slots" or "layout"
     C_Timer.After(0, function()
+        local reuse = pending == "slots"
         pending = nil
-        Launchers.Sync(app)
+        Launchers.Sync(app,reuse)
     end)
 end
 
@@ -383,33 +367,14 @@ local function watchBars(app)
             Launchers.LayoutMaster()
         end
         if not macroArrowEnabled(app) and not lastPickerIndex then return end
-        if event == "ADDON_LOADED" and loadedName ~= "Bartender4" then return end
+        if event == "ADDON_LOADED" and loadedName ~= NS.LauncherSource.host then return end
         -- Lockdown can begin before the next timer runs. Revoke a changed
         -- macro identity now, even if a bar repaint is already queued.
         if event == "UPDATE_MACROS" and pickerIndex(app) ~= lastPickerIndex then
             Launchers.Sync(app)
         end
-        queueSync(app)
-    end)
-end
-
-local function addBartenderButton(button)
-    if button.IsForbidden and button:IsForbidden() then return end
-    local name = button:GetName()
-    if name and name:match("^BT4Button%d+$") then
-        bartenderButtons[button] = true
-        return true
-    end
-end
-
-local function watchBartender(app)
-    if bartenderLibrary or type(LibStub) ~= "table" then return end
-    local library = LibStub:GetLibrary("LibActionButton-1.0", true)
-    if not library or not library.GetAllButtons or not library.RegisterCallback then return end
-    bartenderLibrary = library
-    for button in pairs(library:GetAllButtons()) do addBartenderButton(button) end
-    library.RegisterCallback(Launchers, "OnButtonCreated", function(_, button)
-        if addBartenderButton(button) then queueSync(app) end
+        queueSync(app, event == "ACTIONBAR_SLOT_CHANGED" or event == "ACTIONBAR_PAGE_CHANGED"
+            or event == "UPDATE_MACROS")
     end)
 end
 
@@ -424,39 +389,62 @@ function Launchers.SyncMaster(app, visible)
     Launchers.LayoutMaster()
 end
 
-function Launchers.Sync(app)
+-- Disabling a plugin, losing a slot and normal updates must all change
+-- visibility and the identity read by the restricted wrapper together.
+local function setSlotState(arrow, index, shown)
+    if arrow:GetAttribute("qtMacroIndex") ~= index then arrow:SetAttribute("qtMacroIndex", index) end
+    if arrow:IsShown() ~= shown then arrow:SetShown(shown) end
+end
+
+function Launchers.Sync(app, slotsOnly)
     if InCombatLockdown() or not app.db or not NS.UI.master then return end
     if macroArrowEnabled(app) then
         watchBars(app)
-        watchBartender(app)
     end
     local index = GetActionInfo and pickerIndex(app)
     if not index and not lastPickerIndex then return end
+    local reuse = slotsOnly and lastPickerIndex == index
     lastPickerIndex = index
     local sw, sh, scale = screenSize()
-    local layoutChanged = sw ~= lastScreenWidth or sh ~= lastScreenHeight or scale ~= lastScale
+    local layoutChanged = moved or sw ~= lastScreenWidth or sh ~= lastScreenHeight or scale ~= lastScale
+    moved = nil
     lastScreenWidth, lastScreenHeight, lastScale = sw, sh, index and scale
-    local function syncSlot(owner, bartender, mainBar)
-        if not owner or (owner.IsForbidden and owner:IsForbidden()) or (not bartender and not owner.GetPagedID) then return end
+    local function syncSlot(owner, external, mainBar)
+        if not owner or (owner.IsForbidden and owner:IsForbidden()) or (not external and not owner.GetPagedID) then return end
         local arrow = arrows[owner]
         if index and measureSlot(owner) then layoutChanged = true end
-        local shown = matches(owner, index, bartender, mainBar)
-        if not arrow and index and (bartender or (shown and RegisterStateDriver and UnregisterStateDriver)) then
-            arrow = createArrow(app, owner, bartender and "bartender" or "blizzard", mainBar)
+        local shown = matches(owner, index, external, mainBar)
+        if not arrow and index and (external or (shown and RegisterStateDriver and UnregisterStateDriver)) then
+            arrow = createArrow(app, owner, external and "external" or "blizzard", mainBar)
             layoutChanged = true
         end
         if not arrow then return end
-        if bartender and index and syncBartenderLayout(owner, arrow) then layoutChanged = true end
-        if arrow:GetAttribute("qtMacroIndex") ~= index then arrow:SetAttribute("qtMacroIndex", index) end
-        if not bartender and shown ~= (arrow.combatHideRegistered == true) then
+        if external then
+            local key = externalButtons[owner]
+            if setDirectionKey(arrow, key ~= true and key or nil) then layoutChanged = true end
+        end
+        if not external and shown ~= (arrow.combatHideRegistered == true) then
             if shown then RegisterStateDriver(arrow, "visibility", "[combat] hide")
             else UnregisterStateDriver(arrow, "visibility") end
             arrow.combatHideRegistered = shown
         end
-        if arrow:IsShown() ~= shown then arrow:SetShown(shown) end
+        setSlotState(arrow, index, shown)
     end
     for position, name in ipairs(slotNames) do syncSlot(_G[name], false, position <= 12) end
-    for owner in pairs(bartenderButtons) do syncSlot(owner, true) end
+    local live = index and NS.LauncherSource.Read(app, queueSync, reuse) or {}
+    -- A secure wrapper survives a plugin toggle or a bar replacement. Revoke
+    -- its macro identity before a later page change can show a retired arrow.
+    for owner in pairs(externalButtons) do
+        if not live[owner] then
+            slotBounds[owner], layoutChanged = nil, true
+            local arrow = arrows[owner]
+            if arrow and not (owner.IsForbidden and owner:IsForbidden()) then
+                setSlotState(arrow, nil, false)
+            end
+        end
+    end
+    externalButtons = live
+    for owner in pairs(live) do syncSlot(owner, true) end
     if index and layoutChanged then
         for start = 1, #slotNames, 12 do
             local key = nativeDirectionKey(start)

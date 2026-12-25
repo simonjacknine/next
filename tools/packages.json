@@ -210,5 +210,29 @@
     "requiredCapabilities": ["targetSource"],
     "host": "ItemTree",
     "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "bartender4": {
+    "repository": "simonjacknine/next-for-bartender4",
+    "repositoryId": 1508708661,
+    "directory": "NextBartender4",
+    "toc": "NextBartender4.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["launcherBridge"],
+    "host": "Bartender4",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "shortestpathforever": {
+    "repository": "simonjacknine/next-for-shortest-path-forever",
+    "repositoryId": 1508725379,
+    "directory": "NextShortestPathForever",
+    "toc": "NextShortestPathForever.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["navigation"],
+    "host": "ShortestPathForever",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
   }
 }

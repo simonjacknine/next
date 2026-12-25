@@ -42,9 +42,13 @@ local function changed(before, after)
     return false
 end
 
-local function refreshIndex()
+local function refreshIndex(forLayout)
     local app = NS.app
-    if not app or not app.loggedIn or app.dirty or InCombatLockdown() then return end
+    if not app or not app.loggedIn or InCombatLockdown() then return end
+    -- A tracker can publish its only layout before the batched quest update.
+    -- Keep the last complete eligibility set for placement only. A dirty
+    -- snapshot must never validate clicks or replace the committed index.
+    if app.dirty then return forLayout and index ~= nil end
     local entries = Core.QuestEntriesFor(app,true)
     if entries ~= source or app.turnInEntries ~= readySource then
         local current, ready = {}, app.turnInEntries or {}
@@ -58,7 +62,7 @@ local function refreshIndex()
 end
 
 function Service.HasTarget(id, turnIn)
-    if not Contract.Integer(id,1) or not refreshIndex() then return false end
+    if not Contract.Integer(id,1) or not refreshIndex(true) then return false end
     if turnIn then return readyIndex[id] ~= nil end
     return index[id] ~= nil
 end
@@ -70,9 +74,9 @@ local function entryFor(row)
     return index[row.questID]
 end
 
-local function valid(button)
+local function valid(button, forLayout)
     local record, row = button.provider, button.slot
-    if not record or not row or not refreshIndex() or entryFor(row) ~= button.entry then return false end
+    if not record or not row or not refreshIndex(forLayout) or entryFor(row) ~= button.entry then return false end
     local ok, current = pcall(record.current,row.rowId,row.questID)
     if button.slot ~= row or button.provider ~= record then return false end
     if ok and Core.Readable(current) and current == true then return true end
@@ -94,13 +98,18 @@ local function release(record,index)
 end
 
 local function render(record)
-    local ready = refreshIndex()
-    local settings = Core.TargetFeedbackSettings(NS.app.db,record.feedback)
+    local app = NS.app
+    local ready = refreshIndex(true)
+    local settings = Core.TargetFeedbackSettings(app.db,record.feedback)
     for i=1,32 do
         local row = record.rows[i]
         local entry = ready and row and not row.expired and entryFor(row)
+        local button = record.buttons[i]
+        -- Follow the same visible quest during the update. Keep new positions
+        -- in record.rows, but disarm recycled and removed rows until Sync.
+        if entry and app.dirty and (not button or not button:IsShown() or button.entry ~= entry
+            or (app.removedQuests and app.removedQuests[row.questID])) then entry = nil end
         if entry then
-            local button = record.buttons[i]
             if not button then
                 button = table.remove(free)
                 if not button then
@@ -116,7 +125,7 @@ local function render(record)
                 or (record.hoverFrame and record.hoverFrame == GetTime() and not GameTooltip:IsShown()))
             Overlay.Place(button,row,entry,row.x,row.y,row.size,settings,true)
             if hovered then
-                if NS.app.db.showTooltips and button:IsMouseOver() and valid(button) then
+                if NS.app.db.showTooltips and button:IsMouseOver() and valid(button,true) then
                     record.hoverFrame = nil
                     NS.UI.Tooltip(button)
                 elseif GameTooltip:IsOwned(button) then GameTooltip:Hide() end

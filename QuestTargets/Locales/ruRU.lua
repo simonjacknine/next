@@ -33,6 +33,7 @@ NS.Locale.ruRU = {
     showPickerArrow = "Показывать стрелку на главной кнопке",
     showPickerArrowTip = "Нажмите на стрелку над главной кнопкой, чтобы открыть список выбора цели.",
     showPickerMacroArrow = "Показывать стрелку на макросе Next!",
+    pickerPluginArrowTip = "Нажмите на стрелку макроса Next!, чтобы открыть список целей. Для панелей Bartender4 установите и включите NextBartender4.",
     showPickerMacroArrowTip = "Добавляет стрелку на макрос Next! на панелях команд Blizzard и Bartender4. Нажмите на неё, чтобы открыть список выбора цели.",
     pickerCloseOutside = "Закрывать список по щелчку вне окна",
     pickerCloseOutsideTip = "Щёлкните вне окна, чтобы закрыть список выбора цели. Если сделать это в бою, список закроется после боя.",

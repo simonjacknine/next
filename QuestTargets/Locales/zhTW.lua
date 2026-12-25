@@ -34,6 +34,7 @@ NS.Locale.zhTW = {
     showPickerArrow = "在主按鈕上顯示箭頭",
     showPickerArrowTip = "點擊主按鈕上方的箭頭即可開啟目標選擇器。",
     showPickerMacroArrow = "在 Next! 巨集上顯示箭頭",
+    pickerPluginArrowTip = "點擊 Next! 巨集上的箭頭開啟目標選擇器。若使用 Bartender4 快捷列，請安裝並啟用 NextBartender4。",
     showPickerMacroArrowTip = "在暴雪和 Bartender4 快捷列上的 Next! 巨集加上箭頭。點擊箭頭即可開啟目標選擇器。",
     pickerCloseOutside = "點擊視窗外時關閉選擇器",
     pickerCloseOutsideTip = "點擊視窗外即可關閉目標選擇器。如果在戰鬥中點擊，選擇器會在戰鬥結束後關閉。",

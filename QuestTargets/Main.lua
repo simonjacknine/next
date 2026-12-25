@@ -53,10 +53,18 @@ local function showMissingDatabase()
 end
 
 local function rebuildEntries(app)
-    local collectIDs = NS.ShortestPath.Available() ~= nil
+    local collectIDs = NS.PickerNavigation.Available() ~= nil
     app.entries, app.metadata = Core.BuildEntries(app.quests, app.learned, app.resolutionCache, collectIDs)
     app.allEntries = app.quests == app.allQuests and app.entries
         or Core.BuildEntries(app.allQuests, app.learned, app.resolutionCache, collectIDs)
+end
+
+-- Only collect identities for navigation when the service joins. A toggle
+-- uses the current snapshot and never starts a route or scans the quest log.
+function app:RefreshPickerNavigation()
+    if not self.allQuests or InCombatLockdown() then return end
+    rebuildEntries(self)
+    NS.TargetPicker.Prepare(self)
 end
 
 local function sampleVisibleQuestLists(app)
@@ -150,7 +158,7 @@ function app:Refresh(forceResolution, zoneOnly)
     renderEntries(self)
     UI.SyncFocusBinding(self)
     NS.TargetActions.Refresh(self)
-    NS.PickerLaunchers.Sync(self)
+    NS.PickerLaunchers.Sync(self, true)
     if self.pendingVisibility ~= nil then
         UI.frame:SetShown(self.pendingVisibility)
         self.db.hidden = not self.pendingVisibility

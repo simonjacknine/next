@@ -33,6 +33,7 @@ NS.Locale.esMX = {
     showPickerArrow = "Mostrar flecha en el botón principal",
     showPickerArrowTip = "Haz clic en la flecha que está sobre el botón principal para abrir el selector de objetivos.",
     showPickerMacroArrow = "Mostrar flecha en la macro Next!",
+    pickerPluginArrowTip = "Haz clic en la flecha de la macro de Next! para abrir el selector de objetivos. Para las barras de Bartender4, instala y activa NextBartender4.",
     showPickerMacroArrowTip = "Agrega una flecha a la macro Next! en las barras de acción de Blizzard y Bartender4. Haz clic en la flecha para abrir el selector de objetivos.",
     pickerCloseOutside = "Cerrar el selector al hacer clic fuera",
     pickerCloseOutsideTip = "Haz clic fuera de la ventana para cerrar el selector de objetivos. Si haces clic durante el combate, se cierra al terminar.",

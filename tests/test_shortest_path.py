@@ -443,6 +443,7 @@ class ShortestPathTests(unittest.TestCase):
             assert(row:GetAttribute("shift-type1")==nil and press(row,false)=="macro")
             assert(requests==0 and #calls==0)
             ShortestPathForever={API=api}
+            event("ADDON_LOADED","ShortestPathForever")
             NS.TargetPicker.PersonalChanged(NS.app)
             tooltip(row,true)
             assert(press(row,true)=="" and panel:IsShown() and #calls==0)

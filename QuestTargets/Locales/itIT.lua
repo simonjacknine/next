@@ -33,6 +33,7 @@ NS.Locale.itIT = {
     showPickerArrow = "Mostra la freccia sul pulsante principale",
     showPickerArrowTip = "Fai clic sulla freccia sopra il pulsante principale per aprire il selettore dei bersagli.",
     showPickerMacroArrow = "Mostra la freccia sulla macro Next!",
+    pickerPluginArrowTip = "Fai clic sulla freccia della macro di Next! per aprire il selettore dei bersagli. Per le barre di Bartender4, installa e attiva NextBartender4.",
     showPickerMacroArrowTip = "Aggiunge una freccia alla macro Next! sulle barre delle azioni di Blizzard e Bartender4. Fai clic sulla freccia per aprire il selettore dei bersagli.",
     pickerCloseOutside = "Chiudi il selettore con un clic all’esterno",
     pickerCloseOutsideTip = "Fai clic fuori dalla finestra per chiudere il selettore dei bersagli. Se fai clic durante un combattimento, si chiude quando il combattimento termina.",
