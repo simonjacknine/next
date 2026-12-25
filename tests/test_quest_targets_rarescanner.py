@@ -171,12 +171,12 @@ class RareScannerTests(unittest.TestCase):
             assert(projections==2 and menus==queries and reads==0)
             local button=NS.RareScanner.markButton
             button.scripts.PreClick(button,'LeftButton',false)
-            NS.RestedXP.MasterAction(NS.app)
+            NS.TargetActions.MasterAction(NS.app)
             assert(button.markedNames[1]=='Rare' and NS.UI.master.entry.nameList[1]=='Rare')
             pin.x=.95
             RSPinMixin:OnAcquired(pin,{})
             button.scripts.PreClick(button,'LeftButton',false)
-            NS.RestedXP.MasterAction(NS.app)
+            NS.TargetActions.MasterAction(NS.app)
             assert(button.markedNames[1]=='A Group' and NS.UI.master.entry.nameList[1]=='A Group')
             assert(menus==queries and reads==0)
             NS.app.db.rareScannerZone=false
@@ -437,7 +437,7 @@ class RareScannerTests(unittest.TestCase):
             assert(not NS.Proximity.names.Rare, 'rare IDs must stay out of quest name resolution')
             local b=NS.RareScanner.markButton
             b.scripts.PreClick(b,'LeftButton',false)
-            NS.RestedXP.MasterAction(NS.app)
+            NS.TargetActions.MasterAction(NS.app)
             assert(b.markedNames[1]=='Rare' and NS.UI.master.entry.nameList[1]=='Rare')
             x=.7
             b.scripts.PreClick(b,'LeftButton',false)
@@ -492,7 +492,7 @@ class RareScannerTests(unittest.TestCase):
             assert(integration.SearchEntry(app).names['Close rare'])
             assert(NS.UI.master.entry.names['Close rare'])
             app.db.masterAllModules=false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(not NS.UI.master.entry.names['Close rare'])
             app.db.masterAllModules=true
             app.db.showTooltips=true
@@ -527,7 +527,7 @@ class RareScannerTests(unittest.TestCase):
             integration.SyncMark(app)
             assert(integration.markButton==button and not button.markedNames)
             assert(integration.SearchEntry(app)==nil)
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(not NS.UI.master.entry.names['Close rare'])
             scanner.db=nil
             integration.SyncMark(app)

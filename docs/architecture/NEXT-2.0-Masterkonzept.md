@@ -5,7 +5,7 @@
 **Projekt:** NEXT! / jackNine  
 **Dokumentstatus:** Masterkonzept, Architekturentscheidung vom 23. Dezember 2026  
 **Zielrelease:** NEXT! 2.0 (kein zugesagtes Datum)  
-**Dokumentrevision:** 2.0.0-Entwurf, Revision 4 · eigenständige Produkt-Repositories, automatisierter Gazette-/BigWigs-Release und verpflichtender WoWHated MCP (G5/G9/G10, ADR-01/02/03/07/10/11/12)  
+**Dokumentrevision:** 2.0.0-Entwurf, Revision 5 · Shortest Path Forever als 18. Plugin, eigenständige Produkt-Repositories, automatisierter Gazette-/BigWigs-Release und verpflichtender WoWHated MCP (G5/G9/G10, ADR-01/02/03/07/10/11/12)<br>
 **Masterkonzept- und Core-Repository:** [simonjacknine/next](https://github.com/simonjacknine/next)  
 **Verantwortung:** Produktentscheidung Simon/jackNine; Ausführung nach diesem Konzept mit Codex und den bestehenden Repository-Regeln.
 
@@ -136,7 +136,15 @@ Im Kampf werden nicht plötzlich neue unsichere Zielaktionen aus Plugin-Ereignis
 
 Erneut über den GitHub-Connector geprüft am 23.12.2026: `main` SHA [`bc716bed15835a7fc07e332dd49103edff8afa6d`](https://github.com/simonjacknine/next/tree/bc716bed15835a7fc07e332dd49103edff8afa6d); TOC-Version 1.9.18, [GitHub-Release v1.9.18](https://github.com/simonjacknine/next/releases/tag/v1.9.18) vom 22.12.2026. Abgerufener CF-Seitenausschnitt nannte noch 1.9.16 und ist kein Beweis des aktuellen Uploadstands. Für die spätere Implementierung unmittelbar vor Beginn erneut `main`, laufende Issues, aktuelle Release-Assets, Client-Builds und Hostversionen prüfen.
 
-Alle Aussagen zur Bestandsarchitektur beziehen sich auf statische Quellcodelektüre und aktuelle Repo-Dokumentation. Keine Codeänderung, kein Refactoring-PoC, kein Live-Client-Test und keine nachgewiesene Leistungssteigerung durch diesen Entwurf.
+Die Aussagen der ursprünglichen Bestandsanalyse beziehen sich auf statische Quellcodelektüre und aktuelle Repo-Dokumentation. Keine Codeänderung, kein Refactoring-PoC, kein Live-Client-Test und keine nachgewiesene Leistungssteigerung durch diesen Entwurf.
+
+**Nachtrag E00** – Die [Bestandsaufnahme](e00/README.md) trennt den veröffentlichten Tag v1.9.18 vom Entwicklungsstand `d3046ff`. [PR #155](https://github.com/simonjacknine/next/pull/155) ergänzt die Navigation über Shortest Path Forever. Der Projektinhaber hat sie als festes 18. Plugin eingeplant. Die Installation bleibt wie bei allen Host-Plugins freiwillig.
+
+**Nachtrag E01** – Die [Core-Entkopplung](e01.md) beschreibt die internen Schnittstellen, den wiederholbaren Vergleich mit E00 und die noch offenen Prüfungen im WoW-Client.
+
+**Nachtrag E02** – [NextAPI 1.0](e02.md) beschreibt den implementierten Core-Vertrag und den Testpartner für Connect.
+
+**Nachtrag E03** – Die [Connect-Alpha](e03.md) umfasst das eigenständige Framework und ein separates 2.0-Testpaket des Core. Der reguläre 1.9.x-Build bleibt unabhängig.
 
 ### 3.2 Bestand: Produktfunktionen zu erhalten bzw. in Plugins auszulagern
 
@@ -256,7 +264,7 @@ Connect kann mehrere Capabilities eines Plugins verwalten (z. B. TargetSource un
 
 ### 5.1 Katalog zum Analysestand
 
-Die aktuelle TOC enthält 20 technische OptionalDeps. Davon bleibt QuestieDB beim Core; DaylightUI & DaylightUI_Quests sowie WoWPro & WoWPro_Leveling sind jeweils Varianten desselben Integrationsprodukts. Damit ergeben sich **16 vorhandene zielbezogene Integrationsfamilien, eine UI-Brücke (Bartender4) sowie weitere zukünftige Plugins.** Display-, Ordner- und ID-Namen unten sind Entwürfe. Vor Veröffentlichung Verfügbarkeit/Projekt-IDs/Hostnamen und Namenskollisionen prüfen.
+Im Release v1.9.18 stehen 20 technische OptionalDeps, auf `main` nach PR #155 sind es 21. QuestieDB bleibt im Core optional. DaylightUI und WoW-Pro haben je zwei technische Einträge für dasselbe Produkt. Der Plan umfasst **18 Plugins** für sieben Guides, sechs Tracker, zwei Rare-Quellen, ItemTree, Bartender4 und Shortest Path Forever. Display-, Ordner- und ID-Namen bleiben Entwürfe. Vor Veröffentlichung Verfügbarkeit, Projekt-IDs, Hostnamen und Namenskollisionen prüfen.
 
 | Typ | Vorgeschlagener Displayname | Laufzeitordner | Bestehende Host-TOC-ID(s) | Bestand / Zielaufgabe |
 |---|---|---|---|---|
@@ -277,6 +285,7 @@ Die aktuelle TOC enthält 20 technische OptionalDeps. Davon bleibt QuestieDB bei
 | Rare | NEXT! for SilverDragon | `NextSilverDragon` | `SilverDragon` | SilverDragon-Teil aus RareScanner.lua; gleiche Core-Rare-Scope logik |
 | Farming | NEXT! for ItemTree | `NextItemTree` | `ItemTree` | Quellen-/Importadapter aus ItemTree.lua; sichere Aktion/Makro in Core |
 | UI-Bridge | NEXT! for Bartender4 | `NextBartender4` | `Bartender4` | Host-spezifischer Teil aus PickerLaunchers.lua; als Plugin auslagern oder konkrete Funktionslücke vorab ankündigen (ADR-10) |
+| Navigation | NEXT! for Shortest Path Forever | `NextShortestPathForever` | `ShortestPathForever` | WoW Forever. Umschalt-Klick auf einen Questmob im Target Picker übergibt den nächsten bekannten Spawnpunkt. |
 
 **Sonderfälle:**
 
@@ -338,6 +347,7 @@ Nächste Feature-Erweiterungen sollen bevorzugt als Plugin realisiert werden, we
 | Main.lua | Core: zentraler Startup, Slash-/Macro-Dispatch, lifecycle, Event-Scheduler/Refresh; Plugin-Registry ersetzt harte Referenzen; keine Core-Funktionsgates auf Fremd-Addon. |
 | MyTargets.lua | Core: Liste, Import/Editor, persönliche Zielquelle und sichere Aktionszuordnung, bestehende Daten. |
 | PickerModel.lua, TargetPicker.lua, PickerDismiss.lua | Core: Standard-Picker, Modell, Sichtbarkeit/Close, Quest-Fokus und generische Beiträge. Connect kann Quellen-/Status-Metadaten beisteuern, keine eigenen parallelen Picker-Daten. |
+| ShortestPath.lua | Core behält die Eingabe im Picker, die sichere Makrosteuerung und die Spawnpunktauswahl. Connect vermittelt die registrierte Aktion. Das Plugin prüft den Host und kapselt `JourneyState` und `Navigate`. Direkte Hostaufrufe und die TOC-Abhängigkeit entfallen im Core. |
 | PickerLaunchers.lua | Core: native Launcher und gemeinsame Actionbar-Logik; Bartender4-Host-Pfade für `NextBartender4` isolieren; kein hostbezogener Altcode in 2.0, bei fehlendem Plugin Funktionslücke vorab ankündigen. |
 | Gamepad.lua, Resize.lua, Bindings.xml, SettingsRows.xml | Core: native Bedienung, Layout, historische Tasten, XML; generische UI-Slots für optionale Beiträge. |
 | UI.lua | Core: Questfenster, Standard-Settings, Master-/Picker-UI, generische Slot-/Settingsfabrik; Connect: IntegrationManager, providerbezogene Settings. Plugins: Host-spezifische Labels/Settings. |
@@ -436,7 +446,7 @@ Die Plugin-Metadaten dürfen früh registriert werden, aber Gameplay-Dispatch se
 - **Plugin-ID:** dauerhaft, im Namespace des Entwicklers, z. B. `jacknine.next.restedxp`; Produktname, CF-ID oder Versionsnummer nicht als einzige ID verwenden.
 - **Logical Source ID:** funktionaler Quellenschlüssel (z. B. `guide:restedxp`, `tracker:questie`, `rare:rarescanner`), historische Legacy-Daten und neues Plugin benutzen dieselbe logische Identität für Settings/Bindungs-Migration. Alias-Ordner desselben Hosts erzeugen nicht automatisch zwei Provider.
 - **Lifecycle Handle:** generation-bound Eigentumsnachweis; späte Rückrufe alter Registrierungen ignorieren. Registrierung erneut beim Reload deterministisch. Wiederholte Registration darf nicht weitere Events/Frames/Hooks erzeugen.
-- **Capabilities:** zunächst `targetSource`, `guideSource`, `trackerOverlay`, `rareSource`, `farmSource`, `launcherBridge`, optional `settingsContribution`, `diagnostics` und zukünftig `dungeonContext`. Engine entscheidet, welche davon tatsächlich unterstützt werden; Plugins sollen nicht zwingend Capabilities annehmen, nur weil die Versionsnummer ähnlich ist. Capabilities in SDK eindeutig definieren, keine uneingeschränkte Self-Declaration von sicheren Aktionen.
+- **Capabilities:** zunächst `targetSource`, `guideSource`, `trackerOverlay`, `rareSource`, `farmSource`, `launcherBridge`, als Vorschlag für E02 `navigation`, optional `settingsContribution`, `diagnostics` und zukünftig `dungeonContext`. Engine entscheidet, welche davon tatsächlich unterstützt werden; Plugins sollen nicht zwingend Capabilities annehmen, nur weil die Versionsnummer ähnlich ist. Capabilities in SDK eindeutig definieren, keine uneingeschränkte Self-Declaration von sicheren Aktionen.
 - **Upstream Host:** technische ID(s), Feature-/Versionsprüfung, getestete Flavors, tatsächliche verfügbare API; fremde private Interna ausdrücklich kennzeichnen, keine leere Liste aufgrund ungeprüfter Rückgaben.
 - **Konflikt:** Registry meldet doppelte logische Quelle; im optionalen Pre-2.0-Entwicklungstest kann ein validiertes Plugin einen alten Adapter exklusiv übernehmen. In 2.0 gibt es keine produktiven Legacy-Adapter. Bei konkurrierenden Drittanbietern explizite Nutzerauswahl/manifestierte Priorität, keine stillschweigende Überschreibung; keine fremden IDs übernehmen.
 
@@ -654,7 +664,7 @@ Technische IDs, bestehendes `Next!`-Makro, vorhandene Modulmakros, Buttonnamen, 
 
 **Verbindliche Produktentscheidung (G5/ADR-07):** Jedes von jackNine separat auf CurseForge veröffentlichte Addon hat genau ein eigenes GitHub-Repository. Das bestehende `simonjacknine/next` bleibt Core-Repository, Eigentümer der Masterarchitektur und zentraler Einstieg in die Produktfamilie. Die anderen Produkte werden in ihren eigenen Repositories entwickelt, getestet, versioniert und veröffentlicht. Keine neuen Addon-Repositories werden allein aufgrund dieses Katalogs öffentlich angelegt; dies geschieht bei tatsächlichem Entwicklungsbedarf bzw. vor Veröffentlichung durch den Projektinhaber.
 
-Vorgeschlagene Repository-Namen (noch nicht angelegt bzw. verifiziert; endgültige Namen legt der Projektinhaber fest):
+Das [Produktverzeichnis mit Commit-Links](e00/produkte.md) belegt die vorhandenen Repositories. Für Shortest Path Forever ist der Name ein Vorschlag. Die endgültige Zuordnung und Anlage liegen beim Projektinhaber.
 
 | GitHub-Repository | Zugehöriges CurseForge-Addon | Laufzeitordner |
 |---|---|---|
@@ -665,18 +675,19 @@ Vorgeschlagene Repository-Namen (noch nicht angelegt bzw. verifiziert; endgülti
 | `simonjacknine/next-for-followthearrow` | NEXT! for FollowTheArrow | `NextFollowTheArrow` |
 | `simonjacknine/next-for-guidelime` | NEXT! for Guidelime | `NextGuidelime` |
 | `simonjacknine/next-for-adventureguideforever` | NEXT! for AdventureGuideForever | `NextAdventureGuide` |
-| `simonjacknine/next-for-wow-pro` | NEXT! for WoW-Pro | `NextWoWPro` |
+| `simonjacknine/next-for-wowproguides` | NEXT! for WoW-Pro | `NextWoWPro` |
 | `simonjacknine/next-for-openxp` | NEXT! for OpenXP | `NextOpenXP` |
 | `simonjacknine/next-for-questie` | NEXT! for Questie | `NextQuestie` |
 | `simonjacknine/next-for-ellesmereui` | NEXT! for EllesmereUI | `NextEllesmere` |
 | `simonjacknine/next-for-flareui` | NEXT! for FlareUI | `NextFlareUI` |
 | `simonjacknine/next-for-onemorequest` | NEXT! for OneMoreQuest | `NextOneMoreQuest` |
 | `simonjacknine/next-for-daylightui` | NEXT! for DaylightUI | `NextDaylightUI` |
-| `simonjacknine/next-for-queston` | NEXT! for Queston | `NextQueston` |
+| `simonjacknine/next-for-questonforever` | NEXT! for Queston | `NextQueston` |
 | `simonjacknine/next-for-rarescanner` | NEXT! for RareScanner | `NextRareScanner` |
 | `simonjacknine/next-for-silverdragon` | NEXT! for SilverDragon | `NextSilverDragon` |
 | `simonjacknine/next-for-itemtree` | NEXT! for ItemTree | `NextItemTree` |
 | `simonjacknine/next-for-bartender4` | NEXT! for Bartender4 (falls freigegeben) | `NextBartender4` |
+| `simonjacknine/next-for-shortestpathforever` (Vorschlag) | NEXT! for Shortest Path Forever | `NextShortestPathForever` |
 
 Schematische Zielstruktur (jedes Wurzelverzeichnis ist ein **eigenständiges GitHub-Repository**, kein Verzeichnis in einem gemeinsamen Repo):
 
@@ -852,13 +863,13 @@ Die folgenden Aufgaben sind der Implementierungs-Backlog; das übergeordnete 2.0
 |---|---|---|
 | E00 – Baseline | Aktuellen stabilen Stand/tag/ZIP/Checksums sichern; Modul-, Hook-, Settings-, Macro-/Bindings- und Hostinventar vollständig; aktuelle Test- und Performancebaseline; Quellen/Flavors/Tooling prüfen, WoWHated MCP in jeder Entwicklungsumgebung als Preflight verifizieren; nicht mehr verwendete Referenzindex-Tools entfernen. | Baseline reproduzierbar; aktuelle Release-Schnittstellen dokumentiert; bestehende Tests laufen (Abweichungen explizit dokumentieren). |
 | E01 – Core-Entkopplung | `TargetEngine`/`TargetSources` intern extrahieren, RestedXP generische Ranking-/Sync-/Masterlogik migrieren, Main/Native Macro/UI/Diagnostics-abhängige Stellen auf interne Registry/Dispatch umstellen; Core-Actions/Overlay-Fabrik definieren. | Gleiche Kandidaten, Ranking, Makro-/Frame-/Binding-Verhalten, UI/Gameplay und Live-Clients gegenüber Baseline. Keine neue Integration nötig. |
-| E02 – Öffentliche APIs | Core API v1, Connect-bootstrap/Engine-Handshake-Vertrag, Snapshot-/Validation-/Ownership-/Generation-Kontrakt, Capability, Invalidation/Scheduler, Events, Action/UI-Descriptors und Mock-Provider. | Version-/Capability-Fehler, duplicate reg, valid empty, error/late load etc. isoliert geprüft. Connect kann ohne Core bootstrappen; Core-API setzt Connect-Vertrag voraus. |
+| E02 – Öffentliche APIs | Core API v1, Connect-bootstrap/Engine-Handshake-Vertrag, Snapshot-/Validation-/Ownership-/Generation-Kontrakt, Capability, Invalidation/Scheduler, Events, Action/UI-Descriptors und Mock-Provider. Vertrag für eine ausdrücklich ausgelöste Navigation mit Karten-ID, normierten Koordinaten und Zielname festlegen. | Version-/Capability-Fehler, duplicate reg, valid empty, error/late load etc. isoliert geprüft. Connect kann ohne Core bootstrappen; Core-API setzt Connect-Vertrag voraus. |
 | E03 – Connect Alpha | Framework, Plugin-Registry, Lifecycle, Bridge, gemeinsamer Settings-/Diagnose-/UI-Slot-Vertrag; eigenes GitHub-Repository mit TOC/Manifest, Addon-Gazette-/BigWigs-Release-Pipeline und verbindlichem MCP-`AGENTS.md`-Bootstrap, Integration Manager; `WAITING_CORE`, RegisterEngine und API-Capability-Gates; vollständiges Basispaar. | Connect-alone sicher inaktiv, NEXT! ohne Connect lädt nicht, Core+Connect-no-plugins / Dummy-Plugin, Incompatibility, Enable/Disable/Pending, missing Host, keine zyklische Dependency. Pakete konfliktfrei. |
 | E04 – Pilot Plugins | OpenXP (oder nach Baseline einfachster verifizierter Guide-Provider) und ein geeigneter, geprüfter Tracker-Adapter für Overlay-Capability. Forevers tatsächliche Clients zuerst als Pilot; jede weitere unterstützte Plugin-Flavor dort testen, wo Host real verfügbar ist. | Zwei unterschiedliche Capability-Familien in je eigenem Pilotplugin-Repository, Settings-Migration 1.9.x→Plugin und Paket-Rollback, gleiche Bedienung mit Plugin, Host-Hooks/Rows, Profiling, Tests. Adapterstatus/Fehler nachvollziehbar. Kein RareScanner als erster Pilot wegen höherer UI-/DB-/Macro-Komplexität. |
 | E05 – Guides | RestedXP, Polestar, FollowTheArrow, Guidelime sowie AdventureGuideForever/WoW-Pro und restliche Guidequellen einzeln migrieren; Prioritäts-/Fallback-/Masterkombinationen. Je veröffentlichtes Guideplugin eigenes GitHub-Repository. | Pro Quelle Paritätsfixtures, Host-API-Versionsmatrix, keine direkt verdrahteten Hostzugriffe im 2.0-Core; vorhandene Adapter nur in Pre-2.0-Version bis Cutover. |
 | E06 – Tracker-Plugins | Questie, EllesmereUI, FlareUI, OneMoreQuest, DaylightUI, Queston; shared Overlay-Helfer, Verhalten bei Bewegung, Recycling und Combat; je veröffentlichtes Trackerplugin eigenes Repository. | Je Host nachgewiesene aktuelle Event-/Layoutbeobachtung, Scroll/Drag, Fokus/Tooltip/Action synchron, sichere Verbergung, keine Duplikate. |
 | E07 – Rare und Farming | RareScanner/SilverDragon trennen, aktuelle Host-APIs und Rare-Kartenpfad abgesichert; ItemTree und Import/Makroownership; zusammengeführte Scope-Aktionen und Grenzen; je veröffentlichtes Rare-/Farming-Addon eigenes Repository. | Keine doppelten Rare-/Farm-Aktionen, bounded DB-Abfragen, Fehlerquarantäne und gezielte Rückfälle; alte Bindings/Modulemappings. |
-| E08 – UI-Bridge & Polishing | Bartender4-Host-Pfad als Plugin in eigenem Repository isolieren; falls nicht sicher separat realisierbar, Funktionsentzug vorab ankündigen und Freigabe einholen (ADR-10); Picker, Settings/Locale/Tutorial/Gazette/Diagnose und Support-UX vollständig. | Core+Connect mit nativen Actionbars; Plugin mit Hostbars oder vorab angekündigte und freigegebene Funktionslücke. Keine hostbezogenen Altadapter in 2.0. |
+| E08 – UI, Navigation und Feinschliff | Shortest Path Forever als eigenes Plugin für den Target Picker umsetzen. Bartender4-Brücke isolieren oder deren Wegfall vorab genehmigen lassen und ankündigen. Picker, Einstellungen, Übersetzungen, Tutorial, Gazette und Diagnose prüfen. | Native Bedienung ohne Host, Bartender4 gemäß A20, Navigation gemäß A28. Keine hostbezogenen Altadapter in 2.0. |
 | E09 – Distribution Beta und Pre-2.0-Ankündigung | 1:1 GitHub-/CurseForge-Produktzuordnungen, eigene Produktmanifeste und automatische Addon-Gazette-/BigWigs-Packager-CurseForge-Release-Pipelines je neuem Repository, geprüfte MCP-`AGENTS.md`-Regeln, repo-übergreifende Contract-Tests und koordinierte Release- & Installationsmatrix, Migrations-/Upgrade-Notes, Entwickler-Dokumentation, versionsgeprüfte Preview-ZIPs; Pilotnutzer, Gate-Metriken. Tatsächlich ausgelieferte Pre-2.0-Version kündigt Pflicht-Connect, alle Entzüge und Ersatzplugins an. | Beta-Testmatrix inkl. realer CF-Fresh-/Update-Installation neuer Required Relation, inkompatibler Paketsets, manuellem Basispaar, dokumentiertem Cutover, Vorankündigung. |
 | E10 – NEXT! 2.0 GA / Hard Cut | Bereitstellung Connect → NEXT! (Required Connect) → kompatible Plugins koordiniert. Alle ausgelagerten Legacy-Hostadapter aus Runtime entfernen; keine Bridge/Fallback in GA. | Ausgelieferte Pre-2.0-Ankündigung verifiziert, Connect verfügbar, Basispaar-only vollständig, Plugins gleichwertig soweit zugesagt, alle Releasegates/CF-Relationen und eigenständige Produkt-Repositories verifiziert, Macro- und Settings-Migration, Rückrollpaket. |
 | E11 – Post-Cutover Stabilisierung | Stabilität, Adoption nur aus realen Daten, Daten-/Supportfeedback, unabhängige Plugin-Updates, Diagnose und Hotfixes. | Kein produktiver Legacy-Adapter vorhanden; kompatible Sets dokumentiert, Recovery/Support für fehlende Plugins und Connect, offene Fehler gezielt lösen. |
@@ -919,6 +930,7 @@ Vorgeschlagene Detailreihenfolge kann nach Baseline und Runtime-Erkenntnissen an
 | A25 | Reale CF-Installation: NEXT! 2.0 oder Plugin, dazu manuelle ZIPs | Neue Required Relation NEXT!→Connect beim Fresh Install und Update vom alten NEXT! tatsächlich nachweisen; Connect vor Core verfügbar, Plugin→beide; manuell immer beide ZIPs. Keine automatische Plugin-Installation; keine überlappenden Ordner. |
 | A26 | Deinstallation oder Rückversion / bereits alte SV | Versehentlich fehlendes Connect verhindert Core-Start; entfernte Hostplugins sicher inaktiv statt Legacy-Rückfall. Dokumentierte Anleitung zur bewussten Rückversion auf kompatibles Paketset; kein destruktives Löschen persönlicher Daten. |
 | A27 | Externes Beispielplugin + API-Dokumentation | Ein Entwickler kann aus Template korrekt registrieren, invalidieren, diagnostizieren und deaktivieren; kein Zugriff auf private Tabellen/Secure Frames nötig. |
+| A28 | Shortest Path Forever im Target Picker mit und ohne Plugin, bei fehlendem Host und mit laufender Route | Nur ein ausdrücklicher Umschalt-Klick außerhalb des Kampfes auf einen eindeutigen Questmob darf eine Route zum nächsten bekannten Spawnpunkt anfordern. Bei diesem Navigationsversuch darf auch bei Fehlern kein Zielmakro ausgelöst werden. Manuelle und fremde Routen bleiben auch pausiert erhalten. Keine Nachholung, kein Routenaufruf beim Gebietswechsel. Normaler Klick und natives Zielen funktionieren auch ohne Plugin. |
 
 Performance, externe Host-APIs, Combatsicherheit und App-Installation sind ausdrücklich Release-Gates statt Versprechen. Dokumentiere gemessene Resultate mit konkreter Commit-/Flavor-/Hostversion und Testdaten. Kein Testname oder geplanter Fall wird als bestandener Live-Test ausgegeben.
 

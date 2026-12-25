@@ -78,7 +78,7 @@ class OpenXPTests(unittest.TestCase):
             event('ADDON_LOADED','OpenXP')
             flush()
             assert(master.entry.names.Hogger and subscriptions==1)
-            assert(table.concat(NS.RestedXP.MasterModules(app),' '):find('OpenXP',1,true))
+            assert(table.concat(NS.TargetSources.MasterModules(app),' '):find('OpenXP',1,true))
             wanted={{name='Grayson',enemy=false}}
             changed('STEP_CHANGED')
             flush()

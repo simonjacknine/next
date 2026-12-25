@@ -285,16 +285,16 @@ class MyTargetsTests(unittest.TestCase):
             assert(app.db.myTargetsIntegration and ui.settings.myTargetsToggle:GetChecked())
             assert(ui.master.entry.names['Unseen Mob'] and ui.master.entry.names.Waldwolf)
             assert(#ui.master:GetAttribute('macrotext1')<=255)
-            assert(table.concat(NS.RestedXP.MasterModules(app), ','):find(NS.L('myTargetsTitle'),1,true))
+            assert(table.concat(NS.TargetSources.MasterModules(app), ','):find(NS.L('myTargetsTitle'),1,true))
             assert(NS.MyTargets.Add(app, 'Mountain Lion'))
             assert(ui.master.entry.names['Mountain Lion'])
             app.db.masterAllModules=false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(not ui.master.entry.names['Mountain Lion'] and ui.master.entry.names.Waldwolf)
             assert(ui.rows[3].entry.name=='Mountain Lion')
             app.db.masterAllModules=true
             app.db.myTargetsIntegration=false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(not ui.master.entry.names['Unseen Mob'] and ui.master.entry.names.Waldwolf)
             combat=true
             assert(NS.MyTargets.Add(app, 'Uncommitted')==false)
@@ -322,7 +322,7 @@ class MyTargetsTests(unittest.TestCase):
             assert(not ui.master.entry.names.Aardvark)
             assert(not macroBody:find('Aardvark',1,true))
             app.db.myTargetsIntegration=false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(macroBody:find('Waldwolf',1,true) and not macroBody:find('[noharm]',1,true))
             assert(#app.db.myTargets==4)
         """)

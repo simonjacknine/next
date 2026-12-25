@@ -1,4 +1,9 @@
 local addonName, NS = ...
+-- Bindings.xml is loaded even when the alpha handshake fails.
+function QuestTargets_ToggleTargetTracker()
+    if NS.app then NS.app:Toggle() end
+end
+if NS.engineBlocked then return end
 local Core, UI, Scanner = NS.Core, NS.UI, NS.Scanner
 local app = {scrollOffset = 0, entries = {}, metadata = {unresolved = 0, objectives = 0}, dirty = true,
     zoneDirty = true}
@@ -20,12 +25,7 @@ local function selectDatabaseLink(self)
 end
 local function showMissingDatabase()
     if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
-    local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-    if app.db and app.db.masterAllModules ~= false and app.db.openXPIntegration ~= false
-        and NS.OpenXP.Available() then return end
-    if isLoaded and not isLoaded("RXPGuides")
-        and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()
-            or NS.RestedXP.GuidelimeAvailable()) then return end
+    if NS.TargetSources.GuideWithoutDatabase(app) then return end
     local key = "QUESTTARGETS_MISSING_QUESTIEDB"
     local interface = GetBuildInfo and select(4, GetBuildInfo())
     local forever = type(interface) == "number" and interface >= 16000 and interface < 17000
@@ -72,21 +72,6 @@ local function renderEntries(app)
     app.renderedProximityRevision = NS.Proximity.QuestRevision()
 end
 
-local function syncIntegrations(app, idle)
-    NS.QuestieTracker.Sync(app, idle)
-    NS.EllesmereTracker.Sync(app, idle)
-    NS.FlareUITracker.Sync(app, idle)
-    NS.OneMoreQuestTracker.Sync(app, idle)
-    NS.DaylightUITracker.Sync(app, idle)
-    NS.QuestonTracker.Sync(app, idle)
-    NS.ItemTree.Sync(app)
-    NS.MyTargets.SyncButton(app)
-    NS.MyTargets.SyncMacro(app)
-    local rareEntry = NS.RareScanner.SyncMark(app)
-    NS.RestedXP.Sync(app, rareEntry)
-    NS.TargetPicker.Prepare(app)
-end
-
 local function syncNativeQuestFocus(app, active)
     local getQuestID = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID
     if type(getQuestID) ~= "function" then return end
@@ -111,6 +96,7 @@ function app:Refresh(forceResolution, zoneOnly)
     local provider = NS.Database and NS.Database.Provider()
     local force = forceResolution ~= false or provider ~= self.resolutionProvider
     if force or self.zoneDirty then
+        if self.zoneDirty == true and NS.TargetSources.RetryPoints then NS.TargetSources.RetryPoints() end
         local checkOnly = not force and self.zoneDirty == "check"
         local invalidate, sameView = true, false
         if NS.Database then invalidate, sameView = NS.Database.RefreshZone(checkOnly) end
@@ -159,7 +145,7 @@ function app:Refresh(forceResolution, zoneOnly)
     self.dirty = false
     renderEntries(self)
     UI.SyncFocusBinding(self)
-    syncIntegrations(self)
+    NS.TargetActions.Refresh(self)
     NS.PickerLaunchers.Sync(self)
     if self.pendingVisibility ~= nil then
         UI.frame:SetShown(self.pendingVisibility)
@@ -168,8 +154,10 @@ function app:Refresh(forceResolution, zoneOnly)
     end
 end
 
-function app:Schedule(scanOnly)
-    if scanOnly then self.scanPending = true else self.dirty = true end
+function app:Schedule(scanOnly, sourcesOnly)
+    if not sourcesOnly then
+        if scanOnly then self.scanPending = true else self.dirty = true end
+    end
     if not self.loggedIn or self.scheduled then return end
     self.scheduled = true
     C_Timer.After(0.15, function()
@@ -177,7 +165,9 @@ function app:Schedule(scanOnly)
         if self.dirty or self.zoneDirty then
             self:Refresh(false, not self.dirty)
         elseif self.scanPending and self:Scan() then
-            syncIntegrations(self)
+            NS.TargetActions.Refresh(self)
+        elseif NS.SourceRegistry.pending and NS.SourceRegistry.Flush() then
+            NS.TargetActions.Sync(self)
         end
     end)
 end
@@ -194,10 +184,6 @@ function app:Toggle()
     end
     self.db.hidden = UI.frame:IsShown()
     UI.frame:SetShown(not self.db.hidden)
-end
-
-function QuestTargets_ToggleTargetTracker()
-    app:Toggle()
 end
 
 function app:ToggleFilter()
@@ -240,7 +226,7 @@ function app:Poll()
     end
     sampleVisibleQuestLists(self)
     local rendered = self:Scan()
-    if rendered ~= nil then syncIntegrations(self, not rendered) end
+    if rendered ~= nil then NS.TargetActions.Refresh(self, not rendered) end
 end
 
 function app:Help()
@@ -271,14 +257,10 @@ events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("ZONE_CHANGED_INDOORS")
 events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
     if event == "ADDON_LOADED" then
+        if loadedName == addonName or loadedName == "NextConnect" then NS.EngineAPI.Connect() end
         if loadedName ~= addonName then
             if app.loggedIn then UI.RegisterSettings(app) end
-            if app.db and (loadedName == "QuestieDB" or loadedName == "SilverDragon" or loadedName == "RareScanner"
-                or loadedName == "Questie" or loadedName == "RXPGuides" or loadedName == "ItemTree"
-                or loadedName == "Polestar" or loadedName == "FollowTheArrow" or loadedName == "Guidelime"
-                or loadedName == "OpenXP" or loadedName == "AdventureGuideForever" or loadedName == "WoWPro" or loadedName == "WoWPro_Leveling"
-                or loadedName == "EllesmereUIQuestTracker" or loadedName == "FlareUI" or loadedName == "OneMoreQuest"
-                or loadedName == "QuestonForever" or loadedName == "DaylightUI" or loadedName == "DaylightUI_Quests") then
+            if app.db and (loadedName == "QuestieDB" or NS.TargetSources.Watches(loadedName)) then
                 app:Schedule()
             end
             return
@@ -369,12 +351,9 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         -- writing any protected attributes from the event handler.
         Core.ConfirmSearchResult()
         NS.Tutorial.TargetChanged()
-        NS.MasterMacro.TargetChanged(app)
-        NS.ItemTree.TargetChanged(app)
-        NS.MyTargets.TargetChanged(app)
+        NS.TargetActions.TargetChanged(app)
     elseif event == "PLAYER_REGEN_DISABLED" then
-        NS.QuestieTracker.Suspend()
-        NS.OneMoreQuestTracker.Suspend()
+        NS.TargetSources.SuspendTrackers()
         UI.CancelBindingAssignment()
         NS.Tutorial.OnCombat()
         UI.EndMasterMove(app, true)
@@ -407,9 +386,7 @@ SlashCmdList.QUESTTARGETSMASTER = function(input)
     if input == "prepare" then return NS.MasterMacro.Prepare(app) end
     local action, generation = input:match("^([cirp]) (%d+)$")
     if action == "c" then NS.MasterMacro.Completed(app, tonumber(generation))
-    elseif action == "r" and app.db then NS.RareScanner.CompleteMacro(app, tonumber(generation))
-    elseif action == "i" and app.db then NS.ItemTree.CompleteMacro(app, tonumber(generation))
-    elseif action == "p" and app.db then NS.MyTargets.CompleteMacro(app, tonumber(generation)) end
+    elseif action then NS.TargetActions.Complete(app, action, tonumber(generation)) end
 end
 
 SlashCmdList.QUESTTARGETS = function(input)

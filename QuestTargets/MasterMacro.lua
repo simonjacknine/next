@@ -588,6 +588,13 @@ function Native.Confirm()
         or (pending.keep and Core.ValidCurrentTarget(ready.entry)) then pending.selected = true end
 end
 
+-- A zero-delay callback can run before the shared source timer. Rebuild
+-- from still-valid snapshots before writing any cached candidate back.
+local function syncCurrent(app, refreshSources)
+    if refreshSources or NS.SourceRegistry.pending then NS.TargetActions.Sync(app)
+    else Native.Sync(app, NS.UI.master.entry) end
+end
+
 function Native.QueueSync(app, refreshSources)
     if InCombatLockdown() or not app.db or not app.db.masterMacroEnabled then return end
     Native.refreshSources = Native.refreshSources or refreshSources
@@ -601,8 +608,7 @@ function Native.QueueSync(app, refreshSources)
         if app.dirty or not NS.UI.master then return end
         if Native.pending then
             if sources then Native.QueueSync(app, true) end
-        elseif sources then NS.RestedXP.Sync(app)
-        else Native.Sync(app, NS.UI.master.entry) end
+        else syncCurrent(app, sources) end
     end)
 end
 
@@ -639,6 +645,6 @@ function Native.Completed(app, generation)
         if not live and not pending.selected then
             Core.SetSearchStart(ready.entry, NS.UI.master, ready.nextIndex, ready.nextFinisher)
         end
-        Native.Sync(app, NS.UI.master.entry)
+        syncCurrent(app)
     end)
 end

@@ -1225,6 +1225,7 @@ function Integration.Initialize()
     installed = true
 end
 
+if NS.engineBlocked then return end
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("ADDON_LOADED")

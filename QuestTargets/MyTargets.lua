@@ -54,7 +54,7 @@ local function refresh(app)
     if NS.UI.frame then NS.UI.Render(app) end
     MyTargets.SyncButton(app)
     MyTargets.SyncMacro(app)
-    NS.RestedXP.Sync(app)
+    NS.TargetActions.Sync(app)
     NS.TargetPicker.PersonalChanged(app)
 end
 

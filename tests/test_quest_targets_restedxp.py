@@ -30,12 +30,12 @@ class RestedXPTests(unittest.TestCase):
                 return layout(a)
             end
             reads=0
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(reads==1, 'one RestedXP target read per sync')
             assert(master.entry==firstMaster and blue.entry==firstBlue)
             assert(layouts==0, 'unchanged visibility must not lay out the bar')
             target='Bear'
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             assert(master.entry.names.Bear and blue.entry.names.Bear)
             target='Boar'
             master.scripts.PreClick(master,'LeftButton',false)
@@ -112,10 +112,10 @@ class RestedXPTests(unittest.TestCase):
             assert(not frame.protected and not scroll.protected)
             assert(button.parent==UIParent and button.point[2]==NS.UI.master)
             frame.centerX=320
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(button.point[2]==NS.UI.master)
             frame:Hide()
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(button:IsVisible())
         ''')
 
@@ -141,7 +141,7 @@ class RestedXPTests(unittest.TestCase):
             assert(NS.UI.master.entry.finisherNames['Gryth Thurden'])
             assert(not NS.UI.master.entry.finisherNames['Alter Klippeneber'])
             friendly={}; mobs={}; scans={}
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.RestedXP.button.entry==nil)
             assert(NS.UI.master.entry==NS.UI.master.defaultEntry)
         ''')
@@ -172,7 +172,7 @@ class RestedXPTests(unittest.TestCase):
             assert(NS.UI.master.entry.names.Monty and NS.UI.master.entry.names.Waldwolf)
             accept.completed=true
             rxp.RXPFrame.activeSteps[1].active=false
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.UI.master.entry.name=='Waldwolf')
             assert(#NS.RestedXP.button.entry.nameList==1)
         ''')
@@ -277,7 +277,7 @@ class RestedXPTests(unittest.TestCase):
             else return standardLibStub(name) end end
             QuestTargetsDB={restedXPIntegration=true}
             boot()
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             local button=NS.UI.master
             assert(button.entry.names.Waldwolf)
             assert(NS.RestedXP.button.entry.name=='Alter Klippeneber')
@@ -305,7 +305,7 @@ class RestedXPTests(unittest.TestCase):
             boot()
             units.target={name='Waldwolf',guid='Wolf'}
             currentGUID='Wolf'
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             local button=NS.UI.master
             assert(not button.attributes.macrotext1:find('/targetexact',1,true))
             button.scripts.PreClick(button,'LeftButton',false)
@@ -368,18 +368,18 @@ class RestedXPTests(unittest.TestCase):
             assert(button.entry.names.Waldwolf)
             combat=true
             rxp.RXPFrame.activeSteps={{active=true,elements={{mobs={12}}}}}
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             button.scripts.PreClick(button,'LeftButton',false)
             assert(button.attributes.macrotext1:find('Waldwolf',1,true))
             combat=false
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.UI.master.entry.name=='Spinne')
             local replacement=CreateFrame('Frame',nil,UIParent)
             rxp.targeting.activeTargetFrame=replacement
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(button.parent==UIParent and button.point[2]==NS.UI.master)
             replacement:Hide()
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(button:IsVisible())
             NS.UI.settings.restedXPToggle.scripts.OnClick()
             assert(not NS.app.db.restedXPIntegration and not button.shown)
@@ -407,7 +407,7 @@ class RestedXPTests(unittest.TestCase):
             LibStub=function(name) if name=='AceAddon-3.0' then
                 return {GetAddon=function() return rxp end}
             else return standardLibStub(name) end end
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.UI.master.entry==NS.UI.master.defaultEntry)
             assert(NS.UI.master.entry.name=='Waldwolf')
             assert(NS.RestedXP.button:IsVisible())

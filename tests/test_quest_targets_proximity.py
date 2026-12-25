@@ -365,7 +365,7 @@ class ProximityTests(unittest.TestCase):
             local b=NS.UI.master
             for _,enabled in ipairs({true,false,true}) do
                 NS.app.db.myTargetsIntegration=enabled
-                NS.RestedXP.Sync(NS.app)
+                NS.TargetActions.Sync(NS.app)
                 b.scripts.PreClick(b,'LeftButton',false)
                 assert(b.entry.name=='Waldwolf',b.entry.name)
                 b.scripts.PostClick(b,'LeftButton',false)

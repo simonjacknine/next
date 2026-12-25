@@ -300,12 +300,7 @@ function UI.LayoutTargetButtons(app)
         end
         previous = button
     end
-    local item = NS.ItemTree.target
-    place(visible and item and item.inBar and item)
-    local rare = NS.RareScanner.markButton
-    place(visible and rare and rare.inBar and rare)
-    local personal = NS.MyTargets.button
-    place(visible and personal and personal.inBar and personal)
+    if visible then NS.TargetActions.PlaceButtons(place) end
     local offsetX = vertical and 0 or math.max(0, barWidth - width) / 2
     local offsetY = vertical and -math.max(0, barHeight - height) / 2 or 0
     local changed = master.barWidth ~= barWidth or master.barHeight ~= barHeight
@@ -406,7 +401,7 @@ end
 -- Only the caller writes the result to a secure attribute or a character macro.
 function UI.PrepareMaster(app)
     if app.tutorialMarkMacro then return app.tutorialMarkMacro end
-    local macro, attempt = NS.RestedXP.MasterAction(app)
+    local macro, attempt = NS.TargetActions.MasterAction(app)
     -- A marker used on its own has no preceding target command.
     if macro and macro:sub(1, 1) == "\n" then macro = macro:sub(2) end
     return macro, attempt
@@ -476,7 +471,7 @@ function UI.RenderMaster(app)
             GameTooltip:SetText(L("masterTooltipTitle"))
             GameTooltip:AddLine(L(app.db.masterAllModules == false and "masterQuestOnlyTip" or "masterTip1"), 1, 1, 1, true)
             if app.db.masterAllModules ~= false then
-                local modules = NS.RestedXP.MasterModules(app)
+                local modules = NS.TargetSources.MasterModules(app)
                 local names = #modules > 0 and table.concat(modules, ", ") or L("masterModulesNone")
                 GameTooltip:AddLine(L("masterModulesTooltip"):format(names), 1, 1, 1, true)
             end
@@ -536,6 +531,7 @@ function UI.RenderMaster(app)
     entry.turnInCount = #finisherNames
     entry.name = entry.nameList[1]
     UI.master.defaultEntry = entry
+    if NS.TargetSources.ObserveNative then NS.TargetSources.ObserveNative(entry) end
     UI.master.entry = entry
     UI.ArmMaster(app, entry)
     local visible = UI.TargetBarEnabled(app) and not app.db.masterHidden

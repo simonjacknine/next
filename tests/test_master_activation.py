@@ -195,7 +195,7 @@ class MasterActivationTests(unittest.TestCase):
         self.lua.execute(r"""
             InputUtil={IsGamepadUIEnabled=function() return true end}
             local app=NS.app
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             local cached=macroBody
             assert(cached:find('/stopmacro [combat,exists,nodead]\n/targetexact '..drusilla,1,true),cached)
             InputUtil=nil
@@ -274,7 +274,7 @@ class MasterActivationTests(unittest.TestCase):
         self.setup_actions()
         self.lua.execute(r"""
             targets={}
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(not macroBody:find('/targetexact'))
             targets={'New Guide NPC'}
             assert(slot():find('/targetexact [noexists] New Guide NPC',1,true))
@@ -346,7 +346,7 @@ class MasterActivationTests(unittest.TestCase):
         self.lua.execute(r"""
             targets={}
             for i=1,5 do targets[i]='NPC '..i..string.rep('x',60) end
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             slot();flush()
             combat=true
             local armed=prepareSlot()

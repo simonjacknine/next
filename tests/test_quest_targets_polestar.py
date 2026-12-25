@@ -176,7 +176,7 @@ class PolestarTests(unittest.TestCase):
             button.scripts.PreClick(button,'LeftButton',false)
             assert(not button.attributes.macrotext1:find('/cleartarget',1,true))
             goals[1].source.enemy=true
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(not NS.UI.master.entry.finisherNames['Friendly Trader'])
             assert(not NS.Core.ValidCurrentTarget(NS.UI.master.entry))
         ''')
@@ -196,7 +196,7 @@ class PolestarTests(unittest.TestCase):
             NS.UI.master.scripts.PreClick(NS.UI.master,'LeftButton',false)
             assert(not NS.UI.master.attributes.macrotext1:find('/cleartarget',1,true))
             goals[1].npcName='Different Mob'
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(not NS.UI.master.entry.finisherNames['Different Mob'])
             assert(NS.UI.master.entry.finisherNames['Other Trader'])
         ''')
@@ -236,7 +236,7 @@ class PolestarTests(unittest.TestCase):
             local before=NS.UI.master.attributes.macrotext1
             combat=true
             NS.app:Poll()
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.UI.master.attributes.macrotext1==before)
             combat=false
             Polestar=nil
@@ -289,12 +289,12 @@ class PolestarTests(unittest.TestCase):
             assert(NS.RestedXP.button.entry.names['RXP Bear'])
             assert(not NS.RestedXP.button.entry.names['Polestar Wolf'])
             NS.app.db.restedXPIntegration=false
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(not NS.UI.master.entry.names['RXP Bear'])
             assert(NS.UI.master.entry.name=='Polestar Wolf')
             assert(not NS.RestedXP.button:IsShown())
             NS.app.db.polestarIntegration=false
-            NS.RestedXP.Sync(NS.app)
+            NS.TargetActions.Sync(NS.app)
             assert(NS.UI.master.entry==NS.UI.master.defaultEntry)
         ''')
 

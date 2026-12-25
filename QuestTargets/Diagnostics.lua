@@ -154,8 +154,8 @@ function D.Capture(app, event, func)
     local values, probes = snapshot()
     local entry = {event=event, timestamp=now, func=type(func) == "string" and func:sub(1, 200) or "unknown",
         elapsed=GetTime and GetTime() or 0, stack=stack, fields=values, probes=probes,
-        restedXP=NS.RestedXP and NS.RestedXP.active == true,
-        questieButtons=NS.QuestieTracker and #NS.QuestieTracker.buttons or 0,
+        restedXP=NS.TargetSources.boundSource and NS.TargetSources.boundSource.active == true,
+        questieButtons=NS.TargetSources.trackers.Questie and #NS.TargetSources.trackers.Questie.adapter.buttons or 0,
         clickPath=NS.Core.lastClick and NS.Core.lastClick.path}
     if not firstCaptured and next(entry.fields) then
         saved.first = {phase=event, timestamp=now, elapsed=entry.elapsed, fields=entry.fields, probes=probes}
@@ -177,17 +177,10 @@ local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
     Guidelime="Guidelime", ["WoW-Pro"]="WoWPro", OpenXP="OpenXP", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
-local trackers = {
-    Questie={"QuestieTracker", "questieTrackerButtons"},
-    EllesmereUIQuestTracker={"EllesmereTracker", "ellesmereTrackerButtons"},
-    FlareUI={"FlareUITracker", "flareUITrackerButtons"},
-    OneMoreQuest={"OneMoreQuestTracker", "oneMoreQuestTrackerButtons"},
-    DaylightUI_Quests={"DaylightUITracker", "daylightUITrackerButtons"},
-    QuestonForever={"QuestonTracker", "questonTrackerButtons"},
-}
+local trackers = NS.TargetSources.trackers
 
 local function trackerStatus(spec, db, loaded, installed, combat)
-    local tracker = NS[spec[1]]
+    local tracker = spec.adapter
     local shown, assigned
     for _, button in ipairs(tracker.buttons or {}) do
         if button:IsShown() then shown = true end
@@ -195,7 +188,7 @@ local function trackerStatus(spec, db, loaded, installed, combat)
         if button.entry then assigned = true end
     end
     if not loaded and not shown and not assigned then return installed and "available" or "missing" end
-    if not NS.Core.TrackerButtonsEnabled(db, spec[2]) then return "disabled" end
+    if not NS.Core.TrackerButtonsEnabled(db, spec.setting) then return "disabled" end
     if shown then return "active" end
     if combat and assigned then return "hidden" end
     return "enabled"
@@ -247,11 +240,11 @@ function D.FeedbackSnapshot(app)
     field("mode", picker and picker:IsShown() and "picker" or db.masterAllModules == false and "quests" or "modules")
 
     local active = {}
-    for _, name in ipairs(safeCall(NS.RestedXP.MasterModules, app) or {}) do
+    for _, name in ipairs(safeCall(NS.TargetSources.MasterModules, app) or {}) do
         if moduleIDs[name] then active[moduleIDs[name]] = true end
     end
     local provider = safeCall(NS.Database.Provider)
-    local wowProError = NS.WoWPro.AdapterProblem(app)
+    local wowProError = NS.TargetSources.Problem("wowPro", app)
     field("wowProError", wowProError)
     for _, name in ipairs(addons) do
         local rawVersion = safeCall(metadata, name, "Version")
@@ -316,9 +309,9 @@ local nextRareReport = 0
 function D.Print(app)
     printBindings("QuestTargetsMaster", app.masterClicks)
     printBindings("QuestTargetsOpenPicker", app.pickerClicks)
-    local wowProError = NS.WoWPro.AdapterProblem(app)
+    local wowProError = NS.TargetSources.Problem("wowPro", app)
     if wowProError then print(NS.L("title") .. " " .. NS.L("wowProAdapterProblem"):format(wowProError)) end
-    local problem = NS.RareScanner and NS.RareScanner.AdapterProblem(app)
+    local problem = NS.TargetSources.Problem("rareScanner", app)
     if problem and GetTime() >= nextRareReport then
         nextRareReport = GetTime() + 30
         print(NS.L("title") .. " " .. NS.L("rareScannerAdapterProblem"):format(problem))
@@ -339,6 +332,7 @@ function D.Print(app)
 end
 
 -- Observe only: no hooks, native-frame writes, protected calls or automatic reload.
+if NS.engineBlocked then return end
 local frame, elapsed, samples = CreateFrame("Frame"), 0, 0
 frame:RegisterEvent("ADDON_ACTION_BLOCKED")
 frame:RegisterEvent("ADDON_ACTION_FORBIDDEN")

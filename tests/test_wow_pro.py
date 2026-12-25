@@ -128,7 +128,7 @@ class WoWProTests(unittest.TestCase):
                         error('PRIVATE player and guide data')
                     end
                     local function listed()
-                        return table.concat(NS.RestedXP.MasterModules(app), ','):find('WoW-Pro',1,true)
+                        return table.concat(NS.TargetSources.MasterModules(app), ','):find('WoW-Pro',1,true)
                     end
                     guide.Leveling={IsEnabled=function() return true end}
                     guide.IsEnabled=function() return true end

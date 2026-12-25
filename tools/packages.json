@@ -1,0 +1,44 @@
+{
+  "core": {
+    "repository": "simonjacknine/next",
+    "directory": "QuestTargets",
+    "toc": "QuestTargets.toc",
+    "curseforgeProjectId": 1709717,
+    "requiredProductIds": ["connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "apiExports": {"next": 1}
+  },
+  "connect": {
+    "repository": "simonjacknine/next-connect",
+    "directory": "NextConnect",
+    "toc": "NextConnect.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": [],
+    "runtimeEngineHandshake": {"next": {"major": 1, "minMinor": 0}},
+    "apiExports": {"connect": 1}
+  },
+  "openxp": {
+    "repository": "simonjacknine/next-for-openxp",
+    "repositoryId": 1508644358,
+    "directory": "NextOpenXP",
+    "toc": "NextOpenXP.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "OpenXP",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "questie": {
+    "repository": "simonjacknine/next-for-questie",
+    "repositoryId": 1508645505,
+    "directory": "NextQuestie",
+    "toc": "NextQuestie.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["trackerOverlay"],
+    "host": "Questie",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  }
+}

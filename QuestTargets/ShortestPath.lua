@@ -41,8 +41,9 @@ function ShortestPath.Navigate(app, quest, name)
 
     local map, x, y = NS.Proximity.NearestSpawn(app.resolutionProvider, id,
         quest.spawnAreas and quest.spawnAreas[name])
-    if not map then return unavailable("pickerRouteUnknown") end
-    local sent, accepted = pcall(api.Navigate, OWNER, map, x, y, name, "objective")
+    local request = NS.SourceContract.Navigation(map, x, y, name)
+    if not request then return unavailable("pickerRouteUnknown") end
+    local sent, accepted = pcall(api.Navigate, OWNER, request.mapID, request.x, request.y, request.targetName, "objective")
     if sent and accepted == true then return true end
     return unavailable("pickerRouteFailed")
 end

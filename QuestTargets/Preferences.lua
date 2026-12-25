@@ -164,7 +164,13 @@ function Preferences.Load(saved, freshInstall)
             return saved[key]
         end,
         __newindex = function(_, key, value)
-            if schema[key] then active[key] = value else saved[key] = value end
+            if schema[key] then
+                local previous = active[key]
+                active[key] = value
+                if NS.PilotChanged and value ~= previous then NS.PilotChanged(key) end
+            else
+                saved[key] = value
+            end
         end,
     })
 end

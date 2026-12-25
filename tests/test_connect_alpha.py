@@ -1,0 +1,103 @@
+"""Build the separate 2.0 development package and run its actual load order."""
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from zipfile import ZipFile
+
+import test_quest_targets as addon
+
+
+def pack(out):
+    subprocess.run(["pwsh", "-NoProfile", "-File", str(addon.ROOT / "tools/package_quest_targets.ps1"),
+                    "-OutputDirectory", str(out), "-ConnectAlpha"], check=True, capture_output=True)
+    return next(Path(out).glob("Next-2.0.0-alpha*.zip"))
+
+
+def client():
+    lua = addon.LuaRuntime(unpack_returned_tuples=True)
+    lua.execute((addon.ROOT / "tests/quest_targets_mock.lua").read_text())
+    return lua
+
+
+def load_core(lua, archive):
+    with ZipFile(archive) as z:
+        toc = z.read('QuestTargets/QuestTargets.toc').decode()
+        for name in toc.splitlines():
+            if name.endswith('.lua') and not name.startswith('Libs/'):
+                lua.execute('assert(loadstring(...))("QuestTargets", NS)', z.read('QuestTargets/' + name))
+
+
+@unittest.skipUnless(shutil.which('pwsh'), 'requires PowerShell')
+class AlphaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        out = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(out.cleanup)
+        cls.archive = pack(out.name)
+
+    def test_one_way_dependency_only_in_alpha(self):
+        with ZipFile(self.archive) as z:
+            toc = z.read('QuestTargets/QuestTargets.toc').decode()
+            self.assertIn('## Dependencies: NextConnect\n', toc)
+            self.assertIn('## Version: 2.0.0-alpha.2\n', toc)
+            self.assertTrue(all(f.startswith('QuestTargets/') for f in z.namelist()))
+        self.assertNotIn('## Dependencies: NextConnect', (addon.ROOT / 'QuestTargets/QuestTargets.toc').read_text())
+
+    def test_alpha_releases_only_the_two_pilots(self):
+        with ZipFile(self.archive) as z:
+            toc = z.read('QuestTargets/QuestTargets.toc').decode()
+            deps = next(line for line in toc.splitlines() if line.startswith("## OptionalDeps:")).split(": ")[1].split(", ")
+            self.assertIn("QuestieDB", deps)
+            for host, file in (("Questie", "QuestieTracker.lua"), ("OpenXP", "OpenXP.lua")):
+                self.assertNotIn(host, deps)
+                self.assertNotIn(file, toc)
+                self.assertNotIn("QuestTargets/" + file, z.namelist())
+                self.assertIn(file, (addon.ROOT / 'QuestTargets/QuestTargets.toc').read_text())
+        lua = client()
+        lua.execute((addon.ROOT / 'tests/next_connect_mock.lua').read_text())
+        load_core(lua, self.archive)
+        lua.execute("""
+            OpenXP={API={version=2,GetTargets=function() error("fallback") end}}
+            boot()
+            assert(not NS.OpenXP and not NS.QuestieTracker)
+            assert(not NS.TargetSources.Watches("Questie") and not NS.TargetSources.Watches("OpenXP"))
+            assert(NS.UI.master.entry.names.Waldwolf)
+        """)
+
+    def test_incompatible_core_never_arms(self):
+        for peer in ('nil', '{apiMajor=2}'):
+            with self.subTest(peer=peer):
+                lua = client()
+                lua.execute('NextConnectAPI=' + peer)
+                load_core(lua, self.archive)
+                lua.execute("""
+                    boot()
+                    assert(not NS.app and not NextAPI and not NS.UI.master)
+                    assert(not SlashCmdList.QUESTTARGETSMASTER)
+                    QuestTargets_ToggleTargetTracker()
+                    QuestTargets_AddCurrentTarget()
+                """)
+
+    def test_legacy_core_never_grants_alpha_overlay_access(self):
+        lua = client()
+        lua.execute((addon.ROOT / 'tests/next_connect_mock.lua').read_text())
+        lua.execute("""
+            local register=NextConnectAPI.RegisterEngine
+            NextConnectAPI.RegisterEngine=function(descriptor)
+                sharedOverlay=descriptor.overlays
+                return register(descriptor)
+            end
+        """)
+        root = addon.ROOT / 'QuestTargets'
+        for name in (root / 'QuestTargets.toc').read_text().splitlines():
+            if name.endswith('.lua') and not name.startswith('Libs/'):
+                lua.execute('assert(loadstring(...))("QuestTargets", NS)', (root / name).read_bytes())
+        lua.execute('boot(); assert(NextAPI and not sharedOverlay)')
+
+    def test_compatible_peer_enables_native_actions(self):
+        lua = client()
+        lua.execute((addon.ROOT / 'tests/next_connect_mock.lua').read_text())
+        load_core(lua, self.archive)
+        lua.execute('boot(); assert(NextAPI and NS.UI.master.entry.names.Waldwolf)')

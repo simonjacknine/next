@@ -52,6 +52,7 @@ Proximity.lua
 PickerModel.lua
 PickerDismiss.lua
 Gamepad.lua
+SourceContract.lua
 ShortestPath.lua
 TargetPicker.lua
 PickerLaunchers.lua
@@ -72,9 +73,16 @@ QuestonTracker.lua
 WoWPro.lua
 OpenXP.lua
 AdventureGuide.lua
+TargetEngine.lua
+TargetSources.lua
 RestedXP.lua
 ItemTree.lua
+ConnectOverlays.lua
+SourceRegistry.lua
+API.lua
 RareScanner.lua
+TargetActions.lua
+BuiltinSources.lua
 Diagnostics.lua
 Tutorial.lua
 Preferences.lua

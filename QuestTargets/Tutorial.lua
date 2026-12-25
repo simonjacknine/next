@@ -336,7 +336,7 @@ local function confirmPractice()
         app.db.targetFeedback.master = markingMode
         app.db.targetFeedback.questList = markingMode
         endPractice()
-        NS.RestedXP.Sync(app)
+        NS.TargetActions.Sync(app)
         showStep("farewell")
     end
 end

@@ -19,6 +19,16 @@ local function addonLoaded(name)
     return true -- Older clients without the query API retain their existing settings behavior.
 end
 
+local function hasQuestieTracker()
+    if NS.connectAlpha then return NS.PilotAvailable("tracker:questie") end
+    return addonLoaded("Questie")
+end
+
+local function sourceLoaded(id)
+    local source = NS.TargetSources.Get(id)
+    return source ~= nil and addonLoaded(source.host)
+end
+
 local MASTER_BINDING = "CLICK QuestTargetsMaster:LeftButton"
 local FOCUS_BINDING = "CLICK QuestTargetsFocused:LeftButton"
 local RESTEDXP_BINDING = "CLICK QuestTargetsRestedXPTarget:LeftButton"
@@ -53,8 +63,8 @@ local function bindingAction(focused, slot)
 end
 
 local function bindingAvailable(action)
-    if action == "restedXP" then return addonLoaded("RXPGuides") end
-    if action == "itemTree" then return addonLoaded("ItemTree") end
+    if action == "restedXP" then return sourceLoaded("restedXP") end
+    if action == "itemTree" then return sourceLoaded("itemTree") end
     if action == "rareScanner" then return NS.RareScanner.MarkingAvailable() end
     return true
 end
@@ -122,11 +132,8 @@ local function setTargetingOption(app, option, value)
     if InCombatLockdown() or not bindingAvailable(option.action) then return end
     if value and option.visibility then useIndividualButtonVisibility(app.db) end
     app.db[option.field] = value
-    if option.action == "itemTree" then NS.ItemTree.Sync(app) end
-    if option.action == "myTargets" then NS.MyTargets.SyncButton(app) end
-    local rareEntry
-    if option.action == "rareScanner" then rareEntry = NS.RareScanner.SyncMark(app) end
-    NS.RestedXP.Sync(app, rareEntry)
+    local rareEntry = NS.TargetSources.RefreshButtons(app, option.action)
+    NS.TargetActions.Sync(app, rareEntry)
 end
 
 local function bindingText(key)
@@ -621,14 +628,7 @@ function UI.ToggleFocus(app, entry)
     end
     UI.RenderRows(app)
     UI.RenderFocus(app)
-    if NS.EllesmereTracker then NS.EllesmereTracker.UpdateFocusMarks(app) end
-    NS.FlareUITracker.UpdateFocusMarks(app)
-    NS.OneMoreQuestTracker.UpdateFocusMarks(app)
-    NS.DaylightUITracker.UpdateFocusMarks(app)
-    NS.QuestonTracker.UpdateFocusMarks(app)
-    if NS.QuestieTracker and NS.QuestieTracker.UpdateFocusMarks then
-        NS.QuestieTracker.UpdateFocusMarks(app)
-    end
+    NS.TargetSources.UpdateFocusMarks(app)
 end
 
 function UI.CreateFocusMark(parent, anchor, size)
@@ -1961,50 +1961,50 @@ local function nativeSettings(app)
     checkboxSetting("myTargetsIntegration", true,
         function() return app.db.myTargetsIntegration == true end,
         function(value) app.db.myTargetsIntegration = value; app:Schedule() end, "myTargetsIntegrationTip")
-    local polestarToggle = checkboxSetting("polestarIntegration", not not addonLoaded("Polestar"),
-        function() return not not addonLoaded("Polestar") and app.db.polestarIntegration ~= false end,
+    local polestarToggle = checkboxSetting("polestarIntegration", not not sourceLoaded("polestar"),
+        function() return not not sourceLoaded("polestar") and app.db.polestarIntegration ~= false end,
         function(value)
-            if InCombatLockdown() or not addonLoaded("Polestar") then return end
+            if InCombatLockdown() or not sourceLoaded("polestar") then return end
             app.db.polestarIntegration = value
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
         end, "polestarIntegrationTip")
-    polestarToggle:AddModifyPredicate(function() return addonLoaded("Polestar") end)
+    polestarToggle:AddModifyPredicate(function() return sourceLoaded("polestar") end)
 
-    local followTheArrowToggle = checkboxSetting("followTheArrowIntegration", not not NS.RestedXP.FollowTheArrowAvailable(),
-        function() return not not NS.RestedXP.FollowTheArrowAvailable() and app.db.followTheArrowIntegration ~= false end,
+    local followTheArrowToggle = checkboxSetting("followTheArrowIntegration", not not NS.TargetSources.Available("followTheArrow"),
+        function() return not not NS.TargetSources.Available("followTheArrow") and app.db.followTheArrowIntegration ~= false end,
         function(value)
-            if InCombatLockdown() or not NS.RestedXP.FollowTheArrowAvailable() then return end
+            if InCombatLockdown() or not NS.TargetSources.Available("followTheArrow") then return end
             app.db.followTheArrowIntegration = value
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
         end, "followTheArrowIntegrationTip")
-    followTheArrowToggle:AddModifyPredicate(function() return NS.RestedXP.FollowTheArrowAvailable() end)
+    followTheArrowToggle:AddModifyPredicate(function() return NS.TargetSources.Available("followTheArrow") end)
 
-    local guidelimeToggle = checkboxSetting("guidelimeIntegration", not not NS.RestedXP.GuidelimeAvailable(),
-        function() return not not NS.RestedXP.GuidelimeAvailable() and app.db.guidelimeIntegration ~= false end,
+    local guidelimeToggle = checkboxSetting("guidelimeIntegration", not not NS.TargetSources.Available("guidelime"),
+        function() return not not NS.TargetSources.Available("guidelime") and app.db.guidelimeIntegration ~= false end,
         function(value)
-            if InCombatLockdown() or not NS.RestedXP.GuidelimeAvailable() then return end
+            if InCombatLockdown() or not NS.TargetSources.Available("guidelime") then return end
             app.db.guidelimeIntegration = value
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
         end, "guidelimeIntegrationTip")
-    guidelimeToggle:AddModifyPredicate(function() return NS.RestedXP.GuidelimeAvailable() end)
+    guidelimeToggle:AddModifyPredicate(function() return NS.TargetSources.Available("guidelime") end)
 
-    local function guideSetting(key, guide)
-        local function available() return guide.Available() ~= nil end
+    local function guideSetting(key, id)
+        local function available() return NS.TargetSources.Available(id) end
         local toggle = checkboxSetting(key, available(),
             function() return available() and app.db[key] ~= false end,
             function(value)
                 if InCombatLockdown() or not available() then return end
                 app.db[key] = value
-                NS.RestedXP.Sync(app)
+                NS.TargetActions.Sync(app)
             end, key .. "Tip")
         toggle:AddModifyPredicate(available)
     end
-    guideSetting("adventureGuideIntegration", NS.AdventureGuide)
-    guideSetting("wowProIntegration", NS.WoWPro)
-    guideSetting("openXPIntegration", NS.OpenXP)
+    guideSetting("adventureGuideIntegration", "adventureGuide")
+    guideSetting("wowProIntegration", "wowPro")
+    guideSetting("openXPIntegration", "openXP")
 
     local rareIntegrationToggle
     for _, option in ipairs(targetingOptions) do
@@ -2018,7 +2018,7 @@ local function nativeSettings(app)
         function(value, restoring)
             if InCombatLockdown() or (not restoring and not NS.RareScanner.ZoneAvailable()) then return end
             app.db.rareScannerZone = value
-            NS.RestedXP.Sync(app, NS.RareScanner.SyncMark(app))
+            NS.TargetActions.Sync(app, NS.TargetSources.RefreshButtons(app, "rareScanner"))
         end, "rareScannerZoneTip")
     child(rareScannerZoneToggle, rareIntegrationToggle, function()
         return NS.RareScanner.EnabledProvider(app) ~= nil and NS.RareScanner.ZoneAvailable()
@@ -2056,17 +2056,17 @@ local function nativeSettings(app)
     end, "masterMoveHelp")
 
     section("integrationSection")
-    local questieToggle = checkboxSetting("questieTrackerButtons", not not addonLoaded("Questie"),
-        function() return not not addonLoaded("Questie") and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") end,
+    local questieToggle = checkboxSetting("questieTrackerButtons", not not hasQuestieTracker(),
+        function() return not not hasQuestieTracker() and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons") end,
         function(value)
-            if InCombatLockdown() or not addonLoaded("Questie") then return end
+            if InCombatLockdown() or not hasQuestieTracker() then return end
             app.db.questieTrackerButtons = value
-            NS.QuestieTracker.Sync(app)
+            if NS.QuestieTracker then NS.QuestieTracker.Sync(app) end
         end, "questieTrackerTip")
-    questieToggle:AddModifyPredicate(function() return addonLoaded("Questie") end)
+    questieToggle:AddModifyPredicate(function() return hasQuestieTracker() end)
     local questieOffset = sliderSetting("questieTrackerOffset", "questieTrackerOffset", -240, 240, 1, true, 35, "trackerSpacingTip")
     child(questieOffset, questieToggle, function()
-        return addonLoaded("Questie") and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
+        return hasQuestieTracker() and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
     end)
 
     local ellesmereToggle = checkboxSetting("ellesmereTrackerButtons", not not NS.EllesmereTracker.Available(),
@@ -2295,9 +2295,9 @@ function UI.RegisterSettings(app)
         end)
         panel.minimapToggle:SetPoint("TOPLEFT", 20, -338)
         panel.questieTrackerToggle = checkbox(panel, L("questieTrackerButtons"), function()
-            if InCombatLockdown() or not addonLoaded("Questie") then return end
+            if InCombatLockdown() or not hasQuestieTracker() then return end
             app.db.questieTrackerButtons = not NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
-            NS.QuestieTracker.Sync(app)
+            if NS.QuestieTracker then NS.QuestieTracker.Sync(app) end
             UI.UpdateSettings(app)
         end)
         panel.ellesmereToggle = checkbox(panel, L("ellesmereTrackerButtons"), function()
@@ -2379,16 +2379,16 @@ function UI.RegisterSettings(app)
             end)
         end
         panel.polestarToggle = checkbox(panel, L("polestarIntegration"), function()
-            if InCombatLockdown() or not addonLoaded("Polestar") then return end
+            if InCombatLockdown() or not sourceLoaded("polestar") then return end
             app.db.polestarIntegration = app.db.polestarIntegration == false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
             UI.UpdateSettings(app)
         end)
         panel.followTheArrowToggle = checkbox(panel, L("followTheArrowIntegration"), function()
-            if InCombatLockdown() or not NS.RestedXP.FollowTheArrowAvailable() then return end
+            if InCombatLockdown() or not NS.TargetSources.Available("followTheArrow") then return end
             app.db.followTheArrowIntegration = app.db.followTheArrowIntegration == false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
             UI.UpdateSettings(app)
         end)
@@ -2399,9 +2399,9 @@ function UI.RegisterSettings(app)
         end)
         panel.followTheArrowToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
         panel.guidelimeToggle = checkbox(panel, L("guidelimeIntegration"), function()
-            if InCombatLockdown() or not NS.RestedXP.GuidelimeAvailable() then return end
+            if InCombatLockdown() or not NS.TargetSources.Available("guidelime") then return end
             app.db.guidelimeIntegration = app.db.guidelimeIntegration == false
-            NS.RestedXP.Sync(app)
+            NS.TargetActions.Sync(app)
             UI.UpdateStatus(app)
             UI.UpdateSettings(app)
         end)
@@ -2411,11 +2411,11 @@ function UI.RegisterSettings(app)
             GameTooltip:Show()
         end)
         panel.guidelimeToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        local function guideToggle(key, guide)
+        local function guideToggle(key, id)
             local toggle = checkbox(panel, L(key), function()
-                if InCombatLockdown() or not guide.Available() then return end
+                if InCombatLockdown() or not NS.TargetSources.Available(id) then return end
                 app.db[key] = app.db[key] == false
-                NS.RestedXP.Sync(app)
+                NS.TargetActions.Sync(app)
                 UI.UpdateSettings(app)
             end)
             toggle:SetScript("OnEnter", function(self)
@@ -2426,13 +2426,13 @@ function UI.RegisterSettings(app)
             toggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
             return toggle
         end
-        panel.adventureGuideToggle = guideToggle("adventureGuideIntegration", NS.AdventureGuide)
-        panel.wowProToggle = guideToggle("wowProIntegration", NS.WoWPro)
-        panel.openXPToggle = guideToggle("openXPIntegration", NS.OpenXP)
+        panel.adventureGuideToggle = guideToggle("adventureGuideIntegration", "adventureGuide")
+        panel.wowProToggle = guideToggle("wowProIntegration", "wowPro")
+        panel.openXPToggle = guideToggle("openXPIntegration", "openXP")
         panel.rareScannerZoneToggle = checkbox(panel, L("rareScannerZone"), function()
             if InCombatLockdown() or not NS.RareScanner.ZoneAvailable() then return end
             app.db.rareScannerZone = not app.db.rareScannerZone
-            NS.RestedXP.Sync(app, NS.RareScanner.SyncMark(app))
+            NS.TargetActions.Sync(app, NS.TargetSources.RefreshButtons(app, "rareScanner"))
             UI.UpdateSettings(app)
         end)
         panel.hotkeysText = label(panel, 20, -472, 330, "GameFontNormal")
@@ -2661,7 +2661,7 @@ function UI.UpdateSettings(app)
     UI.settings.questonToggle:SetChecked(questonAvailable and NS.Core.TrackerButtonsEnabled(app.db, "questonTrackerButtons"))
     local questonGray = questonAvailable and 1 or 0.5
     UI.settings.questonToggle.caption:SetTextColor(questonGray, questonGray, questonGray)
-    local questieAvailable = addonLoaded("Questie")
+    local questieAvailable = hasQuestieTracker()
     local questieEnabled = not not questieAvailable and NS.Core.TrackerButtonsEnabled(app.db, "questieTrackerButtons")
     UI.settings.questieTrackerToggle:SetChecked(questieEnabled)
     UI.settings.questieTrackerToggle:SetEnabled(questieAvailable)
@@ -2686,18 +2686,18 @@ function UI.UpdateSettings(app)
         local shade = available and 1 or 0.5
         toggle.caption:SetTextColor(shade, shade, shade)
     end
-    local polestarAvailable = addonLoaded("Polestar")
+    local polestarAvailable = sourceLoaded("polestar")
     UI.settings.polestarToggle:SetChecked(not not polestarAvailable and app.db.polestarIntegration ~= false)
     UI.settings.polestarToggle:SetEnabled(polestarAvailable)
     local polestarGray = polestarAvailable and 1 or 0.5
     UI.settings.polestarToggle.caption:SetTextColor(polestarGray, polestarGray, polestarGray)
-    local followTheArrowAvailable = NS.RestedXP.FollowTheArrowAvailable()
+    local followTheArrowAvailable = NS.TargetSources.Available("followTheArrow")
     UI.settings.followTheArrowToggle:SetChecked(not not followTheArrowAvailable and app.db.followTheArrowIntegration ~= false)
     local followTheArrowEnabled = followTheArrowAvailable
     UI.settings.followTheArrowToggle:SetEnabled(followTheArrowEnabled)
     local followTheArrowGray = followTheArrowEnabled and 1 or 0.5
     UI.settings.followTheArrowToggle.caption:SetTextColor(followTheArrowGray, followTheArrowGray, followTheArrowGray)
-    local guidelimeAvailable = NS.RestedXP.GuidelimeAvailable()
+    local guidelimeAvailable = NS.TargetSources.Available("guidelime")
     UI.settings.guidelimeToggle:SetChecked(guidelimeAvailable and app.db.guidelimeIntegration ~= false)
     local guidelimeEnabled = guidelimeAvailable
     UI.settings.guidelimeToggle:SetEnabled(guidelimeEnabled)
@@ -2709,16 +2709,16 @@ function UI.UpdateSettings(app)
         local gray = available and 1 or 0.5
         toggle.caption:SetTextColor(gray, gray, gray)
     end
-    updateGuideToggle(UI.settings.adventureGuideToggle, NS.AdventureGuide.Available() ~= nil, app.db.adventureGuideIntegration)
-    updateGuideToggle(UI.settings.wowProToggle, NS.WoWPro.Available() ~= nil, app.db.wowProIntegration)
-    updateGuideToggle(UI.settings.openXPToggle, NS.OpenXP.Available() ~= nil, app.db.openXPIntegration)
+    updateGuideToggle(UI.settings.adventureGuideToggle, NS.TargetSources.Available("adventureGuide"), app.db.adventureGuideIntegration)
+    updateGuideToggle(UI.settings.wowProToggle, NS.TargetSources.Available("wowPro"), app.db.wowProIntegration)
+    updateGuideToggle(UI.settings.openXPToggle, NS.TargetSources.Available("openXP"), app.db.openXPIntegration)
     local first, second = bindingLabels(false)
     if not UI.settings.hotkey.listening then UI.settings.hotkey:SetText(bindingText(first)) end
     if not UI.settings.hotkey2.listening then UI.settings.hotkey2:SetText(bindingText(second)) end
     first, second = bindingLabels(true)
     if not UI.settings.focusHotkey.listening then UI.settings.focusHotkey:SetText(bindingText(first)) end
     if not UI.settings.focusHotkey2.listening then UI.settings.focusHotkey2:SetText(bindingText(second)) end
-    local itemTreeAvailable = addonLoaded("ItemTree")
+    local itemTreeAvailable = sourceLoaded("itemTree")
     local rareScannerAvailable = NS.RareScanner.MarkingAvailable()
     UI.settings.rareScannerZoneToggle:SetChecked(app.db.rareScannerZone == true)
     local zoneAvailable = NS.RareScanner.ZoneAvailable()
@@ -3155,11 +3155,8 @@ function UI.UpdateStatus(app)
         return
     end
     if status == L("dbMissing") and app.db.masterAllModules ~= false then
-        if _G.Polestar and _G.Polestar.Engine and app.db.polestarIntegration == false then
-            status = L("dbEnablePolestar")
-        elseif NS.RestedXP.FollowTheArrowAvailable() and app.db.followTheArrowIntegration == false then
-            status = L("dbEnableFollowTheArrow")
-        end
+        local hint = NS.TargetSources.DatabaseHint(app)
+        if hint then status = L(hint) end
     end
     UI.settingsButton.statusHint = status
 end

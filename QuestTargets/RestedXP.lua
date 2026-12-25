@@ -1,5 +1,5 @@
 local _, NS = ...
-local Core, UI, Proximity = NS.Core, NS.UI, NS.Proximity
+local Core, Proximity = NS.Core, NS.Proximity
 local Integration = {}
 NS.RestedXP = Integration
 
@@ -169,29 +169,6 @@ function Integration.GuidelimeAvailable()
         and type(isLoaded) == "function" and isLoaded("Guidelime") == true
 end
 
-function Integration.MasterModules(app)
-    local db, names = app.db, {}
-    if db.masterAllModules == false then return names end
-    if db.restedXPIntegration ~= false and restedXP() then names[#names + 1] = "RestedXP" end
-    if db.polestarIntegration ~= false and polestar() then names[#names + 1] = "Polestar" end
-    if db.followTheArrowIntegration ~= false and Integration.FollowTheArrowAvailable() then
-        names[#names + 1] = "Follow The Arrow"
-    end
-    if db.guidelimeIntegration ~= false and Integration.GuidelimeAvailable() then names[#names + 1] = "Guidelime" end
-    if db.adventureGuideIntegration ~= false and NS.AdventureGuide.Available() then
-        names[#names + 1] = "Adventure Guide Forever"
-    end
-    if db.wowProIntegration ~= false and NS.WoWPro.Available() and not NS.WoWPro.AdapterProblem(app) then
-        names[#names + 1] = "WoW-Pro"
-    end
-    if db.openXPIntegration ~= false and NS.OpenXP.Available() then names[#names + 1] = "OpenXP" end
-    if NS.ItemTree.Enabled(app) then names[#names + 1] = "ItemTree" end
-    if NS.MyTargets.Enabled(app) then names[#names + 1] = NS.L("myTargetsTitle") end
-    local rare = NS.RareScanner.EnabledProvider(app)
-    if rare then names[#names + 1] = rare end
-    return names
-end
-
 local function guidelimeNames(validNames)
     if not Integration.GuidelimeAvailable() then return end
     local guide = _G.GuidelimeDataChar
@@ -253,215 +230,35 @@ local function readRestedTargets(rxp, base)
     return {names=names, friendly=friendly}
 end
 
-local function sameRanking(entry, previous)
-    if not previous or previous.proximityRevision ~= Proximity.revision
-        or previous.sourceOrder ~= entry.sourceOrder or previous.preferredName ~= entry.preferredName
-        or previous.title ~= entry.title or previous.mobCount ~= entry.mobCount then return false end
-    for _, name in ipairs(entry.nameList) do
-        if entry.finisherNames[name] ~= previous.finisherNames[name]
-            or (entry.hostileOnlyNames and entry.hostileOnlyNames[name])
-                ~= (previous.hostileOnlyNames and previous.hostileOnlyNames[name]) then return false end
-        local points, old = entry.mapPoints[name], previous.mapPoints[name]
-        if points ~= old then
-            if not points or not old or #points ~= #old then return false end
-            for index, point in ipairs(points) do
-                local prior = old[index]
-                if point.continent ~= prior.continent or point.x ~= prior.x or point.y ~= prior.y then
-                    return false
-                end
-            end
-        end
-    end
-    return true
-end
+local Sources = NS.TargetSources
+Integration.setting = "restedXPIntegration"
+Integration.host = "RXPGuides"
+Integration.label = "RestedXP"
+Integration.binding = {name="QuestTargetsRestedXPTarget", feedback="restedXP", title="restedXPButton"}
+Integration.available = restedXP
+Integration.snapshot = readRestedTargets
+Sources.Register("restedXP", Integration)
 
-local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
-    local db = NS.Database.Provider()
-    local entry = {nameList={}, names={}, finisherNames={}, refs={}, mapPoints={}, distanceOrder=true,
-        title=NS.L(base and "active" or "restedXPButton"), questID=0}
-    local hasSources = false
-    local function add(names, friendly, ids, points)
-        if not names or #names == 0 then return end
-        hasSources = true
-        for _, name in ipairs(names) do
-            if db and ids then
-                if ids[name] then Proximity.Register(db, ids[name], name)
-                else Proximity.RegisterName(db, name) end
-            end
-            if not entry.names[name] then
-                entry.nameList[#entry.nameList + 1] = name
-                entry.names[name] = true
-            end
-            if friendly and friendly[name] then entry.finisherNames[name] = true end
-            if points and points[name] then
-                local combined = entry.mapPoints[name] or {}
-                for _, point in ipairs(points[name]) do combined[#combined + 1] = point end
-                entry.mapPoints[name] = combined
-            end
-        end
-    end
-    local questEntry = UI.master.defaultEntry
-    local baseNames = questEntry.names or {}
-    local useModules = app.db.masterAllModules ~= false
-    if rxpTargets and (not base or useModules) then
-        add(rxpTargets.names, rxpTargets.friendly, {})
-    end
-    if base and useModules then
-        if app.db.polestarIntegration ~= false then
-            local names, friendly, ids, points, preferred = polestarNames(baseNames)
-            -- Without QuestieDB or active RestedXP targets, Polestar supplies the
-            -- first choice even if other names have better coordinate data.
-            if not db and not hasSources then entry.preferredName = preferred end
-            add(names, friendly, ids, points)
-        end
-        if app.db.followTheArrowIntegration ~= false then
-            local names, friendly = followTheArrowNames(baseNames)
-            if names then
-                if not db and not hasSources then entry.preferredName = names[1] end
-                add(names, friendly, {})
-            end
-        end
-        if app.db.guidelimeIntegration ~= false then
-            local names, friendly, ids = guidelimeNames(baseNames)
-            if names then
-                if not db and not hasSources then entry.preferredName = names[1] end
-                add(names, friendly, ids)
-            end
-        end
-        if app.db.adventureGuideIntegration ~= false then
-            local names, friendly = NS.AdventureGuide.Targets(app)
-            if names then
-                if not db and not hasSources then entry.preferredName = names[1] end
-                add(names, friendly)
-            end
-        end
-        if app.db.wowProIntegration ~= false then
-            local name, friendly, id = NS.WoWPro.Target(db)
-            if name then add({name}, friendly and {[name]=true}, {[name]=id}) end
-        end
-        if app.db.openXPIntegration ~= false then
-            local names, friendly = NS.OpenXP.Targets()
-            if names then
-                if not db and not hasSources then entry.preferredName = names[1] end
-                -- OpenXP provides names only. Resolve matching IDs through QuestieDB when available.
-                add(names, friendly, {})
-            end
-        end
-        local itemTree = NS.ItemTree.SearchEntry(app)
-        if rareEntry == nil then rareEntry = NS.RareScanner.SearchEntry(app) end
-        if itemTree then add(itemTree.nameList, itemTree.finisherNames, {}, itemTree.mapPoints) end
-        if rareEntry then add(rareEntry.nameList, rareEntry.finisherNames, nil, rareEntry.mapPoints) end
-    end
-    -- Deduplicate before looking up personal spawns. A second NPC with the
-    -- same name must not change the quest's registered IDs, even after toggling.
-    local personal
-    if base and NS.MyTargets.Enabled(app) then
-        for _, name in ipairs(app.db.myTargets) do
-            if not baseNames[name] and not entry.names[name] then
-                personal = personal or {}
-                personal[#personal+1] = name
-            end
-        end
-    end
-    local hasModules = hasSources or personal
-    if base then
-        if not hasModules and (not Proximity.position or base.noDistanceRevision == Proximity.revision) then return base end
-        if personal and not hasSources and (base.mobCount or 0) > 0 then
-            -- Without distances use the usual mob / turn-in cursor pair.
-            entry.mobCount = base.mobCount + #personal
-        end
-        add(base.nameList, base.finisherNames)
-    end
-    if personal then
-        entry.hostileOnlyNames = {}
-        for _, name in ipairs(personal) do entry.hostileOnlyNames[name] = true end
-        entry.mixedPersonal = #entry.nameList > 0
-        add(personal, nil, {})
-    end
-    if #entry.nameList == 0 then return base end
-    entry.sourceOrder = table.concat(entry.nameList, "\n")
-    if sameRanking(entry, previous) then return previous end
-    Proximity.Order(entry)
-    if base and not hasModules and not Proximity.EntryDistance(entry, entry.name) then
-        base.noDistanceRevision = Proximity.revision
-        return base
-    end
-    return entry
-end
+Sources.Register("polestar", {
+    host="Polestar", setting="polestarIntegration", label="Polestar", available=polestar,
+    warm=function() return _G.Polestar and type(_G.Polestar.Engine) == "table" end,
+    read=function(_, base) return polestarNames(base.names) end,
+})
 
-local function clickMacro(app, button, base, setting)
-    Proximity.Sample()
-    local rxp = app.db.restedXPIntegration ~= false and (not base or app.db.masterAllModules ~= false) and restedXP()
-    local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
-    local entry = rankedEntry(app, base, rxpTargets, nil, button.entry)
-    button.entry = entry
-    local settings = setting == "master" and UI.MasterSettings(app) or Core.TargetFeedbackSettings(app.db, setting)
-    return Core.ClickMacro(entry, {}, settings, button, nil, true)
-end
+Sources.Register("followTheArrow", {
+    host="FollowTheArrow", setting="followTheArrowIntegration", label="Follow The Arrow",
+    available=Integration.FollowTheArrowAvailable,
+    read=function(_, base)
+        local names, friendly = followTheArrowNames(base.names)
+        if names then return names, friendly, {}, nil, names[1] end
+    end,
+})
 
-local function prepareCombatMacro(app, button, setting)
-    local settings = Core.TargetFeedbackSettings(app.db, setting)
-    local entry = button.entry
-    local macro
-    if entry and Core.ValidCurrentTarget(entry) then
-        macro = Core.MarkerMacro(settings, true, entry.finisherNames[Core.SafeName(UnitName("target"))])
-    else
-        macro = Core.EntryMacro(entry, settings)
-    end
-    if button:GetAttribute("macrotext1") ~= macro then button:SetAttribute("macrotext1", macro) end
-end
-
-local function createBindingTarget()
-    local button = CreateFrame("Button", "QuestTargetsRestedXPTarget", UIParent, "SecureActionButtonTemplate")
-    button:RegisterForClicks("LeftButtonUp")
-    button:SetAttribute("type1", "macro")
-    button:SetAttribute("useOnKeyDown", false)
-    button:SetSize(1, 1)
-    button:SetPoint("CENTER", UI.master, "CENTER")
-    button:SetAlpha(0)
-    button:EnableMouse(false)
-    button:SetScript("PreClick", function(self, mouseButton, down)
-        if mouseButton ~= "LeftButton" or down then return end
-        local app = NS.app
-        if InCombatLockdown() then
-            Core.PrepareDeadTargetSound(self:GetAttribute("macrotext1"), app.db)
-        else
-            Core.SetClickMacro(self, clickMacro(app, self, nil, "restedXP"), app.db)
-            NS.MasterMacro.QueueSync(app, true)
-        end
-    end)
-    button:SetScript("PostClick", function(self, mouseButton, down)
-        if mouseButton ~= "LeftButton" or down or InCombatLockdown() then return end
-        Core.RecordClickResult()
-        prepareCombatMacro(NS.app, self, "restedXP")
-    end)
-    return button
-end
-
-function Integration.Sync(app, rareEntry)
-    if InCombatLockdown() or not app.db or not UI.master then return end
-    NS.AdventureGuide.Subscribe(app)
-    NS.OpenXP.Subscribe(app)
-    local rxp = app.db.restedXPIntegration ~= false and restedXP()
-    Integration.active = rxp and true or false
-    local polestar = app.db.polestarIntegration ~= false and _G.Polestar and type(_G.Polestar.Engine) == "table"
-    local itemTree = NS.ItemTree.Enabled(app)
-    if rxp or polestar or itemTree then Proximity.PrepareNameIndex(NS.Database.Provider()) end
-    local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
-    if app.db.masterMacroEnabled then Proximity.Sample() end
-    UI.master.entry = rankedEntry(app, UI.master.defaultEntry, rxpTargets, rareEntry, UI.master.entry)
-    -- Preserve passive guide refreshes on clients without a managed slot.
-    if not app.db.masterMacroEnabled then prepareCombatMacro(app, UI.master, "master") end
-    NS.MasterMacro.Sync(app, UI.master.entry)
-    if rxp and not Integration.button then Integration.button = createBindingTarget() end
-    local button = Integration.button
-    if button then
-        button.entry = rxpTargets and rankedEntry(app, nil, rxpTargets, nil, button.entry) or nil
-        prepareCombatMacro(app, button, "restedXP")
-        if button:IsShown() ~= Integration.active then button:SetShown(Integration.active) end
-    end
-end
-
-function Integration.MasterAction(app)
-    return clickMacro(app, UI.master, UI.master.defaultEntry, "master")
-end
+Sources.Register("guidelime", {
+    host="Guidelime", setting="guidelimeIntegration", label="Guidelime",
+    available=Integration.GuidelimeAvailable,
+    read=function(_, base)
+        local names, friendly, ids = guidelimeNames(base.names)
+        if names then return names, friendly, ids, nil, names[1] end
+    end,
+})

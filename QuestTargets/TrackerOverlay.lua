@@ -57,7 +57,7 @@ function Overlay.Create(name, width, valid)
     button:SetScript("PreClick", function(self, mouseButton, down)
         if down or InCombatLockdown() or mouseButton ~= "LeftButton" then return end
         if not valid(self) then self:SetAttribute("macrotext1", nil); return end
-        Core.PrepareQuestRowClick(self, NS.app, "questList")
+        Core.PrepareQuestRowClick(self, NS.app, self.feedbackKey or "questList")
     end)
     button:SetScript("PostClick", function(self, mouseButton, down)
         if down or InCombatLockdown() or not valid(self) then return end
@@ -65,7 +65,7 @@ function Overlay.Create(name, width, valid)
             UI.ToggleFocus(NS.app, self.entry)
         elseif mouseButton == "LeftButton" then
             Core.RecordClickResult()
-            self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(NS.app.db, "questList"))))
+            self:SetAttribute("macrotext1", (Core.EntryMacro(self.entry, Core.TargetFeedbackSettings(NS.app.db, self.feedbackKey or "questList"))))
         end
     end)
     button:SetScript("OnEnter", function(self) if valid(self) then UI.Tooltip(self) end end)
@@ -85,7 +85,11 @@ function Overlay.Place(button, slot, entry, x, y, size, settings, idle)
     local frameLevel = slot:GetFrameLevel()
     if not Overlay.Number(frameLevel) then Overlay.Clear(button); return end
     if button.entry and button.entry.questID ~= entry.questID then Overlay.Clear(button) end
-    if size ~= button.size then button:SetSize(size, size); button.size = size end
+    if size ~= button.size then
+        button:SetSize(size, size)
+        button.focusMark:SetSize(size, size)
+        button.size = size
+    end
     if x ~= button.x or y ~= button.y then
         button:ClearAllPoints()
         button:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)

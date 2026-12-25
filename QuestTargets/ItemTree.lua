@@ -200,7 +200,7 @@ function Integration.Import(app)
     app.db.itemTreeTargets = targets
     Integration.Sync(app, true)
     print(NS.L("itemTreeTargetsImported"):format(#targets))
-    NS.RestedXP.Sync(app)
+    NS.TargetActions.Sync(app)
 end
 
 local function createTarget(app)
