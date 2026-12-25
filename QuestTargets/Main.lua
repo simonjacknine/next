@@ -170,8 +170,13 @@ function app:Schedule(scanOnly, sourcesOnly)
             self:Refresh(false, not self.dirty)
         elseif self.scanPending and self:Scan() then
             NS.TargetActions.Refresh(self)
-        elseif NS.SourceRegistry.pending and NS.SourceRegistry.Flush() then
-            NS.TargetActions.Sync(self)
+        elseif NS.SourceRegistry.pending then
+            local changed, sampled = NS.SourceRegistry.Flush()
+            if changed then
+                local entry
+                if sampled then entry = NS.TargetSources.RefreshButtons(self, "rareScanner", sampled) end
+                NS.TargetActions.Sync(self, entry)
+            end
         end
     end)
 end

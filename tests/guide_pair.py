@@ -8,7 +8,8 @@ from pilot_pair import client, connect, load_core, MasterMacroTests, plugin
 
 
 CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'tools/packages.json').read_text())
-GUIDES = [key for key, spec in CATALOG.items() if spec.get('requiredCapabilities') == ['targetSource']]
+GUIDES = [key for key, spec in CATALOG.items() if spec.get('requiredCapabilities') == ['targetSource']
+          and key not in ('rarescanner', 'silverdragon', 'itemtree')]
 
 SETUP = r"""
 hosts={}

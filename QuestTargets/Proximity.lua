@@ -294,12 +294,13 @@ local function normalizedSpawn(areaID, x, y, convert)
     return x / 100, y / 100
 end
 
-local function projectSpawn(mapID, areaID, x, y, convert)
+local function projectSpawn(mapID, areaID, x, y, convert, normalized)
     x, y = normalizedSpawn(areaID, x, y, convert)
+    if x and normalized then return {mapID=mapID,x=x,y=y} end
     if x then return world(mapID, CreateVector2D(x, y)) end
 end
 
-local function projectSpawns(spawns, onlyMap)
+local function projectSpawns(spawns, onlyMap, normalized)
     local result, incomplete = {}, nil
     local mapping, convert = maps(), needsConversion()
     for areaID, coords in pairs(spawns or {}) do
@@ -309,7 +310,7 @@ local function projectSpawns(spawns, onlyMap)
             for _, coord in ipairs(coords) do
                 local x, y = spawnCoordinates(coord)
                 if x then
-                    local ok, point = pcall(projectSpawn, mapID, areaID, x, y, convert)
+                    local ok, point = pcall(projectSpawn, mapID, areaID, x, y, convert, normalized)
                     if ok and point then
                         point.areaID = areaID
                         result[#result + 1] = point
@@ -333,7 +334,7 @@ end
 
 -- A catalogue ID belongs to one map entry. Registering its name globally
 -- would change how unrelated quests with the same target name are ranked.
-function P.NpcMapPoints(db, npcID, mapID)
+function P.NpcMapPoints(db, npcID, mapID, normalized)
     if not db or not db.Npc or not db.Support or not number(mapID) then return end
     reset(db)
     -- A missing optional ID must not schedule a quest refresh. Only retry
@@ -341,7 +342,7 @@ function P.NpcMapPoints(db, npcID, mapID)
     if P.failedSpawns[npcID] then return end
     local spawns = P.spawns[npcID] or readSpawns(db, npcID)
     if not spawns then return end
-    local points, incomplete = projectSpawns(spawns, mapID)
+    local points, incomplete = projectSpawns(spawns, mapID, normalized)
     if incomplete or P.mapsPending then return nil, "pending" end
     return points
 end

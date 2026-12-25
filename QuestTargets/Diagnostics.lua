@@ -180,7 +180,8 @@ local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow
 local delegated = {Questie="tracker:questie", EllesmereUIQuestTracker="tracker:ellesmere", FlareUI="tracker:flareui",
     OneMoreQuest="tracker:onemorequest", DaylightUI_Quests="tracker:daylightui", QuestonForever="tracker:queston", RXPGuides="guide:restedxp", Polestar="guide:polestar",
     FollowTheArrow="guide:followthearrow", Guidelime="guide:guidelime", WoWPro="guide:wowpro",
-    OpenXP="guide:openxp", AdventureGuideForever="guide:adventureguide"}
+    OpenXP="guide:openxp", AdventureGuideForever="guide:adventureguide",
+    RareScanner="rare:rarescanner", SilverDragon="rare:silverdragon", ItemTree="farm:itemtree"}
 local trackers = NS.TargetSources.trackers
 
 local function trackerStatus(spec, db, loaded, installed, combat)
@@ -259,9 +260,10 @@ function D.FeedbackSnapshot(app)
         local status = "missing"
         if slot then
             if plugin then
-                if plugin.state == "ERROR" or plugin.state == "QUARANTINED" then status = "error"
+                if plugin.state == "ERROR" or plugin.state == "QUARANTINED"
+                    or (slot == "farm:itemtree" and NS.ItemTree.AdapterProblem()) then status = "error"
                 elseif plugin.state == "USER_DISABLED" then status = "disabled"
-                elseif active[name] or (slot:match("^tracker:") and plugin.state == "ACTIVE") then status = "active"
+                elseif active[name] or (not slot:match("^guide:") and plugin.state == "ACTIVE") then status = "active"
                 elseif plugin.state ~= "MISSING_HOST" then status = "available" end
             end
         elseif trackers[name] then status = trackerStatus(trackers[name], db, safeCall(loaded, name), rawVersion, combat)

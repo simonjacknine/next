@@ -77,10 +77,12 @@ TargetEngine.lua
 TargetSources.lua
 RestedXP.lua
 ItemTree.lua
+FarmActions.lua
 ConnectOverlays.lua
 SourceRegistry.lua
 API.lua
 RareScanner.lua
+RareActions.lua
 TargetActions.lua
 BuiltinSources.lua
 Diagnostics.lua

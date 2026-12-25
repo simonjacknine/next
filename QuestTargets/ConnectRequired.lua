@@ -33,6 +33,16 @@ for _, guide in ipairs(guides) do
     fields[guide.slot] = {["$enabled"]=guide.id .. "Integration"}
     if guide.bound then NS.boundGuide = guide.slot end
 end
+local resourceFields = {
+    ["farm:itemtree"]="itemTreeIntegration",
+    ["rare:rarescanner"]="rareScannerSource",
+    ["rare:silverdragon"]="silverDragonSource",
+}
+for logical, field in pairs(resourceFields) do
+    owners[logical] = "jacknine.next." .. logical:match(":(.+)$")
+    fields[logical] = {["$enabled"]=field}
+end
+
 local projection = {schema=1}
 NS.pilotPreferences = projection
 local observed = {}
@@ -48,7 +58,10 @@ function projection.Read(id,logical,key)
     local db = NS.app and NS.app.db
     local field = owners[logical] == id and fields[logical] and fields[logical][key]
     if not db or not field then return end
-    if key == "$enabled" then return db[field] ~= false end
+    if key == "$enabled" then
+        if logical:match("^rare:") and db.rareScannerIntegration == false then return false end
+        return db[field] ~= false
+    end
     return db[field]
 end
 
@@ -56,6 +69,9 @@ function projection.Write(id,logical,key,value)
     if projection.Read(id,logical,key) == nil then return nil,"NOT_READY" end
     local field = fields[logical][key]
     NS.app.db[field] = value
+    if logical:match("^rare:") and value and NS.app.db.rareScannerIntegration == false then
+        NS.app.db.rareScannerIntegration = true
+    end
     if NS.app.loggedIn and not InCombatLockdown() then
         if logical:match("^guide:") then NS.TargetActions.Sync(NS.app) end
         NS.UI.UpdateSettings(NS.app)
@@ -73,6 +89,11 @@ end
 
 function NS.PilotChanged(field)
     if field == "masterAllModules" then NS.SamplePilotGuide(); return end
+    if field == "rareScannerIntegration" and projection.Changed then
+        projection.Changed(owners["rare:rarescanner"],"$enabled")
+        projection.Changed(owners["rare:silverdragon"],"$enabled")
+        return
+    end
     local change = observed[field]
     if not change or not projection.Changed then return end
     projection.Changed(change.id,change.key)

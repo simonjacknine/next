@@ -174,5 +174,41 @@
     "requiredCapabilities": ["trackerOverlay"],
     "host": "QuestonForever",
     "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "rarescanner": {
+    "repository": "simonjacknine/next-for-rarescanner",
+    "repositoryId": 1508706989,
+    "directory": "NextRareScanner",
+    "toc": "NextRareScanner.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "RareScanner",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "silverdragon": {
+    "repository": "simonjacknine/next-for-silverdragon",
+    "repositoryId": 1508707524,
+    "directory": "NextSilverDragon",
+    "toc": "NextSilverDragon.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "SilverDragon",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "itemtree": {
+    "repository": "simonjacknine/next-for-itemtree",
+    "repositoryId": 1508708125,
+    "directory": "NextItemTree",
+    "toc": "NextItemTree.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "ItemTree",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
   }
 }

@@ -2,7 +2,7 @@ local _, NS = ...
 local Sources = NS.TargetSources
 
 Sources.Register("itemTree", {
-    host="ItemTree", warm=NS.ItemTree.Enabled,
+    host=not NS.connectAlpha and "ItemTree" or nil, available=NS.ItemTree.Available, warm=NS.ItemTree.Enabled,
     module=function(app) if NS.ItemTree.Enabled(app) then return "ItemTree" end end,
     read=function(app)
         local entry = NS.ItemTree.SearchEntry(app)
@@ -16,7 +16,7 @@ Sources.Register("myTargets", {
 })
 
 Sources.Register("rareScanner", {
-    host="RareScanner", alias="SilverDragon",
+    host=not NS.connectAlpha and "RareScanner" or nil, alias=not NS.connectAlpha and "SilverDragon" or nil,
     module=function(app) return NS.RareScanner.EnabledProvider(app) end,
     problem=function(app) return NS.RareScanner.AdapterProblem(app) end,
     read=function(app, _, _, entry)
@@ -37,9 +37,9 @@ NS.TargetActions.Register("i", NS.ItemTree, "target")
 NS.TargetActions.Register("r", NS.RareScanner, "markButton")
 NS.TargetActions.Register("p", NS.MyTargets, "button")
 
-function Sources.RefreshButtons(app, only)
+function Sources.RefreshButtons(app, only, sampled)
     if not only or only == "itemTree" then NS.ItemTree.Sync(app) end
     if not only or only == "myTargets" then NS.MyTargets.SyncButton(app) end
     if not only then NS.MyTargets.SyncMacro(app) end
-    if not only or only == "rareScanner" then return NS.RareScanner.SyncMark(app) end
+    if not only or only == "rareScanner" then return NS.RareScanner.SyncMark(app,sampled) end
 end

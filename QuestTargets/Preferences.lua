@@ -24,7 +24,7 @@ booleans([[transparencyMode watchedOnly masterHidden questHighContrast masterLoc
 booleans([[openXPIntegration wowProIntegration adventureGuideIntegration daylightUITrackerButtons questonTrackerButtons ellesmereTrackerButtons flareUITrackerButtons
     followTheArrowIntegration guidelimeIntegration hotkeysOnly itemTreeButton itemTreeIntegration masterAllModules
     myTargetsButton myTargetsCollapsed oneMoreQuestTrackerButtons polestarIntegration questieTrackerButtons
-    rareScannerButton rareScannerIntegration restedXPIntegration trackerNearbyOnly]])
+    rareScannerButton rareScannerIntegration rareScannerSource silverDragonSource restedXPIntegration trackerNearbyOnly]])
 
 local function finite(value)
     return type(value) == "number" and value > -math.huge and value < math.huge

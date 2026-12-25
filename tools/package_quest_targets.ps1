@@ -20,7 +20,7 @@ if ($PreviewVersion) {
 & (Join-Path $PSScriptRoot 'update_patch_notes.ps1') -Check -Version $taskVersion
 if ($ConnectAlpha) {
     if ($CurseForge -or $PreviewVersion -or $Revision) { throw 'Connect alpha is local only' }
-    $taskVersion = '2.0.0-alpha.4'
+    $taskVersion = '2.0.0-alpha.5'
 }
 $taskClientPins = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-versions.json') -Raw | ConvertFrom-Json
 $taskInterfaces = (Select-String -LiteralPath (Join-Path $taskAddon 'QuestTargets.toc') -Pattern '^## Interface: (.+)$').Matches[0].Groups[1].Value -split ',\s*'
@@ -29,7 +29,7 @@ foreach ($taskClientPin in $taskClientPins.flavors.PSObject.Properties) {
         throw "TOC interface differs from pinned $($taskClientPin.Name) client"
     }
 }
-$taskRuntimeFiles = @('QuestTargets.toc','Bindings.xml','Core.lua','MyTargets.lua','Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua','Database.lua','Proximity.lua','PickerModel.lua','PickerDismiss.lua','Gamepad.lua', 'SourceContract.lua', 'ShortestPath.lua','TargetPicker.lua','PickerLaunchers.lua','Resolvers.lua','Scanner.lua','UI.lua','Resize.lua','SettingsRows.xml','Master.lua','MasterMacro.lua','QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua','TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'WoWPro.lua', 'OpenXP.lua', 'AdventureGuide.lua','TargetEngine.lua', 'TargetSources.lua', 'RestedXP.lua','ItemTree.lua','RareScanner.lua','TargetActions.lua', 'BuiltinSources.lua', 'Diagnostics.lua','ConnectOverlays.lua', 'SourceRegistry.lua', 'API.lua', 'Main.lua','Textures/QuestCompassUp.tga','Textures/QuestCompassDown.tga','Textures/TransparencyEye.tga','Textures/FeedbackQR.tga','Textures/RarePulse.tga','Textures/PickerAdd.tga','Textures/PickerRemove.tga','Textures/PickerMasterChevron.tga')
+$taskRuntimeFiles = @('QuestTargets.toc','Bindings.xml','Core.lua','MyTargets.lua','Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua','Database.lua','Proximity.lua','PickerModel.lua','PickerDismiss.lua','Gamepad.lua', 'SourceContract.lua', 'ShortestPath.lua','TargetPicker.lua','PickerLaunchers.lua','Resolvers.lua','Scanner.lua','UI.lua','Resize.lua','SettingsRows.xml','Master.lua','MasterMacro.lua','QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua','TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'WoWPro.lua', 'OpenXP.lua', 'AdventureGuide.lua','TargetEngine.lua', 'TargetSources.lua', 'RestedXP.lua','ItemTree.lua', 'FarmActions.lua','RareScanner.lua', 'RareActions.lua','TargetActions.lua', 'BuiltinSources.lua', 'Diagnostics.lua','ConnectOverlays.lua', 'SourceRegistry.lua', 'API.lua', 'Main.lua','Textures/QuestCompassUp.tga','Textures/QuestCompassDown.tga','Textures/TransparencyEye.tga','Textures/FeedbackQR.tga','Textures/RarePulse.tga','Textures/PickerAdd.tga','Textures/PickerRemove.tga','Textures/PickerMasterChevron.tga')
 $taskRuntimeFiles += @('PatchNotes.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'Tutorial.lua', 'Preferences.lua', 'SettingsNews.lua', 'Textures/TutorialMrrml.tga', 'Textures/TutorialBubble.tga', 'Textures/PatchNotesGreetings.tga', 'Textures/TargetBarPlate.tga', 'Textures/TargetBarDivider.tga')
 $taskRuntimeFiles += @('Textures/DividerWindrose.tga', 'Textures/DividerBrassPin.tga', 'Textures/DividerBronzeChain.tga')
 $taskRuntimeFiles += @(Get-ChildItem -LiteralPath (Join-Path $taskAddon 'Libs') -File -Recurse | ForEach-Object {
@@ -38,9 +38,9 @@ $taskRuntimeFiles += @(Get-ChildItem -LiteralPath (Join-Path $taskAddon 'Libs') 
 if ($ConnectAlpha) {
     $delegatedFiles = @('OpenXP.lua','RestedXP.lua','AdventureGuide.lua','WoWPro.lua',
         'QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua',
-        'DaylightUITracker.lua','QuestonTracker.lua')
+        'DaylightUITracker.lua','QuestonTracker.lua','RareScanner.lua','ItemTree.lua')
     $taskRuntimeFiles = @($taskRuntimeFiles | Where-Object { $_ -notin $delegatedFiles })
-    $taskRuntimeFiles += @('GuideQueries.lua', 'ConnectRequired.lua')
+    $taskRuntimeFiles += @('ConnectResources.lua','RareHover.lua','GuideQueries.lua', 'ConnectRequired.lua')
 }
 if ($AddonOnly -or $CurseForge) { $Flavor = 'Minimal' }
 New-Item -ItemType Directory -Path $taskDist -Force | Out-Null
@@ -56,11 +56,12 @@ function Add-FileEntry($archive, [string]$sourcePath, [string]$entryName) {
         if ($ConnectAlpha) {
             $text = $text.Replace('## OptionalDeps:', "## Dependencies: NextConnect`n## OptionalDeps:")
             $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nGuideQueries.lua`nConnectRequired.lua")
+            $text = $text.Replace('FarmActions.lua', "ConnectResources.lua`nRareHover.lua`nFarmActions.lua")
             foreach ($file in $delegatedFiles) {
                 $text = [regex]::Replace($text, '(?m)^' + [regex]::Escape($file) + '\r?\n', '')
             }
             $delegated = @('Questie','RXPGuides','Polestar','FollowTheArrow','Guidelime','AdventureGuideForever','WoWPro','WoWPro_Leveling','OpenXP',
-                'EllesmereUIQuestTracker','FlareUI','OneMoreQuest','DaylightUI','DaylightUI_Quests','QuestonForever')
+                'EllesmereUIQuestTracker','FlareUI','OneMoreQuest','DaylightUI','DaylightUI_Quests','QuestonForever','RareScanner','SilverDragon','ItemTree')
             $text = [regex]::Replace($text, '(?m)^## OptionalDeps: ([^\r\n]+)', {
                 param($line)
                 $keep = $line.Groups[1].Value -split ',\s*' | Where-Object { $_ -notin $delegated }

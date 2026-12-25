@@ -111,7 +111,8 @@ local function register(id, descriptor, fromConnect)
     local source = {id=id, logical=logicalID, generation=generation, scope=descriptor.scope,
         read=descriptor.GetSnapshot, available=descriptor.IsAvailable, failures=0,
         status="waiting", actions={}, ui={}}
-    source.guideSlot = fromConnect and NS.pilotOwners and NS.pilotOwners[logicalID] == id
+    source.managed = fromConnect and NS.pilotOwners and NS.pilotOwners[logicalID] == id
+    source.guideSlot = source.managed and source.scope == "guide"
     handles[handle], ids[id], logical[logicalID] = source, source, source
     ordered[#ordered + 1] = source
     mark(source, "registered")
@@ -252,7 +253,11 @@ function Registry.RetryPoints()
     end
 end
 
-local function normalize(value, source)
+local function normalize(value, source, importing)
+    local rows
+    if importing and NS.ConnectResources then
+        value, rows = NS.ConnectResources.ValidateImport(value)
+    end
     local result = Contract.Snapshot(value, source.scope)
     if not result then return nil, "INVALID_SNAPSHOT" end
     if result.revision == source.revision and not source.requested and result.status ~= "error"
@@ -260,12 +265,13 @@ local function normalize(value, source)
     if (source.revision and result.revision <= source.revision)
         or (source.requested and result.revision < source.requested) then return nil, "STALE_REVISION" end
     if result.status == "error" then return result, "PROVIDER_ERROR" end
-    return result
+    return result, nil, nil, rows
 end
 
-local function read(source)
+local function read(source, importing)
     local context = {sourceId=source.id, generation=source.generation, scope=source.scope,
         reason=source.reason, revision=source.revision, requestedRevision=source.requested}
+    if importing then context.import = true end
     if source.available then
         local ok, available = pcall(source.available, context)
         if ids[source.id] ~= source then return end
@@ -274,19 +280,19 @@ local function read(source)
     end
     local ok, value = pcall(source.read, context)
     if not ok then return nil, "PROVIDER_ERROR" end
-    local valid, result, problem, unchanged = pcall(normalize, value, source)
+    local valid, result, problem, unchanged, rows = pcall(normalize, value, source, importing)
     if not valid then return nil, "INVALID_SNAPSHOT" end
-    return result, problem, unchanged
+    return result, problem, unchanged, rows
 end
 
-local function refresh(source)
+local function refresh(source, importing)
     if source.guideSlot and source.logical ~= NS.boundGuide and NS.app.db.masterAllModules == false then
         -- Quests-only mode is a Core policy, not an upstream failure.
         source.pending, source.status, source.candidates = false, "waiting", nil
         revision = revision + 1
         return
     end
-    local result, problem, unchanged = read(source)
+    local result, problem, unchanged, rows = read(source, importing)
     if ids[source.id] ~= source then return end
     if unchanged and not source.pending then return end
     source.pending, source.error = false, problem
@@ -311,6 +317,31 @@ local function refresh(source)
         project(source, false)
     end
     notify("SOURCE_CHANGED", summary(source))
+    return rows
+end
+
+function Registry.OwnsResource(handle, id, key)
+    local s = owner(handle)
+    return s and s.managed and s.id == id and s.logical == key and (s.scope=="rare" or s.scope=="farm")
+end
+
+-- Dedicated actions must work even when masterAllModules is off. Import rows
+-- are consumed by the requesting click only, never retained as a snapshot.
+function Registry.ReadResource(handle, importing, sampled)
+    local s = owner(handle)
+    if not s or not s.managed or s.scope ~= (importing and "farm" or "rare")
+        or running or InCombatLockdown() or not NS.app.loggedIn or s.status == "quarantined" then return end
+    local rows
+    if importing or not sampled or sampled[s.logical] ~= s.generation then
+        running, dispatching = true, s
+        rows = refresh(s, importing)
+        if not s.pending then s.parents = nil end
+        running, dispatching = false, nil
+        if Registry.pending then schedule() end
+    end
+    if owner(handle) ~= s or s.pending or s.status ~= "ready" then return end
+    if importing then return rows end
+    return s.candidates, s.points
 end
 
 -- Some guides change without step notifications. Sample on the existing
@@ -369,7 +400,7 @@ local function current()
     local batch = {revision=revision, names={}, friendly={}, points={}}
     local seen = {}
     for _, source in ipairs(ordered) do
-        if not source.guideSlot and not source.pending and source.candidates then
+        if not source.managed and not source.pending and source.candidates then
             for i, c in ipairs(source.candidates) do
                 local key = Core.NameKey(c.targetName)
                 local name = seen[key]
@@ -399,7 +430,7 @@ end
 
 function Registry.AppendModules(names)
     for _, source in ipairs(ordered) do
-        if not source.guideSlot and not source.pending and source.candidates and #source.candidates > 0 then
+        if not source.managed and not source.pending and source.candidates and #source.candidates > 0 then
             names[#names + 1] = source.ui[1] and source.ui[1].label or source.id
         end
     end
@@ -423,6 +454,9 @@ function Registry.Flush()
     -- push an older outstanding request past the per-pass budget.
     table.sort(batch, function(a, b) return a.ticket < b.ticket end)
     for _, entry in ipairs(retired) do notify("SOURCE_REMOVED", entry) end
+    -- Pass this flush's samples to both consumers. Never reuse them on the
+    -- next click, after a generation change or on a later frame.
+    local sampled
     local changed, budget = #retired > 0, 4
     for _, source in ipairs(batch) do
         dispatching = source
@@ -430,6 +464,10 @@ function Registry.Flush()
             if budget > 0 then
                 budget, changed = budget - 1, true
                 source.retryPoints = nil
+                if source.managed and source.scope == "rare" then
+                    sampled = sampled or {}
+                    sampled[source.logical] = source.generation
+                end
                 if source.pending then
                     refresh(source)
                 else
@@ -450,7 +488,7 @@ function Registry.Flush()
     pruneListeners()
     running = false
     if Registry.pending then schedule() end
-    return changed
+    return changed, sampled
 end
 
 -- Expose the native quest/turn-in pool separately from the mixed master.
@@ -476,13 +514,35 @@ function Registry.ObserveNative(entry)
     native.revision, revision = native.revision + 1, revision + 1
 end
 
+-- Imports belong to the character. Expose only the active localized zone
+-- slice, even when the host window has closed or a later import failed.
+function Registry.ObserveFarm(handle, entry)
+    local source = owner(handle)
+    if not source or not source.managed or source.scope ~= "farm" then return end
+    local names = entry and entry.nameList
+    local size = names and #names or 0
+    local targets = {}
+    for i = 1, math.min(size,64) do
+        local name = Core.SafeName(names[i])
+        if name then
+            targets[#targets+1] = {targetName=name, scope="farm", entityKind="mob", intent="farm"}
+        end
+    end
+    source.truncated = size > 64
+    if not sameData(source.farmTargets,targets) then
+        source.farmTargets = targets
+        revision = revision + 1
+    end
+end
+
 local function append(result, seen, source, pending)
     local info = summary(source)
     if pending then info.status, info.pending = "waiting", true end
     info.truncated = source.truncated
     result.sources[#result.sources + 1] = info
-    if info.pending or not source.candidates then return end
-    for _, c in ipairs(source.candidates) do
+    local candidates = source.farmTargets or source.candidates
+    if info.pending or not candidates then return end
+    for _, c in ipairs(candidates) do
         local key = Core.NameKey(c.targetName)
         local target = seen[key]
         if not target then

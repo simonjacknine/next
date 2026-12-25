@@ -122,9 +122,9 @@ end
 
 function Actions.Refresh(app, idle)
     if NS.SamplePilotGuide then NS.SamplePilotGuide() end
-    if NS.SourceRegistry.pending then NS.SourceRegistry.Flush() end
+    local _, sampled = NS.SourceRegistry.Flush()
     Sources.SyncTrackers(app, idle)
-    local rareEntry = Sources.RefreshButtons(app)
+    local rareEntry = Sources.RefreshButtons(app, nil, sampled)
     Actions.Sync(app, rareEntry)
     NS.TargetPicker.Prepare(app)
 end
