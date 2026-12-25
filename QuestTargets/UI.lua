@@ -26,6 +26,7 @@ end
 
 local function sourceLoaded(id)
     local source = NS.TargetSources.Get(id)
+    if source and NS.connectAlpha and not source.host then return NS.TargetSources.Available(id) end
     return source ~= nil and addonLoaded(source.host)
 end
 

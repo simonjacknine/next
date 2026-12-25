@@ -13,6 +13,7 @@ end
 local function clickMacro(app, button, base, setting)
     Proximity.Sample()
     local bound
+    if not base and NS.SamplePilotGuide then NS.SamplePilotGuide(false, true) end
     if not base or app.db.masterAllModules ~= false then
         bound = Sources.BoundTargets(app, UI.master.defaultEntry)
     end
@@ -85,7 +86,7 @@ function Actions.Sync(app, rareEntry)
 end
 
 function Actions.MasterAction(app)
-    if NS.SamplePilotGuide then NS.SamplePilotGuide() end
+    if NS.SamplePilotGuide and app.db.masterAllModules ~= false then NS.SamplePilotGuide() end
     return clickMacro(app, UI.master, UI.master.defaultEntry, "master")
 end
 

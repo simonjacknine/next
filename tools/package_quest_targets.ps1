@@ -20,7 +20,7 @@ if ($PreviewVersion) {
 & (Join-Path $PSScriptRoot 'update_patch_notes.ps1') -Check -Version $taskVersion
 if ($ConnectAlpha) {
     if ($CurseForge -or $PreviewVersion -or $Revision) { throw 'Connect alpha is local only' }
-    $taskVersion = '2.0.0-alpha.2'
+    $taskVersion = '2.0.0-alpha.3'
 }
 $taskClientPins = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-versions.json') -Raw | ConvertFrom-Json
 $taskInterfaces = (Select-String -LiteralPath (Join-Path $taskAddon 'QuestTargets.toc') -Pattern '^## Interface: (.+)$').Matches[0].Groups[1].Value -split ',\s*'
@@ -36,9 +36,9 @@ $taskRuntimeFiles += @(Get-ChildItem -LiteralPath (Join-Path $taskAddon 'Libs') 
     $_.FullName.Substring($taskAddon.Length + 1).Replace('\', '/')
 })
 if ($ConnectAlpha) {
-    $pilotFiles = @('OpenXP.lua', 'QuestieTracker.lua')
+    $pilotFiles = @('OpenXP.lua', 'QuestieTracker.lua', 'RestedXP.lua', 'AdventureGuide.lua', 'WoWPro.lua')
     $taskRuntimeFiles = @($taskRuntimeFiles | Where-Object { $_ -notin $pilotFiles })
-    $taskRuntimeFiles += 'ConnectRequired.lua'
+    $taskRuntimeFiles += @('GuideQueries.lua', 'ConnectRequired.lua')
 }
 if ($AddonOnly -or $CurseForge) { $Flavor = 'Minimal' }
 New-Item -ItemType Directory -Path $taskDist -Force | Out-Null
@@ -53,11 +53,16 @@ function Add-FileEntry($archive, [string]$sourcePath, [string]$entryName) {
         $text = [regex]::Replace($text, '(?m)^## Version: [^\r\n]+', ('## Version: ' + $taskVersion))
         if ($ConnectAlpha) {
             $text = $text.Replace('## OptionalDeps:', "## Dependencies: NextConnect`n## OptionalDeps:")
-            $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nConnectRequired.lua")
+            $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nGuideQueries.lua`nConnectRequired.lua")
             foreach ($file in $pilotFiles) {
                 $text = [regex]::Replace($text, '(?m)^' + [regex]::Escape($file) + '\r?\n', '')
             }
-            $text = $text.Replace(', Questie,', ',').Replace(', OpenXP,', ',')
+            $delegated = @('Questie','RXPGuides','Polestar','FollowTheArrow','Guidelime','AdventureGuideForever','WoWPro','WoWPro_Leveling','OpenXP')
+            $text = [regex]::Replace($text, '(?m)^## OptionalDeps: ([^\r\n]+)', {
+                param($line)
+                $keep = $line.Groups[1].Value -split ',\s*' | Where-Object { $_ -notin $delegated }
+                '## OptionalDeps: ' + ($keep -join ', ')
+            })
             if (-not $text.Contains('ConnectRequired.lua')) { throw 'Missing alpha bootstrap' }
         }
         $target = $entry.Open()

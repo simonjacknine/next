@@ -177,6 +177,9 @@ local addons = {"QuestieDB", "Questie", "RXPGuides", "Polestar", "FollowTheArrow
 local moduleIDs = {RestedXP="RXPGuides", Polestar="Polestar", ["Follow The Arrow"]="FollowTheArrow",
     Guidelime="Guidelime", ["WoW-Pro"]="WoWPro", OpenXP="OpenXP", ["Adventure Guide Forever"]="AdventureGuideForever", RareScanner="RareScanner",
     SilverDragon="SilverDragon", ItemTree="ItemTree"}
+local delegated = {Questie="tracker:questie", RXPGuides="guide:restedxp", Polestar="guide:polestar",
+    FollowTheArrow="guide:followthearrow", Guidelime="guide:guidelime", WoWPro="guide:wowpro",
+    OpenXP="guide:openxp", AdventureGuideForever="guide:adventureguide"}
 local trackers = NS.TargetSources.trackers
 
 local function trackerStatus(spec, db, loaded, installed, combat)
@@ -247,9 +250,20 @@ function D.FeedbackSnapshot(app)
     local wowProError = NS.TargetSources.Problem("wowPro", app)
     field("wowProError", wowProError)
     for _, name in ipairs(addons) do
-        local rawVersion = safeCall(metadata, name, "Version")
+        local slot = NS.connectAlpha and delegated[name]
+        local plugin = slot and NS.PluginStatus(slot)
+        local rawVersion
+        if slot then rawVersion = plugin and plugin.hostVersion
+        else rawVersion = safeCall(metadata, name, "Version") end
         local status = "missing"
-        if trackers[name] then status = trackerStatus(trackers[name], db, safeCall(loaded, name), rawVersion, combat)
+        if slot then
+            if plugin then
+                if plugin.state == "ERROR" or plugin.state == "QUARANTINED" then status = "error"
+                elseif plugin.state == "USER_DISABLED" then status = "disabled"
+                elseif active[name] or (name == "Questie" and plugin.state == "ACTIVE") then status = "active"
+                elseif plugin.state ~= "MISSING_HOST" then status = "available" end
+            end
+        elseif trackers[name] then status = trackerStatus(trackers[name], db, safeCall(loaded, name), rawVersion, combat)
         elseif name == "WoWPro" and wowProError then status = "error"
         elseif active[name] or (name == "QuestieDB" and provider) then status = "active"
         elseif name == "QuestieDB" and not NS.Core.IsRetail() and NS.Database.HasProvider() then status = "incompatible"

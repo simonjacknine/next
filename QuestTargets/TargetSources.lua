@@ -9,6 +9,10 @@ local subscribers, warmers, readers = {}, {}, {}
 local trackers = {}
 Sources.trackers = {}
 
+-- The native engine can also run without any guide adapters.
+function Sources.GuideWithoutDatabase() return false end
+function Sources.DatabaseHint() end
+
 function Sources.Register(id, source)
     if byID[id] or (source.binding and Sources.boundSource) then return false end
     byID[id] = source

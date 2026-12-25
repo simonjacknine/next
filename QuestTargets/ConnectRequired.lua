@@ -3,14 +3,30 @@ local _, NS = ...
 -- order. The handshake also gates startup when the installed API is incompatible.
 NS.connectAlpha = true
 -- Resolve only these versioned logical sources. Public registrations never
--- inherit an alpha handoff. The normal distribution still owns both slots.
-local owners = {["guide:openxp"]="jacknine.next.openxp", ["tracker:questie"]="jacknine.next.questie"}
+-- inherit an alpha handoff. The normal distribution still owns these slots.
+-- Keep source order independent of the order in which the addons load.
+local guides = {
+    {id="restedXP", label="RestedXP", bound=true, implicit=true},
+    {id="polestar", label="Polestar", implicit=true, warm=true},
+    {id="followTheArrow", label="Follow The Arrow", implicit=true},
+    {id="guidelime", label="Guidelime", implicit=true},
+    {id="adventureGuide", label="Adventure Guide Forever", skipLookup=true},
+    {id="wowPro", label="WoW-Pro"},
+    {id="openXP", label="OpenXP", first=true},
+}
+local owners = {["tracker:questie"]="jacknine.next.questie"}
 NS.pilotOwners = owners
 
 local fields = {
-    ["guide:openxp"] = {["$enabled"]="openXPIntegration"},
     ["tracker:questie"] = {["$enabled"]="questieTrackerButtons", offset="questieTrackerOffset"},
 }
+for _, guide in ipairs(guides) do
+    local key = guide.id:lower()
+    guide.slot = "guide:" .. key
+    owners[guide.slot] = "jacknine.next." .. key
+    fields[guide.slot] = {["$enabled"]=guide.id .. "Integration"}
+    if guide.bound then NS.boundGuide = guide.slot end
+end
 local projection = {schema=1}
 NS.pilotPreferences = projection
 local observed = {}
@@ -35,7 +51,7 @@ function projection.Write(id,logical,key,value)
     local field = fields[logical][key]
     NS.app.db[field] = value
     if NS.app.loggedIn and not InCombatLockdown() then
-        if logical == "guide:openxp" then NS.TargetActions.Sync(NS.app) end
+        if logical:match("^guide:") then NS.TargetActions.Sync(NS.app) end
         NS.UI.UpdateSettings(NS.app)
         if Settings and type(Settings.NotifyUpdate) == "function" then
             Settings.NotifyUpdate("QUESTTARGETS_" .. field)
@@ -44,8 +60,9 @@ function projection.Write(id,logical,key,value)
     return true
 end
 
-function NS.SamplePilotGuide(onlyPending)
-    NS.SourceRegistry.SampleGuide("guide:openxp",onlyPending)
+function NS.SamplePilotGuide(onlyPending, boundOnly)
+    if boundOnly then return NS.SourceRegistry.SampleGuide(NS.boundGuide, onlyPending) end
+    for _, guide in ipairs(guides) do NS.SourceRegistry.SampleGuide(guide.slot, onlyPending) end
 end
 
 function NS.PilotChanged(field)
@@ -55,11 +72,56 @@ function NS.PilotChanged(field)
     projection.Changed(change.id,change.key)
 end
 
-function NS.PilotAvailable(logical)
+function NS.PluginStatus(logical)
     local peer = _G.NextConnectAPI
-    if NS.engineBlocked or not peer or type(peer.GetPluginStatus) ~= "function" then return false end
+    if NS.engineBlocked or not peer or type(peer.GetPluginStatus) ~= "function" then return end
     local p = peer.GetPluginStatus(owners[logical])
-    return p ~= nil and p.logicalSourceId == logical and (p.state == "ACTIVE" or p.state == "USER_DISABLED")
+    if p and p.logicalSourceId == logical then return p end
+end
+
+function NS.PilotAvailable(logical)
+    local p = NS.PluginStatus(logical)
+    return p ~= nil and (p.state == "ACTIVE" or p.state == "USER_DISABLED")
+end
+
+local Sources, Registry = NS.TargetSources, NS.SourceRegistry
+local function register(guide)
+    local slot = guide.slot
+    local source = {
+        label=guide.label, setting=guide.id .. "Integration",
+        available=function() return NS.PilotAvailable(slot) end,
+        problem=function()
+            local p = NS.PluginStatus(slot)
+            if p and (p.state == "ERROR" or p.state == "QUARANTINED") then return p.state end
+        end,
+    }
+    if guide.warm then source.warm = source.available end
+    if guide.bound then
+        source.binding = {name="QuestTargetsRestedXPTarget", feedback="restedXP", title="restedXPButton"}
+        source.snapshot = function(_, base)
+            local names, friendly = Registry.GuideTargets(slot, base, guide)
+            return {names=names or {}, friendly=friendly or {}}
+        end
+    else
+        source.read = function(_, base) return Registry.GuideTargets(slot, base, guide) end
+    end
+    Sources.Register(guide.id, source)
+end
+for _, guide in ipairs(guides) do register(guide) end
+
+function Sources.GuideWithoutDatabase(app)
+    if app.db.masterAllModules ~= false and app.db.openXPIntegration ~= false and Sources.Available("openXP") then
+        return true
+    end
+    return not Sources.Available("restedXP") and (Sources.Available("polestar")
+        or Sources.Available("followTheArrow") or Sources.Available("guidelime"))
+end
+
+function Sources.DatabaseHint(app)
+    if Sources.Available("polestar") and app.db.polestarIntegration == false then return "dbEnablePolestar" end
+    if Sources.Available("followTheArrow") and app.db.followTheArrowIntegration == false then
+        return "dbEnableFollowTheArrow"
+    end
 end
 
 NS.EngineAPI.Connect()

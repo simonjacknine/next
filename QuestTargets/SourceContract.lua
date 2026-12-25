@@ -14,7 +14,7 @@ local intents = keys("kill interact turnin farm rare route-pull")
 local priorities = keys("primary normal secondary")
 local states = keys("ready waiting unavailable unsupported degraded error")
 local snapshotKeys = keys("status revision candidates")
-local candidateKeys = keys("targetName entityKind intent scope npcID questID priorityHint mapID knownSpawns detail")
+local candidateKeys = keys("targetName entityKind intent scope npcID questID priorityHint mapID knownSpawns detail explicitFriendly")
 local pointKeys = keys("mapID x y")
 
 local function plain(t)
@@ -79,6 +79,7 @@ end
 local function candidate(c, scope)
     if not Contract.Fields(c, candidateKeys) or c.scope ~= scope or not name(c.targetName)
         or (c.entityKind ~= "npc" and c.entityKind ~= "mob") or not intents[c.intent]
+        or (c.explicitFriendly ~= nil and (scope ~= "guide" or type(c.explicitFriendly) ~= "boolean"))
         or (c.priorityHint ~= nil and not priorities[c.priorityHint])
         or (c.npcID ~= nil and not Contract.Integer(c.npcID, 1))
         or (c.questID ~= nil and not Contract.Integer(c.questID, 1))
@@ -98,7 +99,7 @@ local function candidate(c, scope)
     end
     return {targetName=c.targetName, entityKind=c.entityKind, intent=c.intent, scope=scope,
         npcID=c.npcID, questID=c.questID, priorityHint=c.priorityHint, mapID=c.mapID,
-        knownSpawns=spawns, detail=c.detail}
+        knownSpawns=spawns, detail=c.detail, explicitFriendly=c.explicitFriendly}
 end
 
 function Contract.Snapshot(value, scope)

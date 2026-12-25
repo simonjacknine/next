@@ -11,10 +11,10 @@ from test_quest_targets_master_macro import MasterMacroTests
 from test_quest_targets_questie import QuestieTrackerTests
 
 
-def plugin(lua, path, host):
+def plugin(lua, path, host, key=None):
     root = Path(__file__).resolve().parents[1]
     catalog = json.loads((root / "tools/packages.json").read_text())
-    spec = catalog[host.lower()]
+    spec = catalog[key or host.lower()]
     name = spec["directory"]
     assert spec["host"] == host and spec["apiRequires"]["connect"]["major"] == catalog["connect"]["apiExports"]["connect"]
     assert len({p["directory"] for p in catalog.values()}) == len(catalog)
@@ -38,7 +38,8 @@ def plugin(lua, path, host):
     toc = read(spec["toc"]).decode().splitlines()
     assert "## Dependencies: " + dependencies in toc
     assert "## Interface: " + str(spec["flavors"]["Forever"]["interface"]) in toc
-    assert "## OptionalDeps: " + host in toc
+    optional = [host, *spec.get("hostAliases", [])]
+    assert "## OptionalDeps: " + ", ".join(optional) in toc
     lua.execute("addon={}")
     for file in toc:
         if file.endswith(".lua") and not file.startswith("#"):
@@ -47,7 +48,7 @@ def plugin(lua, path, host):
     lua.execute("""
         local id, capability=...
         assert(peer.byId[id] and peer.byId[id].capability==capability,id)
-    """, "jacknine.next." + host.lower(), spec["requiredCapabilities"][0])
+    """, "jacknine.next." + name[4:].lower(), spec["requiredCapabilities"][0])
 
 
 # Use the same geometry fixture that tests the standalone tracker, with the

@@ -44,6 +44,7 @@ local function negotiate(peer)
         or capabilities.engineRegistration ~= true or peer.GetEngineStatus() ~= "WAITING_CORE" then return false end
     local service = NS.ConnectOverlays
     local accepted = peer.RegisterEngine({
+        guideQueries=NS.GuideQueries,
         preferences=NS.pilotPreferences, registerSource=NS.connectAlpha and Registry.RegisterFromConnect,
         overlays=NS.connectAlpha and {Open=service.Open, Update=service.Update, Close=service.Close},
         apiMajor=1, apiMinor=0, api=API, capabilities=API.GetCapabilities(),

@@ -40,5 +40,78 @@
     "requiredCapabilities": ["trackerOverlay"],
     "host": "Questie",
     "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "restedxp": {
+    "repository": "simonjacknine/next-for-restedxp",
+    "repositoryId": 1508639239,
+    "directory": "NextRestedXP",
+    "toc": "NextRestedXP.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "RXPGuides",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "polestar": {
+    "repository": "simonjacknine/next-for-polestar",
+    "repositoryId": 1508640564,
+    "directory": "NextPolestar",
+    "toc": "NextPolestar.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "Polestar",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "followthearrow": {
+    "repository": "simonjacknine/next-for-followthearrow",
+    "repositoryId": 1508641346,
+    "directory": "NextFollowTheArrow",
+    "toc": "NextFollowTheArrow.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "FollowTheArrow",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "guidelime": {
+    "repository": "simonjacknine/next-for-guidelime",
+    "repositoryId": 1508642035,
+    "directory": "NextGuidelime",
+    "toc": "NextGuidelime.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "Guidelime",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "adventureguideforever": {
+    "repository": "simonjacknine/next-for-adventureguideforever",
+    "repositoryId": 1508643028,
+    "directory": "NextAdventureGuide",
+    "toc": "NextAdventureGuide.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "AdventureGuideForever",
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+  },
+  "wowproguides": {
+    "repository": "simonjacknine/next-for-wowproguides",
+    "repositoryId": 1508643525,
+    "directory": "NextWoWPro",
+    "toc": "NextWoWPro.toc",
+    "curseforgeProjectId": null,
+    "requiredProductIds": ["core", "connect"],
+    "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
+    "requiredCapabilities": ["targetSource"],
+    "host": "WoWPro",
+    "hostAliases": ["WoWPro_Leveling"],
+    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
   }
 }

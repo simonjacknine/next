@@ -280,7 +280,7 @@ local function read(source)
 end
 
 local function refresh(source)
-    if source.guideSlot and NS.app.db.masterAllModules == false then
+    if source.guideSlot and source.logical ~= NS.boundGuide and NS.app.db.masterAllModules == false then
         -- Quests-only mode is a Core policy, not an upstream failure.
         source.pending, source.status, source.candidates = false, "waiting", nil
         revision = revision + 1
@@ -313,15 +313,14 @@ local function refresh(source)
     notify("SOURCE_CHANGED", summary(source))
 end
 
--- OpenXP can pause or reorder nearby targets without a step notification.
--- Read just this guide on the existing refresh cadence and before a master
--- action. Other providers still run only in the scheduled, budgeted flush.
+-- Some guides change without step notifications. Sample on the existing
+-- refresh cadence and before a click. Other providers stay in the scheduled flush.
 function Registry.SampleGuide(logicalID, onlyPending)
     local source = logical[logicalID]
     if not source or not source.guideSlot or running or InCombatLockdown()
         or not NS.app.loggedIn then return end
     if onlyPending and not source.pending then return end
-    if NS.app.db.masterAllModules == false and not source.pending and not source.candidates then return end
+    if logicalID ~= NS.boundGuide and NS.app.db.masterAllModules == false and not source.pending and not source.candidates then return end
     running, dispatching = true, source
     refresh(source)
     if not source.pending then source.parents = nil end
@@ -329,17 +328,37 @@ function Registry.SampleGuide(logicalID, onlyPending)
     if Registry.pending then schedule() end
 end
 
--- Pilot guides occupy the same ordered slot as their 1.9 counterpart.
--- Resolve names through the native DB path and prefer the first without a DB.
-function Registry.GuideTargets(logicalID)
+-- Apply quest roles at collection time. A guide may stay unchanged while
+-- the same NPC enters or leaves the active quest list.
+function Registry.GuideTargets(logicalID, base, guide)
     local source = logical[logicalID]
-    if not source or not source.guideSlot or source.pending or not source.candidates then return end
-    local names, friendly = {}, {}
-    for _, c in ipairs(source.candidates) do
-        names[#names + 1] = c.targetName
-        if c.intent == "interact" or c.intent == "turnin" then friendly[c.targetName] = true end
+    if not source or not source.guideSlot or source.pending or not source.candidates
+        or not source.candidates[1] then return end
+    local names, friendly, points, preferred = {}, {}, {}
+    local npcIDs
+    if not guide.skipLookup then npcIDs = {} end
+    for i, c in ipairs(source.candidates) do
+        local name = c.targetName
+        names[i] = name
+        if npcIDs then npcIDs[name] = c.npcID end
+        if c.priorityHint == "primary" then preferred = name end
+        if (guide.bound and base.finisherNames[name]) or
+            ((c.intent == "interact" or c.intent == "turnin")
+            and (c.explicitFriendly or not guide.implicit or not base.names[name])) then
+            friendly[name] = true
+        end
+        local locations = source.points and source.points[i]
+        if locations then
+            for _, point in ipairs(locations) do
+                if point then
+                    local list = points[name] or {}
+                    list[#list+1] = point
+                    points[name] = list
+                end
+            end
+        end
     end
-    if names[1] then return names, friendly, {}, nil, names[1] end
+    return names, friendly, npcIDs, points, guide.first and names[1] or preferred
 end
 
 -- Cache one merged contribution. Invalidating or removing a source immediately
