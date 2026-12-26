@@ -1,5 +1,11 @@
 # Next – Notas del parche
 
+## 1.9.21 – Vista previa
+
+### Anuncio de Next! 2.0
+- **Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.
+- Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.
+
 ## 1.9.20 – 24 de diciembre de 2026
 
 ### Mis objetivos

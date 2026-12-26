@@ -1,5 +1,11 @@
 # Next – Notas da atualização
 
+## 1.9.21 – Prévia
+
+### Aviso sobre o Next! 2.0
+- **Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.
+- Use **/qt 2.0** para consultar os plugins opcionais dos seus addons ativos. Na próxima atualização, você precisará de **Next! e Next! Connect**.
+
 ## 1.9.20 – 24 de dezembro de 2026
 
 ### Meus alvos

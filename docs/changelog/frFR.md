@@ -2,6 +2,12 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.21 – Aperçu
+
+### Annonce de Next! 2.0
+- **Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.
+- Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.
+
 ## 1.9.20 – 24 décembre 2026
 
 ### Mes cibles

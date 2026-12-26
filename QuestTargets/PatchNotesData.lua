@@ -2,6 +2,12 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.21", date = "Vorschau", sections = {
+                { title = "Ankündigung zu Next! 2.0", items = {
+                    "**Letztes Update der Reihe 1.x.** Heute musst du nichts ändern. Die Ankündigung erscheint einmal pro Account beim Login, auch bei abgeschalteten automatischen Patchnotes.",
+                    "Mit **/qt 2.0** und **Was brauche ich für 2.0?** siehst du, welche optionalen Plugins zu deinen aktiven Addons passen. Ab dem nächsten Update brauchst du **Next! und Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24.12.2026", sections = {
                 { title = "Meine Ziele", items = {
                     "Wenn du **Meine Ziele** in die Suche einbeziehst, kannst du gespeicherte freundliche NPCs mit dem **Master-Button**, seinem Tastenkürzel oder dem **Next!-Makro** erneut anvisieren.",
@@ -611,6 +617,12 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.21", date = "Preview", sections = {
+                { title = "Next! 2.0 announcement", items = {
+                    "**Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.",
+                    "Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "Dec 24, 2026", sections = {
                 { title = "My Targets", items = {
                     "When you include **My Targets** in your search, you can select saved friendly NPCs again with the **Master button**, its keybind or the **Next! macro**.",
@@ -1220,6 +1232,12 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.21", date = "Vista previa", sections = {
+                { title = "Anuncio de Next! 2.0", items = {
+                    "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
+                    "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
                 { title = "Mis objetivos", items = {
                     "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
@@ -1829,6 +1847,12 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.21", date = "Aperçu", sections = {
+                { title = "Annonce de Next! 2.0", items = {
+                    "**Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.",
+                    "Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 décembre 2026", sections = {
                 { title = "Mes cibles", items = {
                     "Si vous incluez **Mes cibles** dans la recherche, vous pouvez à nouveau cibler les PNJ amicaux enregistrés avec le **bouton principal**, son raccourci ou la **macro Next!**.",
@@ -2438,6 +2462,12 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.21", date = "Önizleme", sections = {
+                { title = "Next! 2.0 duyurusu", items = {
+                    "**Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.",
+                    "Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.",
+                }},
+            }},
         { version = "1.9.20", date = "24 Aralık 2026", sections = {
                 { title = "Hedeflerim", items = {
                     "**Hedeflerim** listesini aramaya dahil ettiğinde, kaydettiğin dost NPC’leri **ana düğmeyle**, kısayol tuşuyla veya **Next! makrosuyla** tekrar hedefleyebilirsin.",
@@ -3047,6 +3077,12 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.21", date = "预览", sections = {
+                { title = "Next! 2.0 公告", items = {
+                    "**1.x 系列最后一次更新。** 今天无需任何更改。即使关闭自动更新说明，每个账号也会在登录时看到一次公告。",
+                    "输入 **/qt 2.0** 查看与你已启用插件匹配的可选模块清单。下次更新需要同时安装 **Next! 和 Next! Connect**。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "我的目标", items = {
                     "将**我的目标**纳入搜索后，你可以用**主按钮**、对应的快捷键或 **Next! 宏**再次选中已保存的友方 NPC。",
@@ -3656,6 +3692,12 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.21", date = "Prévia", sections = {
+                { title = "Aviso sobre o Next! 2.0", items = {
+                    "**Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.",
+                    "Use **/qt 2.0** para consultar os plugins opcionais dos seus addons ativos. Na próxima atualização, você precisará de **Next! e Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de dezembro de 2026", sections = {
                 { title = "Meus alvos", items = {
                     "Ao incluir **Meus alvos** na busca, você pode voltar a selecionar PNJs amigáveis salvos com o **botão principal**, o atalho dele ou a **macro do Next!**.",
@@ -3833,6 +3875,12 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.21", date = "Anteprima", sections = {
+                { title = "Annuncio di Next! 2.0", items = {
+                    "**Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.",
+                    "Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 dicembre 2026", sections = {
                 { title = "I miei bersagli", items = {
                     "Se includi **I miei bersagli** nella ricerca, puoi selezionare di nuovo i PNG amichevoli salvati con il **pulsante principale**, la sua scorciatoia o la **macro di Next!**.",
@@ -4010,6 +4058,12 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.21", date = "미리 보기", sections = {
+                { title = "Next! 2.0 공지", items = {
+                    "**1.x 마지막 업데이트입니다.** 지금은 변경할 필요가 없습니다. 자동 패치 노트를 꺼도 계정당 한 번 공지가 표시됩니다.",
+                    "**/qt 2.0**으로 활성 애드온에 맞는 선택 플러그인을 확인하세요. 다음 업데이트부터 **Next!와 Next! Connect**가 필요합니다.",
+                }},
+            }},
         { version = "1.9.20", date = "2026년 12월 24일", sections = {
                 { title = "내 대상", items = {
                     "검색에 **내 대상**을 포함하면 **기본 버튼**이나 해당 단축키, **Next! 매크로**로 저장한 우호적인 NPC를 다시 선택할 수 있습니다.",
@@ -4187,6 +4241,12 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.21", date = "プレビュー", sections = {
+                { title = "Next! 2.0 のお知らせ", items = {
+                    "**1.x 最後の更新です。** 今は変更不要です。自動パッチノートがオフでもアカウントごとに一度だけお知らせが表示されます。",
+                    "**/qt 2.0** で有効なアドオン用の任意プラグインを確認できます。次の更新から **Next! と Next! Connect** が必要です。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "マイターゲット", items = {
                     "**マイターゲット**を検索対象に含めると、保存した友好的な NPC を**メインボタン**、そのショートカットキー、または **Next! マクロ**で再び選択できます。",
@@ -4364,6 +4424,12 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.21", date = "預覽", sections = {
+                { title = "Next! 2.0 公告", items = {
+                    "**1.x 系列最後一次更新。** 今天無需變更。即使關閉自動更新說明，每個帳號登入時也會看到一次公告。",
+                    "輸入 **/qt 2.0** 查看適合已啟用插件的選用模組。下次更新需安裝 **Next! 和 Next! Connect**。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "我的目標", items = {
                     "將**我的目標**納入搜尋後，你可以用**主按鈕**、對應的快捷鍵或 **Next! 巨集**再次選取已儲存的友方 NPC。",
@@ -4541,6 +4607,12 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.21", date = "Предварительный обзор", sections = {
+                { title = "Анонс Next! 2.0", items = {
+                    "**Последнее обновление ветки 1.x.** Сегодня ничего менять не нужно. Объявление появится один раз на учётную запись, даже если автопоказ описаний обновлений отключён.",
+                    "Введите **/qt 2.0**, чтобы увидеть список плагинов для ваших активных аддонов. Со следующего обновления нужны **Next! и Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 декабря 2026 г.", sections = {
                 { title = "Мои цели", items = {
                     "Если включить список **«Мои цели»** в поиск, сохранённых дружественных NPC можно повторно выбрать **главной кнопкой**, назначенной ей клавишей или **макросом Next!**.",
@@ -4718,6 +4790,12 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.21", date = "Vista previa", sections = {
+                { title = "Anuncio de Next! 2.0", items = {
+                    "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
+                    "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
                 { title = "Mis objetivos", items = {
                     "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
@@ -4897,6 +4975,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.21"] = {types={{"added", "important"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
@@ -4961,13 +5040,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 17},
-    itIT = {locale = "enUS", translated = 17},
-    koKR = {locale = "enUS", translated = 17},
-    jaJP = {locale = "enUS", translated = 17},
-    zhTW = {locale = "enUS", translated = 17},
-    ruRU = {locale = "enUS", translated = 17},
-    esMX = {locale = "esES", translated = 17},
+    ptBR = {locale = "enUS", translated = 18},
+    itIT = {locale = "enUS", translated = 18},
+    koKR = {locale = "enUS", translated = 18},
+    jaJP = {locale = "enUS", translated = 18},
+    zhTW = {locale = "enUS", translated = 18},
+    ruRU = {locale = "enUS", translated = 18},
+    esMX = {locale = "esES", translated = 18},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]
