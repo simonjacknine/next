@@ -1,6 +1,5 @@
 local _, NS = ...
--- Only the 2.0 development TOC includes this file. WoW enforces installation
--- order. The handshake also gates startup when the installed API is incompatible.
+-- The 2.0 TOC loads Connect first when available. Gate all engine work on the handshake.
 NS.connectAlpha = true
 -- Resolve only these versioned logical sources. Public registrations never
 -- inherit an alpha handoff. The normal distribution still owns these slots.
@@ -156,6 +155,56 @@ end
 
 NS.EngineAPI.Connect()
 NS.engineBlocked = NS.EngineAPI.state ~= "READY"
+
+-- Only the 2.0 package can reach this branch. Leave the engine, SavedVariables,
+-- bindings and macro writers untouched until the next successful handshake.
+if NS.engineBlocked then
+    local incompatible = NS.EngineAPI.state == "INCOMPATIBLE"
+    local key = "QUESTTARGETS_CONNECT_REQUIRED"
+    local function state()
+        if not C_AddOns or type(C_AddOns.DoesAddOnExist) ~= "function"
+            or type(C_AddOns.GetAddOnEnableState) ~= "function" then return end
+        local ok, exists = pcall(C_AddOns.DoesAddOnExist, "NextConnect")
+        if not ok or not NS.Core.Readable(exists) or not exists then return end
+        -- Blizzard's AddOnList uses the current player GUID in game. Never
+        -- turn a click by one character into an account-wide enable.
+        local character = type(UnitGUID) == "function" and UnitGUID("player")
+        if not NS.Core.Readable(character) or type(character) ~= "string" or character == "" then return end
+        local success, enabled = pcall(C_AddOns.GetAddOnEnableState, "NextConnect", character)
+        if success and NS.Core.Readable(enabled) and type(enabled) == "number" then return enabled, character end
+    end
+    local function help()
+        local message = NS.L(incompatible and "connectUpdate" or "connectMissing")
+        print("|cffffd100[Next!]|r " .. message)
+        if InCombatLockdown() or not StaticPopupDialogs or type(StaticPopup_Show) ~= "function" then return end
+        local popup = {text=message, button1=OKAY or "OK", timeout=0, whileDead=true, hideOnEscape=true}
+        if not incompatible and state() == 0 and type(C_AddOns.EnableAddOn) == "function"
+            and type(ReloadUI) == "function" then
+            popup.button1, popup.button2 = NS.L("connectEnable"), CANCEL or "Cancel"
+            popup.OnAccept = function()
+                if InCombatLockdown() then return end
+                local status, character = state()
+                if status == 0 then
+                    local ok = pcall(C_AddOns.EnableAddOn, "NextConnect", character)
+                    if ok and (state() or 0) > 0 then ReloadUI(); return end
+                end
+                print("|cffffd100[Next!]|r " .. message)
+            end
+        end
+        StaticPopupDialogs[key] = popup
+        StaticPopup_Show(key)
+    end
+    SLASH_QUESTTARGETS1, SLASH_QUESTTARGETS2 = "/qt", "/questtargets"
+    SlashCmdList.QUESTTARGETS = help
+    local login = CreateFrame("Frame")
+    login:RegisterEvent("PLAYER_LOGIN")
+    login:SetScript("OnEvent", function(self, event)
+        self:UnregisterEvent(event)
+        if InCombatLockdown() then self:RegisterEvent("PLAYER_REGEN_ENABLED"); return end
+        help()
+    end)
+    return
+end
 
 -- An addon loaded after login may become ready while the options are open.
 -- The alpha no longer watches the host's ADDON_LOADED event directly.

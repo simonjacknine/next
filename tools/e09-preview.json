@@ -1,0 +1,358 @@
+{
+  "rollback": {
+    "version": "1.9.20",
+    "commit": "5148b410723e7f24e2e31e859dee7a150a834a1c",
+    "file": "Next-1.9.20.zip",
+    "sha256": "0f7ade1f8aeb5a6b284c51c0e24ddc825af8ba4d2c803776f9d3c1bb7db9c557"
+  },
+  "products": {
+    "core": {
+      "repository": "simonjacknine/next",
+      "repositoryId": 1387105477,
+      "commit": "eae6b689ead244422e90ed73943d498fe20dc6f7",
+      "version": "2.0.0-alpha.7",
+      "file": "Next-2.0.0-alpha.7.zip",
+      "sha256": "16bc48cc32da121ecaffcda0692c9693025bc44ffc90ef5402f28c3ffb9cae0d",
+      "packagerSha256": "514776df7c187b1d237644a975bc7db864e75a3d219493e5d7bf8ad9cfa3effa",
+      "assets": [
+        "Textures/DividerBrassPin.tga",
+        "Textures/DividerBronzeChain.tga",
+        "Textures/DividerWindrose.tga",
+        "Textures/FeedbackQR.tga",
+        "Textures/PatchNotesGreetings.tga",
+        "Textures/PickerAdd.tga",
+        "Textures/PickerMasterChevron.tga",
+        "Textures/PickerRemove.tga",
+        "Textures/QuestCompassDown.tga",
+        "Textures/QuestCompassUp.tga",
+        "Textures/RarePulse.tga",
+        "Textures/TargetBarDivider.tga",
+        "Textures/TargetBarPlate.tga",
+        "Textures/TransparencyEye.tga",
+        "Textures/TutorialBubble.tga",
+        "Textures/TutorialMrrml.tga"
+      ]
+    },
+    "connect": {
+      "repository": "simonjacknine/next-connect",
+      "repositoryId": 1508638491,
+      "commit": "37e245057a404479b43557ada8ce3c5d6bbc24c4",
+      "version": "1.0.0",
+      "run": 51833115947,
+      "artifact": 17867280967,
+      "artifactSha256": "a819b83f1520fbef15c5af7fe13dabf6b995ebd469a1896827f742dee97451d3",
+      "file": "NextConnect-1.0.0.zip",
+      "sha256": "9e3763d14a7913698035b21bc197c4bf8041ec307e0e14a148596b34f1a4cafe",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Init.lua",
+        "Locale.lua",
+        "PreferenceBridge.lua",
+        "PluginRegistry.lua",
+        "ProviderBridge.lua",
+        "OverlaySupport.lua",
+        "Lifecycle.lua",
+        "IntegrationManager.lua",
+        "ConnectAPI.lua"
+      ]
+    },
+    "openxp": {
+      "repository": "simonjacknine/next-for-openxp",
+      "repositoryId": 1508644358,
+      "commit": "7482e22591c546d4a464dc9fc9e9290d151a26de",
+      "version": "1.0.0",
+      "run": 51789534144,
+      "artifact": 17849628255,
+      "artifactSha256": "b84b0312c57f50e631c8afd1e816860d2e263daca5e71dfcf2857c6497dce2a3",
+      "file": "NextOpenXP-1.0.0.zip",
+      "sha256": "fe4ea3f9a59b7ed78374b9005e4a3e495e92435f331f6e912ac6a028830f3331",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Plugin.lua"
+      ]
+    },
+    "questie": {
+      "repository": "simonjacknine/next-for-questie",
+      "repositoryId": 1508645505,
+      "commit": "90b03789dcc71c2d5c762de15a14feffcfc70eb7",
+      "version": "1.0.0",
+      "run": 51789540393,
+      "artifact": 17850237527,
+      "artifactSha256": "f7b3a1a12c8d85db971fee5fda45963ad5abb57babe6946608eb3c94cc20ba8d",
+      "file": "NextQuestie-1.0.0.zip",
+      "sha256": "503c75badeddf68c609ee06e68e9639821e6bc2a3a6da0543f0e1943d292ca33",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Tracker.lua",
+        "Plugin.lua"
+      ]
+    },
+    "restedxp": {
+      "repository": "simonjacknine/next-for-restedxp",
+      "repositoryId": 1508639239,
+      "commit": "40d1aecb4f7ab043e02edc44e54e04e3b80cda8b",
+      "version": "1.0.0",
+      "run": 51795816701,
+      "artifact": 17851689724,
+      "artifactSha256": "78630355ad8df0f3058d28393ea5716a2188ef8ca7f5ffd39ad861909dd9787a",
+      "file": "NextRestedXP-1.0.0.zip",
+      "sha256": "bef1e772b45a6878a68b1148a25bc2d4fa06deabb7b7db31011217ce3c2b7144",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "polestar": {
+      "repository": "simonjacknine/next-for-polestar",
+      "repositoryId": 1508640564,
+      "commit": "ab9aa6967c0558ede623400583f04f14711f6257",
+      "version": "1.0.0",
+      "run": 51795816782,
+      "artifact": 17852523238,
+      "artifactSha256": "36283ff575a0835a7ea1c00183e65327a93a10b67d7e1a013b21cf9912c8d927",
+      "file": "NextPolestar-1.0.0.zip",
+      "sha256": "af08fee9164a73eaba8e7d675c02f18f0b5aeeb9292de527ecc09b1d9d329cbe",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "followthearrow": {
+      "repository": "simonjacknine/next-for-followthearrow",
+      "repositoryId": 1508641346,
+      "commit": "ec5b22a081863036a5d26f9b10bcd36e832e974f",
+      "version": "1.0.0",
+      "run": 51795819912,
+      "artifact": 17853080266,
+      "artifactSha256": "cb6f9a7b1661c8f743db9652a82f4b46e4c12563d727204a538a6439c1c24220",
+      "file": "NextFollowTheArrow-1.0.0.zip",
+      "sha256": "88480b8bde1461ff258d1e59ad5e20ed73844410325e7c6abf7072aba9d6dc3c",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "guidelime": {
+      "repository": "simonjacknine/next-for-guidelime",
+      "repositoryId": 1508642035,
+      "commit": "26a9fd2d8c86945fda4e6bc1c1997ecc5bb2f0bf",
+      "version": "1.0.0",
+      "run": 51795821526,
+      "artifact": 17852865919,
+      "artifactSha256": "8c0b9d3dd2b7ce96f3bb244c49ca29aec87788e7f576867573ac761b12443bba",
+      "file": "NextGuidelime-1.0.0.zip",
+      "sha256": "d90d293ea04af53610f11b91aa17a098d6a8846b509a567e694d4ff2ad3dcc32",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "adventureguideforever": {
+      "repository": "simonjacknine/next-for-adventureguideforever",
+      "repositoryId": 1508643028,
+      "commit": "5e9a69cb3387622e22db2795d075be97b8e4d817",
+      "version": "1.0.0",
+      "run": 51795819872,
+      "artifact": 17851633706,
+      "artifactSha256": "aa259910db41532361437bcc86e776625f41e74ab1414ef30d377197a05bc6c0",
+      "file": "NextAdventureGuide-1.0.0.zip",
+      "sha256": "842f3631ec19c372e1c12fa514cf34a28021caaa4db719b5446f3cfce1bc16ed",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "wowproguides": {
+      "repository": "simonjacknine/next-for-wowproguides",
+      "repositoryId": 1508643525,
+      "commit": "ebf052a9ef65b3d366bf35bc9bbf28c9251e9f4a",
+      "version": "1.0.0",
+      "run": 51795820486,
+      "artifact": 17852776164,
+      "artifactSha256": "780250f1ef307eb3975e295b7d6dbf9a0a4be1df69b1ec5b97746bda10eb769e",
+      "file": "NextWoWPro-1.0.0.zip",
+      "sha256": "cc2e031e79be9d017a66943fdb57544e27f7fd33b9688e11c2fc675224e4d81a",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Guide.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "ellesmereui": {
+      "repository": "simonjacknine/next-for-ellesmereui",
+      "repositoryId": 1508646024,
+      "commit": "4c24366fea35ddd7a00396d90a573acfbd59671c",
+      "version": "1.0.0",
+      "run": 51809870773,
+      "artifact": 17858450801,
+      "artifactSha256": "f4bbdc1c70a2650fc4d635125e30099e3c9e3425d15750d3d40400e1f1197399",
+      "file": "NextEllesmere-1.0.0.zip",
+      "sha256": "0741ea61f89f84a96b10a5f4cdfc257c4f1d7cabc14f3bd46eeee5578c1bc0e3",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Common.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "flareui": {
+      "repository": "simonjacknine/next-for-flareui",
+      "repositoryId": 1508700901,
+      "commit": "292b23b22b9eaeeacc12a9db9af043be80be0349",
+      "version": "1.0.0",
+      "run": 51809871449,
+      "artifact": 17856934120,
+      "artifactSha256": "6aa1156088426178a28c689c924495ed16aa18a4da77c539dfe3a7eb7f064a9a",
+      "file": "NextFlareUI-1.0.0.zip",
+      "sha256": "fc746ffdc946dec755f31ae728f5dab57718a734afa5ca82d275b8ab4bf9b16c",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Common.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "onemorequest": {
+      "repository": "simonjacknine/next-for-onemorequest",
+      "repositoryId": 1508702178,
+      "commit": "391152891ac77299a6dbd58a0e22c34a071ad324",
+      "version": "1.0.0",
+      "run": 51809875016,
+      "artifact": 17857558114,
+      "artifactSha256": "88ea55f5728c08e53cfb78a88b2bc44614b3b1e0bb22cdfabd231cd6906a7f96",
+      "file": "NextOneMoreQuest-1.0.0.zip",
+      "sha256": "cd9f2acca37c7e529752bc6eeff72ab5b97f4d96a2f0bd9b5de46b7f58eb0ebc",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Common.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "daylightui": {
+      "repository": "simonjacknine/next-for-daylightui",
+      "repositoryId": 1508705855,
+      "commit": "01d82a233e50562b9b056dacfac7999a28677189",
+      "version": "1.0.0",
+      "run": 51809874731,
+      "artifact": 17857986170,
+      "artifactSha256": "0c451ceefaf22ee063f8aa7d682e52bfb2848000dbcb2a30bbbb379e2aa51a07",
+      "file": "NextDaylightUI-1.0.0.zip",
+      "sha256": "9468e47b58c0841775c89cefe15495e8efe3a5f71b130f92e1cec0052ac8686a",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Common.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "questonforever": {
+      "repository": "simonjacknine/next-for-questonforever",
+      "repositoryId": 1508704184,
+      "commit": "a681510762fa0daff1021d2487dff1861aaa5824",
+      "version": "1.0.0",
+      "run": 51809876422,
+      "artifact": 17857622129,
+      "artifactSha256": "bb648236bf0bf4ee3ad457984a6f98fbdcb8d96f7afac209d8c230dff62d8d5f",
+      "file": "NextQueston-1.0.0.zip",
+      "sha256": "7a32a7d544036301a11f44f38078c0dbe83fc9d13f71d10d6b04b62f9792e9fd",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Common.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "rarescanner": {
+      "repository": "simonjacknine/next-for-rarescanner",
+      "repositoryId": 1508706989,
+      "commit": "6339d5727ece0fb82be0f5603be9041131d0dc97",
+      "version": "1.0.0",
+      "run": 51826855640,
+      "artifact": 17864159730,
+      "artifactSha256": "0678153586e71c82ec3d102601f48535c708e9f31ca3ace11aafc6484480062e",
+      "file": "NextRareScanner-1.0.0.zip",
+      "sha256": "417517eff4b7acbad8f6f2e5c74c8df8ab6775d67e1b40d4cd9530cd472deba2",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "silverdragon": {
+      "repository": "simonjacknine/next-for-silverdragon",
+      "repositoryId": 1508707524,
+      "commit": "d18cb9d5a9d0e30b0a6da84e4e1a4f3f4f540f07",
+      "version": "1.0.0",
+      "run": 51826855338,
+      "artifact": 17864254300,
+      "artifactSha256": "1499fe5dcccdcb83b711aa5cd25e036d451887b9bb294bae674e09680a78fc7a",
+      "file": "NextSilverDragon-1.0.0.zip",
+      "sha256": "b1c8a17501a04611e3acbec9d79634481979e1378e77faeed0fd71627bb5f52f",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "itemtree": {
+      "repository": "simonjacknine/next-for-itemtree",
+      "repositoryId": 1508708125,
+      "commit": "2e36afbc8baf5b723d135bd732b2711227feb13d",
+      "version": "1.0.0",
+      "run": 51826858027,
+      "artifact": 17864239395,
+      "artifactSha256": "f2186b7248d52d58990ff66edcfe56a3551a89ab7f896fd92c1ad85883bcc159",
+      "file": "NextItemTree-1.0.0.zip",
+      "sha256": "10d53a7f7626651bfdebd088ba826983ad2d43bedff06614c22a640901b277dc",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "bartender4": {
+      "repository": "simonjacknine/next-for-bartender4",
+      "repositoryId": 1508708661,
+      "commit": "ebcd459d20f17ccd3ada5c8e80d0c8f97219b19a",
+      "version": "1.0.0",
+      "run": 51833124571,
+      "artifact": 17867525517,
+      "artifactSha256": "ac25e325a3ab0c5bd358ba813305241aee60700d3a4c1b3d3bfec6b33cc7f878",
+      "file": "NextBartender4-1.0.0.zip",
+      "sha256": "ba6ac5d509f066a5ca85a246fd1dbfbe346d97a6df3e4e9c1b1d847c560d7f2c",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    },
+    "shortestpathforever": {
+      "repository": "simonjacknine/next-for-shortest-path-forever",
+      "repositoryId": 1508725379,
+      "commit": "9ead8c621c971013e7e53012f0900893ebf65a39",
+      "version": "1.0.0",
+      "run": 51833124649,
+      "artifact": 17867341349,
+      "artifactSha256": "1fcb6fcf19190db9b80a736c5805012547f95cfa80a07e54c47441a78b12b1ce",
+      "file": "NextShortestPathForever-1.0.0.zip",
+      "sha256": "7b1d735732e20a3f1e596c4eefb09c3eb694ac534a51b87ca5920685539f5690",
+      "runtime": [
+        "GazetteProvider.lua",
+        "Adapter.lua",
+        "Plugin.lua"
+      ]
+    }
+  }
+}

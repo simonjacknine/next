@@ -105,6 +105,19 @@ def verify_asset(path, version, checksums, interfaces, revision=''):
         raise PublishError(f'Invalid release ZIP: {path.name}') from exc
 
 
+def companion_relations(version, catalog):
+    """The 2.x manager dependency is independent of WoW's optional load order."""
+    if int(version.split('.')[0]) < 2:
+        return {}
+    core, companion = catalog['core'], catalog['connect']
+    project, slug = companion.get('curseforgeProjectId'), companion.get('curseforgeSlug')
+    if (core.get('requiredProductIds') != ['connect'] or type(project) is not int or project < 1
+            or project == core.get('curseforgeProjectId') or not isinstance(slug, str)
+            or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug)):
+        raise PublishError('Verify the NextConnect project ID and slug before publishing Next! 2.0.')
+    return {'relations': {'projects': [{'slug': slug, 'type': 'requiredDependency'}]}}
+
+
 def multipart(metadata, filename, data):
     boundary = 'questtargets-' + uuid.uuid4().hex
     body = (f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n'
@@ -229,6 +242,9 @@ def main():
         metadata = {'displayName': f'{release_name(version)} {version}{revision}',
                     'changelog': notes, 'changelogType': 'markdown',
                     'gameVersions': list(dict.fromkeys(versions.values())), 'releaseType': 'release'}
+        if int(version.split('.')[0]) >= 2:
+            catalog = json.loads((ROOT / 'tools/packages.json').read_text(encoding='utf-8'))
+            metadata.update(companion_relations(version, catalog))
         plans = [{'flavor': 'All', 'path': path, 'metadata': metadata}]
         print(f'Validated {filename}; CurseForge game version IDs {metadata["gameVersions"]}')
         print('\nPlayer changelog:\n' + notes)

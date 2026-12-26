@@ -2,6 +2,13 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 2.0.0 – Önizleme
+
+### Next! 2.0
+- **Next!** ve **Next! Connect** eklentilerini birlikte kur ve etkinleştir. Yalnızca kullanacağın **Next! for …** modüllerini seç.
+- Karşılama penceresi her hesapta bir kez görünür. **/qt 2.0** ile kurulu eklentilerini ve eksik isteğe bağlı modülleri görebilirsin.
+- **2.0 duyurusunu** karşılama penceresinde tekrar okuyabilirsin.
+
 ## 1.9.20 – 24 Aralık 2026
 
 ### Hedeflerim

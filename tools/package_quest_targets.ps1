@@ -20,7 +20,7 @@ if ($PreviewVersion) {
 & (Join-Path $PSScriptRoot 'update_patch_notes.ps1') -Check -Version $taskVersion
 if ($ConnectAlpha) {
     if ($CurseForge -or $PreviewVersion -or $Revision) { throw 'Connect alpha is local only' }
-    $taskVersion = '2.0.0-alpha.6'
+    $taskVersion = '2.0.0-alpha.11'
 }
 $taskClientPins = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-versions.json') -Raw | ConvertFrom-Json
 $taskInterfaces = (Select-String -LiteralPath (Join-Path $taskAddon 'QuestTargets.toc') -Pattern '^## Interface: (.+)$').Matches[0].Groups[1].Value -split ',\s*'
@@ -40,7 +40,7 @@ if ($ConnectAlpha) {
         'QuestieTracker.lua','EllesmereTracker.lua','FlareUITracker.lua','OneMoreQuestTracker.lua',
         'DaylightUITracker.lua','QuestonTracker.lua','RareScanner.lua','ItemTree.lua')
     $taskRuntimeFiles = @($taskRuntimeFiles | Where-Object { $_ -notin $delegatedFiles })
-    $taskRuntimeFiles += @('ConnectPicker.lua','ConnectResources.lua','RareHover.lua','GuideQueries.lua', 'ConnectRequired.lua')
+    $taskRuntimeFiles += @('ConnectPicker.lua','ConnectResources.lua','RareHover.lua','GuideQueries.lua', 'ConnectRequired.lua', 'ConnectAnnouncement.lua', 'ConnectWelcome.lua')
 }
 if ($AddonOnly -or $CurseForge) { $Flavor = 'Minimal' }
 New-Item -ItemType Directory -Path $taskDist -Force | Out-Null
@@ -54,8 +54,10 @@ function Add-FileEntry($archive, [string]$sourcePath, [string]$entryName) {
         $text = [IO.File]::ReadAllText($sourcePath)
         $text = [regex]::Replace($text, '(?m)^## Version: [^\r\n]+', ('## Version: ' + $taskVersion))
         if ($ConnectAlpha) {
-            $text = $text.Replace('## OptionalDeps:', "## Dependencies: NextConnect`n## OptionalDeps:")
-            $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nGuideQueries.lua`nConnectPicker.lua`nConnectRequired.lua")
+            # The manager must install Connect. A soft WoW load order lets us
+            # show recovery instructions even when the companion is missing.
+            $text = $text.Replace('## OptionalDeps: ', '## OptionalDeps: NextConnect, ')
+            $text = [regex]::Replace($text, '(?m)^API\.lua\r?$', "API.lua`nGuideQueries.lua`nConnectPicker.lua`nConnectRequired.lua`nConnectAnnouncement.lua`nConnectWelcome.lua")
             $text = $text.Replace('FarmActions.lua', "ConnectResources.lua`nRareHover.lua`nFarmActions.lua")
             foreach ($file in $delegatedFiles) {
                 $text = [regex]::Replace($text, '(?m)^' + [regex]::Escape($file) + '\r?\n', '')
@@ -98,6 +100,9 @@ foreach ($taskFlavor in $taskFlavors) {
     try {
         foreach ($file in $taskFiles) {
             Add-FileEntry $archive (Join-Path $taskAddon $file) ('QuestTargets/' + $file.Replace('\', '/'))
+        }
+        if ($ConnectAlpha) {
+            Add-FileEntry $archive (Join-Path $taskRoot 'LICENSE') 'QuestTargets/LICENSE'
         }
     } finally { $archive.Dispose(); $stream.Dispose() }
     $check = [IO.Compression.ZipFile]::OpenRead($taskZip)

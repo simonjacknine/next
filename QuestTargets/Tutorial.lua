@@ -640,6 +640,7 @@ end
 
 function Tutorial.Open(activeApp)
     if InCombatLockdown() or step or invitation or acceptedApp or not activeApp.db then return end
+    if NS.ConnectWelcome then NS.ConnectWelcome.Suspend() end
     -- Forever's StaticPopupGamepad inserts its own prompts and changes the
     -- protected input stack. Keep the entire pad flow on our own frame.
     if Pad.Enabled() then
@@ -689,6 +690,10 @@ function Tutorial.Open(activeApp)
         restoreBarBeforeChoice(activeApp)
         continueLogin()
     end
+end
+
+function Tutorial.IsActive()
+    return not not (afterIntro or invitation or acceptedApp or step)
 end
 
 function Tutorial.OnLogin(activeApp, callback)

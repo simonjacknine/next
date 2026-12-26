@@ -1,5 +1,12 @@
 # Next – Notas da atualização
 
+## 2.0.0 – Prévia
+
+### Next! 2.0
+- Instale e ative **Next!** e **Next! Connect** juntos. Escolha apenas os plugins **Next! for …** que você usa.
+- A janela de boas-vindas aparece uma vez por conta. Use **/qt 2.0** para ver seus addons instalados e quais plugins opcionais estão faltando.
+- Você pode reler o **anúncio da versão 2.0** na janela de boas-vindas.
+
 ## 1.9.20 – 24 de dezembro de 2026
 
 ### Meus alvos

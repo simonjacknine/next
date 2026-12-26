@@ -229,6 +229,7 @@ function app:Scan()
 end
 
 function app:Poll()
+    if NS.ConnectWelcome then NS.ConnectWelcome.TryPending() end
     if not self.loggedIn or not self.db or not UI.frame or InCombatLockdown() then return end
     if not self.masterMacroInitialized then NS.MasterMacro.Initialize(self) end
     UI.UpdateDefaultMasterPosition(self)
@@ -257,6 +258,7 @@ events:RegisterEvent("VARIABLES_LOADED")
 events:RegisterEvent("UPDATE_BINDINGS")
 events:RegisterEvent("UPDATE_MACROS")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
+if NS.ConnectWelcome then events:RegisterEvent("PLAYER_LEAVING_WORLD") end
 events:RegisterEvent("PLAYER_TARGET_CHANGED")
 events:RegisterEvent("PLAYER_LOGOUT")
 events:RegisterEvent("QUEST_LOG_UPDATE")
@@ -317,9 +319,12 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
             app.db.focusHotkeyKey, app.db.focusHotkeyKey2 = GetBindingKey("CLICK QuestTargetsFocused:LeftButton")
             app:Schedule()
         end
+    elseif event == "PLAYER_LEAVING_WORLD" then
+        NS.ConnectWelcome.SetLoading(true)
     elseif event == "VARIABLES_LOADED" or event == "PLAYER_ENTERING_WORLD" then
         if event == "PLAYER_ENTERING_WORLD" then
             app.enteredWorld = true
+            if NS.ConnectWelcome then NS.ConnectWelcome.SetLoading(false) end
             app.zoneDirty = true
         else
             app.blizzardVariablesLoaded = true
@@ -344,6 +349,7 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         app:Schedule()
     elseif event == "PLAYER_LOGOUT" then
         app.loggedIn = false
+        if NS.ConnectWelcome then NS.ConnectWelcome.Suspend() end
         NS.Diagnostics.Prune(app)
         Core.ReleaseDeadTargetSound()
     elseif event == "ZONE_CHANGED" or event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" then
@@ -377,6 +383,7 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
     elseif event == "PLAYER_REGEN_DISABLED" then
         NS.TargetSources.SuspendTrackers()
         UI.CancelBindingAssignment()
+        if NS.ConnectWelcome then NS.ConnectWelcome.Suspend() end
         NS.Tutorial.OnCombat()
         UI.EndMasterMove(app, true)
         UI.StopResizing(app)
@@ -392,6 +399,7 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         app:Refresh(false)
         NS.Tutorial.OnRegen(app)
         if NS.Preferences.promptPending then NS.Preferences.Prompt(false) end
+        if NS.ConnectWelcome then NS.ConnectWelcome.TryPending() end
     elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" then
         Scanner.Invalidate(loadedName)
         if app.db and Scanner.Available() and not InCombatLockdown() then app:Schedule(true) end
@@ -447,6 +455,9 @@ SlashCmdList.QUESTTARGETS = function(input)
         message(NS.L(NS.MasterMacro.Toggle(app, command == "macro")))
     elseif command == "refresh" or command == "aktualisieren" then app:Refresh()
     elseif command == "share" then NS.Preferences.Prompt(true)
+    elseif command == "2.0" and NS.ConnectWelcome then
+        if InCombatLockdown() then message(NS.L("commandCombat")); return end
+        NS.ConnectWelcome.Open()
     elseif command == "intro" then
         if InCombatLockdown() then message(NS.L("commandCombat")); return end
         NS.Tutorial.Open(app)

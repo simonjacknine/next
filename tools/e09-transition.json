@@ -1,0 +1,51 @@
+{
+  "core": {
+    "repository": "simonjacknine/next",
+    "repositoryId": 1387105477,
+    "version": "2.0.0-alpha.11",
+    "file": "Next-2.0.0-alpha.11.zip",
+    "sha256": "7c59b373b6f72223721d2caf15992cdd32981df32d98a2580c0050506cefa62e",
+    "packagerSha256": "13c5c48844d5fff99926fcba839cc6051fc676099724064fb25b0ffc8fa7e280",
+    "assets": [
+      "Textures/DividerBrassPin.tga",
+      "Textures/DividerBronzeChain.tga",
+      "Textures/DividerWindrose.tga",
+      "Textures/FeedbackQR.tga",
+      "Textures/PatchNotesGreetings.tga",
+      "Textures/PickerAdd.tga",
+      "Textures/PickerMasterChevron.tga",
+      "Textures/PickerRemove.tga",
+      "Textures/QuestCompassDown.tga",
+      "Textures/QuestCompassUp.tga",
+      "Textures/RarePulse.tga",
+      "Textures/TargetBarDivider.tga",
+      "Textures/TargetBarPlate.tga",
+      "Textures/TransparencyEye.tga",
+      "Textures/TutorialBubble.tga",
+      "Textures/TutorialMrrml.tga"
+    ],
+    "basedOn": "eae6b689ead244422e90ed73943d498fe20dc6f7",
+    "localOnly": true
+  },
+  "connect": {
+    "repository": "simonjacknine/next-connect",
+    "repositoryId": 1508638491,
+    "version": "1.0.0",
+    "file": "NextConnect-1.0.0.zip",
+    "sha256": "064af690510306f8538344565de2bfeb3e888bf0f8c3c2bd9b17a908ab009c70",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Init.lua",
+      "Locale.lua",
+      "PreferenceBridge.lua",
+      "PluginRegistry.lua",
+      "ProviderBridge.lua",
+      "OverlaySupport.lua",
+      "Lifecycle.lua",
+      "IntegrationManager.lua",
+      "ConnectAPI.lua"
+    ],
+    "basedOn": "37e245057a404479b43557ada8ce3c5d6bbc24c4",
+    "localOnly": true
+  }
+}

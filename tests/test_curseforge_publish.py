@@ -223,3 +223,16 @@ class CurseForgeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ConnectDependencyTests(unittest.TestCase):
+    def test_only_20_uploads_need_a_verified_companion_project(self):
+        self.assertEqual(cf.companion_relations("1.9.21", {}), {})
+        project = {"core": {"requiredProductIds": ["connect"], "curseforgeProjectId": 1709717},
+                   "connect": {"curseforgeProjectId": None, "curseforgeSlug": None}}
+        for value, slug in ((None, None), (1, ""), (1709717, "duplicate"), (1, "bad/slug")):
+            project["connect"].update(curseforgeProjectId=value, curseforgeSlug=slug)
+            with self.assertRaises(cf.PublishError):
+                cf.companion_relations("2.0.0", project)
+        project["connect"].update(curseforgeProjectId=123, curseforgeSlug="test-companion")
+        self.assertEqual(cf.companion_relations("2.0.0", project),
+                         {"relations": {"projects": [{"slug": "test-companion", "type": "requiredDependency"}]}})

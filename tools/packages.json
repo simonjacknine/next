@@ -1,6 +1,7 @@
 {
   "core": {
     "repository": "simonjacknine/next",
+    "repositoryId": 1387105477,
     "directory": "QuestTargets",
     "toc": "QuestTargets.toc",
     "curseforgeProjectId": 1709717,
@@ -10,9 +11,12 @@
   },
   "connect": {
     "repository": "simonjacknine/next-connect",
+    "repositoryId": 1508638491,
     "directory": "NextConnect",
     "toc": "NextConnect.toc",
     "curseforgeProjectId": null,
+    "curseforgeSlug": null,
+    "wagoProjectId": null,
     "requiredProductIds": [],
     "runtimeEngineHandshake": {"next": {"major": 1, "minMinor": 0}},
     "apiExports": {"connect": 1}

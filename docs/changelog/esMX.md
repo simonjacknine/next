@@ -1,5 +1,12 @@
 # Next – Notas del parche
 
+## 2.0.0 – Vista previa
+
+### Next! 2.0
+- Instala y activa **Next!** y **Next! Connect** juntos. Elige solo los complementos **Next! for …** que vayas a usar.
+- La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.
+- Puedes volver a leer el **anuncio de la versión 2.0** en la ventana de bienvenida.
+
 ## 1.9.20 – 24 de diciembre de 2026
 
 ### Mis objetivos

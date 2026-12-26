@@ -2,6 +2,13 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 2.0.0 – Aperçu
+
+### Next! 2.0
+- Installez et activez **Next!** et **Next! Connect** ensemble. Choisissez uniquement les modules **Next! for …** dont vous avez besoin.
+- La fenêtre de bienvenue apparaît une fois par compte. Utilisez **/qt 2.0** pour voir vos addons installés et les modules facultatifs manquants.
+- Vous pouvez relire l’**annonce de la 2.0** dans la fenêtre de bienvenue.
+
 ## 1.9.20 – 24 décembre 2026
 
 ### Mes cibles

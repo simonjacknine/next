@@ -2,6 +2,13 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 2.0.0 – Preview
+
+### Next! 2.0
+- Install and enable **Next!** and **Next! Connect** together. For other addons, choose only the **Next! for …** plugins you use.
+- The welcome window appears once per account. Use **/qt 2.0** to see your installed addons and which optional plugins are missing.
+- Missed the **2.0 announcement**? You can read it in the welcome window.
+
 ## 1.9.20 – Dec 24, 2026
 
 ### My Targets

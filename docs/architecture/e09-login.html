@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next! 2.0 · Login-Vorschau</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffd484;--mint:#99e8d1;--surface:#161a20}
+body{margin:0;background:#142533;color:#f4f3ef;font:15px/1.36 Georgia,serif;text-shadow:0 1px 2px #000}
+#land{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+main{width:min(770px,100%);min-height:100svh;margin:auto;padding:16px;display:grid;align-content:center;gap:12px}
+[hidden]{display:none!important}
+nav,.controls,footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
+nav,.controls{flex-wrap:wrap;font:13px system-ui;color:#d1dfed}
+nav{padding:0 3px;text-shadow:0 1px 4px #000}
+button,select{cursor:pointer;color:inherit;font:inherit;border:1px solid #49515b;border-radius:4px;background:#1e2833;padding:6px 12px}
+button:hover,select:hover{filter:brightness(1.23)}
+button:focus-visible,select:focus-visible{outline:2px solid #ffdb73;outline-offset:2px}
+#panel,#resume{background:var(--surface);outline:2px solid #886639;box-shadow:0 0 0 4px #261707,0 6px 32px #0008,inset 0 0 0 1px #a37a44;border:3px solid #352213;border-radius:6px;max-height:calc(100svh - 100px);display:flex;flex-direction:column;min-height:255px}
+#resume{align-items:center;justify-content:center;text-align:center;padding:16px;gap:12px}
+header{background:linear-gradient(#1b1006,#321d0e,#120b05);position:relative;text-align:center;border-bottom:1px solid #a87b41;line-height:28px;color:#ffd100}
+.close{position:absolute;right:2px;top:2px;line-height:20px;height:24px;width:24px;font:bold 20px/20px Arial,sans-serif;padding:0}
+.primary,.close,footer button{background:linear-gradient(#9b2011,#550000 58%,#7d0d06);border:1px solid #ce9c51;box-shadow:inset 0 0 0 1px #350604;color:#ffe480;text-shadow:0 1px 1px #000}
+h1{font:normal 21px/1.15 Georgia,serif;text-align:center;color:var(--gold);margin:14px 12px 16px}
+h2{font:inherit;color:var(--gold);margin:14px 0 6px}
+h2:first-child,p:first-child{margin-top:0}
+p{margin:0 0 10px}
+b{color:#ffd100;font-weight:normal}
+#scroller{overflow-y:auto;scrollbar-color:#997340 #1a1e25;padding:0 4.7% 3px}
+#today{margin:14px 4.7% 0;padding:9px 12px;background:#112e29;color:var(--mint);text-align:center}
+.network{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;grid-template-rows:auto minmax(64px,auto);margin:19px 0 0;align-items:stretch;text-align:center}
+.network>p{color:var(--gold);grid-column:span 3;align-self:end;margin:0 0 7px}
+.network #example{grid-column:5;color:var(--mint)}
+.tile{display:grid;align-content:center;gap:2px;background:#10151b;border:1px solid #504a40;padding:6px 5px}
+.tile span{color:var(--gold)}
+.sign{align-self:center;position:relative;color:var(--gold);font:25px/1 Georgia,serif}
+#arrow:before{content:'';position:absolute;top:50%;left:13%;width:74%;height:2px;background:var(--gold)}
+#arrow:after{content:'';position:absolute;top:-4px;left:14%;width:8px;height:8px;transform:rotate(45deg);border:solid var(--gold);border-width:0 0 2px 2px}
+#arrow i{position:absolute;left:70%;height:4px;top:-1px;width:8px;opacity:0;background:#fff7d4}
+.play #plugin{animation:light 1s ease-in-out}
+.play #arrow i{animation:travel .55s .72s linear}
+.play #core,.play #connect{animation:light 1s 1s ease-in-out}
+@keyframes light{50%{background:#58401d;border-color:var(--gold)}}
+@keyframes travel{0%{opacity:0}15%,85%{opacity:1}100%{left:16%;opacity:0}}
+.entry{padding:7px 12px;background:#1d2930}
+.entry:nth-child(even){background:#182128}
+.entry.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.entry.duo span:last-child{color:var(--mint)}
+#install{margin:16px 0 0}
+footer{padding:18px 4.7% 19px;flex-shrink:0}
+footer button{min-width:24%;padding:3px 12px;border-color:#967653;box-shadow:inset 0 0 0 1px #290c08,0 0 0 1px #080708}
+footer button:hover,footer button:focus-visible{color:#fff}
+footer .primary{min-width:48%}
+@media(max-width:620px){
+ body{font-size:14px}
+ main{padding:10px;gap:9px}
+ #panel{max-height:calc(100svh - 121px)}
+ nav{gap:4px}
+ nav>span{display:none}
+ .controls{gap:4px;width:100%}
+ nav select,nav button{padding:5px 6px}
+ .network{grid-template-columns:1fr 26px 1fr 26px 1fr;font-size:13px;overflow-wrap:anywhere}
+ h1{font-size:17px}
+ .entry.duo{display:block}
+ .entry.duo span{display:block}
+ footer{padding:10px 4.7% 12px}
+ footer button{padding:6px}
+ #today{padding:6px;margin-top:8px}
+}
+@media(max-height:520px){main{align-content:start}#panel{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="land" aria-hidden="true" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b1c2a"/><stop offset=".43" stop-color="#315766"/><stop offset=".68" stop-color="#ab835f"/><stop offset="1" stop-color="#132633"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#e6ffeb" stop-opacity=".38"/><stop offset="1" stop-color="#b5ecda" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shade"><stop offset=".37" stop-color="#091922" stop-opacity="0"/><stop offset="1" stop-color="#050d15" stop-opacity=".56"/></radialGradient>
+ <path id="fir" d="M0 -140L-11 -105L-6 -107L-20 -83L-11 -87L-27 -57L-15 -62L-34 -33L-20 -37L-40 -9L-4 -14L-4 0H4L4 -14L37 -9L20 -37L32 -33L14 -62L26 -57L11 -87L19 -83L6 -107L11 -105Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H1200V800H0Z"/>
+<g id="stars" fill="#d0eddf"></g>
+<circle cx="994" cy="177" r="194" fill="url(#moon)"/><circle cx="994" cy="177" r="32" fill="#e1edd6" opacity=".8"/>
+<path d="M0 314L75 225L186 346L240 300L356 400L712 390L957 260L1067 385L1170 309L1200 399V800H0" fill="#304653"/>
+<path d="M0 345L75 225L109 262L74 245L54 283L55 267ZM897 294L957 260L1003 312L951 277L930 298L937 283Z" fill="#779096"/>
+<path d="M0 445L140 352L214 439L301 385L600 530L912 415L989 451L1070 358L1100 398L1200 334V800H0" fill="#1b3641"/>
+<g id="trees"></g>
+<path d="M0 0H1200V800H0Z" fill="url(#shade)"/>
+</svg>
+<main>
+<nav aria-label="Vorschau"><span>Next! · Vorschau</span><div class="controls">
+<select id="locale" aria-label="Sprache"><option value="deDE">DE</option><option value="enUS">EN</option></select>
+<select id="profile" aria-label="Beispielprofil">
+<option value="default">Questie + RareScanner</option><option>RestedXP</option><option>Shortest Path Forever</option>
+<option value="none">Nur Basis</option><option value="all">Alle 18</option><option value="unknown">Erkennung fehlt</option>
+</select>
+<button id="replay">Animation</button></div></nav>
+<section id="panel" role="dialog" aria-labelledby="heading">
+<header><span id="caption"></span><button class="close" aria-label="Schließen">×</button></header>
+<h1 id="heading"></h1>
+<div id="scroller" tabindex="0">
+<div id="text"><div id="copy"></div>
+<div class="network">
+<p id="required"></p><p id="example"></p>
+<div class="tile" id="core">Next!<span id="target"></span></div><div class="sign">+</div>
+<div class="tile" id="connect">Next! Connect<span id="bridge"></span></div><div class="sign" id="arrow"><i></i></div>
+<div class="tile" id="plugin"></div>
+</div></div>
+<div id="guide" hidden></div></div>
+<div id="today"></div>
+<footer><button id="more" class="primary" aria-controls="guide"></button><button id="ok"></button></footer>
+</section>
+<section id="resume" hidden><div id="hint"></div><button class="primary" id="again">/qt 2.0</button></section>
+</main>
+<script>
+(() => {
+ const byId = id => document.getElementById(id)
+ let seed = 156
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<180;i++){
+  const star=document.createElementNS('http://www.w3.org/2000/svg','circle')
+  for(const [key,val] of Object.entries({cx:rand()*1200,cy:rand()*350,r:.3+rand(),opacity:.22+rand()*.65})) star.setAttribute(key,val)
+  byId('stars').appendChild(star)
+ }
+ for(let layer=0;layer<3;layer++){
+  for(let x=-42;x<1300;x+=10+rand()*16+layer*7){
+   const tree=document.createElementNS('http://www.w3.org/2000/svg','use')
+   tree.setAttribute('href','#fir')
+   const s=.54+layer*.73+rand()*(.32+layer*.45)
+   const y=542+layer*155+Math.sin(x*.012+layer)*52+rand()*23
+   tree.setAttribute('transform','translate('+x+' '+y+') scale('+s+')')
+   tree.setAttribute('fill',['#163339','#10232b','#071419'][layer])
+   byId('trees').appendChild(tree)
+  }
+ }
+ const strings = {
+  "deDE": {
+    "Important": "Wichtige Ankündigung",
+    "Title": "Next! 2.0 erscheint mit dem nächsten Update",
+    "Hello": "Vielen Dank, dass du Next! nutzt und uns hilfst, es weiter zu verbessern.",
+    "Today": "Heute musst du nichts ändern. Deine Einstellungen, Ziele, Tastenbelegungen und Makros bleiben erhalten.",
+    "More": "Was brauche ich für 2.0?",
+    "OK": "Verstanden",
+    "Read": "Ankündigung zu Next! 2.0",
+    "Why": "Next! unterstützt **20 weitere Addons**. Nach einem RareScanner-Update kam es bei einigen Spielern zu kurzen Freezes beim Zonenwechsel – um nur eine Integration zu reparieren, musste bisher immer das gesamte Next! aktualisiert werden.",
+    "Change": "Mit Next! 2.0 ziehen diese Integrationen in eigene, optionale Plugins um. So lassen sie sich unabhängig und sicher aktualisieren. QuestieDB und Addon Gazette funktionieren weiterhin direkt eingebaut.",
+    "Target": "Ab Version 2.0 arbeiten **Next! und Next! Connect** als Paar zusammen (Addon-Manager laden es meist automatisch mit; bei manueller Installation kommt einfach der Ordner NextConnect dazu). Alle Plugins sind optional – du installierst nur, was du wirklich nutzt.",
+    "Required": "Erforderlich (Basis-Paar)",
+    "Targeting": "Targeting",
+    "Bridge": "Plugin-Brücke",
+    "Example": "Beispiel · %s",
+    "Setup": "Dein aktuelles Setup",
+    "Empty": "Für dein Setup keine Plugins nötig!",
+    "Base": "Immer erforderlich (2 Addons)",
+    "Installed": "Bereits installiert",
+    "Companion": "Neu in 2.0 – verbindet die Plugins",
+    "List": "Optionale Plugins für deine aktiven Addons",
+    "Detected": "Erkannt · %s",
+    "BuiltIn": "Bereits integriert (kein zusätzlicher Download nötig)",
+    "Close": "Schließen",
+    "None": "Gute Nachrichten! Für deine aktiven Addons brauchst du keine zusätzlichen Plugins. Next! und Next! Connect reichen aus!",
+    "Unknown": "Wir konnten nicht alle Addons prüfen. Wähle nur Plugins für die Addons, die du nutzt.",
+    "Install": "Nutzt du **CurseForge, WowUp oder Wago**? Beim Update auf 2.0 sollte Next! Connect automatisch mitinstalliert werden. Bei manueller Installation lädst du Next!, Next! Connect und die gewünschten Plugins aus der Liste herunter.",
+    "Hint": "Vorbereitung auf 2.0 – mit /qt 2.0 kannst du deine persönliche Addon-Checkliste jederzeit wieder öffnen."
+  },
+  "enUS": {
+    "Important": "Important announcement",
+    "Title": "Next! 2.0 is coming in the next update",
+    "Hello": "Thank you for using Next! and helping us improve it.",
+    "Today": "No changes needed today. Your settings, targets, keybinds and macros stay in place.",
+    "More": "What will I need for 2.0?",
+    "OK": "Got it",
+    "Read": "Next! 2.0 announcement",
+    "Why": "Next! works with **20 other addons**. Recently, a RareScanner update caused zone-change freezes for some players—and fixing a single integration meant updating all of Next!.",
+    "Change": "With Next! 2.0, integrations move into separate, optional plugins so each one can be updated on its own. QuestieDB and Addon Gazette will continue to work built-in.",
+    "Target": "Starting with 2.0, install both **Next! and Next! Connect** (addon managers usually grab it automatically; manual users just add the NextConnect folder). All plugins are optional—only install the ones for addons you actually use.",
+    "Required": "Required (Core Pair)",
+    "Targeting": "Targeting",
+    "Bridge": "Plugin Bridge",
+    "Example": "Example · %s",
+    "Setup": "Your current setup",
+    "Empty": "No extra plugins needed!",
+    "Base": "Always required (2 addons)",
+    "Installed": "Already installed",
+    "Companion": "New in 2.0 — core companion",
+    "List": "Optional plugins matching your active addons",
+    "Detected": "Detected · %s",
+    "BuiltIn": "Already built-in (no extra download needed)",
+    "Close": "Close",
+    "None": "Good news! None of your currently active addons require an extra plugin. You only need Next! and Next! Connect!",
+    "Unknown": "We couldn’t check all your addons. Choose plugins only for the addons you use.",
+    "Install": "Using **CurseForge, WowUp, or Wago**? Next! Connect should install automatically when you update to 2.0. Manual users, download Next! + Next! Connect + any plugins listed above that you want to use.",
+    "Hint": "Preparing for 2.0 — type /qt 2.0 anytime to view your personal 2.0 addon checklist."
+  }
+}
+ const names = ['Questie','RestedXP','OpenXP','Polestar','Follow The Arrow','Guidelime','Adventure Guide Forever',
+  'WoW-Pro Guides','EllesmereUI','FlareUI','OneMoreQuest','DaylightUI','Queston Forever','RareScanner',
+  'SilverDragon','ItemTree','Bartender4','Shortest Path Forever']
+ const format = s => s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+ const entry = (title,description) => description
+  ? '<div class="entry duo"><span>'+title+'</span><span>'+description+'</span></div>'
+  : '<div class="entry">'+title+'</div>'
+ const caption = title => '<h2>'+title+'</h2>'
+ const network = document.querySelector('.network')
+ const panel = byId('panel')
+ const guide = byId('guide')
+ const locale = byId('locale')
+ const profile = byId('profile')
+ function render(details, animate=false) {
+  const l = strings[locale.value]
+  const english = locale.value==='enUS'
+  document.documentElement.lang = english ? 'en' : 'de'
+  const choice = profile.value
+  const optional = {default:['Questie','RareScanner'],none:[],all:names,unknown:[]}[choice] || [choice]
+  const builtIn = choice==='default' || choice==='all' ? ['QuestieDB','Addon Gazette'] : []
+  const example = choice==='unknown' ? 'RestedXP' : optional[0]
+  byId('caption').textContent=l.Important
+  byId('heading').textContent=details ? l.More : l.Title
+  byId('copy').innerHTML=[l.Hello,l.Why,l.Change,l.Target].map(t=>'<p>'+format(t)+'</p>').join('')
+  byId('required').textContent=l.Required
+  byId('target').textContent=l.Targeting
+  byId('bridge').textContent=l.Bridge
+  byId('plugin').textContent=example ? 'Next! for '+example : l.Empty
+  byId('example').textContent=example ? l.Example.replace('%s',example) : l.Setup
+  byId('arrow').style.visibility=example ? 'visible' : 'hidden'
+  byId('today').textContent=l.Today
+  byId('today').hidden=byId('text').hidden=details
+  guide.hidden=!details
+  guide.innerHTML=caption(l.Base)+entry('[x] Next!',l.Installed)+entry('[ ] Next! Connect',l.Companion)
+   +caption(l.List)+(optional.length ? optional.map(n=>entry('[ ] Next! for '+n,l.Detected.replace('%s',n))).join('')
+     : entry(choice==='unknown' ? l.Unknown : l.None))
+   +(builtIn.length ? caption(l.BuiltIn)+builtIn.map(n=>entry(n)).join('') : '')
+   +'<p id="install">'+format(l.Install)+'</p>'
+  byId('more').textContent=details ? (english?'Back':'Zurück') : l.More
+  byId('more').setAttribute('aria-expanded',String(details))
+  byId('more').classList.toggle('primary',!details)
+  byId('ok').textContent=details ? l.Close : l.OK
+  byId('hint').textContent='[Next!] '+l.Hint
+  byId('scroller').scrollTop=0
+  network.classList.remove('play')
+  if (animate && example && !details) {
+   void network.offsetWidth
+   network.classList.add('play')
+  }
+ }
+ function close(){
+  panel.hidden=true
+  byId('resume').hidden=false
+  byId('again').focus()
+ }
+ function open(animate){
+  byId('resume').hidden=true
+  panel.hidden=false
+  render(false,animate)
+ }
+ byId('ok').onclick=document.querySelector('.close').onclick=close
+ byId('again').onclick=()=>open(false)
+ byId('replay').onclick=()=>open(true)
+ byId('more').onclick=()=>render(guide.hidden)
+ locale.onchange=profile.onchange=()=>render(!guide.hidden)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()})
+ open(true)
+})()
+</script>
+</body>
+</html>

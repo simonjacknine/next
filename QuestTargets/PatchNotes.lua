@@ -145,7 +145,7 @@ local function createCard(parent)
     return card
 end
 
-local function highlight(text)
+function Notes.Highlight(text)
     return (text:gsub("%*%*(.-)%*%*", "|cffffd100%1|r"))
 end
 
@@ -178,7 +178,7 @@ local function updateCard(card, entry)
         if section.items.paragraph then bullets = bullets .. "\n\n" .. section.items.paragraph end
         -- The native patch notes font may not contain the Unicode right arrow.
         local text = bullets:gsub("→", ">")
-        notes:SetText(highlight(text))
+        notes:SetText(Notes.Highlight(text))
         notes:Show()
         y = y + 17 + textHeight(notes) + 11
     end
@@ -272,7 +272,7 @@ local function render(window, installedVersion, expanded)
     local help = window.readerHelp
     help.question:SetText(NS.L("patchNotesReaderQuestion"))
     help:SetHeight(math.max(26, textHeight(help.question) + 14))
-    help.answer:SetText(highlight(NS.L("patchNotesReaderAnswer")))
+    help.answer:SetText(Notes.Highlight(NS.L("patchNotesReaderAnswer")))
     help:SetShown(window.cardCount > 0)
     layout(window, expanded and window.cardCount > 0)
 end
@@ -287,7 +287,12 @@ local function refreshText(installedVersion, expanded)
     render(frame, installedVersion, expanded)
 end
 
+function Notes.IsShown()
+    return frame and frame:IsShown()
+end
+
 function Notes.RefreshLanguage()
+    if NS.ConnectWelcome then NS.ConnectWelcome.RefreshLanguage() end
     NS.RegisterGazette()
     if not frame or not frame:IsShown() then return end
     refreshText(version(), frame.readerHelp.answer:IsShown())
@@ -295,6 +300,7 @@ function Notes.RefreshLanguage()
 end
 
 function Notes.Open()
+    if NS.ConnectWelcome then NS.ConnectWelcome.Suspend() end
     if type(QuestTargetsNewsDB) ~= "table" then QuestTargetsNewsDB = {} end
     if not frame then frame = createWindow() end
     local installedVersion = version()
@@ -318,8 +324,9 @@ function Notes.TryPending()
 end
 
 function Notes.OnLogin()
-    if not autoOpenEnabled() then return end
     local installedVersion = version()
+    if NS.ConnectWelcome and NS.ConnectWelcome.OnLogin(installedVersion) then return end
+    if not autoOpenEnabled() then return end
     if not installedVersion or (type(QuestTargetsNewsDB) == "table"
         and QuestTargetsNewsDB.seenVersion == installedVersion) then return end
     C_Timer.After(2, function()

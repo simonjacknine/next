@@ -4,6 +4,13 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 2.0.0 – Vorschau
+
+### Next! 2.0
+- Installiere und aktiviere **Next!** und **Next! Connect** gemeinsam. Wähle nur die **Next! for …**-Plugins für Addons aus, die du mit Next! nutzen möchtest. <!-- gazette:important -->
+- Das Willkommensfenster erscheint einmal pro Account. Mit **/qt 2.0** siehst du deine installierten Addons und welche optionalen Plugins noch fehlen. <!-- gazette:added -->
+- Die **Ankündigung zu 2.0** aus Version 1.9.21 kannst du im Willkommensfenster nachlesen. <!-- gazette:added -->
+
 ## 1.9.20 – 24.12.2026
 
 ### Meine Ziele
