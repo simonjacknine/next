@@ -2,6 +2,12 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.21 – Önizleme
+
+### Next! 2.0 duyurusu
+- **Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.
+- Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.
+
 ## 1.9.20 – 24 Aralık 2026
 
 ### Hedeflerim

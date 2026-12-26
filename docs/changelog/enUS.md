@@ -2,6 +2,12 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.21 – Preview
+
+### Next! 2.0 announcement
+- **Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.
+- Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.
+
 ## 1.9.20 – Dec 24, 2026
 
 ### My Targets

@@ -25,7 +25,7 @@ local function label(parent, font, x, y)
     return text
 end
 
-local function scrollTo(window, offset)
+function Notes.ScrollTo(window, offset)
     local range = window.scrollRange or 0
     offset = math.max(0, math.min(range, offset))
     window.scrollOffset = offset
@@ -37,7 +37,7 @@ local function scrollTo(window, offset)
     end
 end
 
-local function createScrollbar(window, scroll)
+function Notes.CreateScrollbar(window, scroll, name, top, bottom)
     local minimal = C_XMLUtil and C_XMLUtil.GetTemplateInfo
         and C_XMLUtil.GetTemplateInfo("MinimalScrollBar") ~= nil
     local bar
@@ -51,9 +51,9 @@ local function createScrollbar(window, scroll)
             scroll:SetVerticalScroll(offset)
         end, window)
     else
-        bar = CreateFrame("Slider", "QuestTargetsPatchNotesScrollBar", window, "UIPanelScrollBarTemplate")
-        bar:SetPoint("TOPRIGHT", -24, -SCROLL_TOP - 16)
-        bar:SetPoint("BOTTOMRIGHT", -24, SCROLL_BOTTOM + 16)
+        bar = CreateFrame("Slider", name, window, "UIPanelScrollBarTemplate")
+        bar:SetPoint("TOPRIGHT", -24, -top - 16)
+        bar:SetPoint("BOTTOMRIGHT", -24, bottom + 16)
         bar:SetScript("OnValueChanged", function(_, offset)
             window.scrollOffset = offset
             scroll:SetVerticalScroll(offset)
@@ -63,7 +63,7 @@ local function createScrollbar(window, scroll)
     window.scrollbar, window.minimalScroll = bar, minimal
     scroll:EnableMouseWheel(true)
     scroll:SetScript("OnMouseWheel", function(_, delta)
-        scrollTo(window, (window.scrollOffset or 0) - delta * 44)
+        Notes.ScrollTo(window, (window.scrollOffset or 0) - delta * 44)
     end)
 end
 
@@ -114,7 +114,7 @@ local function createWindow()
     content:SetSize(CARD_WIDTH, 1)
     scroll:SetScrollChild(content)
     window.scroll, window.content, window.cards = scroll, content, {}
-    createScrollbar(window, scroll)
+    Notes.CreateScrollbar(window, scroll, "QuestTargetsPatchNotesScrollBar", SCROLL_TOP, SCROLL_BOTTOM)
 
     local close = CreateFrame("Button", nil, window, "UIPanelCloseButtonNoScripts")
     close:SetSize(20, 20)
@@ -132,6 +132,13 @@ local function createWindow()
     check.caption = check:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     check.caption:SetPoint("RIGHT", check, "LEFT", -4, 0)
     window.autoOpenToggle = check
+    if NS.ConnectNotice.enabled then
+        local read = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+        read:SetSize(250, 26)
+        read:SetPoint("TOP", 0, -49)
+        read:SetScript("OnClick", NS.ConnectNotice.Open)
+        window.noticeButton = read
+    end
     return window
 end
 
@@ -145,7 +152,7 @@ local function createCard(parent)
     return card
 end
 
-local function highlight(text)
+function Notes.Highlight(text)
     return (text:gsub("%*%*(.-)%*%*", "|cffffd100%1|r"))
 end
 
@@ -178,7 +185,7 @@ local function updateCard(card, entry)
         if section.items.paragraph then bullets = bullets .. "\n\n" .. section.items.paragraph end
         -- The native patch notes font may not contain the Unicode right arrow.
         local text = bullets:gsub("→", ">")
-        notes:SetText(highlight(text))
+        notes:SetText(Notes.Highlight(text))
         notes:Show()
         y = y + 17 + textHeight(notes) + 11
     end
@@ -209,10 +216,14 @@ local function layout(window, expanded)
         end
     end
     local height = math.max(1, y - 10)
+    Notes.SetContentHeight(window, height, VIEWPORT)
+end
+
+function Notes.SetContentHeight(window, height, viewport)
     window.content:SetHeight(height)
-    window.scrollRange = math.max(0, height - VIEWPORT)
+    window.scrollRange = math.max(0, height - viewport)
     if window.minimalScroll then
-        window.scrollbar:SetVisibleExtentPercentage(math.min(1, VIEWPORT / height))
+        window.scrollbar:SetVisibleExtentPercentage(math.min(1, viewport / height))
         window.scrollbar:SetPanExtentPercentage(math.min(1, 44 / math.max(1, window.scrollRange)))
     else
         window.scrollbar:SetMinMaxValues(0, window.scrollRange)
@@ -241,7 +252,7 @@ local function createReaderHelp(window)
         if expanded then
             offset = math.min(self.top, math.max(offset, self.bottom - VIEWPORT))
         end
-        scrollTo(window, offset)
+        Notes.ScrollTo(window, offset)
     end)
     return button
 end
@@ -272,7 +283,7 @@ local function render(window, installedVersion, expanded)
     local help = window.readerHelp
     help.question:SetText(NS.L("patchNotesReaderQuestion"))
     help:SetHeight(math.max(26, textHeight(help.question) + 14))
-    help.answer:SetText(highlight(NS.L("patchNotesReaderAnswer")))
+    help.answer:SetText(Notes.Highlight(NS.L("patchNotesReaderAnswer")))
     help:SetShown(window.cardCount > 0)
     layout(window, expanded and window.cardCount > 0)
 end
@@ -283,25 +294,35 @@ local function refreshText(installedVersion, expanded)
     frame.dwarfGreeting:SetText(NS.L("patchNotesDwarfGreeting"))
     frame.murlocGreeting:SetText(NS.L("patchNotesMurlocGreeting"))
     frame.footer:SetText(NS.L("patchNotesFooter"))
+    if frame.noticeButton then frame.noticeButton:SetText(NS.L("noticeRead")) end
     frame.autoOpenToggle.caption:SetText(NS.L("patchNotesShowAutomatic"))
     render(frame, installedVersion, expanded)
 end
 
 function Notes.RefreshLanguage()
     NS.RegisterGazette()
+    NS.ConnectNotice.RefreshLanguage()
     if not frame or not frame:IsShown() then return end
     refreshText(version(), frame.readerHelp.answer:IsShown())
-    scrollTo(frame, frame.scrollOffset or 0)
+    Notes.ScrollTo(frame, frame.scrollOffset or 0)
+end
+
+function Notes.ShownWindow()
+    return frame and frame:IsShown() and frame
 end
 
 function Notes.Open()
+    NS.ConnectNotice.Suspend()
     if type(QuestTargetsNewsDB) ~= "table" then QuestTargetsNewsDB = {} end
     if not frame then frame = createWindow() end
     local installedVersion = version()
-    frame:SetScale(math.min(1, UIParent:GetWidth() / (WIDTH + 24), UIParent:GetHeight() / (HEIGHT + 24)))
+    local width, height = UIParent:GetWidth(), UIParent:GetHeight()
+    if width and height and width > 0 and height > 0 then
+        frame:SetScale(math.min(1, width / (WIDTH + 24), height / (HEIGHT + 24)))
+    end
     refreshText(installedVersion, false)
     frame.autoOpenToggle:SetChecked(autoOpenEnabled())
-    scrollTo(frame, 0)
+    Notes.ScrollTo(frame, 0)
     frame:Show()
     if installedVersion then QuestTargetsNewsDB.seenVersion = installedVersion end
     pending = nil
@@ -318,8 +339,8 @@ function Notes.TryPending()
 end
 
 function Notes.OnLogin()
-    if not autoOpenEnabled() then return end
     local installedVersion = version()
+    if NS.ConnectNotice.OnLogin(installedVersion) or not autoOpenEnabled() then return end
     if not installedVersion or (type(QuestTargetsNewsDB) == "table"
         and QuestTargetsNewsDB.seenVersion == installedVersion) then return end
     C_Timer.After(2, function()

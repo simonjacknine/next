@@ -70,7 +70,9 @@ class PatchNotesTests(unittest.TestCase):
     def test_reader_help_does_not_change_the_gazette_feed_or_open_a_second_window(self):
         self.lua.execute('''
             local provider
-            GetAddOnMetadata=function() return NS.PatchNotesData.enUS[1].version end
+            -- Exercise automatic notes on the latest ordinary release. The 1.9.21
+            -- announcement deliberately takes their place for just that edition.
+            GetAddOnMetadata=function() return "1.9.20" end
             AddonGazette={apiVersion=1, apiMinorVersion=1,
                 Register=function(_,value) provider=value end}
             SlashCmdList.ADDONGAZETTE=function() error('Unexpected Gazette command') end
