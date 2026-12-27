@@ -1,6 +1,9 @@
 # Next – Note di aggiornamento
 
-## 1.9.21 – Anteprima
+## 1.9.21 – 27 dicembre 2026
+
+### Ricerca dei bersagli
+- Se Next! non trova un bersaglio mentre ti muovi, al tentativo successivo cerca altri bersagli di missioni e guide. Il **pulsante principale**, la sua scorciatoia e la **macro di Next!** condividono i progressi della ricerca anche se **I miei bersagli** non aggiunge nomi.
 
 ### WoW Forever
 - Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.

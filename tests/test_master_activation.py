@@ -149,6 +149,160 @@ class MasterActivationTests(unittest.TestCase):
                     assert(not NS.Core.ValidCurrentTarget(master.entry))
                 """, gamepad)
 
+    def gold_dust(self, interface=16001):
+        self.setup_actions(interface)
+        # QuestieDB 1.1.17 Forever, item 773. Only the nearest Elwynn spawn
+        # of each drop source is needed for the short walk in issue #165.
+        self.lua.execute("""
+            targets={}
+            local drops={40,327,475,476,248464,248474}
+            records.Quest[47]={name='Gold Dust Exchange', objectives={[3]={{773}}}}
+            records.Item[773]={name='Gold Dust',npcDrops=drops}
+            records.Npc[40]={name='Kobold Miner',spawns={[12]={{41.60,80.04}}}}
+            records.Npc[327]={name='Goldtooth',spawns={[12]={{41.71,78.03}}}}
+            records.Npc[475]={name='Kobold Tunneler',spawns={[12]={{41.79,79.67}}}}
+            records.Npc[476]={name='Kobold Geomancer',spawns={[12]={{60.97,56.51}}}}
+            records.Npc[248464]={name='Nimsy',spawns={[12]={{41.62,79.90}}}}
+            records.Npc[248474]={name='Geosculptor Yip',spawns={[12]={{61.38,48.93}}}}
+            quests={{questID=47,title='Gold Dust Exchange',watched=true, objectives={
+                {type='item',text='Gold Dust: 0/10',numFulfilled=0,numRequired=10,finished=false}}}}
+            px,py=.4162,.7990
+            NS.app:Refresh()
+            plate('Kobold Tunneler','Gold Dust Exchange','Gold Dust: 0/10')
+        """)
+
+    def test_gold_dust_search_reaches_visible_tunneler_on_each_master_input(self):
+        for action in ('button', 'binding', 'macro'):
+            for moving in (False, True):
+                for marking in (True, False):
+                    with self.subTest(action=action, moving=moving, marking=marking):
+                        self.setUp()
+                        self.gold_dust()
+                        self.lua.execute(r"""
+                            local action,moving,marking=...
+                            NS.app.db.targetFeedback={master=marking and 2 or 1}
+                            local press=({button=click,binding=function() return click(true) end,macro=slot})[action]
+                            local seen,hits={},{}
+                            for i=1,10 do
+                                local body=assert(press())
+                                assert(#body<=255 and (body:find('/tm ',1,true)~=nil)==marking,body)
+                                assert(NS.Core.lastCycle.candidates==1 and #master.entry.nameList==6)
+                                if i==1 then
+                                    assert(master.entry.nameList[3]=='Kobold Tunneler')
+                                    assert(body:match('/targetexact %[noexists%] ([^\n]+)')=='Nimsy',body)
+                                end
+                                for name in body:gmatch('/targetexact %[noexists%] ([^\n]+)') do
+                                    seen[name]=true
+                                    if name=='Kobold Tunneler' then hits[#hits+1]=i end
+                                end
+                                flush()
+                                if moving then py=py+1/2313 end
+                            end
+                            for _,name in ipairs(master.entry.nameList) do assert(seen[name],name) end
+                            if marking then assert(table.concat(hits,',')=='2,5,8',table.concat(hits,',')) end
+                        """, action, moving, marking)
+
+    def test_moving_master_shares_misses_across_inputs_and_refreshes(self):
+        for interface in (16001, 11509, 20506, 50504):
+            for source in ('quest', 'guide', 'both'):
+                with self.subTest(interface=interface, source=source):
+                    self.setUp()
+                    self.gold_dust(interface)
+                    self.lua.execute(r"""
+                        local source=...
+                        local db=NS.app.db
+                        local expected={'Nimsy','Kobold Miner','Kobold Tunneler','Goldtooth',
+                            'Kobold Geomancer','Geosculptor Yip'}
+                        if source~='quest' then
+                            expected[7],expected[8]='First guide NPC','Second guide NPC'
+                        end
+                        if source=='guide' then
+                            quests,targets={},expected
+                            db.myTargetsIntegration=false
+                            db.myTargets={'Not active'}
+                        elseif source=='both' then
+                            targets={expected[7],expected[8]}
+                            db.myTargets={'Nimsy',targets[1]}
+                        else
+                            db.masterAllModules=false
+                        end
+                        nameplates,units={},{}
+                        NS.app:Refresh()
+                        local inputs={click,function() return click(true) end,slot}
+                        local seen={}
+                        for i=1,12 do
+                            px=px+.0001
+                            py=py+1/2313
+                            NS.Proximity.Sample()
+                            NS.app:Refresh(false)
+                            local body=assert(inputs[(i-1)%3+1]())
+                            assert(#body<=255 and not body:find('Not active',1,true),body)
+                            for name in body:gmatch('/targetexact %[noexists%] ([^\n]+)') do seen[name]=true end
+                            flush()
+                        end
+                        for _,name in ipairs(expected) do assert(seen[name],name) end
+                    """,source)
+
+    def test_moving_master_follows_attempted_names_when_guide_order_changes(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local a,b,c=string.rep('A',75),string.rep('B',75),string.rep('C',75)
+            targets={a,b,c}
+            local first=click()
+            assert(first:find(a,1,true) and not first:find(b,1,true))
+            -- The numeric cursor would try A a second time after the swap.
+            py,targets=py+.001,{b,a,c}
+            local second=slot()
+            assert(second:find(b,1,true) and not second:find(a,1,true),second)
+            flush()
+            py,targets=py+.001,{a,c,b}
+            local third=click(true)
+            assert(third:find(c,1,true),third)
+        """)
+
+    def test_moving_quests_without_local_spawns_reset_when_a_target_changes(self):
+        self.gold_dust()
+        self.lua.execute(r"""
+            nameplates,units={},{}
+            mapID=1430
+            C_Map.GetWorldPosFromMapPos=function(id,p)
+                return id==1429 and 1 or 2,{x=p.x*3470,y=p.y*2313}
+            end
+            local first=click()
+            assert(master.entry==master.defaultEntry and first:find('Goldtooth',1,true),first)
+            py=py+.001
+            assert(slot()~=first,'the quest-only fallback repeated the first page')
+            flush()
+            records.Item[773].npcDrops[5]=91
+            records.Npc[91]={name='New objective'}
+            NS.app:Refresh()
+            assert(master.defaultEntry.names['New objective'] and not master.defaultEntry.names.Nimsy)
+            assert(click(true)==first,'a new quest target must start a fresh search')
+        """)
+
+    def test_guide_misses_reset_on_map_and_target_changes(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            targets={'First guide NPC','Second guide NPC','Third guide NPC','Fourth guide NPC',
+                'Fifth guide NPC','Sixth guide NPC'}
+            local first=click()
+            assert(first:find(targets[1],1,true) and not first:find(targets[3],1,true))
+            mapID=1430
+            assert(click(true)==first)
+            targets[4]='New guide NPC'
+            assert(slot()==first)
+            flush()
+            py=py+.001
+            local page=click()
+            assert(page:find(targets[3],1,true) and page:find(targets[4],1,true),page)
+            units.target={name=targets[3],friendly=true}
+            event('PLAYER_TARGET_CHANGED'); flush()
+            units.target=nil
+            event('PLAYER_TARGET_CHANGED'); flush()
+            py=py+.001
+            assert(click(true)==first,'a successful search must no longer skip the closest names')
+        """)
+
     def test_personal_pages_progress_on_the_move_across_inputs_and_stop_on_success(self):
         self.setup_actions()
         self.lua.execute(r"""
