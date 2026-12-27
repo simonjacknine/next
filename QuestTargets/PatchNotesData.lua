@@ -2,7 +2,10 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.21", date = "Vorschau", sections = {
+        { version = "1.9.21", date = "27.12.2026", sections = {
+                { title = "Zielsuche", items = {
+                    "Findet Next! beim Laufen kein Ziel, prüft es beim nächsten Versuch weitere Quest- und Guide-Ziele. Der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** teilen sich den Suchfortschritt auch ohne **Meine Ziele**.",
+                }},
                 { title = "WoW Forever", items = {
                     "Fehlt **QuestieDB**, zeigt Next! beim Einloggen einen eigenen Hinweis. Im **Gamepad-Modus** schließt er sich, sobald du losläufst.",
                 }},
@@ -616,7 +619,10 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.21", date = "Preview", sections = {
+        { version = "1.9.21", date = "Dec 27, 2026", sections = {
+                { title = "Target search", items = {
+                    "If a search misses while you’re moving, Next! tries more quest and guide targets on your next press. The **Master button**, its keybind and the **Next! macro** share your progress even when **My Targets** adds no names.",
+                }},
                 { title = "WoW Forever", items = {
                     "If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.",
                 }},
@@ -1230,7 +1236,10 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.21", date = "Vista previa", sections = {
+        { version = "1.9.21", date = "27 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.",
+                }},
                 { title = "WoW Forever", items = {
                     "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo mando**, el aviso se cierra en cuanto empiezas a moverte.",
                 }},
@@ -1844,7 +1853,10 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.21", date = "Aperçu", sections = {
+        { version = "1.9.21", date = "27 décembre 2026", sections = {
+                { title = "Recherche de cibles", items = {
+                    "Si Next! ne trouve pas de cible pendant que vous vous déplacez, la tentative suivante essaie d’autres cibles de quêtes et de guides. Le **bouton principal**, son raccourci et la **macro Next!** partagent la progression de la recherche même si **Mes cibles** n’ajoute aucun nom.",
+                }},
                 { title = "WoW Forever", items = {
                     "Si **QuestieDB** est absent, Next! affiche son propre message à la connexion. En **mode manette**, le message disparaît dès que tu te déplaces.",
                 }},
@@ -2458,7 +2470,10 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.21", date = "Önizleme", sections = {
+        { version = "1.9.21", date = "27 Aralık 2026", sections = {
+                { title = "Hedef arama", items = {
+                    "Hareket ederken Next! hedef bulamazsa bir sonraki basışta diğer görev ve rehber hedeflerini dener. **Hedeflerim** listesinden yeni ad eklenmese bile **ana düğme**, kısayol tuşu ve **Next! makrosu** aynı aramayı kaldığı yerden sürdürür.",
+                }},
                 { title = "WoW Forever", items = {
                     "**QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.",
                 }},
@@ -3072,7 +3087,10 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.21", date = "预览", sections = {
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "目标搜索", items = {
+                    "移动时如果没有找到目标，下次按键时 Next! 会继续尝试其他任务和指南目标。即使**我的目标**没有添加任何名称，**主按钮**、对应的快捷键和 **Next! 宏**也会共享搜索进度。",
+                }},
                 { title = "WoW Forever", items = {
                     "如果缺少 **QuestieDB**，Next! 会在登录时显示自己的提示窗口。在**手柄模式**下，开始移动时窗口会自动关闭。",
                 }},
@@ -3686,7 +3704,10 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.21", date = "Prévia", sections = {
+        { version = "1.9.21", date = "27 de dezembro de 2026", sections = {
+                { title = "Busca de alvos", items = {
+                    "Se o Next! não encontrar um alvo enquanto você se move, a próxima tentativa procura outros alvos de missões e guias. O **botão principal**, o atalho dele e a **macro do Next!** compartilham o progresso da busca mesmo quando **Meus alvos** não acrescenta nomes.",
+                }},
                 { title = "WoW Forever", items = {
                     "Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.",
                 }},
@@ -3868,7 +3889,10 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.21", date = "Anteprima", sections = {
+        { version = "1.9.21", date = "27 dicembre 2026", sections = {
+                { title = "Ricerca dei bersagli", items = {
+                    "Se Next! non trova un bersaglio mentre ti muovi, al tentativo successivo cerca altri bersagli di missioni e guide. Il **pulsante principale**, la sua scorciatoia e la **macro di Next!** condividono i progressi della ricerca anche se **I miei bersagli** non aggiunge nomi.",
+                }},
                 { title = "WoW Forever", items = {
                     "Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.",
                 }},
@@ -4050,7 +4074,10 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.21", date = "미리 보기", sections = {
+        { version = "1.9.21", date = "2026년 12월 27일", sections = {
+                { title = "대상 검색", items = {
+                    "이동 중에 대상을 찾지 못하면 다음에 누를 때 다른 퀘스트 및 가이드 대상을 검색합니다. **내 대상**에서 추가한 이름이 없어도 **기본 버튼**, 해당 단축키, **Next! 매크로**가 검색 진행 상황을 공유합니다.",
+                }},
                 { title = "WoW Forever", items = {
                     "**QuestieDB**가 없으면 로그인할 때 Next! 자체 안내가 표시됩니다. **게임패드 모드**에서는 이동을 시작하면 안내가 자동으로 닫힙니다.",
                 }},
@@ -4232,7 +4259,10 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.21", date = "プレビュー", sections = {
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "ターゲット検索", items = {
+                    "移動中にターゲットが見つからなかった場合、次に押すと別のクエストやガイドの対象も検索します。**マイターゲット**から名前が追加されていなくても、**メインボタン**、そのショートカットキー、**Next! マクロ**で検索の進み具合を共有します。",
+                }},
                 { title = "WoW Forever", items = {
                     "**QuestieDB** が見つからない場合、ログイン時に Next! 独自のお知らせが表示されます。**ゲームパッドモード**では、移動を始めると自動的に閉じます。",
                 }},
@@ -4414,7 +4444,10 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.21", date = "預覽", sections = {
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "目標搜尋", items = {
+                    "移動時如果沒有找到目標，下次按鍵時 Next! 會繼續嘗試其他任務和指南目標。即使**我的目標**沒有新增任何名稱，**主按鈕**、對應的快捷鍵和 **Next! 巨集**也會共用搜尋進度。",
+                }},
                 { title = "WoW Forever", items = {
                     "如果缺少 **QuestieDB**，Next! 會在登入時顯示自己的提示視窗。在**控制器模式**下，開始移動時視窗會自動關閉。",
                 }},
@@ -4596,7 +4629,10 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.21", date = "Предварительная версия", sections = {
+        { version = "1.9.21", date = "27 декабря 2026 г.", sections = {
+                { title = "Поиск целей", items = {
+                    "Если во время движения Next! не нашёл цель, при следующем нажатии он проверит другие цели заданий и путеводителей. **Главная кнопка**, её клавиша и **макрос Next!** продолжают один и тот же поиск, даже если список **«Мои цели»** не добавил имён.",
+                }},
                 { title = "WoW Forever", items = {
                     "Если **QuestieDB** отсутствует, при входе в игру Next! показывает собственное уведомление. В **режиме геймпада** оно закрывается, как только персонаж начинает двигаться.",
                 }},
@@ -4778,7 +4814,10 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.21", date = "Vista previa", sections = {
+        { version = "1.9.21", date = "27 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.",
+                }},
                 { title = "WoW Forever", items = {
                     "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo de control**, el aviso se cierra en cuanto empiezas a moverte.",
                 }},
@@ -4962,7 +5001,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.21"] = {types={{"fixed"}}},
+    ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},

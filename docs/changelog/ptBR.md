@@ -1,6 +1,9 @@
 # Next – Notas da atualização
 
-## 1.9.21 – Prévia
+## 1.9.21 – 27 de dezembro de 2026
+
+### Busca de alvos
+- Se o Next! não encontrar um alvo enquanto você se move, a próxima tentativa procura outros alvos de missões e guias. O **botão principal**, o atalho dele e a **macro do Next!** compartilham o progresso da busca mesmo quando **Meus alvos** não acrescenta nomes.
 
 ### WoW Forever
 - Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.

@@ -2,7 +2,10 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.21 – Preview
+## 1.9.21 – Dec 27, 2026
+
+### Target search
+- If a search misses while you’re moving, Next! tries more quest and guide targets on your next press. The **Master button**, its keybind and the **Next! macro** share your progress even when **My Targets** adds no names.
 
 ### WoW Forever
 - If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.

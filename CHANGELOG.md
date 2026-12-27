@@ -4,7 +4,10 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
-## 1.9.21 – Vorschau
+## 1.9.21 – 27.12.2026
+
+### Zielsuche
+- Findet Next! beim Laufen kein Ziel, prüft es beim nächsten Versuch weitere Quest- und Guide-Ziele. Der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** teilen sich den Suchfortschritt auch ohne **Meine Ziele**. <!-- gazette:fixed -->
 
 ### WoW Forever
 - Fehlt **QuestieDB**, zeigt Next! beim Einloggen einen eigenen Hinweis. Im **Gamepad-Modus** schließt er sich, sobald du losläufst. <!-- gazette:fixed -->

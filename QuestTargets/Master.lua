@@ -536,6 +536,9 @@ function UI.RenderMaster(app)
     entry.mobCount = #entry.nameList - #finisherNames
     entry.turnInCount = #finisherNames
     entry.name = entry.nameList[1]
+    -- Both groups are still alphabetical here. ArmMaster can re-sort the
+    -- list in place, but walking must not change the identity of this search.
+    entry.searchKey = table.concat(entry.nameList, "\n") .. "\0" .. entry.mobCount
     UI.master.defaultEntry = entry
     UI.master.entry = entry
     UI.ArmMaster(app, entry)

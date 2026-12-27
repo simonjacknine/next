@@ -1,6 +1,9 @@
 # Next – Notas del parche
 
-## 1.9.21 – Vista previa
+## 1.9.21 – 27 de diciembre de 2026
+
+### Búsqueda de objetivos
+- Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.
 
 ### WoW Forever
 - Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo de control**, el aviso se cierra en cuanto empiezas a moverte.
