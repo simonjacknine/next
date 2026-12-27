@@ -739,6 +739,54 @@ local function button(parent, text, width, callback)
     return frame
 end
 
+function UI.ShowDatabaseNotice(url)
+    if UI.databaseNotice then return end
+    local notice = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    UI.databaseNotice = notice
+    notice:Hide()
+    notice:SetFrameStrata("DIALOG")
+    notice:SetPoint("TOP", UIParent, "TOP", 0, -96)
+    notice:SetSize(460, 180)
+    notice:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background",
+        edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", tile=true, tileSize=16, edgeSize=16,
+        insets={left=4, right=4, top=4, bottom=4}})
+    notice:SetBackdropColor(0.06, 0.06, 0.06, 1)
+    notice.title = label(notice, 20, -18, 420, "GameFontNormalLarge")
+    notice.title:SetText(L("dbInstallForeverTitle"))
+    local detailTop = 28 + math.max(18, notice.title:GetStringHeight() or 0)
+    notice.detail = label(notice, 20, -detailTop, 420, "GameFontHighlight")
+    notice.detail:SetText(L("dbInstallForeverText"))
+    notice:SetHeight(detailTop + math.max(48, notice.detail:GetStringHeight() or 0) + 92)
+
+    local edit = CreateFrame("EditBox", nil, notice, "InputBoxTemplate")
+    notice.editBox = edit
+    edit:SetAutoFocus(false)
+    edit:SetSize(410, 24)
+    edit:SetPoint("BOTTOM", 0, 54)
+    edit:SetText(url)
+    local function dismiss()
+        notice:UnregisterEvent("PLAYER_STARTED_MOVING")
+        if edit:HasFocus() then edit:ClearFocus() end
+        notice:Hide()
+    end
+    edit:SetScript("OnEscapePressed", dismiss)
+    edit:SetScript("OnEnterPressed", dismiss)
+    notice.selectLink = button(notice, L("selectLink"), 174, function()
+        edit:SetText(url)
+        edit:SetFocus()
+        edit:HighlightText()
+    end)
+    notice.selectLink:SetPoint("BOTTOM", -92, 18)
+    notice.ok = button(notice, OKAY or "OK", 174, dismiss)
+    notice.ok:SetPoint("BOTTOM", 92, 18)
+    -- Let controller users continue without binding a button to this notice.
+    notice:RegisterEvent("PLAYER_STARTED_MOVING")
+    notice:SetScript("OnEvent", function()
+        if NS.Gamepad.Enabled() then dismiss() end
+    end)
+    notice:Show()
+end
+
 local function setTrackerIconTextures(control, atlas, pressedAtlas, fallback, pressedFallback)
     local getAtlas = C_Texture and C_Texture.GetAtlasInfo or GetAtlasInfo
     if atlas and getAtlas and getAtlas(atlas) then

@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.21 – Preview
+
+### WoW Forever
+- If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.
+
 ## 1.9.20 – Dec 24, 2026
 
 ### My Targets

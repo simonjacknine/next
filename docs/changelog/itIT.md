@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.21 – Anteprima
+
+### WoW Forever
+- Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.
+
 ## 1.9.20 – 24 dicembre 2026
 
 ### I miei bersagli

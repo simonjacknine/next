@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.21 – Vista previa
+
+### WoW Forever
+- Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo mando**, el aviso se cierra en cuanto empiezas a moverte.
+
 ## 1.9.20 – 24 de diciembre de 2026
 
 ### Mis objetivos

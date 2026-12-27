@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.21 – Aperçu
+
+### WoW Forever
+- Si **QuestieDB** est absent, Next! affiche son propre message à la connexion. En **mode manette**, le message disparaît dès que tu te déplaces.
+
 ## 1.9.20 – 24 décembre 2026
 
 ### Mes cibles

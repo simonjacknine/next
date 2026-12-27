@@ -59,20 +59,24 @@ class PolestarTests(unittest.TestCase):
             GetBuildInfo=function() return '1.60.1','','',16001 end
             local installed={Polestar=true}
             C_AddOns={IsAddOnLoaded=function(name) return installed[name]==true end}
-            local missingDialog='QUESTTARGETS_MISSING_QUESTIEDB'
             local warnings=0
+            local show=NS.UI.ShowDatabaseNotice
+            NS.UI.ShowDatabaseNotice=function(url)
+                warnings=warnings+1
+                show(url)
+            end
             StaticPopupDialogs={}
             local invite
             StaticPopup_Show=function(key, _, _, data)
                 if key=='NEXT_INTRO_INVITATION' then invite=data; return {} end
-                if key==missingDialog then warnings=warnings+1 end
+                error('unexpected popup: '..key)
             end
             boot()
             StaticPopupDialogs.NEXT_INTRO_INVITATION.OnHide(nil, invite)
             assert(warnings==0, 'Polestar-only login showed the QuestieDB warning')
             installed.RXPGuides=true
             event('PLAYER_LOGIN')
-            assert(warnings==1)
+            assert(warnings==1 and NS.UI.databaseNotice:IsShown())
             installed.Polestar=nil
             installed.RXPGuides=nil
             event('PLAYER_LOGIN')
