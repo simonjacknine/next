@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.21", date = "Vorschau", sections = {
+                { title = "WoW Forever", items = {
+                    "Fehlt **QuestieDB**, zeigt Next! beim Einloggen einen eigenen Hinweis. Im **Gamepad-Modus** schließt er sich, sobald du losläufst.",
+                }},
+            }},
         { version = "1.9.20", date = "24.12.2026", sections = {
                 { title = "Meine Ziele", items = {
                     "Wenn du **Meine Ziele** in die Suche einbeziehst, kannst du gespeicherte freundliche NPCs mit dem **Master-Button**, seinem Tastenkürzel oder dem **Next!-Makro** erneut anvisieren.",
@@ -611,6 +616,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.21", date = "Preview", sections = {
+                { title = "WoW Forever", items = {
+                    "If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.",
+                }},
+            }},
         { version = "1.9.20", date = "Dec 24, 2026", sections = {
                 { title = "My Targets", items = {
                     "When you include **My Targets** in your search, you can select saved friendly NPCs again with the **Master button**, its keybind or the **Next! macro**.",
@@ -1220,6 +1230,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.21", date = "Vista previa", sections = {
+                { title = "WoW Forever", items = {
+                    "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo mando**, el aviso se cierra en cuanto empiezas a moverte.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
                 { title = "Mis objetivos", items = {
                     "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
@@ -1829,6 +1844,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.21", date = "Aperçu", sections = {
+                { title = "WoW Forever", items = {
+                    "Si **QuestieDB** est absent, Next! affiche son propre message à la connexion. En **mode manette**, le message disparaît dès que tu te déplaces.",
+                }},
+            }},
         { version = "1.9.20", date = "24 décembre 2026", sections = {
                 { title = "Mes cibles", items = {
                     "Si vous incluez **Mes cibles** dans la recherche, vous pouvez à nouveau cibler les PNJ amicaux enregistrés avec le **bouton principal**, son raccourci ou la **macro Next!**.",
@@ -2438,6 +2458,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.21", date = "Önizleme", sections = {
+                { title = "WoW Forever", items = {
+                    "**QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.",
+                }},
+            }},
         { version = "1.9.20", date = "24 Aralık 2026", sections = {
                 { title = "Hedeflerim", items = {
                     "**Hedeflerim** listesini aramaya dahil ettiğinde, kaydettiğin dost NPC’leri **ana düğmeyle**, kısayol tuşuyla veya **Next! makrosuyla** tekrar hedefleyebilirsin.",
@@ -3047,6 +3072,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.21", date = "预览", sections = {
+                { title = "WoW Forever", items = {
+                    "如果缺少 **QuestieDB**，Next! 会在登录时显示自己的提示窗口。在**手柄模式**下，开始移动时窗口会自动关闭。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "我的目标", items = {
                     "将**我的目标**纳入搜索后，你可以用**主按钮**、对应的快捷键或 **Next! 宏**再次选中已保存的友方 NPC。",
@@ -3656,6 +3686,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.21", date = "Prévia", sections = {
+                { title = "WoW Forever", items = {
+                    "Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de dezembro de 2026", sections = {
                 { title = "Meus alvos", items = {
                     "Ao incluir **Meus alvos** na busca, você pode voltar a selecionar PNJs amigáveis salvos com o **botão principal**, o atalho dele ou a **macro do Next!**.",
@@ -3833,6 +3868,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.21", date = "Anteprima", sections = {
+                { title = "WoW Forever", items = {
+                    "Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.",
+                }},
+            }},
         { version = "1.9.20", date = "24 dicembre 2026", sections = {
                 { title = "I miei bersagli", items = {
                     "Se includi **I miei bersagli** nella ricerca, puoi selezionare di nuovo i PNG amichevoli salvati con il **pulsante principale**, la sua scorciatoia o la **macro di Next!**.",
@@ -4010,6 +4050,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.21", date = "미리 보기", sections = {
+                { title = "WoW Forever", items = {
+                    "**QuestieDB**가 없으면 로그인할 때 Next! 자체 안내가 표시됩니다. **게임패드 모드**에서는 이동을 시작하면 안내가 자동으로 닫힙니다.",
+                }},
+            }},
         { version = "1.9.20", date = "2026년 12월 24일", sections = {
                 { title = "내 대상", items = {
                     "검색에 **내 대상**을 포함하면 **기본 버튼**이나 해당 단축키, **Next! 매크로**로 저장한 우호적인 NPC를 다시 선택할 수 있습니다.",
@@ -4187,6 +4232,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.21", date = "プレビュー", sections = {
+                { title = "WoW Forever", items = {
+                    "**QuestieDB** が見つからない場合、ログイン時に Next! 独自のお知らせが表示されます。**ゲームパッドモード**では、移動を始めると自動的に閉じます。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "マイターゲット", items = {
                     "**マイターゲット**を検索対象に含めると、保存した友好的な NPC を**メインボタン**、そのショートカットキー、または **Next! マクロ**で再び選択できます。",
@@ -4364,6 +4414,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.21", date = "預覽", sections = {
+                { title = "WoW Forever", items = {
+                    "如果缺少 **QuestieDB**，Next! 會在登入時顯示自己的提示視窗。在**控制器模式**下，開始移動時視窗會自動關閉。",
+                }},
+            }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
                 { title = "我的目標", items = {
                     "將**我的目標**納入搜尋後，你可以用**主按鈕**、對應的快捷鍵或 **Next! 巨集**再次選取已儲存的友方 NPC。",
@@ -4541,6 +4596,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.21", date = "Предварительная версия", sections = {
+                { title = "WoW Forever", items = {
+                    "Если **QuestieDB** отсутствует, при входе в игру Next! показывает собственное уведомление. В **режиме геймпада** оно закрывается, как только персонаж начинает двигаться.",
+                }},
+            }},
         { version = "1.9.20", date = "24 декабря 2026 г.", sections = {
                 { title = "Мои цели", items = {
                     "Если включить список **«Мои цели»** в поиск, сохранённых дружественных NPC можно повторно выбрать **главной кнопкой**, назначенной ей клавишей или **макросом Next!**.",
@@ -4718,6 +4778,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.21", date = "Vista previa", sections = {
+                { title = "WoW Forever", items = {
+                    "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo de control**, el aviso se cierra en cuanto empiezas a moverte.",
+                }},
+            }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
                 { title = "Mis objetivos", items = {
                     "Si incluyes **Mis objetivos** en la búsqueda, puedes volver a seleccionar a los PNJ amistosos guardados con el **botón principal**, su atajo de teclado o la **macro de Next!**.",
@@ -4897,6 +4962,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.21"] = {types={{"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
@@ -4961,13 +5027,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 17},
-    itIT = {locale = "enUS", translated = 17},
-    koKR = {locale = "enUS", translated = 17},
-    jaJP = {locale = "enUS", translated = 17},
-    zhTW = {locale = "enUS", translated = 17},
-    ruRU = {locale = "enUS", translated = 17},
-    esMX = {locale = "esES", translated = 17},
+    ptBR = {locale = "enUS", translated = 18},
+    itIT = {locale = "enUS", translated = 18},
+    koKR = {locale = "enUS", translated = 18},
+    jaJP = {locale = "enUS", translated = 18},
+    zhTW = {locale = "enUS", translated = 18},
+    ruRU = {locale = "enUS", translated = 18},
+    esMX = {locale = "esES", translated = 18},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

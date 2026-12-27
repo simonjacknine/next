@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.21 – Prévia
+
+### WoW Forever
+- Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.
+
 ## 1.9.20 – 24 de dezembro de 2026
 
 ### Meus alvos

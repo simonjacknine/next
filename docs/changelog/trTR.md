@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.21 – Önizleme
+
+### WoW Forever
+- **QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.
+
 ## 1.9.20 – 24 Aralık 2026
 
 ### Hedeflerim

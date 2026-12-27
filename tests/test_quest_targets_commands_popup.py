@@ -160,29 +160,106 @@ class CommandsPopupTests(unittest.TestCase):
             assert(NS.Diagnostics.FeedbackSnapshot(NS.app):find('QuestieDB=incompatible',1,true))
         ''')
 
-    def test_forever_popup_and_select_button_keep_url_available(self):
+    def test_forever_missing_database_stays_off_gamepad_popup_stack(self):
+        self.lua.execute('''
+            function GetBuildInfo() return '1.60.1','71619','',16001 end
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            QuestTargetsNewsDB={onboarding='done'}
+            StaticPopupDialogs={}
+            StaticPopup_Show=function(key) error('native gamepad popup: '..key) end
+            boot()
+            local notice=assert(NS.UI.databaseNotice)
+            assert(notice:IsVisible() and not notice.editBox:HasFocus())
+            assert(not StaticPopupDialogs.QUESTTARGETS_MISSING_QUESTIEDB)
+            event('PLAYER_STARTED_MOVING')
+            assert(not notice:IsShown() and not notice.events.PLAYER_STARTED_MOVING)
+            event('PLAYER_ENTERING_WORLD'); flush()
+            assert(not notice:IsShown())
+        ''')
+
+    def test_forever_database_notice_waits_when_invite_is_declined_in_combat(self):
+        self.lua.execute('''
+            function GetBuildInfo() return '1.60.1','71619','',16001 end
+            StaticPopupDialogs={}
+            local invite
+            StaticPopup_Show=function(key, _, _, data)
+                assert(key=='NEXT_INTRO_INVITATION')
+                invite=data
+                return {}
+            end
+            boot()
+            combat=true
+            StaticPopupDialogs.NEXT_INTRO_INVITATION.OnHide(nil, invite)
+            assert(not NS.UI.databaseNotice)
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            local notice=assert(NS.UI.databaseNotice)
+            local box=notice.editBox
+            box:SetFocus()
+            box:GetScript('OnEscapePressed')(box)
+            assert(not notice:IsShown() and not box:HasFocus())
+        ''')
+
+    def test_forever_database_notice_after_intro_survives_mouse_to_pad_switch(self):
         self.lua.execute('''
             function GetBuildInfo() return '1.60.1','70170','',16001 end
             function CopyToClipboard() error('restricted API must not be called') end
+            local gamepad=false
+            InputUtil={IsGamepadUIEnabled=function() return gamepad end}
             StaticPopupDialogs={}
             local invite
             StaticPopup_Show=function(key, _, _, data)
                 if key=='NEXT_INTRO_INVITATION' then invite=data; return {} end
-                popup=StaticPopupDialogs[key]
+                error('unexpected popup: '..key)
             end
             QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
+            assert(not NS.UI.databaseNotice)
             StaticPopupDialogs.NEXT_INTRO_INVITATION.OnHide(nil, invite)
-            assert(popup.text:find('QuestieDB Forever',1,true))
-            assert(popup.text:find('QuestieDB-Forever.zip',1,true))
-            assert(popup.button1=='Select URL' and popup.button2=='OK')
-            local box={SetText=function(self,v) self.text=v end,
-                HighlightText=function(self) self.highlighted=true end,
-                SetFocus=function(self) self.focused=true end}
-            assert(popup.OnAccept({EditBox=box})==true)
-            assert(box.text=='https://github.com/Questie/QuestieDB/releases/')
-            assert(box.highlighted and box.focused)
+            local notice=assert(NS.UI.databaseNotice)
+            assert(notice.title:GetText():find('QuestieDB Forever',1,true))
+            assert(notice.detail:GetText():find('QuestieDB-Forever.zip',1,true))
+            assert(notice.selectLink:GetText()=='Select URL' and notice.ok:GetText()=='OK')
+            local box=notice.editBox
+            assert(box:GetText()=='https://github.com/Questie/QuestieDB/releases/')
+            assert(box.autoFocus==false and not box:HasFocus())
+            gamepad=true
+            event('INPUT_DEVICE_INTERFACE_TRANSITION'); flush()
+            assert(not box:HasFocus() and not StaticPopupDialogs.QUESTTARGETS_MISSING_QUESTIEDB)
+            event('PLAYER_STARTED_MOVING')
+            assert(not notice:IsShown())
             for _,language in ipairs({'deDE','esES','frFR','trTR','zhCN'}) do
                 NS.app.db.language=language
                 assert(NS.L('dbInstallForeverText'):find('QuestieDB-Forever.zip',1,true))
             end
+        ''')
+
+    def test_forever_database_url_only_takes_focus_on_request(self):
+        self.lua.execute('''
+            function GetBuildInfo() return '1.60.1','71619','',16001 end
+            function CopyToClipboard() error('restricted API must not be called') end
+            QuestTargetsNewsDB={onboarding='done'}
+            boot()
+            local notice=assert(NS.UI.databaseNotice)
+            local box=notice.editBox
+            event('PLAYER_STARTED_MOVING')
+            assert(notice:IsShown() and not box:HasFocus())
+            box:SetText('mistyped')
+            notice.selectLink:GetScript('OnClick')(notice.selectLink)
+            assert(box:GetText()=='https://github.com/Questie/QuestieDB/releases/')
+            assert(box.highlighted and box:HasFocus() and notice:IsShown())
+            notice.ok:GetScript('OnClick')(notice.ok)
+            assert(not notice:IsShown() and not box:HasFocus())
+            assert(not notice.events.PLAYER_STARTED_MOVING)
+        ''')
+
+    def test_forever_loaded_database_needs_no_notice(self):
+        addon.QuestTargetsTests.database(self)
+        self.lua.execute('''
+            function GetBuildInfo() return '1.60.1','71619','',16001 end
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            QuestTargetsNewsDB={onboarding='done'}
+            StaticPopupDialogs={}
+            StaticPopup_Show=function(key) error('unexpected popup: '..key) end
+            boot()
+            assert(not NS.UI.databaseNotice)
         ''')
