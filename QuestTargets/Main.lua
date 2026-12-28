@@ -154,7 +154,7 @@ function app:Refresh(forceResolution, zoneOnly)
         Scanner.Prune(allQuests, self.learned)
     end
     self.scanPending = false
-    Scanner.Scan(allQuests, self.learned)
+    Scanner.Scan(allQuests, self.learned, Core.RefreshSearchPlates(UI.master))
     self.resolutionCache = self.resolutionCache or {}
     rebuildEntries(self)
     if not (err or pending) then
@@ -187,8 +187,14 @@ function app:Schedule(scanOnly)
         self.scheduled = false
         if self.dirty or self.zoneDirty then
             self:Refresh(false, not self.dirty)
-        elseif self.scanPending and self:Scan() then
-            syncIntegrations(self)
+        elseif self.scanPending then
+            local rendered, plates = self:Scan()
+            if rendered then
+                syncIntegrations(self)
+            elseif plates then
+                -- Known names can appear without changing any quest data.
+                NS.RestedXP.SyncMaster(self)
+            end
         end
     end)
 end
@@ -222,7 +228,8 @@ function app:Scan()
     if not self.loggedIn or not self.allQuests or InCombatLockdown() or UI.moving or UI.resizing then return end
     self.scanPending = false
     local revision = NS.Proximity.QuestRevision()
-    local changed = Scanner.Scan(self.allQuests, self.learned)
+    local plates = Core.RefreshSearchPlates(UI.master)
+    local changed = Scanner.Scan(self.allQuests, self.learned, plates)
     if changed then
         rebuildEntries(self)
         renderEntries(self)
@@ -233,7 +240,7 @@ function app:Scan()
         self.renderedProximityRevision = revision
     end
     UI.UpdateStatus(self)
-    return false
+    return false, plates ~= nil
 end
 
 function app:Poll()

@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.22 – Aperçu
+
+### Recherche de cibles
+- Si la recherche échoue, le **bouton principal**, son raccourci et la **macro Next!** réessaient de cibler la créature ou le PNJ de votre quête ou de votre guide dès que sa barre de nom apparaît. La recherche se poursuit parmi les autres cibles pendant vos déplacements.
+
 ## 1.9.21 – 27 décembre 2026
 
 ### Recherche de cibles

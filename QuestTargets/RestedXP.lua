@@ -456,6 +456,21 @@ local function createBindingTarget()
     return button
 end
 
+function Integration.SyncMaster(app)
+    if InCombatLockdown() or not UI.master then return end
+    local entry = UI.master.entry
+    if not app.db.masterMacroEnabled then
+        -- A passive guide update must not overwrite an active button search
+        -- with the first page when there is no managed action-bar slot.
+        if UI.master.searchPass and entry and not Core.ValidCurrentTarget(entry) then
+            UI.ArmMaster(app, entry)
+        else
+            prepareCombatMacro(app, UI.master, "master")
+        end
+    end
+    NS.MasterMacro.Sync(app, entry)
+end
+
 function Integration.Sync(app, rareEntry)
     if InCombatLockdown() or not app.db or not UI.master then return end
     NS.AdventureGuide.Subscribe(app)
@@ -468,9 +483,7 @@ function Integration.Sync(app, rareEntry)
     local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
     if app.db.masterMacroEnabled then Proximity.Sample() end
     UI.master.entry = rankedEntry(app, UI.master.defaultEntry, rxpTargets, rareEntry, UI.master.entry)
-    -- Preserve passive guide refreshes on clients without a managed slot.
-    if not app.db.masterMacroEnabled then prepareCombatMacro(app, UI.master, "master") end
-    NS.MasterMacro.Sync(app, UI.master.entry)
+    Integration.SyncMaster(app)
     if rxp and not Integration.button then Integration.button = createBindingTarget() end
     local button = Integration.button
     if button then

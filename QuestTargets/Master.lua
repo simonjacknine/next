@@ -386,7 +386,7 @@ end
 function UI.ArmMaster(app, entry)
     if InCombatLockdown() then return end
     local master = UI.master
-    local start, finisher, tried = Core.SearchStart(entry, master)
+    local start, finisher, tried, retry = Core.SearchStart(entry, master)
     local settings = UI.MasterSettings(app)
     local keep = ""
     if settings.macroBudget and entry and Core.ValidCurrentTarget(entry) then
@@ -397,7 +397,7 @@ function UI.ArmMaster(app, entry)
         end
     end
     local macro, nextIndex, nextFinisher = Core.EntryMacro(entry, settings,
-        start, finisher, (settings.macroBudget or Core.MACRO_BYTES) - #keep, tried)
+        start, finisher, (settings.macroBudget or Core.MACRO_BYTES) - #keep, tried, retry)
     if macro then macro = keep .. macro end
     if master:GetAttribute("macrotext1") ~= macro then master:SetAttribute("macrotext1", macro) end
     return macro, nextIndex, nextFinisher

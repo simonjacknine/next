@@ -2,6 +2,11 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
+## 1.9.22 – Vista previa
+
+### Búsqueda de objetivos
+- Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.
+
 ## 1.9.21 – 27 de diciembre de 2026
 
 ### Búsqueda de objetivos

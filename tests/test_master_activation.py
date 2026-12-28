@@ -202,6 +202,267 @@ class MasterActivationTests(unittest.TestCase):
                             if marking then assert(table.concat(hits,',')=='2,5,8',table.concat(hits,',')) end
                         """, action, moving, marking)
 
+    def test_newly_visible_miner_gets_one_retry_without_starving_the_tunneler(self):
+        for action in ('button', 'binding', 'macro'):
+            for movement in (0, 1, 3.5):
+                with self.subTest(action=action, movement=movement):
+                    self.setUp()
+                    self.gold_dust()
+                    self.lua.execute(r"""
+                        local action,step=...
+                        local press=({button=click,binding=function() return click(true) end,macro=slot})[action]
+                        nameplates,units={},{}
+                        local miner='Kobold Miner'
+                        assert(press():find(miner,1,true))
+                        flush()
+                        py=py+step/2313
+                        plate(miner,'Gold Dust Exchange','Gold Dust: 0/10')
+                        -- A real click must see the new unit even before a tick or plate event.
+                        local retry=press()
+                        assert(retry:find(miner,1,true),retry)
+                        flush()
+                        local seen={}
+                        for i=1,5 do
+                            local body=press()
+                            for name in body:gmatch('/targetexact %[noexists%] ([^\n]+)') do seen[name]=true end
+                            if i==1 then assert(not body:find(miner,1,true),body) end
+                            flush()
+                            if seen['Kobold Geomancer'] and seen['Geosculptor Yip'] then break end
+                        end
+                        assert((seen['Kobold Tunneler'] or retry:find('Kobold Tunneler',1,true))
+                            and seen['Goldtooth'] and seen['Kobold Geomancer'] and seen['Geosculptor Yip'])
+                    """, action, movement)
+
+    def test_visible_miner_is_prepared_before_lockdown_without_spending_another_click(self):
+        for step in (0, 1, 3.5):
+            for refresh in ('event', 'poll'):
+                with self.subTest(step=step, refresh=refresh):
+                    self.setUp()
+                    self.gold_dust()
+                    self.lua.execute(r"""
+                        local step,refresh=...
+                        nameplates,units={},{}
+                        local miner='Kobold Miner'
+                        assert(click(true):find(miner,1,true))
+                        flush()
+                        py=py+step/2313
+                        plate(miner,'Gold Dust Exchange','Gold Dust: 0/10')
+                        if refresh=='event' then
+                            event('NAME_PLATE_UNIT_ADDED','nameplate1')
+                            flush(); flush()
+                        else
+                            for i=1,3 do NS.app:Poll(); flush() end
+                        end
+                        local before=macroBody
+                        local armed=master:GetAttribute('macrotext1')
+                        assert(armed:find(miner,1,true) and before:find(miner,1,true),before)
+                        assert(not armed:find('/targetexact [nocombat]',1,true))
+                        combat=true; event('PLAYER_REGEN_DISABLED')
+                        C_NamePlate.GetNamePlates=function() error('combat scan') end
+                        for i=1,6 do
+                            assert(click(true)==armed and click()==armed and prepareSlot()==armed)
+                            assert(macroBody==before)
+                        end
+                    """, step, refresh)
+
+    def test_guide_retries_a_new_plate_on_all_clients_even_without_quest_scans(self):
+        for interface in (16001, 11509, 20506, 50504, 120107):
+            with self.subTest(interface=interface):
+                self.setUp()
+                self.setup_actions(interface)
+                self.lua.execute(r"""
+                    targets={}
+                    for i=1,20 do targets[i]=('Candidate %02d'):format(i) end
+                    local first=slot()
+                    assert(first:find(targets[2],1,true) and not first:find(targets[3],1,true))
+                    flush()
+                    plate(targets[2])
+                    event('NAME_PLATE_UNIT_ADDED','nameplate1'); flush(); flush()
+                    assert(macroBody:find(targets[2],1,true),macroBody)
+                    assert(click(true):find(targets[2],1,true))
+                    flush()
+                    local seen={}
+                    for i=1,12 do
+                        py=py+1/2313
+                        mockTime=i
+                        NS.app:Poll()
+                        local page=slot()
+                        for n in page:gmatch('/targetexact %[noexists%] ([^\n]+)') do seen[n]=true end
+                        flush()
+                    end
+                    for i=4,20 do assert(seen[targets[i]],targets[i]) end
+                """)
+
+    def test_idle_misses_expire_even_with_background_updates(self):
+        self.gold_dust()
+        self.lua.execute(r"""
+            nameplates,units={},{}
+            local first=click()
+            flush()
+            for i=1,120 do
+                mockTime=i
+                NS.app:Poll(); flush()
+                if i==2 then assert(not macroBody:find('Nimsy',1,true),macroBody) end
+            end
+            assert(master:GetAttribute('macrotext1')==first,macroBody)
+            assert(slot()==first)
+            flush()
+            assert(click(true):find('Kobold Tunneler',1,true))
+        """)
+
+    def test_large_steps_reconsider_the_nearest_name_without_restarting_every_press(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            targets={}
+            for i=1,8 do targets[i]='NPC '..i..string.rep('x',60) end
+            local first=click()
+            local seen={}
+            for i=1,9 do
+                py=py+45/2313
+                mockTime=i
+                NS.app:Poll(); flush()
+                local body=slot()
+                if i==1 then assert(body==first,body) end
+                for n in body:gmatch('/targetexact %[noexists%] ([^\n]+)') do seen[n]=true end
+                flush()
+            end
+            for _,name in ipairs(targets) do assert(seen[name],name) end
+        """)
+
+    def test_unrepresentable_first_name_does_not_block_the_rest_of_a_moving_guide(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            targets={string.rep('界',60)}
+            for i=2,7 do targets[i]='NPC '..i..string.rep('x',62) end
+            for i=2,7 do
+                py=py+1/2313
+                local body=slot()
+                assert(body:find(targets[i],1,true) and not body:find('界',1,true),body)
+                flush()
+            end
+        """)
+
+    def test_plate_retry_with_managed_slot_disabled_uses_the_button_only(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            NS.app.db.masterMacroEnabled=false
+            local before=macroBody
+            targets={}
+            for i=1,7 do targets[i]='NPC '..i..string.rep('x',62) end
+            assert(click(true):find(targets[1],1,true))
+            assert(click():find(targets[2],1,true))
+            plate(targets[2])
+            event('NAME_PLATE_UNIT_ADDED','nameplate1')
+            flush()
+            NS.app:Poll(); flush()
+            combat=true
+            local armed=click(true)
+            assert(armed:find(targets[2],1,true),armed)
+            assert(macroBody==before)
+        """)
+
+    def test_plate_refresh_replaces_stale_evidence_and_respects_unit_filters(self):
+        self.gold_dust()
+        self.lua.execute(r"""
+            nameplates,units={},{}
+            click(); flush()
+            local miner='Kobold Miner'
+            local unit=plate(miner,'Gold Dust Exchange','Gold Dust: 0/10')
+            local calls=0
+            local read=C_NamePlate.GetNamePlates
+            C_NamePlate.GetNamePlates=function() calls=calls+1; return read() end
+            for _,flag in ipairs({'dead','player','friendly'}) do
+                unit[flag]=true
+                NS.app:Poll(); flush()
+                assert(not macroBody:find(miner,1,true),macroBody)
+                unit[flag]=nil
+            end
+            NS.app:Poll(); flush()
+            assert(calls==4 and macroBody:find(miner,1,true),calls)
+            nameplates,units={},{}
+            event('NAME_PLATE_UNIT_REMOVED','nameplate1'); flush()
+            assert(not macroBody:find(miner,1,true),macroBody)
+            assert(click(true):find('Kobold Tunneler',1,true))
+        """)
+
+    def test_prepared_slot_misses_do_not_ping_pong_between_changing_leaders(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local names={}
+            for i=1,6 do names[i]='Guide '..i..string.rep('x',62) end
+            targets=names
+            local seen={}
+            for i=1,9 do
+                px=px+1/3470
+                targets={unpack(names)}
+                if i%2==0 then targets[1],targets[2]=targets[2],targets[1] end
+                NS.app:Poll(); flush()
+                -- The managed slot can execute its pre-armed body without a
+                -- live rewrite. Only a matching completion counts as a miss.
+                local body=macroBody
+                local callback=assert(body:match('/nxt (c %d+)$'))
+                for n in body:gmatch('/targetexact %[noexists%] ([^\n]+)') do seen[n]=true end
+                SlashCmdList.QUESTTARGETSMASTER(callback)
+                flush()
+            end
+            for _,n in ipairs(names) do assert(seen[n],n) end
+        """)
+
+    def test_retail_quest_without_spawn_distances_prepares_the_visible_mob(self):
+        self.setup_actions(120107)
+        self.lua.execute(r"""
+            targets={}
+            for i=1,8 do
+                local name='Candidate '..i
+                quests[i]={questID=4000+i,title='Hunter '..i,watched=true, objectives={
+                    {type='monster',text=name..' slain: 0/5',numFulfilled=0,numRequired=5,finished=false}}}
+            end
+            NS.app:Refresh(true)
+            local first=click(true)
+            assert(first:find('Candidate 2',1,true) and not first:find('Candidate 3',1,true),first)
+            flush()
+            plate('Candidate 2','Hunter 2','Candidate 2 slain: 0/5')
+            NS.app:Poll(); flush()
+            combat=true
+            local armed=click(true)
+            assert(armed:find('Candidate 2',1,true) and prepareSlot()==armed,armed)
+        """)
+
+    def test_new_visible_leader_precedes_a_retry_after_the_guide_reorders(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            local names={}
+            for i=1,5 do names[i]='Guide '..i..string.rep('x',62) end
+            targets=names
+            assert(slot():find(names[1],1,true))
+            flush()
+            targets={names[2],names[1],names[3],names[4],names[5]}
+            plate(names[1])
+            plate(names[2])
+            NS.app:Poll(); flush()
+            assert(macroBody:find(names[2],1,true),macroBody)
+            assert(click(true):find(names[2],1,true))
+            assert(click():find(names[1],1,true))
+            assert(slot():find(names[3],1,true))
+        """)
+
+    def test_stationary_gamepad_continues_after_a_page_that_wraps_to_the_first_name(self):
+        self.setup_actions()
+        self.lua.execute(r"""
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            targets={'Nimsy','Koboldminenarbeiter','Koboldtunnelgräber','Goldzahn',
+                'Koboldgeomant','Geoformerin Yip'}
+            local pages={}
+            for i=1,6 do
+                pages[i]=click(true)
+                flush()
+            end
+            assert(pages[3]:find('Geoformerin Yip',1,true) and pages[3]:find('Nimsy',1,true),pages[3])
+            assert(pages[4]:find('Koboldminenarbeiter',1,true),pages[4])
+            assert(pages[5]:find('Goldzahn',1,true) and not pages[5]:find('Nimsy',1,true),pages[5])
+            assert(pages[5]:find('Geoformerin Yip',1,true) and pages[6]:find('Nimsy',1,true),pages[6])
+        """)
+
     def test_moving_master_shares_misses_across_inputs_and_refreshes(self):
         for interface in (16001, 11509, 20506, 50504):
             for source in ('quest', 'guide', 'both'):
