@@ -1,6 +1,6 @@
 # Next – Notas da atualização
 
-## 1.9.22 – Prévia
+## 1.9.22 – 28 de dezembro de 2026
 
 ### Busca de alvos
 - Se a busca não encontrar um alvo de missão ou guia, o **botão principal**, o atalho dele e a **macro do Next!** tentam de novo quando a placa de identificação do alvo aparece. A busca pelos outros alvos continua enquanto você se move.

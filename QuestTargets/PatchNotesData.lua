@@ -2,7 +2,7 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.22", date = "Vorschau", sections = {
+        { version = "1.9.22", date = "28.12.2026", sections = {
                 { title = "Zielsuche", items = {
                     "Nach einem Fehlversuch berücksichtigen der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** ein Quest- oder Guide-Ziel erneut, sobald sein Namensbalken erscheint. Beim Weiterlaufen bleiben die übrigen Ziele in der Suche.",
                 }},
@@ -624,7 +624,7 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.22", date = "Preview", sections = {
+        { version = "1.9.22", date = "Dec 28, 2026", sections = {
                 { title = "Target search", items = {
                     "If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.",
                 }},
@@ -1246,7 +1246,7 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.22", date = "Vista previa", sections = {
+        { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
                     "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
                 }},
@@ -1868,7 +1868,7 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.22", date = "Aperçu", sections = {
+        { version = "1.9.22", date = "28 décembre 2026", sections = {
                 { title = "Recherche de cibles", items = {
                     "Si la recherche échoue, le **bouton principal**, son raccourci et la **macro Next!** réessaient de cibler la créature ou le PNJ de votre quête ou de votre guide dès que sa barre de nom apparaît. La recherche se poursuit parmi les autres cibles pendant vos déplacements.",
                 }},
@@ -2490,7 +2490,7 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.22", date = "Önizleme", sections = {
+        { version = "1.9.22", date = "28 Aralık 2026", sections = {
                 { title = "Hedef arama", items = {
                     "Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.",
                 }},
@@ -3112,7 +3112,7 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.22", date = "预览", sections = {
+        { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目标搜索", items = {
                     "如果没能选中任务或指南目标，**主按钮**、对应的快捷键和 **Next! 宏**会在该目标的姓名板出现时再次尝试。移动时仍会继续搜索其他目标。",
                 }},
@@ -3734,7 +3734,7 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.22", date = "Prévia", sections = {
+        { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
                 { title = "Busca de alvos", items = {
                     "Se a busca não encontrar um alvo de missão ou guia, o **botão principal**, o atalho dele e a **macro do Next!** tentam de novo quando a placa de identificação do alvo aparece. A busca pelos outros alvos continua enquanto você se move.",
                 }},
@@ -3924,7 +3924,7 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.22", date = "Anteprima", sections = {
+        { version = "1.9.22", date = "28 dicembre 2026", sections = {
                 { title = "Ricerca dei bersagli", items = {
                     "Se la ricerca non trova un bersaglio di una missione o di una guida, il **pulsante principale**, la sua scorciatoia e la **macro di Next!** riprovano quando compare la sua barra del nome. La ricerca degli altri bersagli continua mentre ti muovi.",
                 }},
@@ -4114,7 +4114,7 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.22", date = "미리 보기", sections = {
+        { version = "1.9.22", date = "2026년 12월 28일", sections = {
                 { title = "대상 검색", items = {
                     "퀘스트나 가이드 대상을 찾지 못한 경우, 대상의 이름표가 나타나면 **기본 버튼**, 해당 단축키, **Next! 매크로**로 다시 선택을 시도합니다. 이동 중에도 나머지 대상을 계속 검색합니다.",
                 }},
@@ -4304,7 +4304,7 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.22", date = "プレビュー", sections = {
+        { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "ターゲット検索", items = {
                     "クエストやガイドの対象が見つからなかった場合、そのネームプレートが表示されると、**メインボタン**、そのショートカットキー、**Next! マクロ**で再びその対象を探します。移動中もほかの対象の検索は続きます。",
                 }},
@@ -4494,7 +4494,7 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.22", date = "預覽", sections = {
+        { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目標搜尋", items = {
                     "如果未能選取任務或指南目標，**主按鈕**、對應的快捷鍵和 **Next! 巨集**會在該目標的名條出現時再次嘗試。移動時仍會繼續搜尋其他目標。",
                 }},
@@ -4684,7 +4684,7 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.22", date = "Предварительная версия", sections = {
+        { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
                 { title = "Поиск целей", items = {
                     "Если цель задания или путеводителя не нашлась, **главная кнопка**, её клавиша и **макрос Next!** повторят попытку, когда появится индикатор имени цели. Во время движения поиск остальных целей продолжится.",
                 }},
@@ -4874,7 +4874,7 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.22", date = "Vista previa", sections = {
+        { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
                     "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
                 }},
@@ -5066,7 +5066,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.22"] = {types={{"fixed"}}},
+    ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},

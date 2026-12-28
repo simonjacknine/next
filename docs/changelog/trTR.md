@@ -2,7 +2,7 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.22 – Önizleme
+## 1.9.22 – 28 Aralık 2026
 
 ### Hedef arama
 - Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.

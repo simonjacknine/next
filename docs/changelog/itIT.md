@@ -1,6 +1,6 @@
 # Next – Note di aggiornamento
 
-## 1.9.22 – Anteprima
+## 1.9.22 – 28 dicembre 2026
 
 ### Ricerca dei bersagli
 - Se la ricerca non trova un bersaglio di una missione o di una guida, il **pulsante principale**, la sua scorciatoia e la **macro di Next!** riprovano quando compare la sua barra del nome. La ricerca degli altri bersagli continua mentre ti muovi.
