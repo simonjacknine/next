@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.22 – Preview
+
+### Target search
+- If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.
+
 ## 1.9.21 – Dec 27, 2026
 
 ### Target search
