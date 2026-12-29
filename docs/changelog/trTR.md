@@ -2,11 +2,24 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
-## 1.9.21 – Önizleme
+## 1.9.23 – Önizleme
 
 ### Next! 2.0 duyurusu
 - **Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.
 - Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.
+
+## 1.9.22 – 28 Aralık 2026
+
+### Hedef arama
+- Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.
+
+## 1.9.21 – 27 Aralık 2026
+
+### Hedef arama
+- Hareket ederken Next! hedef bulamazsa bir sonraki basışta diğer görev ve rehber hedeflerini dener. **Hedeflerim** listesinden yeni ad eklenmese bile **ana düğme**, kısayol tuşu ve **Next! makrosu** aynı aramayı kaldığı yerden sürdürür.
+
+### WoW Forever
+- **QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.
 
 ## 1.9.20 – 24 Aralık 2026
 

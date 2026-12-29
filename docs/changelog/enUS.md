@@ -2,11 +2,24 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
-## 1.9.21 – Preview
+## 1.9.23 – Preview
 
 ### Next! 2.0 announcement
 - **Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.
 - Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.
+
+## 1.9.22 – Dec 28, 2026
+
+### Target search
+- If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.
+
+## 1.9.21 – Dec 27, 2026
+
+### Target search
+- If a search misses while you’re moving, Next! tries more quest and guide targets on your next press. The **Master button**, its keybind and the **Next! macro** share your progress even when **My Targets** adds no names.
+
+### WoW Forever
+- If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.
 
 ## 1.9.20 – Dec 24, 2026
 

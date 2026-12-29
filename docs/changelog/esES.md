@@ -2,11 +2,24 @@
 
 Cambios para jugadores, empezando por la versión más reciente. Las indicaciones de instalación históricas se aplican a la versión indicada.
 
-## 1.9.21 – Vista previa
+## 1.9.23 – Vista previa
 
 ### Anuncio de Next! 2.0
 - **Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.
 - Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.
+
+## 1.9.22 – 28 de diciembre de 2026
+
+### Búsqueda de objetivos
+- Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.
+
+## 1.9.21 – 27 de diciembre de 2026
+
+### Búsqueda de objetivos
+- Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.
+
+### WoW Forever
+- Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo mando**, el aviso se cierra en cuanto empiezas a moverte.
 
 ## 1.9.20 – 24 de diciembre de 2026
 

@@ -8,11 +8,11 @@ class ConnectNoticeTests(unittest.TestCase):
     def setUp(self):
         addon.QuestTargetsTests.setUp(self)
         self.lua.execute("""
-            version = "1.9.21-preview.1"
+            version = "1.9.23-preview.1"
             getmetatable(UIParent).__index.EnableGamePadButton=function(self,on) self.pad=on end
             GetAddOnMetadata = function(_, key) if key == "Version" then return version end end
             QuestTargetsDB = {language="deDE"}
-            QuestTargetsNewsDB = {onboarding="done", seenVersion="1.9.20", showAutomatic=false}
+            QuestTargetsNewsDB = {onboarding="done", seenVersion="1.9.22", showAutomatic=false}
             function visible() return QuestTargetsConnectNotice and QuestTargetsConnectNotice:IsShown() end
             function click(b) b.scripts.OnClick(b) end
         """)
@@ -23,15 +23,15 @@ class ConnectNoticeTests(unittest.TestCase):
             assert(visible(), "missing login notice")
             local notice, news = QuestTargetsConnectNotice, QuestTargetsNewsDB
             assert(not news.connectNoticeSeen and not QuestTargetsPatchNotes)
-            assert(not news.showAutomatic and news.seenVersion=="1.9.20")
+            assert(not news.showAutomatic and news.seenVersion=="1.9.22")
             assert(not notice.protected and notice.clampedToScreen and notice.movable)
             click(notice.ok)
             assert(messages[#messages]:find("/qt 2.0",1,true))
             assert(not visible() and news.connectNoticeSeen=="pre2-connect-v1")
-            assert(not news.showAutomatic and news.seenVersion=="1.9.20" and news.onboarding=="done")
+            assert(not news.showAutomatic and news.seenVersion=="1.9.22" and news.onboarding=="done")
             -- A new login on a second character shares the same news table.
             QuestTargetsDB = {language="enUS"}
-            version = "1.9.21"
+            version = "1.9.23"
             boot(); tick(); flush()
             assert(not visible() and not QuestTargetsPatchNotes)
             NS.PatchNotes.Open()
@@ -78,6 +78,33 @@ class ConnectNoticeTests(unittest.TestCase):
             assert(bindingPopup.which=="QUESTTARGETS_MISSING_QUESTIEDB" and not visible())
             StaticPopup_Hide(bindingPopup.which); tick()
             assert(visible() and QuestTargetsNewsDB.onboarding=="done")
+        """)
+
+    def test_forever_missing_database_notice_gets_priority_at_login(self):
+        self.lua.execute("""
+            function GetBuildInfo() return "1.60.1", "71619", "", 16001 end
+            NS.Database.HasProvider=function() return false end
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            boot(); tick()
+            local db=assert(NS.UI.databaseNotice)
+            assert(db:IsShown() and not visible(), "announcement covers the database notice")
+            event("PLAYER_STARTED_MOVING"); tick()
+            assert(not db:IsShown() and visible())
+            click(QuestTargetsConnectNotice.ok); tick()
+            assert(not visible() and QuestTargetsNewsDB.connectNoticeSeen=="pre2-connect-v1")
+        """)
+
+    def test_forever_missing_database_notice_gets_priority_after_combat(self):
+        self.lua.execute("""
+            function GetBuildInfo() return "1.60.1", "71619", "", 16001 end
+            NS.Database.HasProvider=function() return false end
+            combat=true; boot()
+            assert(not visible() and NS.app.databaseNoticePending)
+            combat=false; event("PLAYER_REGEN_ENABLED"); tick()
+            local db=assert(NS.UI.databaseNotice)
+            assert(db:IsShown() and not visible(), "two dialogs after combat")
+            click(db.ok); tick()
+            assert(not db:IsShown() and visible())
         """)
 
     def test_combat_and_world_transitions_preserve_page_without_acknowledgment(self):
@@ -142,7 +169,7 @@ class ConnectNoticeTests(unittest.TestCase):
 
     def test_no_campaign_on_older_or_20_clients(self):
         self.lua.execute("""
-            for _,v in ipairs({"1.9.20", "2.0.0-alpha.7", "2.0.0", "1.9.210"}) do
+            for _,v in ipairs({"1.9.20", "1.9.21", "1.9.22", "2.0.0-alpha.7", "2.0.0", "1.9.230"}) do
                 version=v; boot(); tick(); flush()
                 assert(not QuestTargetsConnectNotice and not QuestTargetsNewsDB.connectNoticeSeen)
             end

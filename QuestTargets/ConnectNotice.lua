@@ -4,7 +4,7 @@ local L, Notes = NS.L, NS.PatchNotes
 local Notice = {}
 NS.ConnectNotice = Notice
 
-local VERSION, CAMPAIGN = "1.9.21", "pre2-connect-v1"
+local VERSION, CAMPAIGN = "1.9.23", "pre2-connect-v1"
 local TEXT, INSET = 560, 34
 local WIDTH = TEXT + 2 * INSET
 local ACTION_WIDTH = 132
@@ -460,6 +460,8 @@ end
 function Notice.TryPending()
     if not Notice.pending or Notice.loading or InCombatLockdown() or not NS.MasterMacro.DataReady(NS.app)
         or not UIParent:IsVisible() or NS.Tutorial.IsActive() or NS.Preferences.promptPending
+        -- Forever shows its QuestieDB notice outside the native popup stack.
+        or NS.app.databaseNoticePending or (NS.UI.databaseNotice and NS.UI.databaseNotice:IsShown())
         or editing() or Notes.ShownWindow() then return end
     local first = Notice.pending == "login"
     show(not first)

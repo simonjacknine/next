@@ -19,23 +19,30 @@ local function selectDatabaseLink(self)
     return true -- Keep the popup open for the native copy shortcut.
 end
 local function showMissingDatabase()
-    if Core.IsRetail() or NS.Database.HasProvider() or not StaticPopupDialogs or not StaticPopup_Show then return end
+    if Core.IsRetail() or NS.Database.HasProvider() then return end
     local isLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
     if app.db and app.db.masterAllModules ~= false and app.db.openXPIntegration ~= false
         and NS.OpenXP.Available() then return end
     if isLoaded and not isLoaded("RXPGuides")
         and (isLoaded("Polestar") or NS.RestedXP.FollowTheArrowAvailable()
             or NS.RestedXP.GuidelimeAvailable()) then return end
+    -- Forever's StaticPopupGamepad changes the protected input stack. A popup
+    -- opened with the mouse can still be active when the player switches to pad.
+    if NS.Gamepad.Forever() then
+        if InCombatLockdown() then app.databaseNoticePending = true; return end
+        UI.ShowDatabaseNotice(QUESTIEDB_URL)
+        return
+    end
+    if not StaticPopupDialogs or not StaticPopup_Show then return end
     local key = "QUESTTARGETS_MISSING_QUESTIEDB"
     local interface = GetBuildInfo and select(4, GetBuildInfo())
-    local forever = type(interface) == "number" and interface >= 16000 and interface < 17000
     local expansion = type(interface) == "number" and
         ((interface >= 20500 and interface < 20600 and "TBC")
             or (interface >= 50500 and interface < 50600 and "Mists"))
     local title = expansion and (NS.L("dbMissing") .. " (" .. expansion .. ")")
-        or NS.L(forever and "dbInstallForeverTitle" or "dbInstallTitle")
+        or NS.L("dbInstallTitle")
     local detail = expansion and NS.L("dbInstallExpansionText"):format("QuestieDB-" .. expansion .. ".zip")
-        or NS.L(forever and "dbInstallForeverText" or "dbInstallText")
+        or NS.L("dbInstallText")
     StaticPopupDialogs[key] = {
         text = title .. "\n\n" .. detail,
         button1 = NS.L("selectLink"),
@@ -147,7 +154,7 @@ function app:Refresh(forceResolution, zoneOnly)
         Scanner.Prune(allQuests, self.learned)
     end
     self.scanPending = false
-    Scanner.Scan(allQuests, self.learned)
+    Scanner.Scan(allQuests, self.learned, Core.RefreshSearchPlates(UI.master))
     self.resolutionCache = self.resolutionCache or {}
     rebuildEntries(self)
     if not (err or pending) then
@@ -180,8 +187,14 @@ function app:Schedule(scanOnly)
         self.scheduled = false
         if self.dirty or self.zoneDirty then
             self:Refresh(false, not self.dirty)
-        elseif self.scanPending and self:Scan() then
-            syncIntegrations(self)
+        elseif self.scanPending then
+            local rendered, plates = self:Scan()
+            if rendered then
+                syncIntegrations(self)
+            elseif plates then
+                -- Known names can appear without changing any quest data.
+                NS.RestedXP.SyncMaster(self)
+            end
         end
     end)
 end
@@ -215,7 +228,8 @@ function app:Scan()
     if not self.loggedIn or not self.allQuests or InCombatLockdown() or UI.moving or UI.resizing then return end
     self.scanPending = false
     local revision = NS.Proximity.QuestRevision()
-    local changed = Scanner.Scan(self.allQuests, self.learned)
+    local plates = Core.RefreshSearchPlates(UI.master)
+    local changed = Scanner.Scan(self.allQuests, self.learned, plates)
     if changed then
         rebuildEntries(self)
         renderEntries(self)
@@ -226,7 +240,7 @@ function app:Scan()
         self.renderedProximityRevision = revision
     end
     UI.UpdateStatus(self)
-    return false
+    return false, plates ~= nil
 end
 
 function app:Poll()
@@ -409,6 +423,10 @@ events:SetScript("OnEvent", function(_, event, loadedName, acceptedID)
         UI.StopMoving(app.db)
         app:Refresh(false)
         NS.Tutorial.OnRegen(app)
+        if app.databaseNoticePending then
+            app.databaseNoticePending = nil
+            showMissingDatabase()
+        end
         if NS.Preferences.promptPending then NS.Preferences.Prompt(false) end
         NS.ConnectNotice.TryPending()
     elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" then

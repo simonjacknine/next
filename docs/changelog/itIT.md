@@ -1,10 +1,23 @@
 # Next – Note di aggiornamento
 
-## 1.9.21 – Anteprima
+## 1.9.23 – Anteprima
 
 ### Annuncio di Next! 2.0
 - **Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.
 - Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.
+
+## 1.9.22 – 28 dicembre 2026
+
+### Ricerca dei bersagli
+- Se la ricerca non trova un bersaglio di una missione o di una guida, il **pulsante principale**, la sua scorciatoia e la **macro di Next!** riprovano quando compare la sua barra del nome. La ricerca degli altri bersagli continua mentre ti muovi.
+
+## 1.9.21 – 27 dicembre 2026
+
+### Ricerca dei bersagli
+- Se Next! non trova un bersaglio mentre ti muovi, al tentativo successivo cerca altri bersagli di missioni e guide. Il **pulsante principale**, la sua scorciatoia e la **macro di Next!** condividono i progressi della ricerca anche se **I miei bersagli** non aggiunge nomi.
+
+### WoW Forever
+- Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.
 
 ## 1.9.20 – 24 dicembre 2026
 

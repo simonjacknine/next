@@ -2,10 +2,23 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.21", date = "Vorschau", sections = {
+        { version = "1.9.23", date = "Vorschau", sections = {
                 { title = "Ankündigung zu Next! 2.0", items = {
                     "**Letztes Update der Reihe 1.x.** Heute musst du nichts ändern. Die Ankündigung erscheint einmal pro Account beim Login, auch bei abgeschalteten automatischen Patchnotes.",
                     "Mit **/qt 2.0** und **Was brauche ich für 2.0?** siehst du, welche optionalen Plugins zu deinen aktiven Addons passen. Ab dem nächsten Update brauchst du **Next! und Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28.12.2026", sections = {
+                { title = "Zielsuche", items = {
+                    "Nach einem Fehlversuch berücksichtigen der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** ein Quest- oder Guide-Ziel erneut, sobald sein Namensbalken erscheint. Beim Weiterlaufen bleiben die übrigen Ziele in der Suche.",
+                }},
+            }},
+        { version = "1.9.21", date = "27.12.2026", sections = {
+                { title = "Zielsuche", items = {
+                    "Findet Next! beim Laufen kein Ziel, prüft es beim nächsten Versuch weitere Quest- und Guide-Ziele. Der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** teilen sich den Suchfortschritt auch ohne **Meine Ziele**.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Fehlt **QuestieDB**, zeigt Next! beim Einloggen einen eigenen Hinweis. Im **Gamepad-Modus** schließt er sich, sobald du losläufst.",
                 }},
             }},
         { version = "1.9.20", date = "24.12.2026", sections = {
@@ -617,10 +630,23 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.21", date = "Preview", sections = {
+        { version = "1.9.23", date = "Preview", sections = {
                 { title = "Next! 2.0 announcement", items = {
                     "**Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.",
                     "Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "Dec 28, 2026", sections = {
+                { title = "Target search", items = {
+                    "If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.",
+                }},
+            }},
+        { version = "1.9.21", date = "Dec 27, 2026", sections = {
+                { title = "Target search", items = {
+                    "If a search misses while you’re moving, Next! tries more quest and guide targets on your next press. The **Master button**, its keybind and the **Next! macro** share your progress even when **My Targets** adds no names.",
+                }},
+                { title = "WoW Forever", items = {
+                    "If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.",
                 }},
             }},
         { version = "1.9.20", date = "Dec 24, 2026", sections = {
@@ -1232,10 +1258,23 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.21", date = "Vista previa", sections = {
+        { version = "1.9.23", date = "Vista previa", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
                     "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo mando**, el aviso se cierra en cuanto empiezas a moverte.",
                 }},
             }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
@@ -1847,10 +1886,23 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.21", date = "Aperçu", sections = {
+        { version = "1.9.23", date = "Aperçu", sections = {
                 { title = "Annonce de Next! 2.0", items = {
                     "**Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.",
                     "Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 décembre 2026", sections = {
+                { title = "Recherche de cibles", items = {
+                    "Si la recherche échoue, le **bouton principal**, son raccourci et la **macro Next!** réessaient de cibler la créature ou le PNJ de votre quête ou de votre guide dès que sa barre de nom apparaît. La recherche se poursuit parmi les autres cibles pendant vos déplacements.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 décembre 2026", sections = {
+                { title = "Recherche de cibles", items = {
+                    "Si Next! ne trouve pas de cible pendant que vous vous déplacez, la tentative suivante essaie d’autres cibles de quêtes et de guides. Le **bouton principal**, son raccourci et la **macro Next!** partagent la progression de la recherche même si **Mes cibles** n’ajoute aucun nom.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Si **QuestieDB** est absent, Next! affiche son propre message à la connexion. En **mode manette**, le message disparaît dès que tu te déplaces.",
                 }},
             }},
         { version = "1.9.20", date = "24 décembre 2026", sections = {
@@ -2462,10 +2514,23 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.21", date = "Önizleme", sections = {
+        { version = "1.9.23", date = "Önizleme", sections = {
                 { title = "Next! 2.0 duyurusu", items = {
                     "**Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.",
                     "Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 Aralık 2026", sections = {
+                { title = "Hedef arama", items = {
+                    "Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 Aralık 2026", sections = {
+                { title = "Hedef arama", items = {
+                    "Hareket ederken Next! hedef bulamazsa bir sonraki basışta diğer görev ve rehber hedeflerini dener. **Hedeflerim** listesinden yeni ad eklenmese bile **ana düğme**, kısayol tuşu ve **Next! makrosu** aynı aramayı kaldığı yerden sürdürür.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.",
                 }},
             }},
         { version = "1.9.20", date = "24 Aralık 2026", sections = {
@@ -3077,10 +3142,23 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.21", date = "预览", sections = {
+        { version = "1.9.23", date = "预览", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最后一次更新。** 今天无需任何更改。即使关闭自动更新说明，每个账号也会在登录时看到一次公告。",
                     "输入 **/qt 2.0** 查看与你已启用插件匹配的可选模块清单。下次更新需要同时安装 **Next! 和 Next! Connect**。",
+                }},
+            }},
+        { version = "1.9.22", date = "2026年12月28日", sections = {
+                { title = "目标搜索", items = {
+                    "如果没能选中任务或指南目标，**主按钮**、对应的快捷键和 **Next! 宏**会在该目标的姓名板出现时再次尝试。移动时仍会继续搜索其他目标。",
+                }},
+            }},
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "目标搜索", items = {
+                    "移动时如果没有找到目标，下次按键时 Next! 会继续尝试其他任务和指南目标。即使**我的目标**没有添加任何名称，**主按钮**、对应的快捷键和 **Next! 宏**也会共享搜索进度。",
+                }},
+                { title = "WoW Forever", items = {
+                    "如果缺少 **QuestieDB**，Next! 会在登录时显示自己的提示窗口。在**手柄模式**下，开始移动时窗口会自动关闭。",
                 }},
             }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
@@ -3692,10 +3770,23 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.21", date = "Prévia", sections = {
+        { version = "1.9.23", date = "Prévia", sections = {
                 { title = "Aviso sobre o Next! 2.0", items = {
                     "**Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.",
                     "Use **/qt 2.0** para consultar os plugins opcionais dos seus addons ativos. Na próxima atualização, você precisará de **Next! e Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
+                { title = "Busca de alvos", items = {
+                    "Se a busca não encontrar um alvo de missão ou guia, o **botão principal**, o atalho dele e a **macro do Next!** tentam de novo quando a placa de identificação do alvo aparece. A busca pelos outros alvos continua enquanto você se move.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 de dezembro de 2026", sections = {
+                { title = "Busca de alvos", items = {
+                    "Se o Next! não encontrar um alvo enquanto você se move, a próxima tentativa procura outros alvos de missões e guias. O **botão principal**, o atalho dele e a **macro do Next!** compartilham o progresso da busca mesmo quando **Meus alvos** não acrescenta nomes.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.",
                 }},
             }},
         { version = "1.9.20", date = "24 de dezembro de 2026", sections = {
@@ -3875,10 +3966,23 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.21", date = "Anteprima", sections = {
+        { version = "1.9.23", date = "Anteprima", sections = {
                 { title = "Annuncio di Next! 2.0", items = {
                     "**Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.",
                     "Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 dicembre 2026", sections = {
+                { title = "Ricerca dei bersagli", items = {
+                    "Se la ricerca non trova un bersaglio di una missione o di una guida, il **pulsante principale**, la sua scorciatoia e la **macro di Next!** riprovano quando compare la sua barra del nome. La ricerca degli altri bersagli continua mentre ti muovi.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 dicembre 2026", sections = {
+                { title = "Ricerca dei bersagli", items = {
+                    "Se Next! non trova un bersaglio mentre ti muovi, al tentativo successivo cerca altri bersagli di missioni e guide. Il **pulsante principale**, la sua scorciatoia e la **macro di Next!** condividono i progressi della ricerca anche se **I miei bersagli** non aggiunge nomi.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Se manca **QuestieDB**, Next! mostra un proprio avviso quando accedi al gioco. In **modalità gamepad**, l’avviso si chiude appena inizi a muoverti.",
                 }},
             }},
         { version = "1.9.20", date = "24 dicembre 2026", sections = {
@@ -4058,10 +4162,23 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.21", date = "미리 보기", sections = {
+        { version = "1.9.23", date = "미리 보기", sections = {
                 { title = "Next! 2.0 공지", items = {
                     "**1.x 마지막 업데이트입니다.** 지금은 변경할 필요가 없습니다. 자동 패치 노트를 꺼도 계정당 한 번 공지가 표시됩니다.",
                     "**/qt 2.0**으로 활성 애드온에 맞는 선택 플러그인을 확인하세요. 다음 업데이트부터 **Next!와 Next! Connect**가 필요합니다.",
+                }},
+            }},
+        { version = "1.9.22", date = "2026년 12월 28일", sections = {
+                { title = "대상 검색", items = {
+                    "퀘스트나 가이드 대상을 찾지 못한 경우, 대상의 이름표가 나타나면 **기본 버튼**, 해당 단축키, **Next! 매크로**로 다시 선택을 시도합니다. 이동 중에도 나머지 대상을 계속 검색합니다.",
+                }},
+            }},
+        { version = "1.9.21", date = "2026년 12월 27일", sections = {
+                { title = "대상 검색", items = {
+                    "이동 중에 대상을 찾지 못하면 다음에 누를 때 다른 퀘스트 및 가이드 대상을 검색합니다. **내 대상**에서 추가한 이름이 없어도 **기본 버튼**, 해당 단축키, **Next! 매크로**가 검색 진행 상황을 공유합니다.",
+                }},
+                { title = "WoW Forever", items = {
+                    "**QuestieDB**가 없으면 로그인할 때 Next! 자체 안내가 표시됩니다. **게임패드 모드**에서는 이동을 시작하면 안내가 자동으로 닫힙니다.",
                 }},
             }},
         { version = "1.9.20", date = "2026년 12월 24일", sections = {
@@ -4241,10 +4358,23 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.21", date = "プレビュー", sections = {
+        { version = "1.9.23", date = "プレビュー", sections = {
                 { title = "Next! 2.0 のお知らせ", items = {
                     "**1.x 最後の更新です。** 今は変更不要です。自動パッチノートがオフでもアカウントごとに一度だけお知らせが表示されます。",
                     "**/qt 2.0** で有効なアドオン用の任意プラグインを確認できます。次の更新から **Next! と Next! Connect** が必要です。",
+                }},
+            }},
+        { version = "1.9.22", date = "2026年12月28日", sections = {
+                { title = "ターゲット検索", items = {
+                    "クエストやガイドの対象が見つからなかった場合、そのネームプレートが表示されると、**メインボタン**、そのショートカットキー、**Next! マクロ**で再びその対象を探します。移動中もほかの対象の検索は続きます。",
+                }},
+            }},
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "ターゲット検索", items = {
+                    "移動中にターゲットが見つからなかった場合、次に押すと別のクエストやガイドの対象も検索します。**マイターゲット**から名前が追加されていなくても、**メインボタン**、そのショートカットキー、**Next! マクロ**で検索の進み具合を共有します。",
+                }},
+                { title = "WoW Forever", items = {
+                    "**QuestieDB** が見つからない場合、ログイン時に Next! 独自のお知らせが表示されます。**ゲームパッドモード**では、移動を始めると自動的に閉じます。",
                 }},
             }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
@@ -4424,10 +4554,23 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.21", date = "預覽", sections = {
+        { version = "1.9.23", date = "預覽", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最後一次更新。** 今天無需變更。即使關閉自動更新說明，每個帳號登入時也會看到一次公告。",
                     "輸入 **/qt 2.0** 查看適合已啟用插件的選用模組。下次更新需安裝 **Next! 和 Next! Connect**。",
+                }},
+            }},
+        { version = "1.9.22", date = "2026年12月28日", sections = {
+                { title = "目標搜尋", items = {
+                    "如果未能選取任務或指南目標，**主按鈕**、對應的快捷鍵和 **Next! 巨集**會在該目標的名條出現時再次嘗試。移動時仍會繼續搜尋其他目標。",
+                }},
+            }},
+        { version = "1.9.21", date = "2026年12月27日", sections = {
+                { title = "目標搜尋", items = {
+                    "移動時如果沒有找到目標，下次按鍵時 Next! 會繼續嘗試其他任務和指南目標。即使**我的目標**沒有新增任何名稱，**主按鈕**、對應的快捷鍵和 **Next! 巨集**也會共用搜尋進度。",
+                }},
+                { title = "WoW Forever", items = {
+                    "如果缺少 **QuestieDB**，Next! 會在登入時顯示自己的提示視窗。在**控制器模式**下，開始移動時視窗會自動關閉。",
                 }},
             }},
         { version = "1.9.20", date = "2026年12月24日", sections = {
@@ -4607,10 +4750,23 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.21", date = "Предварительный обзор", sections = {
+        { version = "1.9.23", date = "Предварительный обзор", sections = {
                 { title = "Анонс Next! 2.0", items = {
                     "**Последнее обновление ветки 1.x.** Сегодня ничего менять не нужно. Объявление появится один раз на учётную запись, даже если автопоказ описаний обновлений отключён.",
                     "Введите **/qt 2.0**, чтобы увидеть список плагинов для ваших активных аддонов. Со следующего обновления нужны **Next! и Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
+                { title = "Поиск целей", items = {
+                    "Если цель задания или путеводителя не нашлась, **главная кнопка**, её клавиша и **макрос Next!** повторят попытку, когда появится индикатор имени цели. Во время движения поиск остальных целей продолжится.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 декабря 2026 г.", sections = {
+                { title = "Поиск целей", items = {
+                    "Если во время движения Next! не нашёл цель, при следующем нажатии он проверит другие цели заданий и путеводителей. **Главная кнопка**, её клавиша и **макрос Next!** продолжают один и тот же поиск, даже если список **«Мои цели»** не добавил имён.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Если **QuestieDB** отсутствует, при входе в игру Next! показывает собственное уведомление. В **режиме геймпада** оно закрывается, как только персонаж начинает двигаться.",
                 }},
             }},
         { version = "1.9.20", date = "24 декабря 2026 г.", sections = {
@@ -4790,10 +4946,23 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.21", date = "Vista previa", sections = {
+        { version = "1.9.23", date = "Vista previa", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
                     "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+            }},
+        { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
+                }},
+            }},
+        { version = "1.9.21", date = "27 de diciembre de 2026", sections = {
+                { title = "Búsqueda de objetivos", items = {
+                    "Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.",
+                }},
+                { title = "WoW Forever", items = {
+                    "Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo de control**, el aviso se cierra en cuanto empiezas a moverte.",
                 }},
             }},
         { version = "1.9.20", date = "24 de diciembre de 2026", sections = {
@@ -4975,7 +5144,9 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.21"] = {types={{"added", "important"}}},
+    ["1.9.23"] = {types={{"added", "important"}}},
+    ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
+    ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
     ["1.9.19"] = {date="2026-12-23", types={{"added", "added", "added", "changed"}, {"fixed"}}},
     ["1.9.18"] = {date="2026-12-22", types={{"fixed"}, {"fixed"}}},
@@ -5040,13 +5211,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 18},
-    itIT = {locale = "enUS", translated = 18},
-    koKR = {locale = "enUS", translated = 18},
-    jaJP = {locale = "enUS", translated = 18},
-    zhTW = {locale = "enUS", translated = 18},
-    ruRU = {locale = "enUS", translated = 18},
-    esMX = {locale = "esES", translated = 18},
+    ptBR = {locale = "enUS", translated = 20},
+    itIT = {locale = "enUS", translated = 20},
+    koKR = {locale = "enUS", translated = 20},
+    jaJP = {locale = "enUS", translated = 20},
+    zhTW = {locale = "enUS", translated = 20},
+    ruRU = {locale = "enUS", translated = 20},
+    esMX = {locale = "esES", translated = 20},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

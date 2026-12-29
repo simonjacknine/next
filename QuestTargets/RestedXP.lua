@@ -255,6 +255,7 @@ end
 
 local function sameRanking(entry, previous)
     if not previous or previous.proximityRevision ~= Proximity.revision
+        or previous.searchKey ~= entry.searchKey
         or previous.sourceOrder ~= entry.sourceOrder or previous.preferredName ~= entry.preferredName
         or previous.title ~= entry.title or previous.mobCount ~= entry.mobCount then return false end
     for _, name in ipairs(entry.nameList) do
@@ -273,6 +274,20 @@ local function sameRanking(entry, previous)
         end
     end
     return true
+end
+
+-- Track the targets contributed by each source, independently of the order
+-- in which a moving player sees them. A friendly guide NPC and a hostile
+-- objective with the same name require different targeting rules.
+local function masterSearchKey(base, guides, personal)
+    if #guides.nameList == 0 and not personal then return base.searchKey end
+    local names = {}
+    for i, name in ipairs(guides.nameList) do
+        names[i] = (guides.finisherNames[name] and "f" or "m") .. name
+    end
+    table.sort(names)
+    return (base.searchKey or "") .. "\0" .. table.concat(names, "\n") .. "\0"
+        .. (personal and table.concat(personal, "\n") or "")
 end
 
 local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
@@ -366,6 +381,7 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
     local hasModules = hasSources or personal
     if base then
         if not hasModules and (not Proximity.position or base.noDistanceRevision == Proximity.revision) then return base end
+        entry.searchKey = masterSearchKey(base, entry, personal)
         if personal and not hasSources and (base.mobCount or 0) > 0 then
             -- Without distances use the usual mob / turn-in cursor pair.
             entry.mobCount = base.mobCount + #personal
@@ -383,15 +399,6 @@ local function rankedEntry(app, base, rxpTargets, rareEntry, previous)
     if #entry.nameList == 0 then return base end
     entry.sourceOrder = table.concat(entry.nameList, "\n")
     if sameRanking(entry, previous) then return previous end
-    if personal then
-        -- Identify a pass before distance sorting. A quest or guide change can
-        -- reassign a name without adding or removing it.
-        local roles = {}
-        for i, name in ipairs(entry.nameList) do
-            roles[i] = entry.personalNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
-        end
-        entry.searchKey = entry.sourceOrder .. "\0" .. table.concat(roles)
-    end
     Proximity.Order(entry)
     if base and not hasModules and not Proximity.EntryDistance(entry, entry.name) then
         base.noDistanceRevision = Proximity.revision
@@ -449,6 +456,21 @@ local function createBindingTarget()
     return button
 end
 
+function Integration.SyncMaster(app)
+    if InCombatLockdown() or not UI.master then return end
+    local entry = UI.master.entry
+    if not app.db.masterMacroEnabled then
+        -- A passive guide update must not overwrite an active button search
+        -- with the first page when there is no managed action-bar slot.
+        if UI.master.searchPass and entry and not Core.ValidCurrentTarget(entry) then
+            UI.ArmMaster(app, entry)
+        else
+            prepareCombatMacro(app, UI.master, "master")
+        end
+    end
+    NS.MasterMacro.Sync(app, entry)
+end
+
 function Integration.Sync(app, rareEntry)
     if InCombatLockdown() or not app.db or not UI.master then return end
     NS.AdventureGuide.Subscribe(app)
@@ -461,9 +483,7 @@ function Integration.Sync(app, rareEntry)
     local rxpTargets = readRestedTargets(rxp, UI.master.defaultEntry)
     if app.db.masterMacroEnabled then Proximity.Sample() end
     UI.master.entry = rankedEntry(app, UI.master.defaultEntry, rxpTargets, rareEntry, UI.master.entry)
-    -- Preserve passive guide refreshes on clients without a managed slot.
-    if not app.db.masterMacroEnabled then prepareCombatMacro(app, UI.master, "master") end
-    NS.MasterMacro.Sync(app, UI.master.entry)
+    Integration.SyncMaster(app)
     if rxp and not Integration.button then Integration.button = createBindingTarget() end
     local button = Integration.button
     if button then
