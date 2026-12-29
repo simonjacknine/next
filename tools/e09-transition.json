@@ -2,10 +2,10 @@
   "core": {
     "repository": "simonjacknine/next",
     "repositoryId": 1387105477,
-    "version": "2.0.0-alpha.11",
-    "file": "Next-2.0.0-alpha.11.zip",
-    "sha256": "7c59b373b6f72223721d2caf15992cdd32981df32d98a2580c0050506cefa62e",
-    "packagerSha256": "13c5c48844d5fff99926fcba839cc6051fc676099724064fb25b0ffc8fa7e280",
+    "version": "2.0.0-alpha.13",
+    "file": "Next-2.0.0-alpha.13.zip",
+    "sha256": "8e715ce8c84a60a1f34eaeac40eec3a374ade9a4e0f27c1d23918387bc8e3764",
+    "packagerSha256": "09683e59ccef797f7f8125504de2e33efa801cc25a86630f3f648f8112f67257",
     "assets": [
       "Textures/DividerBrassPin.tga",
       "Textures/DividerBronzeChain.tga",
@@ -32,7 +32,7 @@
     "repositoryId": 1508638491,
     "version": "1.0.0",
     "file": "NextConnect-1.0.0.zip",
-    "sha256": "064af690510306f8538344565de2bfeb3e888bf0f8c3c2bd9b17a908ab009c70",
+    "sha256": "e155c89c1bbc896b45158bbf66443b2ada5424437839992ed927a4d7281f1eca",
     "runtime": [
       "GazetteProvider.lua",
       "Init.lua",
@@ -42,10 +42,170 @@
       "ProviderBridge.lua",
       "OverlaySupport.lua",
       "Lifecycle.lua",
+      "IntegrationCatalog.lua",
       "IntegrationManager.lua",
       "ConnectAPI.lua"
     ],
     "basedOn": "37e245057a404479b43557ada8ce3c5d6bbc24c4",
     "localOnly": true
+  },
+  "openxp": {
+    "repository": "simonjacknine/next-for-openxp",
+    "repositoryId": 1508644358,
+    "version": "1.0.0",
+    "file": "NextOpenXP-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "7482e22591c546d4a464dc9fc9e9290d151a26de",
+    "localOnly": true,
+    "sha256": "64d10293d5423f78896e5e8d968808a6aab42b966bec0f491754a82b9bdf736b"
+  },
+  "questie": {
+    "repository": "simonjacknine/next-for-questie",
+    "repositoryId": 1508645505,
+    "version": "1.0.0",
+    "file": "NextQuestie-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Tracker.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "90b03789dcc71c2d5c762de15a14feffcfc70eb7",
+    "localOnly": true,
+    "sha256": "4b97b02fac8ea44c6e1eb8b7ada085bdbcfa3ae38595a6df554c2479246814c3"
+  },
+  "restedxp": {
+    "repository": "simonjacknine/next-for-restedxp",
+    "repositoryId": 1508639239,
+    "version": "1.0.0",
+    "file": "NextRestedXP-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Guide.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "40d1aecb4f7ab043e02edc44e54e04e3b80cda8b",
+    "localOnly": true,
+    "sha256": "fe6acf30baa180e87da11d714d6ee0d50882bdeaf80d895d2185864fe8841441"
+  },
+  "followthearrow": {
+    "repository": "simonjacknine/next-for-followthearrow",
+    "repositoryId": 1508641346,
+    "version": "1.0.0",
+    "file": "NextFollowTheArrow-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Guide.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "ec5b22a081863036a5d26f9b10bcd36e832e974f",
+    "localOnly": true,
+    "sha256": "0c605c8891ae77800b9b1fd3fae109e2959e3c12ee059c13a4f426fa6709659c"
+  },
+  "guidelime": {
+    "repository": "simonjacknine/next-for-guidelime",
+    "repositoryId": 1508642035,
+    "version": "1.0.0",
+    "file": "NextGuidelime-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Guide.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "26a9fd2d8c86945fda4e6bc1c1997ecc5bb2f0bf",
+    "localOnly": true,
+    "sha256": "098aa5549778bf24c14a2e5332e795f3f52e412842a48d016bba8d5c86c53e65"
+  },
+  "wowproguides": {
+    "repository": "simonjacknine/next-for-wowproguides",
+    "repositoryId": 1508643525,
+    "version": "1.0.0",
+    "file": "NextWoWPro-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Guide.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "ebf052a9ef65b3d366bf35bc9bbf28c9251e9f4a",
+    "localOnly": true,
+    "sha256": "115f9e1eed04563a445bcae9299eb857f5c30bec8e2ea6711d447589ab27305e"
+  },
+  "ellesmereui": {
+    "repository": "simonjacknine/next-for-ellesmereui",
+    "repositoryId": 1508646024,
+    "version": "1.0.0",
+    "file": "NextEllesmere-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Common.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "4c24366fea35ddd7a00396d90a573acfbd59671c",
+    "localOnly": true,
+    "sha256": "ca9d7b1cc13f8c902642d856d29339af2767104c51a58a69667152d7acc6c7bc"
+  },
+  "daylightui": {
+    "repository": "simonjacknine/next-for-daylightui",
+    "repositoryId": 1508705855,
+    "version": "1.0.0",
+    "file": "NextDaylightUI-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Common.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "01d82a233e50562b9b056dacfac7999a28677189",
+    "localOnly": true,
+    "sha256": "224321ae46d66e9c170210e987d8a9e119c6540f4d98618828660c76580e7975"
+  },
+  "rarescanner": {
+    "repository": "simonjacknine/next-for-rarescanner",
+    "repositoryId": 1508706989,
+    "version": "1.0.0",
+    "file": "NextRareScanner-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "6339d5727ece0fb82be0f5603be9041131d0dc97",
+    "localOnly": true,
+    "sha256": "d03ad9c75560e7a0ae1927ee8a5ec60ab12bd018e3baf3d03b0a2dce90235dd8"
+  },
+  "silverdragon": {
+    "repository": "simonjacknine/next-for-silverdragon",
+    "repositoryId": 1508707524,
+    "version": "1.0.0",
+    "file": "NextSilverDragon-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "d18cb9d5a9d0e30b0a6da84e4e1a4f3f4f540f07",
+    "localOnly": true,
+    "sha256": "7485d3a3e1a1260b23ce74dd03674d23aebed1bcb4a1b7612c8d727943dd53d0"
+  },
+  "bartender4": {
+    "repository": "simonjacknine/next-for-bartender4",
+    "repositoryId": 1508708661,
+    "version": "1.0.0",
+    "file": "NextBartender4-1.0.0.zip",
+    "runtime": [
+      "GazetteProvider.lua",
+      "Adapter.lua",
+      "Plugin.lua"
+    ],
+    "basedOn": "ebcd459d20f17ccd3ada5c8e80d0c8f97219b19a",
+    "localOnly": true,
+    "sha256": "a7b4676bb86abdd17b4fd2b9e1adc8844fdeba5508de4c26827e635d6daba079"
   }
 }

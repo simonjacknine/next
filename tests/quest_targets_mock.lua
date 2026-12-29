@@ -85,7 +85,8 @@ function methods:StartMoving() guard(self); self.moving = true end
 function methods:StopMovingOrSizing() guard(self); self.moving = false end
 function methods:SetText(value) self.text = value end
 function methods:GetText() return self.text end
-function methods:SetAutoFocus() end
+function methods:SetAutoFocus(value) self.autoFocus = value end
+function methods:HighlightText() self.highlighted = true end
 function methods:SetMaxLetters(value) self.maxLetters = value end
 function methods:HasFocus() return self.focused == true end
 function methods:SetFocus()

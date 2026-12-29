@@ -253,9 +253,23 @@ local function personalName(entry, name)
     return entry.personal or (entry.personalNames and entry.personalNames[name])
 end
 
+-- Use identical eligibility rules for live clicks and the out-of-combat
+-- fallback. Only keep names, never a plate token that can be recycled.
+local function plateTarget(entry, unit, names)
+    if not unit then return end
+    local name = Core.SafeName(UnitName(unit))
+    if not name or not names[name] then return end
+    local exists, dead = UnitExists(unit), UnitIsDeadOrGhost(unit)
+    local player, hostile = UnitIsPlayer(unit), UnitCanAttack("player", unit)
+    if not readable(exists) or not exists or not readable(dead) or dead
+        or not readable(player) or player or not readable(hostile) then return end
+    if hostile or (entry.finisherNames and entry.finisherNames[name])
+        or (hostile == false and personalName(entry, name)) then return name, hostile end
+end
+
 -- Rebuild on each hardware click: nameplate tokens can disappear or be reused.
 -- Never retain a token for combat targeting or estimate distance from list order.
-function Core.NextUnit(entry, entries, requireTap, rejectedName)
+function Core.NextUnit(entry, entries, requireTap, rejectedName, visible)
     if InCombatLockdown() or not entry or not entry.name or not C_NamePlate
         or not C_NamePlate.GetNamePlates then return end
     local keys, names, candidates, seen, rank = {}, {}, {}, {}, {}
@@ -276,23 +290,18 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
     for _, plate in pairs(C_NamePlate.GetNamePlates() or {}) do
         plateCount = plateCount + 1
         local unit = Core.NameplateUnit(plate)
-        if readable(unit) and type(unit) == "string" and unit:match("^nameplate%d+$") then
-            local exists, dead = UnitExists(unit), UnitIsDeadOrGhost(unit)
-            local player, hostile = UnitIsPlayer(unit), UnitCanAttack("player", unit)
-            if readable(exists) and exists and readable(dead) and not dead
-                and readable(player) and not player and readable(hostile) then
-                local name, guid = Core.SafeName(UnitName(unit)), UnitGUID and UnitGUID(unit)
-                local identity = readable(guid) and type(guid) == "string" and guid or unit
-                local questNPC = not hostile and entry.finisherNames and entry.finisherNames[name]
-                if name and names[name] and (hostile or questNPC or (hostile == false and personalName(entry, name)))
-                    and not seen[identity] then
-                    if not requireTap or Core.TapAvailable(unit) then
-                        seen[identity] = true
-                        candidates[#candidates + 1] = {unit = unit, guid = readable(guid) and guid or nil,
-                            friendly = not hostile, rank = rank[name], retryName = name == rejectedName}
-                    elseif name == entry.name then
-                        closestDenied = true
-                    end
+        local name, hostile = plateTarget(entry, unit, names)
+        if name then
+            local guid = UnitGUID and UnitGUID(unit)
+            local identity = readable(guid) and type(guid) == "string" and guid or unit
+            if not seen[identity] then
+                if not requireTap or Core.TapAvailable(unit) then
+                    seen[identity] = true
+                    if visible then visible[name] = true end
+                    candidates[#candidates + 1] = {unit = unit, guid = readable(guid) and guid or nil,
+                        friendly = not hostile, rank = rank[name], retryName = name == rejectedName}
+                elseif name == entry.name then
+                    closestDenied = true
                 end
             end
         end
@@ -318,47 +327,97 @@ function Core.NextUnit(entry, entries, requireTap, rejectedName)
     return candidates[1] and candidates[1].unit, candidates[1] and candidates[1].friendly, closestDenied
 end
 
--- Keep the successful page within a short walk. On a miss, finish searching
--- the remaining names on this map even if the player travels farther.
 local MIXED_STEP_YARDS = 15
+local SEARCH_IDLE_SECONDS, SEARCH_STEP_YARDS = 10, 40
 
 local function continuingPass(entry, state)
     local pass = state.searchPass
-    if not pass or pass.key ~= entry.searchKey or state.fallbackMobCount ~= entry.mobCount then return end
+    if not pass or pass.key ~= entry.searchKey or state.fallbackMobCount ~= entry.mobCount
+        or GetTime() - pass.lastPress >= SEARCH_IDLE_SECONDS then return end
     local old, now = state.fallbackPosition, NS.Proximity and NS.Proximity.position
     if old == now or (old and now and old.mapID == now.mapID and old.continent == now.continent) then
         return pass
     end
 end
 
+-- Share the existing scan's plate list, including guide-only sessions. A
+-- passive refresh can change what is armed, never which names were tried.
+function Core.RefreshSearchPlates(state)
+    local entry = state and state.entry
+    if not entry or InCombatLockdown() then return end
+    local pass = continuingPass(entry, state)
+    if not pass then return end
+    pass.visible = {}
+    if not C_NamePlate or type(C_NamePlate.GetNamePlates) ~= "function" then return end
+    local plates = C_NamePlate.GetNamePlates() or {}
+    for _, plate in pairs(plates) do
+        local name = plateTarget(entry, Core.NameplateUnit(plate), entry.names)
+        if name then pass.visible[name] = true end
+    end
+    return plates
+end
+
+-- One positional retry per pass, even when two nearby names repeatedly
+-- trade places. A read-only preview never consumes this allowance.
+local function retryFirst(entry, state, pass, live)
+    if pass.rechecked or not entry.distanceOrder or not pass.tried[entry.name] then return false end
+    if not live and pass.first ~= entry.name then return true end
+    return not entry.mixedPersonal and NS.Proximity
+        and NS.Proximity.MovedFrom(state.fallbackPosition, SEARCH_STEP_YARDS)
+end
+
 -- Reading the next page (e.g. to pre-arm a slot) must not spend a click.
--- All Master inputs use the same cursor and invalidate it on the same move.
-function Core.SearchStart(entry, state)
-    if not state or not entry then return end
-    -- The mob/turn-in split determines page boundaries even if names match.
-    if state.fallbackMobCount ~= entry.mobCount then return end
+function Core.SearchStart(entry, state, visible)
+    if not state or not entry or state.fallbackMobCount ~= entry.mobCount then return end
     local proximity = NS.Proximity
     if proximity then
         proximity.Order(entry)
         local pass = continuingPass(entry, state)
-        if state.proximityKey ~= entry.proximityKey then
-            -- A numeric cursor no longer identifies the same names after a re-sort.
-            if pass and entry.distanceOrder then return nil, nil, pass.tried end
-            return
+        if state.searchPass and not pass then return end
+        if pass then
+            -- A visible name missed while off-plate gets one extra chance per
+            -- pass. A still-visible miss must not trap the search on page one.
+            local plates = visible or pass.visible
+            for i, name in ipairs(entry.nameList) do
+                if plates[name] and not pass.seen[name] and (i == 1 or pass.tried[name]) then
+                    if entry.distanceOrder then return nil, nil, pass.tried, name end
+                    -- Without spawn distances, use the existing split cursor.
+                    -- A negative finisher index reserves the next click for it.
+                    if entry.mobCount and i > entry.mobCount then
+                        return state.fallbackIndex, -(i - entry.mobCount)
+                    end
+                    return i
+                end
+            end
         end
+        if pass and entry.distanceOrder then
+            if retryFirst(entry, state, pass, visible) then return nil, nil, pass.tried, entry.name end
+            -- Only a stable ordering can reuse the cursor after a page wraps.
+            local cursor = state.proximityKey == entry.proximityKey and state.fallbackIndex or nil
+            return cursor, nil, pass.tried
+        end
+        if state.proximityKey ~= entry.proximityKey then return end
         if not pass and proximity.MovedFrom(state.fallbackPosition, entry.mixedPersonal and MIXED_STEP_YARDS) then return end
     end
     return state.fallbackIndex, state.fallbackFinisherIndex
 end
 
-function Core.SetSearchStart(entry, state, index, finisher, macro)
+function Core.SetSearchStart(entry, state, index, finisher, macro, visible)
     local pass
     if entry.searchKey and macro and index and #entry.nameList > 1 then
-        pass = continuingPass(entry, state) or {key=entry.searchKey, tried={}, count=0}
+        pass = continuingPass(entry, state)
+        if not pass then
+            pass = {key=entry.searchKey, tried={}, seen={}, count=0}
+        elseif retryFirst(entry, state, pass, visible) then
+            pass.rechecked = true
+        end
+        pass.first, pass.lastPress = entry.name, GetTime()
+        pass.visible = visible or pass.visible or {}
         -- Only count commands that fit the actual secure page, including the
         -- gamepad's unconditional first name and compact single-name fallback.
         for target in macro:gmatch("/targetexact ([^\n]+)") do
             local name = target:gsub("^%[noexists%] ", "")
+            if pass.visible[name] then pass.seen[name] = true end
             if entry.names[name] and not pass.tried[name] then
                 pass.tried[name] = true
                 pass.count = pass.count + 1
@@ -377,7 +436,8 @@ end
 -- in PostClick or the matching macro callback. A stale edit never spends it.
 function Core.BeginSearch(attempt)
     if not attempt or attempt.click ~= Core.lastClick then return end
-    Core.SetSearchStart(attempt.entry, attempt.state, attempt.nextIndex, attempt.nextFinisher, attempt.macro)
+    Core.SetSearchStart(attempt.entry, attempt.state, attempt.nextIndex,
+        attempt.nextFinisher, attempt.macro, attempt.visible)
     Core.pendingSearch = attempt
 end
 
@@ -406,14 +466,15 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         rejectedName = Core.SafeName(UnitName("target"))
         validCurrent = false
     end
+    local visible = entry.searchKey and {} or nil
     local unit, friendly, closestDenied
     if not (keepCurrent and validCurrent) then
-        unit, friendly, closestDenied = Core.NextUnit(entry, entries, requireTap, rejectedName)
+        unit, friendly, closestDenied = Core.NextUnit(entry, entries, requireTap, rejectedName, visible)
     end
-    -- A visible but farther guide target must not jump the coordinate order
-    -- when acquiring a target. Let the ordered macro also try names off-plate.
+    -- Keep distance priority on acquisition. During a pass use the ordered
+    -- search even for the first name so a visible miss cannot reset progress.
     if entry.distanceOrder and not validCurrent and unit and not (rejectedName or closestDenied)
-        and Core.SafeName(UnitName(unit)) ~= entry.name then
+        and (Core.SafeName(UnitName(unit)) ~= entry.name or (state and continuingPass(entry, state))) then
         unit, friendly = nil, nil
     end
     Core.lastClick.validCurrent = validCurrent
@@ -434,14 +495,14 @@ function Core.ClickMacro(entry, entries, settings, state, preserveEntry, positio
         return currentTargetFeedback(preserveEntry, settings)
     end
     if not validCurrent and not unit then
-        local startIndex, finisherIndex, tried = Core.SearchStart(entry, state)
+        local startIndex, finisherIndex, tried, retry = Core.SearchStart(entry, state, visible)
         if rejectedName and entry.nameList and entry.nameList[startIndex or 1] == rejectedName then
             startIndex = (startIndex or 1) % #entry.nameList + 1
         end
         local macro, nextIndex, nextFinisher, pageStart =
-            Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried)
+            Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried, retry)
         if state then
-            local attempt = {state = state, entry = entry, macro = macro,
+            local attempt = {state = state, entry = entry, macro = macro, visible = visible,
                 startIndex = pageStart or startIndex, finisherIndex = finisherIndex,
                 nextIndex = nextIndex, nextFinisher = nextFinisher,
                 proximityKey = entry.proximityKey, click = Core.lastClick, requireTap = requireTap}
@@ -597,7 +658,7 @@ local function macroNames(entry, room, targetLine)
     return names
 end
 
-local function entryPage(entry, settings, startIndex, finisherIndex, budget, tried)
+local function entryPage(entry, settings, startIndex, finisherIndex, budget, tried, retry)
     if not entry or not entry.name then return end
     if not entry.names then return Core.Macro(entry.name, settings, entry.personal, budget) end
     budget = budget or Core.MACRO_BYTES
@@ -672,8 +733,18 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget, tri
     local index = type(startIndex) == "number" and ((startIndex - 1) % count + 1) or 1
     local names = macroNames(entry, budget - #commands - #tail, targetLine)
     if tried then
-        for i, name in ipairs(names) do
-            if not tried[name] then index = i; break end
+        for offset = 0, count - 1 do
+            local i = (index + offset - 1) % count + 1
+            local name = names[i]
+            if name == retry or (not retry and not tried[name]) then
+                -- An unrepresentable name is never in the executed macro.
+                -- Do not let it restart every page at the same successor.
+                if #commands + #targetLine(name) + #tail <= budget or Core.Macro(name, settings,
+                    personalName(entry, name), budget, entry.hostileOnlyNames and entry.hostileOnlyNames[name]) then
+                    index = i
+                    break
+                end
+            end
         end
     end
     -- If this page succeeds, reacquire from where the re-ranked search began.
@@ -707,14 +778,14 @@ local function entryPage(entry, settings, startIndex, finisherIndex, budget, tri
     return commands .. tail, index, nil, pageStart
 end
 
-function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried)
+function Core.EntryMacro(entry, settings, startIndex, finisherIndex, budget, tried, retry)
     -- A single name can exceed the remaining bytes even in compact mode.
     -- Follow the same cursors as a missed page, including alternating roles.
     -- Bound retries when no complete candidate fits; never split a UTF-8 name.
     local remaining
     repeat
-        local macro, nextIndex, nextFinisher, pageStart = entryPage(entry, settings, startIndex, finisherIndex, budget, tried)
-        tried = nil
+        local macro, nextIndex, nextFinisher, pageStart = entryPage(entry, settings, startIndex, finisherIndex, budget, tried, retry)
+        tried, retry = nil, nil
         if macro and settings and settings.startEmpty then
             -- The first name on this page is unconditional. Later names must
             -- still respect a successful match, including on rotated pages.

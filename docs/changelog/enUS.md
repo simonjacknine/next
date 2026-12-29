@@ -9,6 +9,19 @@ Player-facing changes, newest version first. Historical installation notes apply
 - The welcome window appears once per account. Use **/qt 2.0** to see your installed addons and which optional plugins are missing.
 - Missed the **2.0 announcement**? You can read it in the welcome window.
 
+## 1.9.22 – Dec 28, 2026
+
+### Target search
+- If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.
+
+## 1.9.21 – Dec 27, 2026
+
+### Target search
+- If a search misses while you’re moving, Next! tries more quest and guide targets on your next press. The **Master button**, its keybind and the **Next! macro** share your progress even when **My Targets** adds no names.
+
+### WoW Forever
+- If **QuestieDB** is missing, Next! shows its own notice when you log in. In **gamepad mode**, the notice closes as soon as you start moving.
+
 ## 1.9.20 – Dec 24, 2026
 
 ### My Targets

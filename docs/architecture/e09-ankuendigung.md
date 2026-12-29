@@ -2,7 +2,7 @@
 
 [Roadmap #156](https://github.com/simonjacknine/next/issues/156) · [Interaktiver Fensterentwurf](e09-login.html) · [Installationsmatrix](e09.md) · [Projektübersicht](e09-curseforge.md)
 
-Die letzte **1.9.21-Vorschau** läuft mit den bisherigen Integrationen. Die **2.0.0-alpha.11** enthält ein [eigenes Willkommensfenster](#willkommen-in-20) und die Starthilfe für fehlendes Connect. Die beiden Pakete sind getrennte Teststände. Die Webseite zeigt Beispielprofile in Deutsch und Englisch. Das Addon hat 13 Sprachen und ermittelt das Profil lokal.
+Die letzte **1.9.23-Vorschau** läuft mit den bisherigen Integrationen. Die **2.0.0-alpha.13** enthält ein [eigenes Willkommensfenster](#willkommen-in-20) und die Starthilfe für fehlendes Connect. Die beiden Pakete sind getrennte Teststände. Die Webseite zeigt Beispielprofile in Deutsch und Englisch. Das Addon hat 13 Sprachen und ermittelt das Profil lokal.
 
 ## Deutsch · Ankündigung
 
@@ -86,14 +86,14 @@ Using **CurseForge, WowUp, or Wago**? Next! Connect should install automatically
 
 **Beim ersten erfolgreichen Login mit Next! 2.0 und Next! Connect** erscheint ein eigenes Fenster. Es erklärt, dass die gewohnte Zielauswahl mit beiden Addons funktioniert. Für die Anbindung anderer Addons gibt es jetzt eigene optionale Plugins. QuestieDB und Addon Gazette bleiben direkt unterstützt. Über `/nextconnect` verwalten Spieler ihre Plugins. `/qt 2.0` öffnet die Meldung erneut.
 
-- „Ankündigung zu 2.0 verpasst?“ öffnet unten links die archivierte Ankündigung aus 1.9.21. Die Grafik verwendet die bereits ermittelte Addon-Liste. „Zurück“, X, Escape und die Gamepad-Zurücktaste führen zur selben Seite der Liste zurück. Das Nachlesen ändert weder den Lesestatus der Begrüßung noch den der Vorankündigung.
-- Das Fenster funktioniert auch nach einem direkten Update von 1.9.20, nach gelesener Vorankündigung und mit abgeschalteten automatischen Patchnotes. Der erfolgreiche Start setzt weder `connectNoticeSeen` noch `seenVersion`.
+- „Ankündigung zu 2.0 verpasst?“ öffnet unten links die archivierte Ankündigung aus 1.9.23. Die Grafik verwendet die bereits ermittelte Addon-Liste. „Zurück“, X, Escape und die Gamepad-Zurücktaste führen zur selben Seite der Liste zurück. Das Nachlesen ändert weder den Lesestatus der Begrüßung noch den der Vorankündigung.
+- Das Fenster funktioniert auch nach einem direkten Update von 1.9.22, nach gelesener Vorankündigung und mit abgeschalteten automatischen Patchnotes. Der erfolgreiche Start setzt weder `connectNoticeSeen` noch `seenVersion`.
 - Nach Login, geladenen Variablen und Betreten der Welt wartet das Fenster auf einen freien Moment. Tutorial, Profilfrage, Datenbankhinweis, Texteingabe und Patchnotes haben Vorrang. Kampf und Ladebildschirm unterbrechen das Fenster. Der vorhandene Sekundentakt greift nur ein, solange die Anzeige noch aussteht.
 - Erst „Verstanden“, X, Escape oder die Gamepad-Zurücktaste in der Hauptansicht speichern die Version in `QuestTargetsNewsDB.connectWelcomeSeen`. Das gilt für alle Charaktere mit denselben accountweiten Daten. Das Fenster ersetzt die automatischen Patchnotes dieser Version. Spätere Updates beachten wieder die normale Einstellung.
 - Connect liefert über `GetIntegrationInventory()` beim Öffnen die installierten unterstützten Addons. WoW meldet über `C_AddOns.DoesAddOnExist` auch deaktivierte Addons. Für den Aktivierungsstatus eines Plugins prüft Connect gegebenenfalls `C_AddOns.GetAddOnEnableState` mit der aktuellen Spieler-GUID. Die Liste und die GUID werden nicht gespeichert.
 - Die Tabelle zeigt Addon, exakten Paketnamen und Status. Fehlende Plugins stehen oben. Mausrad oder Pfeile blättern durch jeweils sechs Zeilen. Die Anzeige liest keine externen Addon-Daten beim Blättern. Sie öffnet keine Links, kopiert nichts und ändert keine Einstellungen.
 - „Aktiv“ setzt eine aktive Integration voraus. „Installiert“ bestätigt nur, dass das Plugin vorhanden ist. Bei „Deaktiviert“ ist es in Connect oder für den Charakter ausgeschaltet. „Integriert“ kennzeichnet QuestieDB und Addon Gazette.
-- „Fehlt“ erscheint bei bestätigtem Fehlen auf einem unterstützten Client. Die 18 Plugins sind derzeit nur für Forever vorgesehen. Auf anderen Clients erscheint bei fehlendem Plugin „Nicht verfügbar“. Bei unklarer Installation erscheint „Unbekannt“. Ein älteres Connect ohne die Listenfunktion erhält einen Aktualisierungshinweis.
+- „Fehlt“ erscheint bei bestätigtem Fehlen auf einem unterstützten Client. Die [Client-Matrix](e09-clients.md) bestimmt die Verfügbarkeit für jedes Plugin. Auf anderen Clients erscheint bei fehlendem Plugin „Nicht verfügbar“. Bei unklarer Installation erscheint „Unbekannt“. Ein älteres Connect ohne die Listenfunktion erhält einen Aktualisierungshinweis.
 - Die Stummschaltung von Chathinweisen bleibt wirksam. In der Bestandsliste sind auch diese Addons sichtbar.
 - Nur das modulare Paket lädt `ConnectAnnouncement.lua` und `ConnectWelcome.lua` nach `ConnectRequired.lua`. Fehlt Connect, bleibt die Willkommensmeldung bis zum erfolgreichen Start ausstehend.
 
@@ -105,12 +105,12 @@ Lua-5.1-Simulation mit den gepackten Addons auf den Interfaces 11509, 16001, 205
 
 1. **Nur Next!** Beim Login erscheint einmal eine Hilfe im Spiel und im Chat. `/qt` öffnet die Hilfe wieder. Ohne erfolgreichen Connect-Start bleiben Makros und gespeicherte Einstellungen unberührt.
 2. **Next! Connect deaktiviert** Die Schaltfläche aktiviert Connect nur für den aktuellen Charakter. Das Spiel lädt die Oberfläche erst nach bestätigter Aktivierung neu. Bei fehlender API oder nicht lesbarer Spielerkennung bleibt die manuelle Hilfe. Für inkompatible Versionen erscheint ein Aktualisierungshinweis.
-3. **Beide aktiv** Der normale Start und die gewohnte Zielauswahl funktionieren ohne optionale Plugins. Die neue Meldung erklärt den Wechsel und zeigt den Status der Plugins zu installierten Addons. Zusätzlich zeigt Connect einmal pro Account und fehlendem Plugin einen Chat-Hinweis. Das gilt derzeit für Forever, die einzige in den 18 Plugin-Manifesten freigegebene Variante. `/nextconnect mute Questie` unterdrückt den Hinweis für Questie. `/nextconnect unmute Questie` erlaubt wieder einen Hinweis beim nächsten Login. Vorhandene deaktivierte Plugins lösen keine Downloadempfehlung aus.
-4. **Rückwechsel** In einer Testkopie auf 1.9.21 zurückwechseln. Eigene Ziele, persönliche Makros, Tasten, gemeinsame Einstellungen und den Lesestatus auf zwei Charakteren vergleichen.
+3. **Beide aktiv** Der normale Start und die gewohnte Zielauswahl funktionieren ohne optionale Plugins. Die neue Meldung erklärt den Wechsel und zeigt den Status der Plugins zu installierten Addons. Zusätzlich zeigt Connect einmal pro Account und fehlendem Plugin einen Chat-Hinweis. Die [Client-Matrix](e09-clients.md) legt fest, welche Plugins der jeweilige Client anbietet. `/nextconnect mute Questie` unterdrückt den Hinweis für Questie. `/nextconnect unmute Questie` erlaubt wieder einen Hinweis beim nächsten Login. Vorhandene deaktivierte Plugins lösen keine Downloadempfehlung aus.
+4. **Rückwechsel** In einer Testkopie auf 1.9.23 zurückwechseln. Eigene Ziele, persönliche Makros, Tasten, gemeinsame Einstellungen und den Lesestatus auf zwei Charakteren vergleichen.
 
 ## Vor einer Veröffentlichung
 
-- Die [CurseForge-Projekte](e09-curseforge.md) anlegen und die bestätigte Projekt-ID und den Slug von Connect eintragen. Das 2.0-Uploadskript setzt die Pflichtbeziehung und verweigert ohne gültige Angaben den Upload. Die TOC nutzt `OptionalDeps: NextConnect, QuestieDB`, damit WoW die Starthilfe bei fehlendem Connect laden kann.
+- Die [CurseForge-Projekte](e09-curseforge.md) anlegen und die bestätigte Projekt-ID und den Slug von Connect eintragen. Das 2.0-Uploadskript setzt die Pflichtbeziehung und verweigert ohne gültige Angaben den Upload. Nur die Diagnose-Alpha nutzt `OptionalDeps: NextConnect, QuestieDB`. Die [reguläre 2.0-TOC](e09-installation.md) verlangt NextConnect bereits vor dem Start des Core. Die Installationshilfe muss daher auch außerhalb des Spiels verfügbar sein.
 - In Wago die entsprechende Pflichtbeziehung am Projekt eintragen. Neuinstallation und Update von 1.x auf 2.0 in CurseForge, WowUp und Wago tatsächlich prüfen. Die automatische Installation ist noch offen.
 - Das Starter-ZIP auf GitHub neben den Einzelpaketen bereitstellen. Für den Einzelupload an CurseForge nur das geprüfte Core-ZIP verwenden.
 - Die Aussagen zu automatischen Downloads und die unterstützten Spielversionen vor Freigabe mit den Plattformen abgleichen. Eine Ingame-Abnahme und die Veröffentlichung stehen aus.

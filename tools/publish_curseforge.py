@@ -76,6 +76,37 @@ def archive_name(version, revision=''):
     return f"{release_name(version).replace(' ', '')}-{version}{revision}.zip"
 
 
+def verify_modular_core(toc, names):
+    """Validate the actual tag asset before either GitHub or CurseForge gets it."""
+    dependencies = []
+    scripts = []
+    for line in map(str.strip, toc.splitlines()):
+        if line.startswith('##'):
+            key, _, value = line[2:].partition(':')
+            key = key.strip().lower()
+            if key in {'dependencies', 'optionaldeps', 'deps', 'requireddeps',
+                       'requireddependencies', 'optionaldependencies'}:
+                dependencies.append((key, value.strip()))
+        elif line and not line.startswith('#'):
+            scripts.append(line.replace('\\', '/'))
+    if sorted(dependencies) != [('dependencies', 'NextConnect'), ('optionaldeps', 'QuestieDB')]:
+        raise PublishError('2.0 requires NextConnect and only QuestieDB as an optional dependency.')
+    order = ['ConnectResources.lua', 'RareHover.lua', 'FarmActions.lua', 'API.lua',
+             'GuideQueries.lua', 'ConnectPicker.lua', 'ConnectRequired.lua',
+             'ConnectAnnouncement.lua', 'ConnectWelcome.lua', 'Main.lua']
+    lua = {name for name in names if name.lower().endswith('.lua')}
+    if ([s for s in scripts if s in order] != order or len(scripts) != len(set(scripts))
+            or lua != {'QuestTargets/' + s for s in scripts if s.lower().endswith('.lua')}
+            or any('QuestTargets/' + s not in names for s in [*scripts, 'LICENSE'])):
+        raise PublishError('Missing or misplaced modular Core files.')
+    legacy = {'ShortestPath', 'Bartender', 'OpenXP', 'RestedXP', 'AdventureGuide', 'WoWPro',
+              'QuestieTracker', 'EllesmereTracker', 'FlareUITracker', 'OneMoreQuestTracker',
+              'DaylightUITracker', 'QuestonTracker', 'RareScanner', 'ItemTree'}
+    forbidden = {name.casefold() + '.lua' for name in legacy}
+    if any(PurePosixPath(name).name.casefold() in forbidden for name in names):
+        raise PublishError('Legacy integration in modular Core archive.')
+
+
 def verify_asset(path, version, checksums, interfaces, revision=''):
     expected_name = archive_name(version, revision)
     if path.name != expected_name or checksums.get(path.name) != hashlib.sha256(path.read_bytes()).hexdigest():
@@ -99,6 +130,8 @@ def verify_asset(path, version, checksums, interfaces, revision=''):
             supported = set(re.split(r',\s*', declared[1].strip())) if declared else set()
             if not {str(interface) for interface in interfaces} <= supported:
                 raise PublishError('ZIP does not support every pinned client interface.')
+            if int(version.split('.')[0]) >= 2:
+                verify_modular_core(toc, names)
             if 'QuestTargets/Bindings.xml' not in names:
                 raise PublishError('ZIP is missing native keybindings.')
     except (zipfile.BadZipFile, KeyError, UnicodeError) as exc:
@@ -106,7 +139,7 @@ def verify_asset(path, version, checksums, interfaces, revision=''):
 
 
 def companion_relations(version, catalog):
-    """The 2.x manager dependency is independent of WoW's optional load order."""
+    """The 2.x manager dependency must match the required WoW dependency."""
     if int(version.split('.')[0]) < 2:
         return {}
     core, companion = catalog['core'], catalog['connect']

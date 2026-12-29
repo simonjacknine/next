@@ -1,4 +1,4 @@
--- Read-only replay of the 1.9.21 announcement. The 2.0 welcome window
+-- Read-only replay of the pre-2.0 announcement. The 2.0 welcome window
 -- owns navigation and the addon list. No login listener or saved state here.
 local _, NS = ...
 if NS.engineBlocked then return end

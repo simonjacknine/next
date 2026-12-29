@@ -1,5 +1,6 @@
 """Exercise the actual E04 addon load order, using product directories or verified ZIPs."""
 import json
+import os
 from argparse import ArgumentParser
 from pathlib import Path
 import tempfile
@@ -11,9 +12,25 @@ from test_quest_targets_master_macro import MasterMacroTests
 from test_quest_targets_questie import QuestieTrackerTests
 
 
-def plugin(lua, path, host, key=None):
+def product_catalog():
     root = Path(__file__).resolve().parents[1]
     catalog = json.loads((root / "tools/packages.json").read_text())
+    if os.environ.get("NEXT_E09_ARCHIVE") == "1":
+        for spec in catalog.values():
+            if spec.get("host"):
+                spec["flavors"] = {"Forever": spec["flavors"]["Forever"]}
+    return catalog
+
+
+CATALOG = product_catalog()
+
+
+def supports(key, interface):
+    return any(c["interface"] == interface for c in CATALOG[key]["flavors"].values())
+
+
+def plugin(lua, path, host, key=None):
+    catalog = CATALOG
     spec = catalog[key or host.lower()]
     name = spec["directory"]
     assert spec["host"] == host and spec["apiRequires"]["connect"]["major"] == catalog["connect"]["apiExports"]["connect"]
@@ -37,7 +54,9 @@ def plugin(lua, path, host, key=None):
 
     toc = read(spec["toc"]).decode().splitlines()
     assert "## Dependencies: " + dependencies in toc
-    assert "## Interface: " + str(spec["flavors"]["Forever"]["interface"]) in toc
+    interfaces = next(row for row in toc if row.startswith("## Interface: ")).split(": ", 1)[1]
+    declared = {build["interface"] for build in spec["flavors"].values()}
+    assert set(map(int, interfaces.split(","))) == declared, key
     optional = [host, *spec.get("hostAliases", [])]
     assert "## OptionalDeps: " + ", ".join(optional) in toc
     lua.execute("addon={}")
@@ -49,6 +68,9 @@ def plugin(lua, path, host, key=None):
         local id, capability=...
         assert(peer.byId[id] and peer.byId[id].capability==capability,id)
     """, "jacknine.next." + name[4:].lower(), spec["requiredCapabilities"][0])
+    descriptor = lua.globals().peer.byId["jacknine.next." + name[4:].lower()]
+    assert set(descriptor.interfaces.keys()) == declared, key
+    assert list(descriptor.hosts.values()) == optional, key
 
 
 # Use the same geometry fixture that tests the standalone tracker, with the
@@ -201,9 +223,19 @@ def coexistence(products):
     for pin in (11509, 20506, 50504, 120107):
         lua = session(products, interface=pin)
         lua.execute("""
-            assert(state("questie")=="UNSUPPORTED" and state("openxp")=="UNSUPPORTED")
-            assert(not b and not changed and rowReads==0 and guideReads==0)
-        """)
+            local tracker,guide=...
+            assert(state("questie")==(tracker and "ACTIVE" or "UNSUPPORTED"))
+            assert(state("openxp")==(guide and "ACTIVE" or "UNSUPPORTED"))
+            if tracker then
+                assert(b and b:IsShown() and rowReads>0)
+                q.view:GetScript("OnVerticalScroll")(q.view,0)
+                assert(b:IsShown())
+            else
+                assert(not b and rowReads==0)
+            end
+            if guide then assert(changed and guideReads>0 and master.entry.names.Hogger)
+            else assert(not changed and guideReads==0) end
+        """, supports("questie",pin), supports("openxp",pin))
     lua = session(products, late=True)
     lua.execute("""
         assert(state("questie")=="MISSING_HOST" and state("openxp")=="MISSING_HOST")

@@ -6,7 +6,11 @@
 
 1. **NEXT! Connect** zuerst anlegen. Die fünf Clientlinien der Basis erst nach Freigabe der jeweiligen Builds auswählen. Connect darf keine Pflichtbeziehung zurück zu Next! erhalten.
 2. **Next!** behält das [bestehende Projekt 1709717](https://www.curseforge.com/wow/addons/next) und den Ordner `QuestTargets`. Die Pflichtbeziehung zu Connect gilt erst für die neue 2.0-Datei. Der vorherige 1.9.x-Stand muss eigenständig bleiben.
-3. **18 Plugins** jeweils separat für Forever vorbereiten. Jedes benötigt Next! und Connect. Die passende externe Erweiterung muss für die Funktion vorhanden sein. Ihre automatische Installation ist kein Bestandteil dieses Tests. Addon Gazette bleibt optional. Beim Questie-Plugin ist auch Questie als optionale CurseForge-Beziehung vorgesehen.
+3. **18 Plugins** jeweils separat für die im Produktmanifest vorgesehenen [Clients](e09-clients.md) vorbereiten. Vor der Veröffentlichung pro Client das Fremdaddon im Spiel prüfen und die passende CurseForge-Dateiversion bestätigen. Jedes benötigt Next! und Connect. Die passende externe Erweiterung muss für die Funktion vorhanden sein. Ihre automatische Installation ist kein Bestandteil dieses Tests. Addon Gazette bleibt optional. Beim Questie-Plugin ist auch Questie als optionale CurseForge-Beziehung vorgesehen.
+
+## Kompatibilität auf beiden Projektseiten
+
+Bei jeder Veröffentlichung die [gemeinsame Spielermatrix](../curseforge-compatibility.md) für Next! und Next! Connect anhand der [Release-Prüfung](e09-installation.md#wiederholen) aktualisieren. Den Text erst mit der passenden Version auf beiden Projektseiten veröffentlichen. Die Tabelle nach dem Einfügen im CurseForge-Editor einschließlich Spalten, Links und vorläufiger Unterstützung prüfen. Die Beschreibung der 1.9.x-Version bleibt bis zur Umstellung bestehen.
 
 ## Angaben für die Projektseiten
 
@@ -42,4 +46,4 @@ Alle 19 neuen Repositories verwenden die MIT-Lizenz. Der Projektname verlinkt au
 - Mit einem neuen Testlauf pro Produkt Build, Gazette-Provider, Übersetzungen, TOC, optionale Beziehungen, Prüfsummen und Übergabe an den separaten Uploader prüfen. Der Uploader muss genau die verifizierten Bytes verwenden.
 - Geschützte Tags, Freigaben und manuell geprüfte App-Installation dokumentieren. Veröffentlichung von Connect, Core und Plugins koordinieren. Die Vorschau berechtigt zu keinem Upload.
 
-Die [Installationsmatrix](e09.md) enthält die geprüften Hoststände. Die bisherige Bestätigung aus E08 betrifft den manuellen Ingame-Test.
+Die [Client-Matrix](e09-clients.md) enthält die geprüften Hoststände. Die bisherige Bestätigung aus E08 betrifft den manuellen Ingame-Test.

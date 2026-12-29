@@ -62,6 +62,21 @@ local function createBindingTarget(binding)
     return button
 end
 
+function Actions.SyncMaster(app)
+    if InCombatLockdown() or not app.db or not UI.master then return end
+    local entry = UI.master.entry
+    if not app.db.masterMacroEnabled then
+        -- A passive guide update must not overwrite an active button search
+        -- with the first page when there is no managed action-bar slot.
+        if UI.master.searchPass and entry and not Core.ValidCurrentTarget(entry) then
+            UI.ArmMaster(app, entry)
+        else
+            prepareCombatMacro(app, UI.master, "master")
+        end
+    end
+    NS.MasterMacro.Sync(app, entry)
+end
+
 -- A single source snapshot feeds both the master and the guide-only binding.
 function Actions.Sync(app, rareEntry)
     if InCombatLockdown() or not app.db or not UI.master then return end
@@ -70,8 +85,7 @@ function Actions.Sync(app, rareEntry)
     local bound = Sources.BoundTargets(app, master.defaultEntry, true)
     if app.db.masterMacroEnabled then Proximity.Sample() end
     master.entry = rankedEntry(app, master.defaultEntry, bound, rareEntry, master.entry)
-    if not app.db.masterMacroEnabled then prepareCombatMacro(app, master, "master") end
-    NS.MasterMacro.Sync(app, master.entry)
+    Actions.SyncMaster(app)
 
     local source = Sources.boundSource
     if not source then return end

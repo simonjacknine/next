@@ -27,7 +27,7 @@ def check_catalog(path, archive):
             toc = z.read(connect["directory"] + "/" + connect["toc"]).decode()
     with ZipFile(archive) as z:
         parent = z.read(core["directory"] + "/" + core["toc"]).decode()
-        if "## Version: 2.0.0-alpha.7" in parent.splitlines():  # pinned E09 rehearsal
+        if "-alpha." not in parent or "## Version: 2.0.0-alpha.7" in parent.splitlines():
             assert "## Dependencies: NextConnect" in parent.splitlines()
         else:
             assert "## OptionalDeps: NextConnect, QuestieDB" in parent.splitlines()

@@ -7,6 +7,19 @@
 - La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.
 - Puedes volver a leer el **anuncio de la versión 2.0** en la ventana de bienvenida.
 
+## 1.9.22 – 28 de diciembre de 2026
+
+### Búsqueda de objetivos
+- Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.
+
+## 1.9.21 – 27 de diciembre de 2026
+
+### Búsqueda de objetivos
+- Si Next! no encuentra un objetivo mientras te mueves, probará otros objetivos de misiones y guías en el siguiente intento. El **botón principal**, su atajo de teclado y la **macro de Next!** comparten el progreso incluso cuando **Mis objetivos** no aporta nombres.
+
+### WoW Forever
+- Si falta **QuestieDB**, Next! muestra su propio aviso al iniciar sesión. En **modo de control**, el aviso se cierra en cuanto empiezas a moverte.
+
 ## 1.9.20 – 24 de diciembre de 2026
 
 ### Mis objetivos

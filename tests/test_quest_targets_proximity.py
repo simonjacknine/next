@@ -546,7 +546,7 @@ class ProximityTests(unittest.TestCase):
             for _,name in ipairs(e.nameList) do assert(seen[name],name) end
         ''')
 
-    def test_click_restarts_name_search_after_small_move_without_waiting_for_poll(self):
+    def test_non_master_click_restarts_name_search_after_small_move_without_waiting_for_poll(self):
         self.spatial()
         self.lua.execute('''
             local p, core = NS.Proximity, NS.Core

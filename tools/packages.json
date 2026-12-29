@@ -31,7 +31,10 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "OpenXP",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408}
+    }
   },
   "questie": {
     "repository": "simonjacknine/next-for-questie",
@@ -43,7 +46,12 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["trackerOverlay"],
     "host": "Questie",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434}
+    }
   },
   "restedxp": {
     "repository": "simonjacknine/next-for-restedxp",
@@ -55,7 +63,13 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "RXPGuides",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }
   },
   "polestar": {
     "repository": "simonjacknine/next-for-polestar",
@@ -79,7 +93,10 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "FollowTheArrow",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408}
+    }
   },
   "guidelime": {
     "repository": "simonjacknine/next-for-guidelime",
@@ -91,7 +108,12 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "Guidelime",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434}
+    }
   },
   "adventureguideforever": {
     "repository": "simonjacknine/next-for-adventureguideforever",
@@ -116,7 +138,12 @@
     "requiredCapabilities": ["targetSource"],
     "host": "WoWPro",
     "hostAliases": ["WoWPro_Leveling"],
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434}
+    }
   },
   "ellesmereui": {
     "repository": "simonjacknine/next-for-ellesmereui",
@@ -128,7 +155,10 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["trackerOverlay"],
     "host": "EllesmereUIQuestTracker",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }
   },
   "flareui": {
     "repository": "simonjacknine/next-for-flareui",
@@ -164,7 +194,10 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["trackerOverlay"],
     "host": "DaylightUI_Quests",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}},
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    },
     "hostAliases": ["DaylightUI"]
   },
   "questonforever": {
@@ -189,7 +222,13 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "RareScanner",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }
   },
   "silverdragon": {
     "repository": "simonjacknine/next-for-silverdragon",
@@ -201,7 +240,13 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["targetSource"],
     "host": "SilverDragon",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }
   },
   "itemtree": {
     "repository": "simonjacknine/next-for-itemtree",
@@ -225,7 +270,13 @@
     "apiRequires": {"connect": {"major": 1, "minMinor": 0}},
     "requiredCapabilities": ["launcherBridge"],
     "host": "Bartender4",
-    "flavors": {"Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568}}
+    "flavors": {
+      "Forever": {"build": "1.60.1.71619", "interface": 16001, "gameVersionTypeID": 88568},
+      "Classic": {"build": "1.15.9.71313", "interface": 11509, "gameVersionTypeID": 67408},
+      "TBC": {"build": "2.5.6.71321", "interface": 20506, "gameVersionTypeID": 73246},
+      "Mists": {"build": "5.5.4.71317", "interface": 50504, "gameVersionTypeID": 79434},
+      "Retail": {"build": "12.1.7.71586", "interface": 120107, "gameVersionTypeID": 517}
+    }
   },
   "shortestpathforever": {
     "repository": "simonjacknine/next-for-shortest-path-forever",

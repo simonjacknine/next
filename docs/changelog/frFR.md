@@ -9,6 +9,19 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - La fenêtre de bienvenue apparaît une fois par compte. Utilisez **/qt 2.0** pour voir vos addons installés et les modules facultatifs manquants.
 - Vous pouvez relire l’**annonce de la 2.0** dans la fenêtre de bienvenue.
 
+## 1.9.22 – 28 décembre 2026
+
+### Recherche de cibles
+- Si la recherche échoue, le **bouton principal**, son raccourci et la **macro Next!** réessaient de cibler la créature ou le PNJ de votre quête ou de votre guide dès que sa barre de nom apparaît. La recherche se poursuit parmi les autres cibles pendant vos déplacements.
+
+## 1.9.21 – 27 décembre 2026
+
+### Recherche de cibles
+- Si Next! ne trouve pas de cible pendant que vous vous déplacez, la tentative suivante essaie d’autres cibles de quêtes et de guides. Le **bouton principal**, son raccourci et la **macro Next!** partagent la progression de la recherche même si **Mes cibles** n’ajoute aucun nom.
+
+### WoW Forever
+- Si **QuestieDB** est absent, Next! affiche son propre message à la connexion. En **mode manette**, le message disparaît dès que tu te déplaces.
+
 ## 1.9.20 – 24 décembre 2026
 
 ### Mes cibles

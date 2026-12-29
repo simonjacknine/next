@@ -1,7 +1,9 @@
 """E08 cross-product checks. Exercise the exact alpha TOCs, never the legacy adapters."""
+import json
 from argparse import ArgumentParser
 from pathlib import Path
 import unittest
+from zipfile import ZipFile
 from unittest.mock import patch
 
 from guide_pair import CATALOG, product
@@ -19,10 +21,11 @@ def install(lua, args, key):
     plugin(lua, product(args.products, key), CATALOG[key]["host"], key)
 
 
-def session(args, plugins=PICKER):
+def session(args, plugins=PICKER, interface=16001):
     lua = client()
     lua.execute("""
-        function GetBuildInfo() return "", "", "", 16001 end
+        local interface=...
+        function GetBuildInfo() return "", "", "", interface end
         C_AddOns={IsAddOnLoaded=function(name)
             local loaded=(name=="ShortestPathForever" and ShortestPathForever~=nil)
                 or (name=="Bartender4" and type(LibStub)=="table")
@@ -32,7 +35,7 @@ def session(args, plugins=PICKER):
             local handle=peer.byId["jacknine.next."..key].handle
             assert(NextConnectAPI.SetPluginEnabled(handle,enabled))
         end
-    """)
+    """, interface)
     connect(lua, product(args.products, "connect"))
     load_core(lua, args.core)
     for key in plugins:
@@ -82,7 +85,12 @@ def toggles(args):
         combat=false; event("PLAYER_REGEN_ENABLED"); flush()
         assert(requests==1 and #calls==1 and not NS.PickerNavigation.Available())
     """)
-    lua = session(args)
+    for build in CATALOG["bartender4"]["flavors"].values():
+        bartender(args, build["interface"])
+
+
+def bartender(args, interface):
+    lua = session(args, interface=interface)
     lua.execute("""
         local buttons,bars={},{}
         local measurements,lists,callbacks,actions=0,0,0,0
@@ -157,8 +165,71 @@ def toggles(args):
     """)
 
 
+def inventory(args, client_name, interface, keys):
+    # No plugins registered. The installed hosts must surface the exact same
+    # supported subset in the welcome dialog, catalog, and chat.
+    lua = session(args, (), interface)
+    hosts = [CATALOG[k]["host"] for k in keys]
+    lua.execute("""
+        local installed=...
+        C_AddOns.IsAddOnLoaded=function(n) return installed[n]==true, installed[n]==true end
+        C_AddOns.DoesAddOnExist=function(n) return installed[n]==true end
+        boot();flush()
+    """, lua.table_from({h:True for h in hosts}))
+    api = lua.globals().NextConnectAPI
+    rows = {r.title:r.status for r in api.GetIntegrationInventory().values()}
+    suggested = set(api.GetSuggestedPlugins().values())
+    assert len(rows)==len(keys), (client_name, rows)
+    # Use the packaged plugin titles as an independent inventory reference.
+    for key in keys:
+        spec = CATALOG[key]
+        path = product(args.products, key)
+        if path.is_dir():
+            toc = (path/spec["toc"]).read_text()
+        else:
+            with ZipFile(path) as archive:
+                toc = archive.read(spec["directory"] + "/" + spec["toc"]).decode()
+        title = next(line.split("NEXT! for ",1)[1] for line in toc.splitlines()
+                     if line.startswith("## Title: NEXT! for "))
+        available = client_name in spec["flavors"]
+        assert rows[title] == ("missing" if available else "unavailable"), (client_name,key,rows)
+        assert (title in suggested) == available, (client_name,key)
+    lua.execute("""
+        local page={filter="all"}
+        local groups,counts=peer.Catalog(page)
+        assert(counts.missing==...,counts.missing)
+        for _,list in pairs(groups) do
+            for _,e in ipairs(list) do
+                if e.group~="builtin" then
+                    assert(e.missing or e.plugin=="unsupported",e.title)
+                end
+            end
+        end
+    """, len(suggested))
+
+
 def all_plugins(args):
-    lua = session(args, [k for k in CATALOG if k not in ("core","connect")])
+    # Force-load the packages in the harness, even when excluded by the TOC,
+    # to verify that Connect independently enforces the declared interfaces.
+    keys = [key for key, spec in CATALOG.items() if spec.get("host")]
+    versions = Path(__file__).resolve().parents[1] / "tools/client-versions.json"
+    for client_name, build in json.loads(versions.read_text())["flavors"].items():
+        if "Retail" in CATALOG["restedxp"]["flavors"]:
+            inventory(args, client_name, build["interface"], keys)
+        lua = session(args, keys, build["interface"])
+        lua.execute("boot(); assert(NS.UI.master and NS.UI.master.entry.names.Waldwolf)")
+        for key in keys:
+            spec = CATALOG[key]
+            plugin_id = "jacknine.next." + spec["directory"][4:].lower()
+            status = lua.globals().NextConnectAPI.GetPluginStatus(plugin_id)
+            if client_name in spec["flavors"]:
+                assert status.state in ("MISSING_HOST", "USER_DISABLED"), (client_name, key, status.state)
+            else:
+                assert status.state == "USER_DISABLED" or (
+                    status.state == "UNSUPPORTED" and status.reason == "INTERFACE"
+                ), (client_name, key, status.state)
+        print(client_name, len(keys), "plugin interface checks passed")
+    lua = session(args, keys)
     lua.execute("""
         boot()
         local rows = NextConnectAPI.GetPluginSnapshot()

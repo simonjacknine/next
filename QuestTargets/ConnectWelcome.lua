@@ -303,6 +303,7 @@ end
 function Welcome.TryPending()
     if not pending or loading or InCombatLockdown() or not NS.MasterMacro.DataReady(NS.app)
         or not UIParent:IsVisible() or NS.Tutorial.IsActive() or NS.Preferences.promptPending
+        or NS.UI.DatabaseNoticeActive()
         or Notes.IsShown() or busy() then return end
     if not window then window = create() end
     window.items = inventory()

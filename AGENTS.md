@@ -267,3 +267,10 @@ Before declaring a task done, verify every item that applies:
 - [ ] **Restricted API values:** Verified `Core.Readable()` on all touched unit/combat API returns.
 - [ ] **Startup vs. Macros:** Confirmed UI/quest scan wait for `PLAYER_LOGIN`, macro writes wait for `DataReady()`, macro bodies are normalized, slot limits come from the active client, and no latch-before-success bugs exist.
 - [ ] **Manifests, patch notes & tests:** Updated affected manifests, locales, and player notes as applicable. Ran `pytest` and relevant regression tests; report results and any checks not run.
+
+## Next! compatibility matrix at every release
+
+- Before **every** release, including hotfixes, check this addon's client support, required dependencies and supported host versions. Compare the final ZIP's TOC and runtime registration with the product manifest, Next!'s `tools/packages.json` and Next! Connect's `IntegrationCatalog.lua`. Check both supported and excluded clients. Mark provisional support explicitly and distinguish Lua tests from in-game checks.
+- Keep the player matrix in **both** Next! and Next! Connect READMEs and both `docs/curseforge-compatibility.md` copies in sync. Update the client evidence in Next!'s `docs/architecture/e09-clients.md` and review exceptions, totals, links and installation instructions. Change the source data first. Never edit generated blocks by hand.
+- From the matching Next! checkout run `python tools/compatibility.py --write --connect ../next-connect --plugins ..` with paths adjusted to the local checkouts. Run the same command with `--check`, run the Connect catalog tests and verify this product's packaged behavior. Resolve discrepancies before tagging. Individual repository CI must still work without sibling checkouts.
+- Include the verified table in the Next! and Next! Connect CurseForge project descriptions when those pages are published. Review the rendered pages at every release and update them if needed. Keep drafts local until publication is authorized.

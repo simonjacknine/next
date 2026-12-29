@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from pilot_pair import client, connect, load_core, MasterMacroTests, plugin
+from pilot_pair import CATALOG, client, connect, load_core, MasterMacroTests, plugin, supports
 
 
-CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'tools/packages.json').read_text())
+BUILDS = json.loads((Path(__file__).resolve().parents[1] / 'tools/client-versions.json').read_text())['flavors']
 GUIDES = [key for key, spec in CATALOG.items() if spec.get('requiredCapabilities') == ['targetSource']
           and key not in ('rarescanner', 'silverdragon', 'itemtree')]
 
@@ -107,12 +107,13 @@ def product(folder, slug):
     return source if source.is_dir() else folder / (name + "-1.0.0.zip")
 
 
-def session(args, guides, db=False, legacy=False, late=False, omitted=()):
+def session(args, guides, db=False, legacy=False, late=False, omitted=(), interface=16001):
     lua = client()
-    MasterMacroTests.mock_macros(SimpleNamespace(lua=lua), 16001)
+    MasterMacroTests.mock_macros(SimpleNamespace(lua=lua), interface)
     lua.execute(SETUP)
     if db:
-        lua.execute("database()")
+        flavor = {11509:"Vanilla", 16001:"Forever", 20506:"TBC", 50504:"Mists"}[interface]
+        lua.execute("database(); LibQuestieDB.flavor.name=...", flavor)
     if not legacy:
         connect(lua, product(args.products, "connect"))
     load_core(lua, args.legacy if legacy else args.core)
@@ -153,6 +154,31 @@ def compare(args):
             if keys == GUIDES:
                 print("with DB" if db else "without DB", new.eval("signature()"))
     print("64 before/after comparisons passed")
+
+
+def client_guides(args):
+    targets = {"openxp":"Hogger-", "restedxp":"Trainer+", "guidelime":"Guard+",
+               "followthearrow":"Vendor+", "wowproguides":"Behüterin Ladimore+"}
+    for name,build in BUILDS.items():
+        pin = build["interface"]
+        for key,expected in targets.items():
+            db = pin != 120107
+            new = session(args, [key], db=db, interface=pin)
+            plugin_id = "jacknine.next." + CATALOG[key]["directory"][4:].lower()
+            state = new.globals().NextConnectAPI.GetPluginStatus(plugin_id).state
+            if not supports(key, pin):
+                assert state == "UNSUPPORTED" and expected not in new.eval("signature()"), (name, key, state)
+                continue
+            assert state == "ACTIVE", (name, key, state)
+            assert expected in new.eval("signature()"), (name, key, new.eval("signature()"))
+            if key == "restedxp":
+                old = session(args, [key], db=db, interface=pin, legacy=True)
+                for phase in ("", "click()", "app.db.masterAllModules=false; click()",
+                              "app.db.masterAllModules=true; rxpMob='Ranger'; click()"):
+                    old.execute(phase)
+                    new.execute(phase)
+                    assert old.eval("signature()") == new.eval("signature()"), (name, phase)
+        print(name, "guide activation, target order and exclusions passed")
 
 
 def transitions(args):
@@ -273,5 +299,6 @@ if __name__ == "__main__":
     parser.add_argument("--legacy", type=Path, required=True)
     args = parser.parse_args()
     compare(args)
+    client_guides(args)
     transitions(args)
     locations_and_failures(args)

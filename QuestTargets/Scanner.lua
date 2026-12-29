@@ -133,7 +133,7 @@ function Scanner.Unit(unit, quests, learned, titles, now)
     return changed
 end
 
-function Scanner.Scan(quests, learned)
+function Scanner.Scan(quests, learned, plates)
     if InCombatLockdown() then return false end
     if tooltipQuests ~= quests then
         local same = tooltipQuests and #quests == #tooltipQuests
@@ -153,7 +153,7 @@ function Scanner.Scan(quests, learned)
     Scanner.status = nil
     Scanner.lastError = nil
     local units, seen = {}, {}
-    for _, plate in pairs(C_NamePlate.GetNamePlates() or {}) do
+    for _, plate in pairs(plates or C_NamePlate.GetNamePlates() or {}) do
         local unit = Core.NameplateUnit(plate)
         if Core.Readable(unit) and type(unit) == "string" and not seen[unit] then
             units[#units + 1] = unit

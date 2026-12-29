@@ -5,6 +5,7 @@ NS.TargetEngine = Engine
 
 local function sameRanking(entry, previous)
     if not previous or previous.proximityRevision ~= Proximity.revision
+        or previous.searchKey ~= entry.searchKey
         or previous.sourceOrder ~= entry.sourceOrder or previous.preferredName ~= entry.preferredName
         or previous.title ~= entry.title or previous.mobCount ~= entry.mobCount then return false end
     for _, name in ipairs(entry.nameList) do
@@ -23,6 +24,20 @@ local function sameRanking(entry, previous)
         end
     end
     return true
+end
+
+-- Track the targets contributed by each source, independently of the order
+-- in which a moving player sees them. A friendly guide NPC and a hostile
+-- objective with the same name require different targeting rules.
+local function masterSearchKey(base, guides, personal)
+    if #guides.nameList == 0 and not personal then return base.searchKey end
+    local names = {}
+    for i, name in ipairs(guides.nameList) do
+        names[i] = (guides.finisherNames[name] and "f" or "m") .. name
+    end
+    table.sort(names)
+    return (base.searchKey or "") .. "\0" .. table.concat(names, "\n") .. "\0"
+        .. (personal and table.concat(personal, "\n") or "")
 end
 
 -- A source emits candidates in tie-break order. Pass the collector arguments
@@ -69,6 +84,7 @@ function Engine.Rank(base, previous, title, personalNames, collect, ...)
     local hasModules = hasSources or personal
     if base then
         if not hasModules and (not Proximity.position or base.noDistanceRevision == Proximity.revision) then return base end
+        entry.searchKey = masterSearchKey(base, entry, personal)
         if personal and not hasSources and (base.mobCount or 0) > 0 then
             -- Without distances use the usual mob / turn-in cursor pair.
             entry.mobCount = base.mobCount + #personal
@@ -86,15 +102,6 @@ function Engine.Rank(base, previous, title, personalNames, collect, ...)
     if #entry.nameList == 0 then return base end
     entry.sourceOrder = table.concat(entry.nameList, "\n")
     if sameRanking(entry, previous) then return previous end
-    if personal then
-        -- Identify a pass before distance sorting. A quest or guide change can
-        -- reassign a name without adding or removing it.
-        local roles = {}
-        for i, name in ipairs(entry.nameList) do
-            roles[i] = entry.personalNames[name] and "p" or entry.finisherNames[name] and "f" or "m"
-        end
-        entry.searchKey = entry.sourceOrder .. "\0" .. table.concat(roles)
-    end
     Proximity.Order(entry)
     if base and not hasModules and not Proximity.EntryDistance(entry, entry.name) then
         base.noDistanceRevision = Proximity.revision

@@ -8,6 +8,7 @@ on:
       - 'tools/**'
       - 'docs/**'
       - 'CHANGELOG.md'
+      - 'README.md'
       - '.github/workflows/**'
   push:
     branches: [main, 'codex/**']

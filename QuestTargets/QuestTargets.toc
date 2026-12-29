@@ -62,6 +62,7 @@ Resolvers.lua
 Scanner.lua
 SettingsNews.lua
 UI.lua
+LoginNotices.lua
 Resize.lua
 SettingsRows.xml
 Master.lua

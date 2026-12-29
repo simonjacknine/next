@@ -47,7 +47,7 @@ class AlphaTests(unittest.TestCase):
             toc = z.read('QuestTargets/QuestTargets.toc').decode()
             self.assertIn('## OptionalDeps: NextConnect, QuestieDB\n', toc)
             self.assertNotIn('## Dependencies:', toc)
-            self.assertIn('## Version: 2.0.0-alpha.11\n', toc)
+            self.assertIn('## Version: 2.0.0-alpha.13\n', toc)
             self.assertTrue(all(f.startswith('QuestTargets/') for f in z.namelist()))
         self.assertNotIn('## Dependencies: NextConnect', (addon.ROOT / 'QuestTargets/QuestTargets.toc').read_text())
 
@@ -214,7 +214,7 @@ class AlphaTests(unittest.TestCase):
         lua.execute((addon.ROOT / 'tests/next_connect_mock.lua').read_text())
         load_core(lua, self.archive)
         lua.execute("""
-            version="2.0.0-alpha.11"
+            version="2.0.0-alpha.13"
             GetAddOnMetadata=function(_, key) if key=="Version" then return version end end
             QuestTargetsDB={language="deDE"}
             QuestTargetsNewsDB={onboarding="done",showAutomatic=false,seenVersion="1.9.20"}
@@ -282,6 +282,75 @@ class AlphaTests(unittest.TestCase):
             assert(QuestTargetsNewsDB.connectWelcomeSeen==version)
         """)
 
+    def test_forever_welcome_waits_for_database_notice_including_manual_open(self):
+        for manual in (False, True):
+            with self.subTest(manual=manual):
+                self.warm_start().execute("""
+                    GetBuildInfo=function() return "1.60.1", "", "", 16001 end
+                    QuestTargetsSettingsDB={preferences={language="deDE"}}
+                    NS.Database.HasProvider=function() return false end
+                    NS.Core.IsRetail=function() return false end
+                    prepareBindingPopups()
+                    InputUtil={IsGamepadUIEnabled=function() return true end}
+                    boot();flush()
+                    if ... then SlashCmdList.QUESTTARGETS("2.0") end
+                    local db=assert(NS.UI.databaseNotice, "missing Forever notice")
+                    assert(db:IsVisible() and not bindingPopup and not visible())
+                    event("PLAYER_STARTED_MOVING");tick()
+                    assert(not db:IsVisible() and visible())
+                    assert(not QuestTargetsNewsDB.connectWelcomeSeen)
+                """, manual)
+
+    def test_forever_legacy_preferences_wait_for_database_before_welcome(self):
+        self.warm_start().execute("""
+            GetBuildInfo=function() return "1.60.1", "", "", 16001 end
+            NS.Database.HasProvider=function() return false end
+            prepareBindingPopups()
+            StaticPopup_IsAnyDialogShown=function() return bindingPopup and bindingPopup.shown end
+            boot();flush()
+            local notice=assert(NS.UI.databaseNotice)
+            assert(notice:IsVisible() and not bindingPopup and not visible())
+            notice.ok.scripts.OnClick();tick()
+            assert(bindingPopup.which=="QUESTTARGETS_SHARE_SETTINGS" and not visible())
+            StaticPopup_Hide(bindingPopup.which);tick()
+            assert(visible())
+        """)
+
+    def test_forever_connect_recovery_is_separate_from_gamepad_popups(self):
+        for state in ("missing", "incompatible", "disabled"):
+            with self.subTest(state=state):
+                lua = client()
+                lua.execute("""
+                    mode=...
+                    GetBuildInfo=function() return "1.60.1", "", "", 16001 end
+                    InputUtil={IsGamepadUIEnabled=function() return true end}
+                    if mode=="incompatible" then NextConnectAPI={apiMajor=2} end
+                    UnitGUID=function() return "Player-123" end
+                    C_AddOns={DoesAddOnExist=function() return mode~="missing" end,
+                        GetAddOnEnableState=function() return enabled and 2 or 0 end,
+                        EnableAddOn=function() enabled=true end}
+                """,state)
+                load_core(lua,self.archive)
+                lua.execute("""
+                    prepareBindingPopups()
+                    combat=true;boot()
+                    assert(not bindingPopup and not NS.UI.connectNotice)
+                    combat=false;event("PLAYER_REGEN_ENABLED")
+                    assert(not bindingPopup and not NS.app and not enabled)
+                    local notice=assert(NS.UI.connectNotice)
+                    assert(notice:IsVisible() and notice.action:IsShown()==(mode=="disabled"))
+                    event("PLAYER_STARTED_MOVING")
+                    assert(not notice:IsVisible() and not enabled)
+                    SlashCmdList.QUESTTARGETS("")
+                    assert(notice:IsVisible())
+                    if mode=="disabled" then
+                        combat=true;notice.action.scripts.OnClick()
+                        assert(not enabled and not reloaded)
+                        combat=false;notice.action.scripts.OnClick()
+                        assert(enabled and reloaded)
+                    end
+                """)
+
     def test_welcome_follows_tutorial_and_database_prompt(self):
         self.warm_start().execute("""
             QuestTargetsDB=nil; QuestTargetsNewsDB=nil
@@ -319,7 +388,7 @@ class AlphaTests(unittest.TestCase):
                 local a=assert(w.archive)
                 assert(a:IsVisible() and not w.more:IsVisible() and not w.rows[1].host:IsVisible())
                 assert(not w.nextPage:IsVisible() and not w.mouseWheel)
-                assert(w.TitleContainer.TitleText:GetText():find("1.9.21",1,true))
+                assert(w.TitleContainer.TitleText:GetText():find("1.9.23",1,true))
                 assert(a.heading:GetText()==NS.L("noticeTitle") and w.ok:GetText()==NS.L("tutorialBack"))
                 assert(a.diagram.plugin:GetText()=="Next! for Addon1")
                 w.scripts.OnMouseWheel(w,1)
@@ -332,6 +401,18 @@ class AlphaTests(unittest.TestCase):
             end
             w.ok.scripts.OnClick()
             assert(not visible() and news.connectWelcomeSeen==version and not news.connectNoticeSeen)
+        """)
+
+    def test_hotfix_history_and_announcement_version_in_all_locales(self):
+        self.warm_start().execute("""
+            boot()
+            for _,lang in ipairs(NS.LANGUAGES) do
+                NS.app.db.language=lang
+                local versions={}
+                for _,note in ipairs(NS.PatchNotesData[lang]) do versions[note.version]=true end
+                assert(versions["1.9.21"] and versions["1.9.22"],lang)
+                assert(NS.L("welcomeArchive"):find("1.9.23",1,true),lang)
+            end
         """)
 
     def test_archive_survives_suspension_without_replaying_the_login_campaign(self):

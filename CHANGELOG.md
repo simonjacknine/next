@@ -9,7 +9,20 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ### Next! 2.0
 - Installiere und aktiviere **Next!** und **Next! Connect** gemeinsam. Wähle nur die **Next! for …**-Plugins für Addons aus, die du mit Next! nutzen möchtest. <!-- gazette:important -->
 - Das Willkommensfenster erscheint einmal pro Account. Mit **/qt 2.0** siehst du deine installierten Addons und welche optionalen Plugins noch fehlen. <!-- gazette:added -->
-- Die **Ankündigung zu 2.0** aus Version 1.9.21 kannst du im Willkommensfenster nachlesen. <!-- gazette:added -->
+- Die **Ankündigung zu 2.0** kannst du im Willkommensfenster nachlesen. <!-- gazette:added -->
+
+## 1.9.22 – 28.12.2026
+
+### Zielsuche
+- Nach einem Fehlversuch berücksichtigen der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** ein Quest- oder Guide-Ziel erneut, sobald sein Namensbalken erscheint. Beim Weiterlaufen bleiben die übrigen Ziele in der Suche. <!-- gazette:fixed -->
+
+## 1.9.21 – 27.12.2026
+
+### Zielsuche
+- Findet Next! beim Laufen kein Ziel, prüft es beim nächsten Versuch weitere Quest- und Guide-Ziele. Der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** teilen sich den Suchfortschritt auch ohne **Meine Ziele**. <!-- gazette:fixed -->
+
+### WoW Forever
+- Fehlt **QuestieDB**, zeigt Next! beim Einloggen einen eigenen Hinweis. Im **Gamepad-Modus** schließt er sich, sobald du losläufst. <!-- gazette:fixed -->
 
 ## 1.9.20 – 24.12.2026
 

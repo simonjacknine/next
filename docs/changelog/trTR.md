@@ -9,6 +9,19 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Karşılama penceresi her hesapta bir kez görünür. **/qt 2.0** ile kurulu eklentilerini ve eksik isteğe bağlı modülleri görebilirsin.
 - **2.0 duyurusunu** karşılama penceresinde tekrar okuyabilirsin.
 
+## 1.9.22 – 28 Aralık 2026
+
+### Hedef arama
+- Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.
+
+## 1.9.21 – 27 Aralık 2026
+
+### Hedef arama
+- Hareket ederken Next! hedef bulamazsa bir sonraki basışta diğer görev ve rehber hedeflerini dener. **Hedeflerim** listesinden yeni ad eklenmese bile **ana düğme**, kısayol tuşu ve **Next! makrosu** aynı aramayı kaldığı yerden sürdürür.
+
+### WoW Forever
+- **QuestieDB** yoksa Next! oyuna girdiğinde kendi uyarısını gösterir. **Oyun kumandası modunda** hareket etmeye başladığında uyarı kapanır.
+
 ## 1.9.20 – 24 Aralık 2026
 
 ### Hedeflerim

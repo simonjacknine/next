@@ -7,6 +7,19 @@
 - A janela de boas-vindas aparece uma vez por conta. Use **/qt 2.0** para ver seus addons instalados e quais plugins opcionais estão faltando.
 - Você pode reler o **anúncio da versão 2.0** na janela de boas-vindas.
 
+## 1.9.22 – 28 de dezembro de 2026
+
+### Busca de alvos
+- Se a busca não encontrar um alvo de missão ou guia, o **botão principal**, o atalho dele e a **macro do Next!** tentam de novo quando a placa de identificação do alvo aparece. A busca pelos outros alvos continua enquanto você se move.
+
+## 1.9.21 – 27 de dezembro de 2026
+
+### Busca de alvos
+- Se o Next! não encontrar um alvo enquanto você se move, a próxima tentativa procura outros alvos de missões e guias. O **botão principal**, o atalho dele e a **macro do Next!** compartilham o progresso da busca mesmo quando **Meus alvos** não acrescenta nomes.
+
+### WoW Forever
+- Se o **QuestieDB** estiver ausente, o Next! exibe um aviso próprio ao entrar no jogo. No **modo de controle**, o aviso se fecha assim que você começa a se mover.
+
 ## 1.9.20 – 24 de dezembro de 2026
 
 ### Meus alvos

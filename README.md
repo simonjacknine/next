@@ -19,11 +19,16 @@
 <p align="center">
   <a href="https://www.curseforge.com/wow/addons/next"><strong>Get it on CurseForge</strong></a> ·
   <a href="https://github.com/simonjacknine/next/releases/latest"><strong>Download from GitHub</strong></a> ·
+  <a href="#next-20-compatibility"><strong>2.0 compatibility</strong></a> ·
   <a href="docs/changelog/enUS.md">Patch notes</a> ·
   <a href="https://feedback.jacknine.org/">Feedback</a>
 </p>
 
 ## Installation
+
+**Playing 1.9.x?** Keep your current setup. Next! Connect and the optional plugins are for the [2.0 preview](#trying-the-20-preview).
+
+### Live version 1.9.x
 
 One download works on all five [supported WoW clients](docs/client-versions.md).
 
@@ -40,6 +45,17 @@ One download works on all five [supported WoW clients](docs/client-versions.md).
 
 **Want targeting buttons in Questie's tracker?** Install and enable **Questie**
 alongside QuestieDB. The database alone doesn't include the tracker.
+
+### Trying the 2.0 preview
+
+1. Close WoW and back up `WTF` and `Interface/AddOns`. Use a separate test profile.
+2. Replace the old `QuestTargets` folder. Install **both** `QuestTargets` and `NextConnect` directly inside `Interface/AddOns` from the same test set. For the client test downloads, open the outer ZIP first, then extract the ZIP under `01-Basis`.
+3. Pick [compatible plugins](#next-20-compatibility) from `02-Optional` and extract each selected ZIP into `Interface/AddOns`. Keep the original addons installed.
+4. Enable both base addons and your plugins in the character selection screen. Use `/qt 2.0` to review your setup.
+
+**Next! won’t load?** Check that `NextConnect/NextConnect.toc` and `QuestTargets/QuestTargets.toc` are one folder below `AddOns`. Install or enable Next! Connect for that character and restart WoW. A missing dependency can prevent the in-game help from opening.
+
+To roll back, close WoW, remove the test folders and restore both backups. See the [installation test report](docs/architecture/e09-installation.md).
 
 ## Your first target
 
@@ -75,7 +91,56 @@ For a separate action-bar button, put `/qt picker` in its own macro.
 > to open the prepared page. The `/qt picker` command and Questie buttons work again
 > after combat.
 
+<!-- next-compatibility:start -->
+## Next! 2.0 compatibility
+
+**Start with Next! and Next! Connect on every client.** For quest and spawn data on Forever, Classic Era, TBC and Mists, also install the matching QuestieDB. Retail uses the game’s quest log.
+
+Find your addon below and read across to your client. For example, to use your current RestedXP step, keep RestedXP and add **Next! for RestedXP**. Skip plugins for addons you don’t use.
+
+**✓** Available in the test package · ✓\* Provisional · **–** Unavailable for this client
+
+| Integration | Forever | Era | TBC | Mists | Retail |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **Leveling guides** |  |  |  |  |  |
+| [Adventure Guide Forever](https://github.com/simonjacknine/next-for-adventureguideforever) | ✓ | – | – | – | – |
+| [Follow The Arrow](https://github.com/simonjacknine/next-for-followthearrow) | ✓ | ✓ | – | – | – |
+| [Guidelime](https://github.com/simonjacknine/next-for-guidelime) | ✓ | ✓ | ✓ | ✓ | – |
+| [OpenXP](https://github.com/simonjacknine/next-for-openxp) | ✓ | ✓ | – | – | – |
+| [Polestar](https://github.com/simonjacknine/next-for-polestar) | ✓ | – | – | – | – |
+| [RestedXP](https://github.com/simonjacknine/next-for-restedxp) | ✓ | ✓ | ✓ | ✓ | ✓* |
+| [WoW-Pro Guides](https://github.com/simonjacknine/next-for-wowproguides) | ✓ | ✓ | ✓ | ✓ | – |
+| **Quest trackers** |  |  |  |  |  |
+| [DaylightUI](https://github.com/simonjacknine/next-for-daylightui) | ✓ | – | – | – | ✓ |
+| [EllesmereUI](https://github.com/simonjacknine/next-for-ellesmereui) | ✓ | – | – | – | ✓ |
+| [FlareUI](https://github.com/simonjacknine/next-for-flareui) | ✓ | – | – | – | – |
+| [OneMoreQuest](https://github.com/simonjacknine/next-for-onemorequest) | ✓ | – | – | – | – |
+| [Questie](https://github.com/simonjacknine/next-for-questie) | ✓ | ✓ | ✓ | ✓ | – |
+| [Queston Forever](https://github.com/simonjacknine/next-for-questonforever) | ✓ | – | – | – | – |
+| **Rares and loot** |  |  |  |  |  |
+| [ItemTree](https://github.com/simonjacknine/next-for-itemtree) | ✓ | – | – | – | – |
+| [RareScanner](https://github.com/simonjacknine/next-for-rarescanner) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [SilverDragon](https://github.com/simonjacknine/next-for-silverdragon) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Action bars** |  |  |  |  |  |
+| [Bartender4](https://github.com/simonjacknine/next-for-bartender4) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Navigation** |  |  |  |  |  |
+| [Shortest Path Forever](https://github.com/simonjacknine/next-for-shortest-path-forever) | ✓ | – | – | – | – |
+| **Optional plugins** | **18** | **9** | **7** | **7** | **6** |
+
+\* **RestedXP on Retail** still needs an in-game check with a loaded guide. The totals include this test case. All checks so far are based on package and Lua tests.
+
+**Also check**
+
+- QuestieDB and Addon Gazette work without a plugin. The Questie tracker has its own plugin.
+- WoW-Pro Guides needs WoW-Pro Leveling and QuestieDB. Enable the Quests module for DaylightUI or the Quest Tracker module for EllesmereUI.
+- Type `/nextconnect` to see which addons and plugins are installed, disabled or missing.
+<!-- next-compatibility:end -->
+
+[Client builds and tested addon versions](docs/architecture/e09-clients.md)
+
 ## Optional integrations
+
+The sections below describe 1.9.x. In 2.0, use the [compatibility table](#next-20-compatibility) to choose the plugin for each integration.
 
 <details>
 <summary><strong>Leveling Guides</strong> · Follow your current step</summary>

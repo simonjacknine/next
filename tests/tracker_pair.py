@@ -124,7 +124,7 @@ def session(args, key, late=False, interface=16001):
     spec = CATALOG[key]
     lua = client()
     MasterMacroTests.mock_macros(SimpleNamespace(lua=lua), interface)
-    versions={"daylightui":"2.6.1","onemorequest":"0.17.0","questonforever":"0.9.11","flareui":"7.0.17"}
+    versions={"daylightui":"3.1" if interface==120107 else "2.6.1","onemorequest":"0.17.0","questonforever":"0.9.11","flareui":"7.0.17"}
     lua.execute(MOCK, spec["host"], versions.get(key,"1.0.0"))
     connect(lua, product(args.products, "connect"))
     load_core(lua, args.core)
@@ -144,8 +144,8 @@ def session(args, key, late=False, interface=16001):
     return lua
 
 
-def layout(args, key):
-    lua = session(args,key,late=True)
+def layout(args, key, interface=16001):
+    lua = session(args,key,late=True,interface=interface)
     toggle={"ellesmereui":"ellesmere", "flareui":"flareUI", "onemorequest":"oneMoreQuest",
             "daylightui":"daylightUI", "questonforever":"queston"}[key]+"Toggle"
     lua.execute("""
@@ -206,6 +206,8 @@ def layout(args, key):
         flush()
         check(2,510,260)
     """,toggle)
+    if interface == 16001 and "Retail" in CATALOG[key]["flavors"]:
+        layout(args, key, interface=120107)
     inactive = session(args,key,interface=11509)
     inactive.execute('assert(status()=="UNSUPPORTED" and not onlyButton())')
 

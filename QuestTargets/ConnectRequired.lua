@@ -176,7 +176,7 @@ if NS.engineBlocked then
     local function help()
         local message = NS.L(incompatible and "connectUpdate" or "connectMissing")
         print("|cffffd100[Next!]|r " .. message)
-        if InCombatLockdown() or not StaticPopupDialogs or type(StaticPopup_Show) ~= "function" then return end
+        if InCombatLockdown() then return end
         local popup = {text=message, button1=OKAY or "OK", timeout=0, whileDead=true, hideOnEscape=true}
         if not incompatible and state() == 0 and type(C_AddOns.EnableAddOn) == "function"
             and type(ReloadUI) == "function" then
@@ -191,6 +191,11 @@ if NS.engineBlocked then
                 print("|cffffd100[Next!]|r " .. message)
             end
         end
+        if NS.Gamepad.Forever() then
+            NS.UI.ShowConnectNotice(message, popup.OnAccept)
+            return
+        end
+        if not StaticPopupDialogs or type(StaticPopup_Show) ~= "function" then return end
         StaticPopupDialogs[key] = popup
         StaticPopup_Show(key)
     end

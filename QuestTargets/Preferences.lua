@@ -192,6 +192,10 @@ function Preferences.Prompt(manual)
         if manual then print(NS.L("commandCombat")) else Preferences.promptPending = true end
         return
     end
+    if not manual and NS.ConnectWelcome and NS.UI.DatabaseNoticeActive() then
+        Preferences.promptPending = true
+        return
+    end
     if not StaticPopupDialogs or not StaticPopup_Show then return end
     StaticPopupDialogs[dialog] = {
         text=NS.L("sharePrompt"), button1=NS.L("shareAccept"), button2=NS.L("shareLater"),

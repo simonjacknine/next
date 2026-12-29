@@ -125,6 +125,9 @@ def session(args, keys, interface=16001):
     lua = client()
     MasterMacroTests.mock_macros(SimpleNamespace(lua=lua), interface)
     lua.execute(HOSTS)
+    if interface != 16001:
+        # The four non-Forever builds use individual icons, not SetInside areas.
+        lua.execute("RSOverlayMixin.SetInside=nil")
     connect(lua, product(args.products, "connect"))
     load_core(lua, args.core)
     lua.execute('event("ADDON_LOADED","QuestTargets")')
@@ -372,12 +375,28 @@ def combined(args):
     print("Both rare sources, one action, quarantine and retry passed")
     print("100 paired subzone events and refreshes without new menus, enumerations, imports or macro writes")
     print("Changing the map caused one new menu read and one new SilverDragon enumeration")
-    other=session(args,["rarescanner","silverdragon","itemtree"],11509)
-    other.execute("""
-        assert(not read() and not farm.Enabled(app))
-        assert(status("rarescanner")=="UNSUPPORTED" and status("silverdragon")=="UNSUPPORTED")
-        assert(status("itemtree")=="UNSUPPORTED" and menus+scans+models==0)
-    """)
+    for client_name,pin in (("Classic",11509), ("TBC",20506), ("Mists",50504), ("Retail",120107)):
+        other=session(args,["rarescanner","silverdragon","itemtree"],pin)
+        other.execute("""
+            assert(status("itemtree")=="UNSUPPORTED" and not farm.Enabled(app) and models==0)
+            if not ... then
+                assert(status("rarescanner")=="UNSUPPORTED" and status("silverdragon")=="UNSUPPORTED")
+                assert(not read() and menus+scans==0)
+                return
+            end
+            assert(status("rarescanner")=="ACTIVE" and status("silverdragon")=="ACTIVE")
+            local entry=read()
+            assert(#entry.nameList==2 and entry.names.Hogger and entry.names.Frostfang)
+            local writes=created+edits
+            for i=1,100 do
+                event("ZONE_CHANGED"); event("ZONE_CHANGED_INDOORS"); flush()
+                NS.TargetActions.Refresh(app)
+            end
+            assert(menus==1 and scans==1 and models==0 and created+edits==writes)
+            map=21
+            event("ZONE_CHANGED_NEW_AREA"); flush()
+            assert(read().name=="Thistle" and menus==2 and scans==2)
+        """, client_name in CATALOG["rarescanner"]["flavors"])
 
 
 if __name__ == "__main__":
