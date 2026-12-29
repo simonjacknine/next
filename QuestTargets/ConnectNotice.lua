@@ -441,9 +441,14 @@ end
 function Notice.Open()
     if not Notice.enabled or InCombatLockdown() or Notice.loading or NS.Tutorial.IsActive() then return end
     if window and window:IsShown() then return end
-    returningTo = Notes.ShownWindow()
-    if returningTo then returningTo:Hide() end
-    show(false)
+    local notes = Notes.ShownWindow()
+    if notes then
+        returningTo = notes
+        notes:Hide()
+    end
+    -- A manual request replaces a queued login notice but waits for the same dialogs.
+    Notice.pending = "manual"
+    Notice.TryPending()
 end
 
 function Notice.RefreshLanguage()
@@ -463,9 +468,9 @@ function Notice.TryPending()
         -- Forever shows its QuestieDB notice outside the native popup stack.
         or NS.app.databaseNoticePending or (NS.UI.databaseNotice and NS.UI.databaseNotice:IsShown())
         or editing() or Notes.ShownWindow() then return end
-    local first = Notice.pending == "login"
-    show(not first)
-    if first then play(window.diagram) end
+    local request = Notice.pending
+    show(request == "resume")
+    if request == "login" then play(window.diagram) end
 end
 
 function Notice.OnLogin(installed)

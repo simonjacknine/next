@@ -107,6 +107,46 @@ class ConnectNoticeTests(unittest.TestCase):
             assert(not db:IsShown() and visible())
         """)
 
+    def test_manual_command_waits_for_forever_database_notice_even_after_acknowledgment(self):
+        self.lua.execute("""
+            function GetBuildInfo() return "1.60.1", "71619", "", 16001 end
+            NS.Database.HasProvider=function() return false end
+            QuestTargetsNewsDB.connectNoticeSeen="pre2-connect-v1"
+            boot()
+            local db=assert(NS.UI.databaseNotice)
+            SlashCmdList.QUESTTARGETS("2.0")
+            assert(db:IsShown() and not visible(), "command covers the database notice")
+            tick(); assert(not visible())
+            click(db.ok); tick()
+            assert(not db:IsShown() and visible())
+            click(QuestTargetsConnectNotice.ok); tick()
+            assert(not visible() and not QuestTargetsPatchNotes)
+        """)
+
+    def test_patch_notes_request_waits_for_forever_database_notice_and_returns_once(self):
+        self.lua.execute("""
+            function GetBuildInfo() return "1.60.1", "71619", "", 16001 end
+            NS.Database.HasProvider=function() return false end
+            InputUtil={IsGamepadUIEnabled=function() return true end}
+            combat=true; boot()
+            combat=false; event("PLAYER_REGEN_ENABLED"); tick()
+            local db=assert(NS.UI.databaseNotice)
+            NS.PatchNotes.Open()
+            local notes=QuestTargetsPatchNotes
+            click(notes.noticeButton)
+            assert(db:IsShown() and not visible(), "button covers the database notice")
+            assert(not notes:IsShown() and not QuestTargetsNewsDB.connectNoticeSeen)
+            SlashCmdList.QUESTTARGETS("2.0"); tick()
+            assert(not visible())
+            event("PLAYER_STARTED_MOVING"); tick()
+            assert(not db:IsShown() and visible() and not notes:IsShown())
+            assert(not QuestTargetsConnectNotice.diagram:GetScript("OnUpdate"))
+            click(QuestTargetsConnectNotice.close); tick()
+            assert(notes:IsShown() and not visible())
+            click(notes.close); tick()
+            assert(not visible() and QuestTargetsNewsDB.connectNoticeSeen=="pre2-connect-v1")
+        """)
+
     def test_combat_and_world_transitions_preserve_page_without_acknowledgment(self):
         self.lua.execute("""
             combat=true; boot()
