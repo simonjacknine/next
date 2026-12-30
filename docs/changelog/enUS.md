@@ -2,6 +2,15 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.23 – Dec 30, 2026
+
+### Next! 2.0 announcement
+- **Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.
+- Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.
+
+### Settings
+- In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.
+
 ## 1.9.22 – Dec 28, 2026
 
 ### Target search

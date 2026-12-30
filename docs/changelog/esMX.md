@@ -1,5 +1,14 @@
 # Next – Notas del parche
 
+## 1.9.23 – 30 de diciembre de 2026
+
+### Anuncio de Next! 2.0
+- **Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.
+- Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.
+
+### Opciones
+- En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.
+
 ## 1.9.22 – 28 de diciembre de 2026
 
 ### Búsqueda de objetivos

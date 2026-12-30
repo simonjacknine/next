@@ -691,6 +691,10 @@ function Tutorial.Open(activeApp)
     end
 end
 
+function Tutorial.IsActive()
+    return not not (afterIntro or invitation or acceptedApp or step)
+end
+
 function Tutorial.OnLogin(activeApp, callback)
     if QuestTargetsNewsDB.onboarding == "done" then callback(); return end
     -- The first refresh can run before the delayed invitation opens.

@@ -10,7 +10,7 @@ class QuestTargetsTests(unittest.TestCase):
     def setUp(self):
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute((ROOT / 'tests/quest_targets_mock.lua').read_text(encoding='utf-8'))
-        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'PatchNotes.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'Gamepad.lua', 'ShortestPath.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'WoWPro.lua', 'OpenXP.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
+        for name in ('Core.lua', 'MasterMacro.lua', 'MyTargets.lua', 'Locale.lua', 'Locales/ptBR.lua', 'Locales/itIT.lua', 'Locales/koKR.lua', 'Locales/jaJP.lua', 'Locales/zhTW.lua', 'Locales/ruRU.lua', 'Locales/esMX.lua', 'PatchNotesData.lua', 'GazetteProvider.lua', 'PatchNotes.lua', 'ConnectNotice.lua', 'Database.lua', 'Proximity.lua', 'PickerModel.lua', 'PickerDismiss.lua', 'Gamepad.lua', 'ShortestPath.lua', 'TargetPicker.lua', 'PickerLaunchers.lua', 'Resolvers.lua', 'Scanner.lua', 'SettingsNews.lua', 'UI.lua', 'Resize.lua', 'Master.lua', 'QuestieTracker.lua', 'EllesmereTracker.lua', 'FlareUITracker.lua', 'OneMoreQuestTracker.lua', 'TrackerOverlay.lua', 'DaylightUITracker.lua', 'QuestonTracker.lua', 'WoWPro.lua', 'OpenXP.lua', 'AdventureGuide.lua', 'RestedXP.lua', 'ItemTree.lua', 'RareScanner.lua', 'Diagnostics.lua', 'Tutorial.lua', 'Preferences.lua', 'Main.lua'):
             self.lua.execute('assert(loadstring(...))("QuestTargets", NS)',
                              (ROOT / 'QuestTargets' / name).read_text(encoding='utf-8'))
 
@@ -822,6 +822,58 @@ class QuestTargetsTests(unittest.TestCase):
             assert(not app.dirty)
         ''')
 
+    def test_forever_canvas_gamepad_uses_sliders_even_before_first_mouse_input(self):
+        self.lua.execute('''
+            GetBuildInfo=function() return '', '', '', 16001 end
+            local pad=true
+            InputUtil={IsGamepadUIEnabled=function() return pad end}
+            local create=CreateFrame
+            CreateFrame=function(kind, name, parent, template)
+                assert(not (pad and template=='UIDropDownMenuTemplate'), 'native menu created in gamepad mode')
+                return create(kind, name, parent, template)
+            end
+            boot()
+            local ui, app = NS.UI, NS.app
+            ui.Settings(app)
+            local language=ui.settings.languageDropdown
+            local orientation=ui.masterSettings.orientationDropdown
+            local style=ui.masterSettings.dividerStyleDropdown
+            for _,control in ipairs({language, orientation, style}) do
+                local slider=assert(control.slider, 'missing native canvas slider')
+                assert(slider.template=='OptionsSliderTemplate' and slider:IsShown() and not control.menu)
+                assert(slider.minValue==1 and slider.valueStep==1)
+                local start=slider:GetValue()
+                local before=control.value.text
+                slider:SetValue(start==1 and 2 or 1)
+                assert(control.value.text~=before)
+                slider:SetValue(start)
+                assert(control.value.text==before)
+            end
+            pad=false
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            for _,control in ipairs({language, orientation, style}) do
+                assert(control.menu:IsShown() and not control.slider:IsShown())
+            end
+            dropdownChoices={}
+            orientation.menu.initialize()
+            dropdownChoices[2].func()
+            assert(app.db.masterOrientation=='vertical')
+            pad=true
+            event('GAME_PAD_ACTIVE_CHANGED', true)
+            assert(orientation.value.text==NS.L('masterVertical'))
+            for _,control in ipairs({language, orientation, style}) do
+                assert(control.slider:IsShown() and not control.menu:IsShown())
+            end
+            pad=false
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            combat=true
+            pad=true
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            assert(not orientation.menu:IsShown(), 'canvas menu in combat')
+            orientation.slider:SetValue(1)
+            assert(app.db.masterOrientation=='vertical' and orientation.slider:GetValue()==2)
+        ''')
+
     def test_all_flavors_use_native_compact_controls_and_keep_saved_values(self):
         for flavor, interface in (('Forever', 16001), ('Retail', 120107),
                                   ('Classic', 11509), ('TBC', 20506), ('Mists', 50504)):
@@ -861,6 +913,14 @@ class QuestTargetsTests(unittest.TestCase):
             local layout={initializers={}}
             function layout:AddInitializer(item) self.initializers[#self.initializers+1]=item end
             function layout:GetInitializers() return self.initializers end
+            -- Blizzard displays only initializers whose visibility predicates pass.
+            local function visibleOptions(rows)
+                local shown={}
+                for _,item in ipairs(rows) do
+                    if not item.shownPredicate or item.shownPredicate() then shown[#shown+1]=item end
+                end
+                return shown
+            end
             local function initializer(data)
                 return {data=data, GetName=function(self)
                     return self.data.setting and self.data.setting:GetName() or self.data.name
@@ -868,6 +928,9 @@ class QuestTargetsTests(unittest.TestCase):
                     self.predicate=predicate
                 end, SetParentInitializer=function(self, parent)
                     self.parentInitializer=parent
+                end, AddEvaluateStateFrameEvent=function(self, event)
+                    self.events=self.events or {}
+                    self.events[event]=true
                 end, AddShownPredicate=function(self, predicate)
                     self.shownPredicate=predicate
                 end}
@@ -928,7 +991,10 @@ class QuestTargetsTests(unittest.TestCase):
                 end,
                 CreateSliderOptions=function(minimum,maximum,step)
                     return {min=minimum,max=maximum,step=step,
-                        SetLabelFormatter=function() end}
+                        SetLabelFormatter=function(self, label, fn)
+                            assert(label==MinimalSliderWithSteppersMixin.Label.Right)
+                            self.format=fn
+                        end}
                 end,
                 CreateSlider=function(category,value,options,description)
                     local item=initializer({kind='slider',setting=value,options=options,description=description})
@@ -969,13 +1035,15 @@ class QuestTargetsTests(unittest.TestCase):
                     list.Header.DefaultsButton.Text=list:CreateFontString(nil,'ARTWORK')
                     function list:Display(rows)
                         self.rows, self.visibleValues=rows, {}
-                        for _, row in ipairs(rows) do
+                        self.displayed=visibleOptions(rows)
+                        for _, row in ipairs(self.displayed) do
                             local setting=row.data.setting
                             if setting then self.visibleValues[setting.variable]=setting.GetValue() end
                         end
                     end
                     function list:RepairDisplay(pageLayout)
                         assert(self.rows==pageLayout:GetInitializers())
+                        self.displayed=visibleOptions(self.rows)
                         nativeRepairs=(nativeRepairs or 0)+1
                     end
                     return list
@@ -1008,6 +1076,11 @@ class QuestTargetsTests(unittest.TestCase):
                 end
             end
             nativeSettings={}
+            local pad=false
+            if settingsTestInterface==16001 or settingsTestInterface==120107 then
+                InputUtil={IsGamepadUIEnabled=function() return pad end}
+                C_EventUtils={IsEventValid=function() return true end}
+            end
             QuestTargetsSettingsDB={preferences={language='enUS'}}; boot()
             assert(nativeCategory and nativeRegistered==nativeCategory, 'Category missing at login')
             assert(layout.initializers[1].data.name=='General', 'The main page must begin with General')
@@ -1058,7 +1131,7 @@ class QuestTargetsTests(unittest.TestCase):
                 assert(buttonsPage.rows==buttonsLayout.initializers and buttonsPage~=nativeCategory.page)
             end
             local function verifyPage(pageLayout, expected)
-                local rows=pageLayout.initializers
+                local rows=visibleOptions(pageLayout.initializers)
                 assert(#rows==#expected, 'Wrong number of options')
                 for index,key in ipairs(expected) do
                     local item=rows[index]
@@ -1087,12 +1160,12 @@ class QuestTargetsTests(unittest.TestCase):
                 'questieTrackerButtons','questieTrackerOffset','ellesmereTrackerButtons','ellesmereTrackerOffset','flareUITrackerButtons','oneMoreQuestTrackerButtons','daylightUITrackerButtons','questonTrackerButtons'}
             table.insert(expectedButtons, 7, 'actionBarMacros')
             verifyPage(buttonsLayout, expectedButtons)
-            local feedbackMasterRow=layout.initializers[15]
+            local feedbackMasterRow=visibleOptions(layout.initializers)[15]
             local feedbackDescription=feedbackMasterRow.data.description
             assert(feedbackDescription:find('255',1,true))
             assert((feedbackDescription:find('Show Pings in Chat',1,true)~=nil)==supportsPing)
             local controls={}
-            for _,item in ipairs(buttonsLayout.initializers) do
+            for _,item in ipairs(visibleOptions(buttonsLayout.initializers)) do
                 if item.data.setting then controls[item.data.setting.variable:gsub('^QUESTTARGETS_','')]=item end
             end
             for child,parent in pairs({rareScannerZone='rareScannerIntegration',
@@ -1167,7 +1240,7 @@ class QuestTargetsTests(unittest.TestCase):
             NS.RareScanner.EnabledProvider=enabledProvider
             local allOptions={}
             for _,layoutToRead in ipairs({layout,buttonsLayout}) do
-                for _,item in ipairs(layoutToRead.initializers) do allOptions[#allOptions+1]=item end
+                for _,item in ipairs(visibleOptions(layoutToRead.initializers)) do allOptions[#allOptions+1]=item end
             end
             local masterFeedback=nativeSettings.QUESTTARGETS_feedbackMaster
             local itemTreeFeedback=nativeSettings.QUESTTARGETS_feedbackItemTree
@@ -1504,7 +1577,7 @@ class QuestTargetsTests(unittest.TestCase):
             assert(focusButton.data.tooltip==NS.L('focusHotkeyTip'))
             assert(moveRow.data.name==NS.L('masterMove') and moveRow.data.tooltip==NS.L('masterMoveHelp'))
             assert(layout.initializers[1].data.name==NS.L('general'))
-            assert(layout.initializers[7].data.name:find('Neue Zielauswahl besonders empfohlen',1,true))
+            assert(visibleOptions(layout.initializers)[7].data.name:find('Neue Zielauswahl besonders empfohlen',1,true))
             assert(NS.UI.nativeButtonsCategory.name==NS.L('buttonsBar'))
             assert(NS.UI.nativeFeedback.data.name==NS.L('feedback'))
             assert(feedbackMasterRow.data.tooltip:find(NS.L('targetFeedbackLimitTip'),1,true))
@@ -1517,6 +1590,82 @@ class QuestTargetsTests(unittest.TestCase):
             assert(nativeRepairs and nativeRepairs>=2)
             NS.UI.Settings(NS.app)
             assert(nativeOpened==categoryID and nativeRegistered==nativeCategory)
+            pad=true
+            local initialRepairs=nativeRepairs
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            if not InputUtil then
+                assert(visibleOptions(layout.initializers)[2].data.kind=='dropdown')
+                return
+            end
+            assert(nativeRepairs>initialRepairs, 'gamepad transition did not refresh visible settings')
+            local main,bar=nativeCategory.page,NS.UI.nativeButtonsCategory.page
+            local function displayed(page, options)
+                return page and page.displayed or visibleOptions(options.initializers)
+            end
+            local function verifyChoices(page, options, count)
+                local menus={}
+                for _,entry in ipairs(options.initializers) do
+                    if entry.data.kind=='dropdown' then menus[entry.data.setting]=entry.data.choices end
+                end
+                for _,entry in ipairs(displayed(page, options)) do
+                    local data=entry.data
+                    assert(data.kind~='dropdown', 'native dropdown mounted in gamepad mode')
+                    local setting=data.setting
+                    local choices=menus[setting]
+                    if choices then
+                        assert(data.kind=='slider','expected native slider for '..setting.variable)
+                        assert(nativeSettings[setting.variable]==setting)
+                        menus[setting]=nil
+                        count=count-1
+                        local start=setting:GetValue()
+                        local slider=data.options
+                        assert(slider.min==1 and slider.max==#choices() and slider.step==1)
+                        assert(entry.events.PLAYER_REGEN_DISABLED and entry.events.PLAYER_REGEN_ENABLED)
+                        combat=true
+                        assert(not entry.predicate())
+                        setting:SetValue(start==1 and 2 or 1)
+                        assert(setting:GetValue()==start,setting.variable)
+                        combat=false
+                        assert(entry.predicate())
+                        for index=1,slider.max do
+                            -- Blizzard formats first, then notifies the proxy. The automatic
+                            -- language label can change when that proxy switches languages.
+                            local label=slider.format(index)
+                            setting:SetValue(index)
+                            if entry.reinitializeOnValueChanged then label=slider.format(setting:GetValue()) end
+                            assert(setting:GetValue()==index,setting.variable)
+                            assert(label==choices()[index].label,setting.variable)
+                        end
+                        setting:SetValue(1.9)
+                        assert(setting:GetValue()==2 and slider.format(1.9)==choices()[2].label)
+                        setting:SetValue(start)
+                    end
+                end
+                assert(count==0 and not next(menus),'missing gamepad sliders')
+            end
+            verifyChoices(main,layout,11)
+            verifyChoices(bar,buttonsLayout,2)
+            pad=false
+            event('GAME_PAD_ACTIVE_CHANGED',false)
+            local function countMenus(page, options)
+                local count=0
+                for _,entry in ipairs(displayed(page, options)) do
+                    assert(not (entry.data.kind=='slider' and entry.shownPredicate))
+                    if entry.data.kind=='dropdown' then count=count+1 end
+                end
+                return count
+            end
+            assert(countMenus(main,layout)==11 and countMenus(bar,buttonsLayout)==2)
+            combat=true
+            pad=true
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            assert(displayed(main,layout)[2].data.kind=='slider','menu still open in combat')
+            combat=false
+            event('PLAYER_REGEN_ENABLED')
+            pad=false
+            event('INPUT_DEVICE_INTERFACE_TRANSITION')
+            assert(countMenus(main,layout)==11 and countMenus(bar,buttonsLayout)==2)
+            assert(nativeRegistrations==1)
         ''')
 
     def test_integration_options_are_disabled_without_their_addons(self):

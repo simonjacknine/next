@@ -2,6 +2,15 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.23", date = "30.12.2026", sections = {
+                { title = "Ankündigung zu Next! 2.0", items = {
+                    "**Letztes Update der Reihe 1.x.** Heute musst du nichts ändern. Die Ankündigung erscheint einmal pro Account beim Login, auch bei abgeschalteten automatischen Patchnotes.",
+                    "Mit **/qt 2.0** und **Was brauche ich für 2.0?** siehst du, welche optionalen Plugins zu deinen aktiven Addons passen. Ab dem nächsten Update brauchst du **Next! und Next! Connect**.",
+                }},
+                { title = "Einstellungen", items = {
+                    "Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten.",
+                }},
+            }},
         { version = "1.9.22", date = "28.12.2026", sections = {
                 { title = "Zielsuche", items = {
                     "Nach einem Fehlversuch berücksichtigen der **Master-Button**, sein Tastenkürzel und das **Next!-Makro** ein Quest- oder Guide-Ziel erneut, sobald sein Namensbalken erscheint. Beim Weiterlaufen bleiben die übrigen Ziele in der Suche.",
@@ -624,6 +633,15 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.23", date = "Dec 30, 2026", sections = {
+                { title = "Next! 2.0 announcement", items = {
+                    "**Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.",
+                    "Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.",
+                }},
+                { title = "Settings", items = {
+                    "In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.",
+                }},
+            }},
         { version = "1.9.22", date = "Dec 28, 2026", sections = {
                 { title = "Target search", items = {
                     "If a search misses a quest or guide target, the **Master button**, its keybind and the **Next! macro** try it again when its nameplate appears. They keep working through the other targets as you move.",
@@ -1246,6 +1264,15 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
+                { title = "Anuncio de Next! 2.0", items = {
+                    "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
+                    "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+                { title = "Ajustes", items = {
+                    "En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.",
+                }},
+            }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
                     "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
@@ -1868,6 +1895,15 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.23", date = "30 décembre 2026", sections = {
+                { title = "Annonce de Next! 2.0", items = {
+                    "**Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.",
+                    "Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.",
+                }},
+                { title = "Options", items = {
+                    "En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.",
+                }},
+            }},
         { version = "1.9.22", date = "28 décembre 2026", sections = {
                 { title = "Recherche de cibles", items = {
                     "Si la recherche échoue, le **bouton principal**, son raccourci et la **macro Next!** réessaient de cibler la créature ou le PNJ de votre quête ou de votre guide dès que sa barre de nom apparaît. La recherche se poursuit parmi les autres cibles pendant vos déplacements.",
@@ -2490,6 +2526,15 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.23", date = "30 Aralık 2026", sections = {
+                { title = "Next! 2.0 duyurusu", items = {
+                    "**Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.",
+                    "Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.",
+                }},
+                { title = "Ayarlar", items = {
+                    "**Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.",
+                }},
+            }},
         { version = "1.9.22", date = "28 Aralık 2026", sections = {
                 { title = "Hedef arama", items = {
                     "Bir görev veya rehber hedefi bulunamazsa **ana düğme**, kısayol tuşu ve **Next! makrosu** hedefin isim plakası göründüğünde tekrar dener. Hareket ederken diğer hedefleri aramaya devam eder.",
@@ -3112,6 +3157,15 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
+                { title = "Next! 2.0 公告", items = {
+                    "**1.x 系列最后一次更新。** 今天无需任何更改。即使关闭自动更新说明，每个账号也会在登录时看到一次公告。",
+                    "输入 **/qt 2.0** 查看与你已启用插件匹配的可选模块清单。下次更新需要同时安装 **Next! 和 Next! Connect**。",
+                }},
+                { title = "设置", items = {
+                    "在**手柄模式**下，使用**滑块**调整设置，避免打开可能导致操作受阻的菜单。",
+                }},
+            }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目标搜索", items = {
                     "如果没能选中任务或指南目标，**主按钮**、对应的快捷键和 **Next! 宏**会在该目标的姓名板出现时再次尝试。移动时仍会继续搜索其他目标。",
@@ -3734,6 +3788,15 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.23", date = "30 de dezembro de 2026", sections = {
+                { title = "Aviso sobre o Next! 2.0", items = {
+                    "**Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.",
+                    "Use **/qt 2.0** para consultar os plugins opcionais dos seus addons ativos. Na próxima atualização, você precisará de **Next! e Next! Connect**.",
+                }},
+                { title = "Configurações", items = {
+                    "No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.",
+                }},
+            }},
         { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
                 { title = "Busca de alvos", items = {
                     "Se a busca não encontrar um alvo de missão ou guia, o **botão principal**, o atalho dele e a **macro do Next!** tentam de novo quando a placa de identificação do alvo aparece. A busca pelos outros alvos continua enquanto você se move.",
@@ -3924,6 +3987,15 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.23", date = "30 dicembre 2026", sections = {
+                { title = "Annuncio di Next! 2.0", items = {
+                    "**Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.",
+                    "Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.",
+                }},
+                { title = "Impostazioni", items = {
+                    "In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.",
+                }},
+            }},
         { version = "1.9.22", date = "28 dicembre 2026", sections = {
                 { title = "Ricerca dei bersagli", items = {
                     "Se la ricerca non trova un bersaglio di una missione o di una guida, il **pulsante principale**, la sua scorciatoia e la **macro di Next!** riprovano quando compare la sua barra del nome. La ricerca degli altri bersagli continua mentre ti muovi.",
@@ -4114,6 +4186,15 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.23", date = "2026년 12월 30일", sections = {
+                { title = "Next! 2.0 공지", items = {
+                    "**1.x 마지막 업데이트입니다.** 지금은 변경할 필요가 없습니다. 자동 패치 노트를 꺼도 계정당 한 번 공지가 표시됩니다.",
+                    "**/qt 2.0**으로 활성 애드온에 맞는 선택 플러그인을 확인하세요. 다음 업데이트부터 **Next!와 Next! Connect**가 필요합니다.",
+                }},
+                { title = "설정", items = {
+                    "**게임패드 모드**에서는 **슬라이더**로 설정을 변경하세요. 입력을 막을 수 있는 메뉴가 열리지 않습니다.",
+                }},
+            }},
         { version = "1.9.22", date = "2026년 12월 28일", sections = {
                 { title = "대상 검색", items = {
                     "퀘스트나 가이드 대상을 찾지 못한 경우, 대상의 이름표가 나타나면 **기본 버튼**, 해당 단축키, **Next! 매크로**로 다시 선택을 시도합니다. 이동 중에도 나머지 대상을 계속 검색합니다.",
@@ -4304,6 +4385,15 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
+                { title = "Next! 2.0 のお知らせ", items = {
+                    "**1.x 最後の更新です。** 今は変更不要です。自動パッチノートがオフでもアカウントごとに一度だけお知らせが表示されます。",
+                    "**/qt 2.0** で有効なアドオン用の任意プラグインを確認できます。次の更新から **Next! と Next! Connect** が必要です。",
+                }},
+                { title = "設定", items = {
+                    "**ゲームパッドモード**では、**スライダー**で設定を変更できます。操作を妨げることがあったメニューは開きません。",
+                }},
+            }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "ターゲット検索", items = {
                     "クエストやガイドの対象が見つからなかった場合、そのネームプレートが表示されると、**メインボタン**、そのショートカットキー、**Next! マクロ**で再びその対象を探します。移動中もほかの対象の検索は続きます。",
@@ -4494,6 +4584,15 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
+                { title = "Next! 2.0 公告", items = {
+                    "**1.x 系列最後一次更新。** 今天無需變更。即使關閉自動更新說明，每個帳號登入時也會看到一次公告。",
+                    "輸入 **/qt 2.0** 查看適合已啟用插件的選用模組。下次更新需安裝 **Next! 和 Next! Connect**。",
+                }},
+                { title = "設定", items = {
+                    "在**控制器模式**下，使用**滑桿**調整設定，避免開啟可能導致操作受阻的選單。",
+                }},
+            }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目標搜尋", items = {
                     "如果未能選取任務或指南目標，**主按鈕**、對應的快捷鍵和 **Next! 巨集**會在該目標的名條出現時再次嘗試。移動時仍會繼續搜尋其他目標。",
@@ -4684,6 +4783,15 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.23", date = "30 декабря 2026 г.", sections = {
+                { title = "Анонс Next! 2.0", items = {
+                    "**Последнее обновление ветки 1.x.** Сегодня ничего менять не нужно. Объявление появится один раз на учётную запись, даже если автопоказ описаний обновлений отключён.",
+                    "Введите **/qt 2.0**, чтобы увидеть список плагинов для ваших активных аддонов. Со следующего обновления нужны **Next! и Next! Connect**.",
+                }},
+                { title = "Настройки", items = {
+                    "В **режиме геймпада** меняй настройки с помощью **ползунков**. Так не откроется меню, которое могло блокировать управление.",
+                }},
+            }},
         { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
                 { title = "Поиск целей", items = {
                     "Если цель задания или путеводителя не нашлась, **главная кнопка**, её клавиша и **макрос Next!** повторят попытку, когда появится индикатор имени цели. Во время движения поиск остальных целей продолжится.",
@@ -4874,6 +4982,15 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
+                { title = "Anuncio de Next! 2.0", items = {
+                    "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
+                    "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+                { title = "Opciones", items = {
+                    "En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.",
+                }},
+            }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
                     "Si la búsqueda no encuentra un objetivo de misión o de guía, el **botón principal**, su atajo de teclado y la **macro de Next!** vuelven a intentarlo cuando aparece su placa de nombre. La búsqueda continúa con los demás objetivos mientras te mueves.",
@@ -5066,6 +5183,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.23"] = {date="2026-12-30", types={{"added", "important"}, {"fixed"}}},
     ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},
@@ -5132,13 +5250,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 19},
-    itIT = {locale = "enUS", translated = 19},
-    koKR = {locale = "enUS", translated = 19},
-    jaJP = {locale = "enUS", translated = 19},
-    zhTW = {locale = "enUS", translated = 19},
-    ruRU = {locale = "enUS", translated = 19},
-    esMX = {locale = "esES", translated = 19},
+    ptBR = {locale = "enUS", translated = 20},
+    itIT = {locale = "enUS", translated = 20},
+    koKR = {locale = "enUS", translated = 20},
+    jaJP = {locale = "enUS", translated = 20},
+    zhTW = {locale = "enUS", translated = 20},
+    ruRU = {locale = "enUS", translated = 20},
+    esMX = {locale = "esES", translated = 20},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]
