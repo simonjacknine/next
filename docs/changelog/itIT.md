@@ -1,5 +1,10 @@
 # Next – Note di aggiornamento
 
+## 1.9.24 – Anteprima
+
+### Privacy
+- Quando chiudi **Copia diagnostica**, il rapporto viene cancellato dalla finestra. Le opzioni di contrassegno spiegano cosa vede il gruppo.
+
 ## 1.9.23 – 30 dicembre 2026
 
 ### Annuncio di Next! 2.0

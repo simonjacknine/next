@@ -2,6 +2,11 @@
 
 Player-facing changes, newest version first. Historical installation notes apply to the version listed.
 
+## 1.9.24 – Preview
+
+### Privacy
+- Closing **Copy diagnostics** clears the report from the window. Marking options now explain what your group can see.
+
 ## 1.9.23 – Dec 30, 2026
 
 ### Next! 2.0 announcement

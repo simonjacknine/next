@@ -2,6 +2,11 @@
 
 Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralanır. Eski kurulum notları yalnızca belirtilen sürüm için geçerlidir.
 
+## 1.9.24 – Önizleme
+
+### Gizlilik
+- **Tanılamayı kopyala** penceresini kapatınca rapor pencereden silinir. İşaretleme seçenekleri grubunun ne görebileceğini açıklar.
+
 ## 1.9.23 – 30 Aralık 2026
 
 ### Next! 2.0 duyurusu

@@ -45,6 +45,17 @@ class FeedbackDiagnosticsTests(unittest.TestCase):
             box.focused=false; box.selected=nil
             assert(StaticPopupDialogs[dialog.which].OnAccept(dialog))
             assert(box.selected==form)
+            local old=StaticPopupDialogs[dialog.which]
+            old.OnHide(dialog)
+            assert(box.text=="" and not box.selected)
+            dialog:Hide()
+            old.OnShow(dialog); old.OnAlt(dialog); old.OnAccept(dialog)
+            assert(box.text=="" and not box.focused)
+            NS.UI.FeedbackLink()
+            button3()
+            assert(box.selected:find('focusQuest=34',1,true))
+            old.OnAlt(dialog)
+            assert(box.selected:find('focusQuest=34',1,true))
         """)
 
     def test_default_copy_uses_the_feedback_forms_supported_fields(self):
