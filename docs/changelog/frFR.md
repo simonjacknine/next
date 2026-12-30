@@ -2,11 +2,14 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
-## 1.9.23 – Aperçu
+## 1.9.23 – 30 décembre 2026
 
 ### Annonce de Next! 2.0
 - **Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.
 - Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.
+
+### Options
+- En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.
 
 ## 1.9.22 – 28 décembre 2026
 

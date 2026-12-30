@@ -2,10 +2,13 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
-        { version = "1.9.23", date = "Vorschau", sections = {
+        { version = "1.9.23", date = "30.12.2026", sections = {
                 { title = "Ankündigung zu Next! 2.0", items = {
                     "**Letztes Update der Reihe 1.x.** Heute musst du nichts ändern. Die Ankündigung erscheint einmal pro Account beim Login, auch bei abgeschalteten automatischen Patchnotes.",
                     "Mit **/qt 2.0** und **Was brauche ich für 2.0?** siehst du, welche optionalen Plugins zu deinen aktiven Addons passen. Ab dem nächsten Update brauchst du **Next! und Next! Connect**.",
+                }},
+                { title = "Einstellungen", items = {
+                    "Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten.",
                 }},
             }},
         { version = "1.9.22", date = "28.12.2026", sections = {
@@ -630,10 +633,13 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
-        { version = "1.9.23", date = "Preview", sections = {
+        { version = "1.9.23", date = "Dec 30, 2026", sections = {
                 { title = "Next! 2.0 announcement", items = {
                     "**Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.",
                     "Use **/qt 2.0** and **What will I need for 2.0?** to see which optional plugins match your active addons. The next update requires **Next! and Next! Connect**.",
+                }},
+                { title = "Settings", items = {
+                    "In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.",
                 }},
             }},
         { version = "1.9.22", date = "Dec 28, 2026", sections = {
@@ -1258,10 +1264,13 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
-        { version = "1.9.23", date = "Vista previa", sections = {
+        { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
                     "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+                { title = "Ajustes", items = {
+                    "En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.",
                 }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
@@ -1886,10 +1895,13 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
-        { version = "1.9.23", date = "Aperçu", sections = {
+        { version = "1.9.23", date = "30 décembre 2026", sections = {
                 { title = "Annonce de Next! 2.0", items = {
                     "**Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.",
                     "Ouvrez **/qt 2.0** pour consulter votre liste personnalisée de plugins facultatifs. La prochaine mise à jour nécessitera **Next! et Next! Connect**.",
+                }},
+                { title = "Options", items = {
+                    "En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.",
                 }},
             }},
         { version = "1.9.22", date = "28 décembre 2026", sections = {
@@ -2514,10 +2526,13 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
-        { version = "1.9.23", date = "Önizleme", sections = {
+        { version = "1.9.23", date = "30 Aralık 2026", sections = {
                 { title = "Next! 2.0 duyurusu", items = {
                     "**Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.",
                     "Etkin eklentilerine uygun modülleri **/qt 2.0** ile kontrol et. Sonraki güncellemede **Next! ve Next! Connect** gerekli.",
+                }},
+                { title = "Ayarlar", items = {
+                    "**Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.",
                 }},
             }},
         { version = "1.9.22", date = "28 Aralık 2026", sections = {
@@ -3142,10 +3157,13 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
-        { version = "1.9.23", date = "预览", sections = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最后一次更新。** 今天无需任何更改。即使关闭自动更新说明，每个账号也会在登录时看到一次公告。",
                     "输入 **/qt 2.0** 查看与你已启用插件匹配的可选模块清单。下次更新需要同时安装 **Next! 和 Next! Connect**。",
+                }},
+                { title = "设置", items = {
+                    "在**手柄模式**下，使用**滑块**调整设置，避免打开可能导致操作受阻的菜单。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -3770,10 +3788,13 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
-        { version = "1.9.23", date = "Prévia", sections = {
+        { version = "1.9.23", date = "30 de dezembro de 2026", sections = {
                 { title = "Aviso sobre o Next! 2.0", items = {
                     "**Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.",
                     "Use **/qt 2.0** para consultar os plugins opcionais dos seus addons ativos. Na próxima atualização, você precisará de **Next! e Next! Connect**.",
+                }},
+                { title = "Configurações", items = {
+                    "No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.",
                 }},
             }},
         { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
@@ -3966,10 +3987,13 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
-        { version = "1.9.23", date = "Anteprima", sections = {
+        { version = "1.9.23", date = "30 dicembre 2026", sections = {
                 { title = "Annuncio di Next! 2.0", items = {
                     "**Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.",
                     "Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.",
+                }},
+                { title = "Impostazioni", items = {
+                    "In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.",
                 }},
             }},
         { version = "1.9.22", date = "28 dicembre 2026", sections = {
@@ -4162,10 +4186,13 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
-        { version = "1.9.23", date = "미리 보기", sections = {
+        { version = "1.9.23", date = "2026년 12월 30일", sections = {
                 { title = "Next! 2.0 공지", items = {
                     "**1.x 마지막 업데이트입니다.** 지금은 변경할 필요가 없습니다. 자동 패치 노트를 꺼도 계정당 한 번 공지가 표시됩니다.",
                     "**/qt 2.0**으로 활성 애드온에 맞는 선택 플러그인을 확인하세요. 다음 업데이트부터 **Next!와 Next! Connect**가 필요합니다.",
+                }},
+                { title = "설정", items = {
+                    "**게임패드 모드**에서는 **슬라이더**로 설정을 변경하세요. 입력을 막을 수 있는 메뉴가 열리지 않습니다.",
                 }},
             }},
         { version = "1.9.22", date = "2026년 12월 28일", sections = {
@@ -4358,10 +4385,13 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
-        { version = "1.9.23", date = "プレビュー", sections = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 のお知らせ", items = {
                     "**1.x 最後の更新です。** 今は変更不要です。自動パッチノートがオフでもアカウントごとに一度だけお知らせが表示されます。",
                     "**/qt 2.0** で有効なアドオン用の任意プラグインを確認できます。次の更新から **Next! と Next! Connect** が必要です。",
+                }},
+                { title = "設定", items = {
+                    "**ゲームパッドモード**では、**スライダー**で設定を変更できます。操作を妨げることがあったメニューは開きません。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -4554,10 +4584,13 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
-        { version = "1.9.23", date = "預覽", sections = {
+        { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最後一次更新。** 今天無需變更。即使關閉自動更新說明，每個帳號登入時也會看到一次公告。",
                     "輸入 **/qt 2.0** 查看適合已啟用插件的選用模組。下次更新需安裝 **Next! 和 Next! Connect**。",
+                }},
+                { title = "設定", items = {
+                    "在**控制器模式**下，使用**滑桿**調整設定，避免開啟可能導致操作受阻的選單。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -4750,10 +4783,13 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
-        { version = "1.9.23", date = "Предварительный обзор", sections = {
+        { version = "1.9.23", date = "30 декабря 2026 г.", sections = {
                 { title = "Анонс Next! 2.0", items = {
                     "**Последнее обновление ветки 1.x.** Сегодня ничего менять не нужно. Объявление появится один раз на учётную запись, даже если автопоказ описаний обновлений отключён.",
                     "Введите **/qt 2.0**, чтобы увидеть список плагинов для ваших активных аддонов. Со следующего обновления нужны **Next! и Next! Connect**.",
+                }},
+                { title = "Настройки", items = {
+                    "В **режиме геймпада** меняй настройки с помощью **ползунков**. Так не откроется меню, которое могло блокировать управление.",
                 }},
             }},
         { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
@@ -4946,10 +4982,13 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
-        { version = "1.9.23", date = "Vista previa", sections = {
+        { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
                     "Abre **/qt 2.0** y consulta tu lista personalizada de plugins opcionales. En la próxima actualización necesitarás **Next! y Next! Connect**.",
+                }},
+                { title = "Opciones", items = {
+                    "En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.",
                 }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
@@ -5144,7 +5183,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["1.9.23"] = {types={{"added", "important"}}},
+    ["1.9.23"] = {date="2026-12-30", types={{"added", "important"}, {"fixed"}}},
     ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},

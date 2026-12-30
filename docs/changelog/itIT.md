@@ -1,10 +1,13 @@
 # Next – Note di aggiornamento
 
-## 1.9.23 – Anteprima
+## 1.9.23 – 30 dicembre 2026
 
 ### Annuncio di Next! 2.0
 - **Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.
 - Usa **/qt 2.0** per vedere i plugin facoltativi per i tuoi addon attivi. Dal prossimo aggiornamento serviranno **Next! e Next! Connect**.
+
+### Impostazioni
+- In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.
 
 ## 1.9.22 – 28 dicembre 2026
 

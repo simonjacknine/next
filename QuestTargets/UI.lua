@@ -1632,9 +1632,54 @@ function QuestTargetsBindingSettingMixin:Release()
     SettingsListElementMixin.Release(self)
 end
 
+-- The settings menu can use gamepad UI even on clients without Forever's
+-- gamepad action bars. A connected device alone must not replace mouse menus.
+local function hasChoiceMode()
+    return NS.Gamepad.Forever() or (InputUtil and type(InputUtil.IsGamepadUIEnabled) == "function")
+end
+
+local function useChoiceSliders()
+    if InputUtil and type(InputUtil.IsGamepadUIEnabled) == "function" then
+        return InputUtil.IsGamepadUIEnabled() == true
+    end
+    return NS.Gamepad.Enabled()
+end
+
+local function choiceIndex(value, count)
+    return math.max(1, math.min(count, math.floor(value + 0.5)))
+end
+
+-- Settings can be open before the picker exists or while its secure updates
+-- are suspended. Only swap the presentation, never apply a value on transition.
+local function watchChoiceMode(refresh)
+    local gamepad = useChoiceSliders()
+    local watcher = CreateFrame("Frame")
+    for _, event in ipairs({"INPUT_DEVICE_INTERFACE_TRANSITION", "GAME_PAD_ACTIVE_CHANGED"}) do
+        if NS.Gamepad.Forever() or (C_EventUtils and type(C_EventUtils.IsEventValid) == "function"
+            and C_EventUtils.IsEventValid(event)) then
+            watcher:RegisterEvent(event)
+        end
+    end
+    watcher:SetScript("OnEvent", function()
+        local enabled = useChoiceSliders()
+        if gamepad == enabled then return end
+        gamepad = enabled
+        refresh()
+    end)
+end
+
+local function orientationChoices()
+    return {L("masterHorizontal"), L("masterVertical")}
+end
+
+local function dividerChoices()
+    local choices = {}
+    for index, style in ipairs(UI.dividerStyles) do choices[index] = L(style.label) end
+    return choices
+end
+
 local function nativeSettings(app)
-    local interface = GetBuildInfo and select(4, GetBuildInfo())
-    local forever = type(interface) == "number" and interface >= 16000 and interface < 17000
+    local forever = NS.Gamepad.Forever()
     local privateList = forever and SettingsListMixin and CreateVerticalLayout
         and Settings.RegisterCanvasLayoutCategory and Settings.RegisterCanvasLayoutSubcategory
         and Settings.CreateCheckboxInitializer and Settings.CreateSliderInitializer and Settings.CreateDropdownInitializer
@@ -1760,6 +1805,18 @@ local function nativeSettings(app)
         end
         return localizedRow(initializer, key, descriptionKey)
     end
+    local function sliderRow(key, value, minimum, maximum, step, description, formatValue)
+        local options = Settings.CreateSliderOptions(minimum, maximum, step)
+        options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, formatValue)
+        local initializer
+        if privateList then
+            initializer = Settings.CreateSliderInitializer(value, options, describe(description))
+            activeLayout:AddInitializer(initializer)
+        else
+            initializer = Settings.CreateSlider(activeCategory, value, options, describe(description))
+        end
+        return localizedRow(initializer, key, description)
+    end
     local function sliderSetting(key, savedKey, minimum, maximum, step, pixels, defaultValue, descriptionKey, formatValue)
         local value = setting(key, "Number", defaultValue or (pixels and 35 or 1),
             function() return app.db[savedKey] end,
@@ -1767,21 +1824,18 @@ local function nativeSettings(app)
                 app.db[savedKey] = nextValue
                 app:Schedule()
             end)
-        local options = Settings.CreateSliderOptions(minimum, maximum, step)
-        options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right,
+        return sliderRow(key, value, minimum, maximum, step, descriptionKey,
             formatValue or function(number) return pixels and string.format("%d px", number)
                 or string.format("%d%%", math.floor(number * 100 + 0.5)) end)
-        local initializer
-        if privateList then
-            initializer = Settings.CreateSliderInitializer(value, options, describe(descriptionKey))
-            activeLayout:AddInitializer(initializer)
-        else
-            initializer = Settings.CreateSlider(activeCategory, value, options, describe(descriptionKey))
-        end
-        return localizedRow(initializer, key, descriptionKey)
     end
     local function dropdownSetting(key, default, get, set, choices, description)
-        local value = setting(key, "Number", default, get, set)
+        local value = setting(key, "Number", default, get, function(index, restoring)
+            if useChoiceSliders() then
+                if InCombatLockdown() then return end
+                index = choiceIndex(index, #choices())
+            end
+            set(index, restoring)
+        end)
         local function menuOptions()
             local options = Settings.CreateControlTextContainer()
             for index, text in ipairs(choices()) do options:Add(index, text) end
@@ -1795,6 +1849,24 @@ local function nativeSettings(app)
             initializer = Settings.CreateDropdown(activeCategory, value, menuOptions, describe(description))
         end
         localizedRow(initializer, key, description)
+        if hasChoiceMode() then
+            -- Menu buttons can open on mouse-down. Mount only the native slider
+            -- in gamepad UI, sharing the setting and its default with the menu.
+            initializer:AddShownPredicate(function() return not useChoiceSliders() end)
+            local slider = sliderRow(key, value, 1, #choices(), 1, description, function(number)
+                local labels = choices()
+                return labels[choiceIndex(number, #labels)]
+            end)
+            -- The automatic language label is translated by the new language
+            -- only after the setting is applied. Ask Blizzard to format it again.
+            if key == "language" then slider.reinitializeOnValueChanged = true end
+            slider:AddShownPredicate(useChoiceSliders)
+            slider:AddModifyPredicate(function() return not InCombatLockdown() end)
+            if type(slider.AddEvaluateStateFrameEvent) == "function" then
+                slider:AddEvaluateStateFrameEvent("PLAYER_REGEN_DISABLED")
+                slider:AddEvaluateStateFrameEvent("PLAYER_REGEN_ENABLED")
+            end
+        end
         return value, initializer
     end
     local function refreshPage(settingsPage, pageLayout, rebuild)
@@ -1857,7 +1929,7 @@ local function nativeSettings(app)
                 button.initializer.data.tooltip = L(button.descriptionKey)
             end
         end
-        refresh()
+        refresh(useChoiceSliders())
     end, NS.LanguageChoices, "languageNote")
 
     checkboxSetting("showMinimap", true, function() return not app.db.minimapHidden end,
@@ -2080,7 +2152,7 @@ local function nativeSettings(app)
             NS.TargetPicker.SyncDirection(app)
             app:Schedule()
         end,
-        function() return {L("masterHorizontal"), L("masterVertical")} end, "masterOrientationTip")
+        orientationChoices, "masterOrientationTip")
     sliderSetting("buttonSize", "masterModernScale", 0.3, 2, 0.01, false, 1, "buttonSizeTip")
     sliderSetting("masterSpacing", "masterSpacing", 0, 32, 1, true, NS.DEFAULT_MASTER_SPACING, "masterSpacingTip")
     checkboxSetting("masterBackground", true, function() return app.db.masterBackground end,
@@ -2091,11 +2163,7 @@ local function nativeSettings(app)
         function(value) app.db.masterDividers = value; app:Schedule() end, "masterDividersTip")
     dropdownSetting("masterDividerStyle", 1, function() return app.db.masterDividerStyle end,
         function(value) setDividerStyle(app, value) end,
-        function()
-            local choices = {}
-            for index, style in ipairs(UI.dividerStyles) do choices[index] = L(style.label) end
-            return choices
-        end, "masterDividerStyleTip")
+        dividerChoices, "masterDividerStyleTip")
     checkboxSetting("masterLocked", false, function() return app.db.masterLocked end,
         function(value) UI.SetTargetBarLocked(app, value) end, "masterLockTip")
 
@@ -2170,9 +2238,94 @@ local function nativeSettings(app)
     questonToggle:AddModifyPredicate(queston.Available)
 
 
+    if hasChoiceMode() then
+        watchChoiceMode(function()
+            if privateList then
+                -- Repair only visible lists. Unrelated rows keep their bindings.
+                refreshPage(page, layout, false)
+                refreshPage(buttonsPage, buttonsLayout, false)
+            elseif SettingsInbound and SettingsInbound.RepairDisplay and SettingsPanel
+                and (not SettingsPanel.IsShown or SettingsPanel:IsShown()) then
+                local selected = SettingsPanel.GetCurrentCategory and SettingsPanel:GetCurrentCategory()
+                if not selected or selected == category or selected == UI.nativeButtonsCategory then
+                    SettingsInbound.RepairDisplay()
+                end
+            end
+        end)
+    end
     Settings.RegisterAddOnCategory(category)
     UI.nativeCategory = category
     if privateList then NS.SettingsNews.Attach(category, {page, buttonsPage}, newsKeys) end
+end
+
+-- The older canvas has only three dropdowns. Keep its menu lazy so a
+-- gamepad login never initializes UIDropDownMenu or its shared list.
+local function canvasChoice(parent, name, width, choices, get, set)
+    local function makeMenu(owner)
+        local menu = CreateFrame("Frame", name, owner, "UIDropDownMenuTemplate")
+        UIDropDownMenu_SetWidth(menu, width)
+        UIDropDownMenu_Initialize(menu, function()
+            for index, text in ipairs(choices()) do
+                local info = UIDropDownMenu_CreateInfo()
+                info.text, info.value, info.checked = text, index, get() == index
+                info.func = function()
+                    if not useChoiceSliders() and not InCombatLockdown() then set(index) end
+                end
+                UIDropDownMenu_AddButton(info)
+            end
+        end)
+        return menu
+    end
+    if not hasChoiceMode() then return makeMenu(parent) end
+
+    local control = CreateFrame("Frame", nil, parent)
+    control:SetSize(width + 180, 32)
+    function control:RefreshChoice()
+        if useChoiceSliders() then
+            if self.menu then self.menu:Hide() end
+            if not self.slider then
+                local slider = CreateFrame("Slider", name .. "Slider", self, "OptionsSliderTemplate")
+                self.slider = slider
+                slider:SetPoint("LEFT", 4, 0)
+                slider:SetSize(width, 18)
+                slider:SetMinMaxValues(1, #choices())
+                slider:SetValueStep(1)
+                if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+                self.value = label(self, width + 12, -9, 168)
+                slider:SetScript("OnValueChanged", function(_, number)
+                    if self.updating or not useChoiceSliders() then return end
+                    local index = choiceIndex(number, #choices())
+                    if not InCombatLockdown() and index ~= get() then set(index) end
+                    self:RefreshChoice()
+                end)
+            end
+            self.updating = true
+            self.slider:SetValue(get())
+            self.updating = nil
+            self.value:SetText(choices()[get()])
+            self.value:Show()
+            self.slider:Show()
+        else
+            if self.slider then
+                self.slider:Hide()
+                self.value:Hide()
+            end
+            if not self.menu then
+                self.menu = makeMenu(self)
+                self.menu:SetPoint("TOPLEFT")
+            end
+            UIDropDownMenu_SetText(self.menu, choices()[get()])
+            self.menu:Show()
+        end
+    end
+    control:SetScript("OnShow", control.RefreshChoice)
+    return control
+end
+
+local function updateCanvasChoice(control, text, selected)
+    if control.RefreshChoice then return control:RefreshChoice() end
+    if selected then UIDropDownMenu_SetSelectedID(control, selected) end
+    UIDropDownMenu_SetText(control, text)
 end
 
 -- Register at login so Blizzard can list us before our own Options shortcut is used.
@@ -2526,26 +2679,23 @@ function UI.RegisterSettings(app)
         panel.hotkeyNote:SetText(L("hotkeyNote"))
         panel.languageText = label(panel, 20, -578, 330, "GameFontNormal")
         panel.languageText:SetText(L("language"))
-        panel.languageDropdown = CreateFrame("Frame", "QuestTargetsLanguageDropdown", panel, "UIDropDownMenuTemplate")
-        panel.languageDropdown:SetPoint("TOPLEFT", 0, -598)
-        UIDropDownMenu_SetWidth(panel.languageDropdown, 230)
-        UIDropDownMenu_Initialize(panel.languageDropdown, function()
-            for index, label in ipairs(NS.LanguageChoices()) do
+        panel.languageDropdown = canvasChoice(panel, "QuestTargetsLanguageDropdown", 230,
+            NS.LanguageChoices, NS.LanguageSelection, function(index)
                 local language = NS.LANGUAGES[index]
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = label
-                info.value = index
-                info.checked = NS.LanguageSelection() == index
-                info.func = function()
-                    if InCombatLockdown() or language == app.db.language then return end
-                    app.db.language = language
-                    UI.ApplyLanguage(app)
-                end
-                UIDropDownMenu_AddButton(info)
-            end
-        end)
+                if language == app.db.language then return end
+                app.db.language = language
+                UI.ApplyLanguage(app)
+            end)
+        panel.languageDropdown:SetPoint("TOPLEFT", 0, -598)
         UI.CreateMasterSettings(app, panel)
         UI.LayoutSettings(app)
+        if hasChoiceMode() then
+            watchChoiceMode(function()
+                panel.languageDropdown:RefreshChoice()
+                UI.masterSettings.orientationDropdown:RefreshChoice()
+                UI.masterSettings.dividerStyleDropdown:RefreshChoice()
+            end)
+        end
         if Settings and Settings.RegisterCanvasLayoutCategory then
             local category = Settings.RegisterCanvasLayoutCategory(panel, L("title"))
             Settings.RegisterAddOnCategory(category)
@@ -2573,23 +2723,15 @@ function UI.CreateMasterSettings(app, category)
     local panel = CreateFrame("Frame", "QuestTargetsMasterSettings", category)
     UI.masterSettings = panel
     panel.orientationLabel = label(panel, 0, 0, 160, "GameFontNormal")
-    panel.orientationDropdown = CreateFrame("Frame", "QuestTargetsOrientationDropdown", panel, "UIDropDownMenuTemplate")
-    UIDropDownMenu_SetWidth(panel.orientationDropdown, 140)
-    UIDropDownMenu_Initialize(panel.orientationDropdown, function()
-        for index, orientation in ipairs({"horizontal", "vertical"}) do
-            local choice = orientation
-            local info = UIDropDownMenu_CreateInfo()
-            info.text = L(index == 1 and "masterHorizontal" or "masterVertical")
-            info.checked = app.db.masterOrientation == choice
-            info.func = function()
-                app.db.masterOrientation = choice
-                NS.TargetPicker.SyncDirection(app)
-                UI.UpdateMasterSettings(app)
-                app:Schedule()
-            end
-            UIDropDownMenu_AddButton(info)
-        end
-    end)
+    panel.orientationDropdown = canvasChoice(panel, "QuestTargetsOrientationDropdown", 140,
+        orientationChoices,
+        function() return app.db.masterOrientation == "vertical" and 2 or 1 end,
+        function(index)
+            app.db.masterOrientation = index == 2 and "vertical" or "horizontal"
+            NS.TargetPicker.SyncDirection(app)
+            UI.UpdateMasterSettings(app)
+            app:Schedule()
+        end)
     panel.spacingControl = settingsSlider(panel, "QuestTargetsButtonSpacingSlider", "masterSpacing", 0, 32, 1, app)
     panel.backgroundToggle = checkbox(panel, L("masterBackground"), function()
         app.db.masterBackground = not app.db.masterBackground
@@ -2608,17 +2750,9 @@ function UI.CreateMasterSettings(app, category)
     end)
 
     panel.dividerStyleLabel = label(panel, 0, 0, 160, "GameFontNormal")
-    panel.dividerStyleDropdown = CreateFrame("Frame", "QuestTargetsDividerStyleDropdown", panel, "UIDropDownMenuTemplate")
-    UIDropDownMenu_SetWidth(panel.dividerStyleDropdown, 140)
-    UIDropDownMenu_Initialize(panel.dividerStyleDropdown, function()
-        for index, style in ipairs(UI.dividerStyles) do
-            local info = UIDropDownMenu_CreateInfo()
-            info.text = L(style.label)
-            info.checked = app.db.masterDividerStyle == index
-            info.func = function() setDividerStyle(app, index) end
-            UIDropDownMenu_AddButton(info)
-        end
-    end)
+    panel.dividerStyleDropdown = canvasChoice(panel, "QuestTargetsDividerStyleDropdown", 140,
+        dividerChoices, function() return app.db.masterDividerStyle end,
+        function(index) setDividerStyle(app, index) end)
 
     panel.modernScaleControl = settingsSlider(panel, "QuestTargetsMasterScaleSlider", "masterModernScale", 0.3, 2, 0.01, app)
     panel.lockToggle = checkbox(panel, L("masterLocked"), function()
@@ -2637,7 +2771,7 @@ function UI.UpdateMasterSettings(app)
     if not panel then return end
     local vertical = app.db.masterOrientation == "vertical"
     panel.orientationLabel:SetText(L("masterOrientation"))
-    UIDropDownMenu_SetText(panel.orientationDropdown, L(vertical and "masterVertical" or "masterHorizontal"))
+    updateCanvasChoice(panel.orientationDropdown, L(vertical and "masterVertical" or "masterHorizontal"))
     panel.spacingControl.caption:SetText(L("masterSpacing") .. " (px)")
     panel.spacingControl:Refresh()
     panel.backgroundToggle.caption:SetText(L("masterBackground"))
@@ -2647,7 +2781,7 @@ function UI.UpdateMasterSettings(app)
     panel.dividersToggle.caption:SetText(L("masterDividers"))
     panel.dividersToggle:SetChecked(app.db.masterDividers)
     panel.dividerStyleLabel:SetText(L("masterDividerStyle"))
-    UIDropDownMenu_SetText(panel.dividerStyleDropdown, L(UI.dividerStyles[app.db.masterDividerStyle].label))
+    updateCanvasChoice(panel.dividerStyleDropdown, L(UI.dividerStyles[app.db.masterDividerStyle].label))
     panel.lockToggle.caption:SetText(L("masterLocked"))
     panel.lockToggle:SetChecked(app.db.masterLocked)
     panel.modernScaleControl.caption:SetText(L("buttonSize"))
@@ -2797,8 +2931,7 @@ function UI.UpdateSettings(app)
     if not UI.settings.addCurrentMobHotkey.listening then UI.settings.addCurrentMobHotkey:SetText(bindingText(first)) end
     if not UI.settings.addCurrentMobHotkey2.listening then UI.settings.addCurrentMobHotkey2:SetText(bindingText(second)) end
     local language = NS.LanguageSelection()
-    UIDropDownMenu_SetSelectedID(UI.settings.languageDropdown, language)
-    UIDropDownMenu_SetText(UI.settings.languageDropdown, NS.LanguageChoices()[language])
+    updateCanvasChoice(UI.settings.languageDropdown, NS.LanguageChoices()[language], language)
     for index, choice in ipairs(UI.settings.icons) do choice:SetEnabled(index ~= app.db.markerIcon) end
 end
 
