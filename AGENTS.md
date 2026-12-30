@@ -267,3 +267,7 @@ Before declaring a task done, verify every item that applies:
 - [ ] **Restricted API values:** Verified `Core.Readable()` on all touched unit/combat API returns.
 - [ ] **Startup vs. Macros:** Confirmed UI/quest scan wait for `PLAYER_LOGIN`, macro writes wait for `DataReady()`, macro bodies are normalized, slot limits come from the active client, and no latch-before-success bugs exist.
 - [ ] **Manifests, patch notes & tests:** Updated affected manifests, locales, and player notes as applicable. Ran `pytest` and relevant regression tests; report results and any checks not run.
+
+## JackNine development workflow
+
+Apply the versioned [JackNine Development Standard](docs/DEVELOPMENT_WORKFLOW.md) on every task, including when Superpowers is unavailable. Follow existing project-specific checks and release instructions. Use GitHub Flow with scoped branches and pull requests. AI may merge only after authenticated Codex Code Review of the exact current PR head has completed without unresolved blocking findings, all required checks have passed, and no required in-game/manual test or other human approval is outstanding. Recheck after changes; never bypass protections. Do not publish, tag or upload a release without explicit maintainer authorization. Keep private captures, credentials and unrelated local data out of Git and release artifacts.
