@@ -9,6 +9,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 - La fenêtre de bienvenue apparaît une fois par compte. Utilisez **/qt 2.0** pour voir vos addons installés et les modules facultatifs manquants.
 - Vous pouvez relire l’**annonce de la 2.0** dans la fenêtre de bienvenue.
 
+### Options
+- En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.
+
 ## 1.9.22 – 28 décembre 2026
 
 ### Recherche de cibles

@@ -7,6 +7,9 @@
 - La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.
 - Puedes volver a leer el **anuncio de la versión 2.0** en la ventana de bienvenida.
 
+### Opciones
+- En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.
+
 ## 1.9.22 – 28 de diciembre de 2026
 
 ### Búsqueda de objetivos

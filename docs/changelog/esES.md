@@ -9,6 +9,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 - La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.
 - Puedes volver a leer el **anuncio de la 2.0** en la ventana de bienvenida.
 
+### Ajustes
+- En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.
+
 ## 1.9.22 – 28 de diciembre de 2026
 
 ### Búsqueda de objetivos

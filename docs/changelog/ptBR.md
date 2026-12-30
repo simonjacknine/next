@@ -7,6 +7,9 @@
 - A janela de boas-vindas aparece uma vez por conta. Use **/qt 2.0** para ver seus addons instalados e quais plugins opcionais estão faltando.
 - Você pode reler o **anúncio da versão 2.0** na janela de boas-vindas.
 
+### Configurações
+- No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.
+
 ## 1.9.22 – 28 de dezembro de 2026
 
 ### Busca de alvos

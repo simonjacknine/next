@@ -9,6 +9,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 - The welcome window appears once per account. Use **/qt 2.0** to see your installed addons and which optional plugins are missing.
 - Missed the **2.0 announcement**? You can read it in the welcome window.
 
+### Settings
+- In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.
+
 ## 1.9.22 – Dec 28, 2026
 
 ### Target search

@@ -11,6 +11,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 - Das Willkommensfenster erscheint einmal pro Account. Mit **/qt 2.0** siehst du deine installierten Addons und welche optionalen Plugins noch fehlen. <!-- gazette:added -->
 - Die **Ankündigung zu 2.0** kannst du im Willkommensfenster nachlesen. <!-- gazette:added -->
 
+### Einstellungen
+- Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten. <!-- gazette:fixed -->
+
 ## 1.9.22 – 28.12.2026
 
 ### Zielsuche

@@ -9,6 +9,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 - Karşılama penceresi her hesapta bir kez görünür. **/qt 2.0** ile kurulu eklentilerini ve eksik isteğe bağlı modülleri görebilirsin.
 - **2.0 duyurusunu** karşılama penceresinde tekrar okuyabilirsin.
 
+### Ayarlar
+- **Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.
+
 ## 1.9.22 – 28 Aralık 2026
 
 ### Hedef arama

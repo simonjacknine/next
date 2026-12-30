@@ -7,6 +7,9 @@
 - La finestra di benvenuto appare una volta per account. Usa **/qt 2.0** per vedere gli addon installati e i plugin facoltativi mancanti.
 - Puoi rileggere l’**annuncio della 2.0** nella finestra di benvenuto.
 
+### Impostazioni
+- In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.
+
 ## 1.9.22 – 28 dicembre 2026
 
 ### Ricerca dei bersagli

@@ -8,6 +8,9 @@ NS.PatchNotesData = {
                     "Das Willkommensfenster erscheint einmal pro Account. Mit **/qt 2.0** siehst du deine installierten Addons und welche optionalen Plugins noch fehlen.",
                     "Die **Ankündigung zu 2.0** kannst du im Willkommensfenster nachlesen.",
                 }},
+                { title = "Einstellungen", items = {
+                    "Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten.",
+                }},
             }},
         { version = "1.9.22", date = "28.12.2026", sections = {
                 { title = "Zielsuche", items = {
@@ -636,6 +639,9 @@ NS.PatchNotesData = {
                     "Install and enable **Next!** and **Next! Connect** together. For other addons, choose only the **Next! for …** plugins you use.",
                     "The welcome window appears once per account. Use **/qt 2.0** to see your installed addons and which optional plugins are missing.",
                     "Missed the **2.0 announcement**? You can read it in the welcome window.",
+                }},
+                { title = "Settings", items = {
+                    "In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.",
                 }},
             }},
         { version = "1.9.22", date = "Dec 28, 2026", sections = {
@@ -1266,6 +1272,9 @@ NS.PatchNotesData = {
                     "La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.",
                     "Puedes volver a leer el **anuncio de la 2.0** en la ventana de bienvenida.",
                 }},
+                { title = "Ajustes", items = {
+                    "En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.",
+                }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
@@ -1894,6 +1903,9 @@ NS.PatchNotesData = {
                     "Installez et activez **Next!** et **Next! Connect** ensemble. Choisissez uniquement les modules **Next! for …** dont vous avez besoin.",
                     "La fenêtre de bienvenue apparaît une fois par compte. Utilisez **/qt 2.0** pour voir vos addons installés et les modules facultatifs manquants.",
                     "Vous pouvez relire l’**annonce de la 2.0** dans la fenêtre de bienvenue.",
+                }},
+                { title = "Options", items = {
+                    "En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.",
                 }},
             }},
         { version = "1.9.22", date = "28 décembre 2026", sections = {
@@ -2524,6 +2536,9 @@ NS.PatchNotesData = {
                     "Karşılama penceresi her hesapta bir kez görünür. **/qt 2.0** ile kurulu eklentilerini ve eksik isteğe bağlı modülleri görebilirsin.",
                     "**2.0 duyurusunu** karşılama penceresinde tekrar okuyabilirsin.",
                 }},
+                { title = "Ayarlar", items = {
+                    "**Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.",
+                }},
             }},
         { version = "1.9.22", date = "28 Aralık 2026", sections = {
                 { title = "Hedef arama", items = {
@@ -3152,6 +3167,9 @@ NS.PatchNotesData = {
                     "请同时安装并启用 **Next!** 和 **Next! Connect**。只需选择你要使用的 **Next! for …** 模块。",
                     "每个账号会看到一次欢迎窗口。输入 **/qt 2.0** 即可查看已安装的插件和缺少的可选模块。",
                     "你可以在欢迎窗口中重新阅读 **2.0 预告**。",
+                }},
+                { title = "设置", items = {
+                    "在**手柄模式**下，使用**滑块**调整设置，避免打开可能导致操作受阻的菜单。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -3782,6 +3800,9 @@ NS.PatchNotesData = {
                     "A janela de boas-vindas aparece uma vez por conta. Use **/qt 2.0** para ver seus addons instalados e quais plugins opcionais estão faltando.",
                     "Você pode reler o **anúncio da versão 2.0** na janela de boas-vindas.",
                 }},
+                { title = "Configurações", items = {
+                    "No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.",
+                }},
             }},
         { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
                 { title = "Busca de alvos", items = {
@@ -3978,6 +3999,9 @@ NS.PatchNotesData = {
                     "Installa e attiva **Next!** e **Next! Connect** insieme. Scegli solo i plugin **Next! for …** che usi.",
                     "La finestra di benvenuto appare una volta per account. Usa **/qt 2.0** per vedere gli addon installati e i plugin facoltativi mancanti.",
                     "Puoi rileggere l’**annuncio della 2.0** nella finestra di benvenuto.",
+                }},
+                { title = "Impostazioni", items = {
+                    "In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.",
                 }},
             }},
         { version = "1.9.22", date = "28 dicembre 2026", sections = {
@@ -4176,6 +4200,9 @@ NS.PatchNotesData = {
                     "계정당 한 번 환영 창이 표시됩니다. **/qt 2.0** 명령어로 설치된 애드온과 아직 설치하지 않은 선택 플러그인을 확인하세요.",
                     "환영 창에서 **2.0 사전 안내**를 다시 읽을 수 있습니다.",
                 }},
+                { title = "설정", items = {
+                    "**게임패드 모드**에서는 **슬라이더**로 설정을 변경하세요. 입력을 막을 수 있는 메뉴가 열리지 않습니다.",
+                }},
             }},
         { version = "1.9.22", date = "2026년 12월 28일", sections = {
                 { title = "대상 검색", items = {
@@ -4372,6 +4399,9 @@ NS.PatchNotesData = {
                     "**Next!** と **Next! Connect** を一緒にインストールして有効にしてください。使用する **Next! for …** プラグインだけを選べます。",
                     "案内はアカウントごとに一度表示されます。**/qt 2.0** でインストール済みのアドオンと未導入のオプションプラグインを確認できます。",
                     "ようこそ画面で **2.0 の事前告知**を読み返せます。",
+                }},
+                { title = "設定", items = {
+                    "**ゲームパッドモード**では、**スライダー**で設定を変更できます。操作を妨げることがあったメニューは開きません。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -4570,6 +4600,9 @@ NS.PatchNotesData = {
                     "每個帳號會看到一次歡迎視窗。輸入 **/qt 2.0** 即可查看已安裝的插件和缺少的選用模組。",
                     "你可以在歡迎視窗中再次閱讀 **2.0 預告**。",
                 }},
+                { title = "設定", items = {
+                    "在**控制器模式**下，使用**滑桿**調整設定，避免開啟可能導致操作受阻的選單。",
+                }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目標搜尋", items = {
@@ -4766,6 +4799,9 @@ NS.PatchNotesData = {
                     "Установите и включите **Next!** и **Next! Connect** вместе. Выберите только нужные модули **Next! for …**.",
                     "Окно приветствия появляется один раз на учётную запись. Введите **/qt 2.0**, чтобы увидеть установленные аддоны и недостающие модули.",
                     "В окне приветствия можно перечитать **анонс версии 2.0**.",
+                }},
+                { title = "Настройки", items = {
+                    "В **режиме геймпада** меняй настройки с помощью **ползунков**. Так не откроется меню, которое могло блокировать управление.",
                 }},
             }},
         { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
@@ -4964,6 +5000,9 @@ NS.PatchNotesData = {
                     "La ventana de bienvenida aparece una vez por cuenta. Usa **/qt 2.0** para ver tus addons instalados y los complementos opcionales que te faltan.",
                     "Puedes volver a leer el **anuncio de la versión 2.0** en la ventana de bienvenida.",
                 }},
+                { title = "Opciones", items = {
+                    "En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.",
+                }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
@@ -5157,7 +5196,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["2.0.0"] = {types={{"important", "added", "added"}}},
+    ["2.0.0"] = {types={{"important", "added", "added"}, {"fixed"}}},
     ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},

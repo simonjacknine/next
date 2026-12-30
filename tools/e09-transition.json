@@ -4,7 +4,7 @@
     "repositoryId": 1387105477,
     "version": "2.0.0-alpha.13",
     "file": "Next-2.0.0-alpha.13.zip",
-    "sha256": "8e715ce8c84a60a1f34eaeac40eec3a374ade9a4e0f27c1d23918387bc8e3764",
+    "sha256": "12a79f04b9ad4dbbb0dfc6c822dccfec20700fc305694e68a4efaebc884c82b3",
     "packagerSha256": "09683e59ccef797f7f8125504de2e33efa801cc25a86630f3f648f8112f67257",
     "assets": [
       "Textures/DividerBrassPin.tga",
@@ -32,7 +32,7 @@
     "repositoryId": 1508638491,
     "version": "1.0.0",
     "file": "NextConnect-1.0.0.zip",
-    "sha256": "e155c89c1bbc896b45158bbf66443b2ada5424437839992ed927a4d7281f1eca",
+    "sha256": "cc353b00a7a0baaafb9894de710e8301e5e84c34d093ac666a5622bd22252df6",
     "runtime": [
       "GazetteProvider.lua",
       "Init.lua",
