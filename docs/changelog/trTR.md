@@ -12,6 +12,9 @@ Oyuncuları ilgilendiren değişiklikler en yeni sürümden başlayarak sıralan
 ### Ayarlar
 - **Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.
 
+### Gizlilik
+- **Tanılamayı kopyala** penceresini kapatınca rapor pencereden silinir. İşaretleme seçenekleri grubunun ne görebileceğini açıklar.
+
 ## 1.9.22 – 28 Aralık 2026
 
 ### Hedef arama

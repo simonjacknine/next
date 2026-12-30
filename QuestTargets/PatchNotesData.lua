@@ -11,6 +11,9 @@ NS.PatchNotesData = {
                 { title = "Einstellungen", items = {
                     "Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten.",
                 }},
+                { title = "Datenschutz", items = {
+                    "Beim Schließen von **Diagnose kopieren** wird der Bericht im Fenster gelöscht. Die Markierungsoptionen erklären, was deine Gruppe sehen kann.",
+                }},
             }},
         { version = "1.9.22", date = "28.12.2026", sections = {
                 { title = "Zielsuche", items = {
@@ -642,6 +645,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "Settings", items = {
                     "In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.",
+                }},
+                { title = "Privacy", items = {
+                    "Closing **Copy diagnostics** clears the report from the window. Marking options now explain what your group can see.",
                 }},
             }},
         { version = "1.9.22", date = "Dec 28, 2026", sections = {
@@ -1275,6 +1281,9 @@ NS.PatchNotesData = {
                 { title = "Ajustes", items = {
                     "En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.",
                 }},
+                { title = "Privacidad", items = {
+                    "Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.",
+                }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
@@ -1906,6 +1915,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "Options", items = {
                     "En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.",
+                }},
+                { title = "Confidentialité", items = {
+                    "Fermer **Copier le diagnostic** efface le rapport de la fenêtre. Les options de marquage indiquent ce que voit votre groupe.",
                 }},
             }},
         { version = "1.9.22", date = "28 décembre 2026", sections = {
@@ -2539,6 +2551,9 @@ NS.PatchNotesData = {
                 { title = "Ayarlar", items = {
                     "**Oyun kumandası modunda** ayarları **kaydırıcılarla** değiştirebilirsin. Böylece kontrolleri engelleyebilen menü açılmaz.",
                 }},
+                { title = "Gizlilik", items = {
+                    "**Tanılamayı kopyala** penceresini kapatınca rapor pencereden silinir. İşaretleme seçenekleri grubunun ne görebileceğini açıklar.",
+                }},
             }},
         { version = "1.9.22", date = "28 Aralık 2026", sections = {
                 { title = "Hedef arama", items = {
@@ -3170,6 +3185,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "设置", items = {
                     "在**手柄模式**下，使用**滑块**调整设置，避免打开可能导致操作受阻的菜单。",
+                }},
+                { title = "隐私", items = {
+                    "关闭**复制诊断信息**窗口后，窗口中的报告会被清空。标记选项现已说明队友可以看到哪些内容。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -3803,6 +3821,9 @@ NS.PatchNotesData = {
                 { title = "Configurações", items = {
                     "No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.",
                 }},
+                { title = "Privacidade", items = {
+                    "Fechar **Copiar diagnóstico** limpa o relatório da janela. As opções de marcação explicam o que seu grupo pode ver.",
+                }},
             }},
         { version = "1.9.22", date = "28 de dezembro de 2026", sections = {
                 { title = "Busca de alvos", items = {
@@ -4002,6 +4023,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "Impostazioni", items = {
                     "In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.",
+                }},
+                { title = "Privacy", items = {
+                    "Quando chiudi **Copia diagnostica**, il rapporto viene cancellato dalla finestra. Le opzioni di contrassegno spiegano cosa vede il gruppo.",
                 }},
             }},
         { version = "1.9.22", date = "28 dicembre 2026", sections = {
@@ -4203,6 +4227,9 @@ NS.PatchNotesData = {
                 { title = "설정", items = {
                     "**게임패드 모드**에서는 **슬라이더**로 설정을 변경하세요. 입력을 막을 수 있는 메뉴가 열리지 않습니다.",
                 }},
+                { title = "개인정보 보호", items = {
+                    "**진단 정보 복사** 창을 닫으면 창의 보고서가 지워집니다. 징표 옵션에 파티원에게 보이는 정보가 표시됩니다.",
+                }},
             }},
         { version = "1.9.22", date = "2026년 12월 28일", sections = {
                 { title = "대상 검색", items = {
@@ -4402,6 +4429,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "設定", items = {
                     "**ゲームパッドモード**では、**スライダー**で設定を変更できます。操作を妨げることがあったメニューは開きません。",
+                }},
+                { title = "プライバシー", items = {
+                    "**診断情報のコピー**を閉じると、ウィンドウ内のレポートが消去されます。マークの設定でグループに何が見えるか確認できます。",
                 }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
@@ -4603,6 +4633,9 @@ NS.PatchNotesData = {
                 { title = "設定", items = {
                     "在**控制器模式**下，使用**滑桿**調整設定，避免開啟可能導致操作受阻的選單。",
                 }},
+                { title = "隱私權", items = {
+                    "關閉**複製診斷資訊**視窗後，視窗內的報告會清空。標記選項會說明隊友能看到哪些內容。",
+                }},
             }},
         { version = "1.9.22", date = "2026年12月28日", sections = {
                 { title = "目標搜尋", items = {
@@ -4802,6 +4835,9 @@ NS.PatchNotesData = {
                 }},
                 { title = "Настройки", items = {
                     "В **режиме геймпада** меняй настройки с помощью **ползунков**. Так не откроется меню, которое могло блокировать управление.",
+                }},
+                { title = "Конфиденциальность", items = {
+                    "При закрытии окна **Копировать диагностику** отчёт из него удаляется. В настройках меток указано, что видит группа.",
                 }},
             }},
         { version = "1.9.22", date = "28 декабря 2026 г.", sections = {
@@ -5003,6 +5039,9 @@ NS.PatchNotesData = {
                 { title = "Opciones", items = {
                     "En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.",
                 }},
+                { title = "Privacidad", items = {
+                    "Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.",
+                }},
             }},
         { version = "1.9.22", date = "28 de diciembre de 2026", sections = {
                 { title = "Búsqueda de objetivos", items = {
@@ -5196,7 +5235,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
-    ["2.0.0"] = {types={{"important", "added", "added"}, {"fixed"}}},
+    ["2.0.0"] = {types={{"important", "added", "added"}, {"fixed"}, {"changed"}}},
     ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
     ["1.9.20"] = {date="2026-12-24", types={{"fixed", "fixed", "fixed"}}},

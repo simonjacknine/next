@@ -10,6 +10,9 @@
 ### Configurações
 - No **modo de controle**, use as **barras deslizantes** para ajustar as opções. Assim você evita abrir um menu que podia bloquear os comandos.
 
+### Privacidade
+- Fechar **Copiar diagnóstico** limpa o relatório da janela. As opções de marcação explicam o que seu grupo pode ver.
+
 ## 1.9.22 – 28 de dezembro de 2026
 
 ### Busca de alvos

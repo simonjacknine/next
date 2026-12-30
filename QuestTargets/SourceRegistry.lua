@@ -557,6 +557,27 @@ local function append(result, seen, source, pending)
     end
 end
 
+-- Source handles are session-local and revoked on unregister. Build a view
+-- directly from its owner so even shared names cannot leak other provenance.
+function Registry.ReadOwnTargets(scope, handle)
+    local source = owner(handle)
+    if not source then return nil, "INVALID_HANDLE" end
+    if not Core.Readable(scope) or (scope ~= nil and scope ~= source.scope) then return nil, "INVALID_SCOPE" end
+    local result = {revision=source.revision, sources={}, candidates={}}
+    append(result, {}, source)
+    return result
+end
+
+function Registry.ReadOwnStatus(handle)
+    if not Core.Readable(handle) then return nil, "INVALID_HANDLE" end
+    if handle == nil then return {} end
+    local source = owner(handle)
+    if not source then return nil, "INVALID_HANDLE" end
+    local info = summary(source)
+    info.actions, info.ui = copy(source.actions), copy(source.ui)
+    return {info}
+end
+
 function Registry.GetTargetSnapshot(scope)
     if not Core.Readable(scope) or (scope ~= nil and not Contract.scopes[scope]) then return nil, "INVALID_SCOPE" end
     local result = {revision=revision, sources={}, candidates={}}

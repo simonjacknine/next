@@ -12,6 +12,9 @@ Cambios para jugadores, empezando por la versión más reciente. Las indicacione
 ### Ajustes
 - En el **modo mando**, usa los **deslizadores** para cambiar los ajustes. Así evitas abrir un menú que podía bloquear los controles.
 
+### Privacidad
+- Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.
+
 ## 1.9.22 – 28 de diciembre de 2026
 
 ### Búsqueda de objetivos

@@ -10,6 +10,9 @@
 ### Impostazioni
 - In **modalità controller**, usa i **cursori** per modificare le opzioni. In questo modo eviti di aprire un menu che poteva bloccare i comandi.
 
+### Privacy
+- Quando chiudi **Copia diagnostica**, il rapporto viene cancellato dalla finestra. Le opzioni di contrassegno spiegano cosa vede il gruppo.
+
 ## 1.9.22 – 28 dicembre 2026
 
 ### Ricerca dei bersagli

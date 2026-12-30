@@ -134,7 +134,26 @@ class ContractTests(unittest.TestCase):
             function register(id,reader)
                 return assert(api.RegisterTargetSource("test."..id,descriptor(id,reader)))
             end
-            function view() return api.GetTargetSnapshot("guide") end
+            function view() return NS.SourceRegistry.GetTargetSnapshot("guide") end
+        """)
+
+    def test_public_readers_are_source_scoped(self):
+        self.provider()
+        self.lua.execute("""
+            local a=register("one")
+            local b=register("two",function() return snapshot("Other",1) end)
+            boot()
+            local denied,why=api.GetTargetSnapshot("guide")
+            assert(not denied and why=="INVALID_HANDLE")
+            assert(not api.GetTargetSnapshot("guide",{}))
+            assert(not api.GetTargetSnapshot("quest",a))
+            assert(#api.GetIntegrationStatus().sources==0)
+            local mine=api.GetTargetSnapshot("guide",a)
+            assert(#mine.candidates==1 and mine.candidates[1].targetName=="Falke")
+            assert(#mine.sources==1 and #mine.candidates[1].provenance==1)
+            assert(api.GetTargetSnapshot(nil,b).candidates[1].targetName=="Other")
+            assert(api.UnregisterTargetSource(a) and not api.GetTargetSnapshot(nil,a))
+            assert(not api.GetIntegrationStatus(a))
         """)
 
     def test_registration_contract_and_lifetime(self):
@@ -257,7 +276,7 @@ class ContractTests(unittest.TestCase):
             copy.candidates[1].knownSpawns[1].x=1
             copy.sources[1].status="forged"
             assert(view().candidates[1].knownSpawns[1].x==.2 and view().sources[1].status=="ready")
-            assert(#api.GetTargetSnapshot("rare").candidates==0 and not api.GetTargetSnapshot("bogus"))
+            assert(#NS.SourceRegistry.GetTargetSnapshot("rare").candidates==0 and not api.GetTargetSnapshot("bogus",h))
             assert(NS.UI.master.entry.names.Fuchs and not NS.UI.master.entry.names.fuchs)
             assert(api.UnregisterTargetSource(h))
             register("three")
@@ -284,10 +303,10 @@ class ContractTests(unittest.TestCase):
             ui.label="changed"
             assert(reads==0 and #frames==framesBefore)
             boot()
-            local record=api.GetIntegrationStatus().sources[1]
+            local record=api.GetIntegrationStatus(h).sources[1]
             assert(record.ui[1].label=="Step 2" and record.actions[1].id=="jump")
             record.ui[1].label="mutated"
-            assert(api.GetIntegrationStatus().sources[1].ui[1].label=="Step 2")
+            assert(api.GetIntegrationStatus(h).sources[1].ui[1].label=="Step 2")
             assert(api.UnregisterTargetSource(h))
             assert(#api.GetIntegrationStatus().sources==0 and not api.RegisterUIContribution(h,ui))
         """)
@@ -452,7 +471,7 @@ class ContractTests(unittest.TestCase):
     def test_native_quest_snapshot_without_third_party_sources(self):
         self.connect()
         self.lua.execute("""
-            local function quests() return NextAPI.GetTargetSnapshot("quest") end
+            local function quests() return NS.SourceRegistry.GetTargetSnapshot("quest") end
             assert(quests().sources[1].status=="waiting")
             boot()
             local snapshot=quests()

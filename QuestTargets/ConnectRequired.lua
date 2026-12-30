@@ -102,7 +102,7 @@ function NS.PilotChanged(field)
 end
 
 function NS.PluginStatus(logical)
-    local peer = _G.NextConnectAPI
+    local peer = NS.connectReaders or _G.NextConnectAPI
     if NS.engineBlocked or not peer or type(peer.GetPluginStatus) ~= "function" then return end
     local p = peer.GetPluginStatus(owners[logical])
     if p and p.logicalSourceId == logical then return p end

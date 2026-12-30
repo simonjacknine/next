@@ -25,7 +25,8 @@ local statuses = {
 -- Validate the snapshot before placing addon names in WoW font strings.
 -- An older Connect without the inventory API cannot certify an empty list.
 local function inventory()
-    local get = NextConnectAPI and NextConnectAPI.GetIntegrationInventory
+    local peer = NS.connectReaders or NextConnectAPI
+    local get = peer and peer.GetIntegrationInventory
     if type(get) ~= "function" then return end
     local ok, items = pcall(get)
     local readable = NS.Core.Readable

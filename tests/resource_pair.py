@@ -163,12 +163,12 @@ def farming(args):
         assert(saved[1].points[1].x==.25)
         assert(farm.SearchEntry(app).names.Golem)
         assert(macro("ItemTree Mobs"):find("Golem"))
-        local snapshot=NextAPI.GetTargetSnapshot("farm")
+        local snapshot=NS.SourceRegistry.GetTargetSnapshot("farm")
         local visible=snapshot.candidates[1]
         assert(visible and visible.targetName=="Golem" and visible.intent=="farm","missing farm snapshot")
         assert(visible.provenance[1].sourceId=="jacknine.next.itemtree")
         visible.targetName="changed"
-        assert(NextAPI.GetTargetSnapshot("farm").candidates[1].targetName=="Golem")
+        assert(NS.SourceRegistry.GetTargetSnapshot("farm").candidates[1].targetName=="Golem")
         local old=created
         combat=true;assert(not farm.Import(app));combat=false
         assert(models==1 and app.db.itemTreeTargets==saved)
@@ -183,7 +183,7 @@ def farming(args):
         enabled("itemtree",false)
         assert(not farm.Enabled(app) and app.db.itemTreeIntegration==false)
         assert(not importButton:IsShown() and not farm.SearchEntry(app))
-        assert(#NextAPI.GetTargetSnapshot("farm").candidates==0)
+        assert(#NS.SourceRegistry.GetTargetSnapshot("farm").candidates==0)
         local stale=models
         click(importButton,"LeftButton")
         assert(models==stale)
@@ -313,7 +313,7 @@ def combined(args):
         assert(status("silverdragon")=="ACTIVE")
         local entry=read()
         assert(entry and #entry.nameList==2 and entry.names.Frostfang and entry.names.Hogger)
-        local snapshot=NextAPI.GetTargetSnapshot("rare")
+        local snapshot=NS.SourceRegistry.GetTargetSnapshot("rare")
         assert(#snapshot.candidates==2)
         for _,c in ipairs(snapshot.candidates) do
             if c.targetName=="Hogger" then

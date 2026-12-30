@@ -14,6 +14,9 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 ### Einstellungen
 - Im **Gamepad-Modus** ersetzen **Schieberegler** die Auswahlmenüs, die deine Eingaben in den Einstellungen blockieren konnten. <!-- gazette:fixed -->
 
+### Datenschutz
+- Beim Schließen von **Diagnose kopieren** wird der Bericht im Fenster gelöscht. Die Markierungsoptionen erklären, was deine Gruppe sehen kann. <!-- gazette:changed -->
+
 ## 1.9.22 – 28.12.2026
 
 ### Zielsuche

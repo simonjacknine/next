@@ -10,6 +10,9 @@
 ### Opciones
 - En el **modo de control**, usa los **deslizadores** para cambiar las opciones. Así evitas abrir un menú que podía bloquear los controles.
 
+### Privacidad
+- Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.
+
 ## 1.9.22 – 28 de diciembre de 2026
 
 ### Búsqueda de objetivos

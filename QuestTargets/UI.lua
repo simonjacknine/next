@@ -1174,18 +1174,32 @@ function UI.FeedbackLink()
         OnAccept = selectLink,
         button3 = L("copyDiagnostics"),
         OnAlt = function(linkDialog)
-            local snapshot = NS.Diagnostics.FeedbackSnapshot(NS.app)
-            local form = NS.Diagnostics.FeedbackFormText(snapshot)
-            local function selectForm(dialog) return selectText(dialog, form) end
+            -- Capture only once the popup has a slot. Blizzard keeps these
+            -- callbacks in a global table even after the popup has closed.
+            local snapshot, form, closed
+            local function selectForm(dialog)
+                if form then return selectText(dialog, form) end
+            end
+            local function showReport(dialog)
+                if closed then return end
+                snapshot = snapshot or NS.Diagnostics.FeedbackSnapshot(NS.app)
+                form = form or NS.Diagnostics.FeedbackFormText(snapshot)
+                return selectForm(dialog)
+            end
+            local function clearReport(dialog)
+                closed, form, snapshot = true, nil, nil
+                local box = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox or dialog.EditBox
+                if box then box:SetText("") end
+            end
             local copyKey = "QUESTTARGETS_COPY_DIAGNOSTICS"
             StaticPopupDialogs[copyKey] = {
                 text = L("diagnosticsPreview"):format(L("diagnosticsForm"), L("diagnosticsFull")),
                 hasEditBox = true,
                 button1 = L("diagnosticsForm"), button2 = OKAY or "OK", button3 = L("diagnosticsFull"),
-                editBoxWidth = 320, maxLetters = #snapshot, timeout = 0, whileDead = true, hideOnEscape = true,
-                OnShow = selectForm, OnAccept = selectForm,
+                editBoxWidth = 320, maxLetters = 16384, timeout = 0, whileDead = true, hideOnEscape = true,
+                OnShow = showReport, OnAccept = selectForm, OnHide = clearReport,
                 noCloseOnAlt = true,
-                OnAlt = function(dialog) return selectText(dialog, snapshot) end,
+                OnAlt = function(dialog) if snapshot then return selectText(dialog, snapshot) end end,
             }
             -- OnAlt runs before Blizzard closes the URL popup. Free its slot
             -- first so the next dialog can acquire focus even if all slots are in use.

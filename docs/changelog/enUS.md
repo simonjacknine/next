@@ -12,6 +12,9 @@ Player-facing changes, newest version first. Historical installation notes apply
 ### Settings
 - In **gamepad mode**, use **sliders** to change options. This avoids opening a menu that could block input.
 
+### Privacy
+- Closing **Copy diagnostics** clears the report from the window. Marking options now explain what your group can see.
+
 ## 1.9.22 – Dec 28, 2026
 
 ### Target search

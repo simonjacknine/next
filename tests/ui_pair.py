@@ -177,8 +177,9 @@ def inventory(args, client_name, interface, keys):
         boot();flush()
     """, lua.table_from({h:True for h in hosts}))
     api = lua.globals().NextConnectAPI
-    rows = {r.title:r.status for r in api.GetIntegrationInventory().values()}
-    suggested = set(api.GetSuggestedPlugins().values())
+    assert api.GetIntegrationInventory is None and api.GetSuggestedPlugins is None
+    rows = {r.title:r.status for r in lua.globals().NS.connectReaders.GetIntegrationInventory().values()}
+    suggested = set(lua.globals().peer.GetSuggestedPlugins().values())
     assert len(rows)==len(keys), (client_name, rows)
     # Use the packaged plugin titles as an independent inventory reference.
     for key in keys:

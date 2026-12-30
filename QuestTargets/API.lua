@@ -12,8 +12,10 @@ function API.GetCapabilities()
     return {targetSource=true, masterAction=true, statusContribution=true}
 end
 
-function API.GetIntegrationStatus()
-    return {state=Engine.state, sources=NS.SourceRegistry.Status()}
+function API.GetIntegrationStatus(handle)
+    local sources, err = NS.SourceRegistry.ReadOwnStatus(handle)
+    if not sources then return nil, err end
+    return {state=Engine.state, sources=sources}
 end
 
 local function public(fn)
@@ -27,7 +29,7 @@ local Registry = NS.SourceRegistry
 API.RegisterTargetSource = public(Registry.RegisterTargetSource)
 API.UnregisterTargetSource = public(Registry.UnregisterTargetSource)
 API.InvalidateSource = public(Registry.InvalidateSource)
-API.GetTargetSnapshot = public(Registry.GetTargetSnapshot)
+API.GetTargetSnapshot = public(Registry.ReadOwnTargets)
 API.Subscribe = public(Registry.Subscribe)
 API.RegisterActionContribution = public(Registry.RegisterActionContribution)
 API.RegisterUIContribution = public(Registry.RegisterUIContribution)
@@ -43,14 +45,20 @@ local function negotiate(peer)
     if not readable(capabilities) or type(capabilities) ~= "table"
         or capabilities.engineRegistration ~= true or peer.GetEngineStatus() ~= "WAITING_CORE" then return false end
     local service = NS.ConnectOverlays
+    local readers
     local accepted = peer.RegisterEngine({
+        acceptReaders=function(value)
+            if not readers and readable(value) and type(value) == "table" then readers = value end
+        end,
         guideQueries=NS.GuideQueries, resources=NS.ConnectResources, picker=NS.ConnectPicker,
         preferences=NS.pilotPreferences, registerSource=NS.connectAlpha and Registry.RegisterFromConnect,
         overlays=NS.connectAlpha and {Open=service.Open, Update=service.Update, Close=service.Close,
             HasTarget=service.HasTarget},
         apiMajor=1, apiMinor=0, api=API, capabilities=API.GetCapabilities(),
     })
-    return accepted == true and peer.GetEngineStatus() == "READY"
+    if accepted ~= true or peer.GetEngineStatus() ~= "READY" then return false end
+    NS.connectReaders = readers
+    return true
 end
 
 function Engine.Connect()

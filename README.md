@@ -282,6 +282,11 @@ Include your WoW client, Next! version and steps to reproduce the problem.
 in Next! and paste the text only into the form's **Next! Diagnostics** field.
 The public issue receives a reference to the private report.
 
+Share only the affected integration and steps to reproduce the problem. Keep
+full `/qt debug` output, macros, keybindings and SavedVariables private. Hide
+chat, character names and account paths in screenshots. See [local data and
+cleanup](docs/privacy.md) and [feedback privacy](https://feedback.jacknine.org/privacy).
+
 ## Development
 
 <details>

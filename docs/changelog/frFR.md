@@ -12,6 +12,9 @@ Changements pour les joueurs, de la version la plus récente à la plus ancienne
 ### Options
 - En **mode manette**, utilisez les **curseurs** pour modifier vos réglages. Vous évitez ainsi d’ouvrir un menu qui pouvait bloquer les commandes.
 
+### Confidentialité
+- Fermer **Copier le diagnostic** efface le rapport de la fenêtre. Les options de marquage indiquent ce que voit votre groupe.
+
 ## 1.9.22 – 28 décembre 2026
 
 ### Recherche de cibles

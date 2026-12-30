@@ -144,12 +144,12 @@ def guide(products):
         toggle:GetScript("OnClick")(toggle)
         assert(master.entry.names.Hogger and subscriptions==1,"re-enable without waiting for a timer")
         flush()
-        assert(#NextAPI.GetTargetSnapshot("guide").candidates==2)
+        assert(#NS.SourceRegistry.GetTargetSnapshot("guide").candidates==2)
         assert(table.concat(NS.TargetSources.MasterModules(app),","):find("OpenXP",1,true))
         local count=guideReads
         wanted={{name="Marschall Dughan",enemy=false}}
         for i=1,100 do changed("STEP_CHANGED") end
-        assert(guideReads==count and #NextAPI.GetTargetSnapshot("guide").candidates==0)
+        assert(guideReads==count and #NS.SourceRegistry.GetTargetSnapshot("guide").candidates==0)
         flush()
         assert(guideReads==count+1 and master.entry.finisherNames["Marschall Dughan"])
         assert(macroBody:find("Marschall Dughan",1,true) and not macroBody:find("Hogger",1,true))
@@ -249,7 +249,7 @@ def coexistence(products):
         end
         local h,reason=NextAPI.RegisterTargetSource("another.openxp",descriptor())
         assert(not h and reason=="DUPLICATE_SOURCE")
-        assert(#NextConnectAPI.GetPluginSnapshot()==2 and #NextAPI.GetTargetSnapshot("guide").sources==1)
+        assert(#NextConnectAPI.GetPluginSnapshot()==2 and #NS.SourceRegistry.GetTargetSnapshot("guide").sources==1)
         assert(subscriptions==1 and not QuestTargetsConnectOverlay2)
         local api=NextConnectAPI
         assert(api.UnregisterPlugin(peer.byId["jacknine.next.openxp"].handle))
