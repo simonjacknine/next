@@ -1,5 +1,10 @@
 # Next – Notas del parche
 
+## 1.9.24 – Vista previa
+
+### Privacidad
+- Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.
+
 ## 1.9.23 – 30 de diciembre de 2026
 
 ### Anuncio de Next! 2.0

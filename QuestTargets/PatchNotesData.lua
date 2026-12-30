@@ -2,6 +2,11 @@
 local _, NS = ...
 NS.PatchNotesData = {
     deDE = {
+        { version = "1.9.24", date = "Vorschau", sections = {
+                { title = "Datenschutz", items = {
+                    "Beim Schließen von **Diagnose kopieren** wird der Bericht im Fenster gelöscht. Die Markierungsoptionen erklären, was deine Gruppe sehen kann.",
+                }},
+            }},
         { version = "1.9.23", date = "30.12.2026", sections = {
                 { title = "Ankündigung zu Next! 2.0", items = {
                     "**Letztes Update der Reihe 1.x.** Heute musst du nichts ändern. Die Ankündigung erscheint einmal pro Account beim Login, auch bei abgeschalteten automatischen Patchnotes.",
@@ -633,6 +638,11 @@ NS.PatchNotesData = {
             }},
     },
     enUS = {
+        { version = "1.9.24", date = "Preview", sections = {
+                { title = "Privacy", items = {
+                    "Closing **Copy diagnostics** clears the report from the window. Marking options now explain what your group can see.",
+                }},
+            }},
         { version = "1.9.23", date = "Dec 30, 2026", sections = {
                 { title = "Next! 2.0 announcement", items = {
                     "**Last 1.x update.** Nothing changes today. The login announcement appears once per account, even with automatic patch notes off.",
@@ -1264,6 +1274,11 @@ NS.PatchNotesData = {
             }},
     },
     esES = {
+        { version = "1.9.24", date = "Vista previa", sections = {
+                { title = "Privacidad", items = {
+                    "Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.",
+                }},
+            }},
         { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
@@ -1895,6 +1910,11 @@ NS.PatchNotesData = {
             }},
     },
     frFR = {
+        { version = "1.9.24", date = "Aperçu", sections = {
+                { title = "Confidentialité", items = {
+                    "Fermer **Copier le diagnostic** efface le rapport de la fenêtre. Les options de marquage indiquent ce que voit votre groupe.",
+                }},
+            }},
         { version = "1.9.23", date = "30 décembre 2026", sections = {
                 { title = "Annonce de Next! 2.0", items = {
                     "**Dernière mise à jour de la série 1.x.** Rien à changer aujourd’hui. L’annonce apparaît une fois par compte même si les notes automatiques sont désactivées.",
@@ -2526,6 +2546,11 @@ NS.PatchNotesData = {
             }},
     },
     trTR = {
+        { version = "1.9.24", date = "Önizleme", sections = {
+                { title = "Gizlilik", items = {
+                    "**Tanılamayı kopyala** penceresini kapatınca rapor pencereden silinir. İşaretleme seçenekleri grubunun ne görebileceğini açıklar.",
+                }},
+            }},
         { version = "1.9.23", date = "30 Aralık 2026", sections = {
                 { title = "Next! 2.0 duyurusu", items = {
                     "**Son 1.x güncellemesi.** Bugün değişiklik gerekmiyor. Otomatik notlar kapalı olsa da duyuru hesap başına bir kez gösterilir.",
@@ -3157,6 +3182,11 @@ NS.PatchNotesData = {
             }},
     },
     zhCN = {
+        { version = "1.9.24", date = "预览", sections = {
+                { title = "隐私", items = {
+                    "关闭**复制诊断信息**窗口后，窗口中的报告会被清空。标记选项现已说明队友可以看到哪些内容。",
+                }},
+            }},
         { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最后一次更新。** 今天无需任何更改。即使关闭自动更新说明，每个账号也会在登录时看到一次公告。",
@@ -3788,6 +3818,11 @@ NS.PatchNotesData = {
             }},
     },
     ptBR = {
+        { version = "1.9.24", date = "Prévia", sections = {
+                { title = "Privacidade", items = {
+                    "Fechar **Copiar diagnóstico** limpa o relatório da janela. As opções de marcação explicam o que seu grupo pode ver.",
+                }},
+            }},
         { version = "1.9.23", date = "30 de dezembro de 2026", sections = {
                 { title = "Aviso sobre o Next! 2.0", items = {
                     "**Última atualização da série 1.x.** Nada muda hoje. O anúncio aparece uma vez por conta, mesmo com as notas automáticas desativadas.",
@@ -3987,6 +4022,11 @@ NS.PatchNotesData = {
             }},
     },
     itIT = {
+        { version = "1.9.24", date = "Anteprima", sections = {
+                { title = "Privacy", items = {
+                    "Quando chiudi **Copia diagnostica**, il rapporto viene cancellato dalla finestra. Le opzioni di contrassegno spiegano cosa vede il gruppo.",
+                }},
+            }},
         { version = "1.9.23", date = "30 dicembre 2026", sections = {
                 { title = "Annuncio di Next! 2.0", items = {
                     "**Ultimo aggiornamento della serie 1.x.** Oggi non cambia nulla. L’annuncio appare una volta per account anche se le note automatiche sono disattivate.",
@@ -4186,6 +4226,11 @@ NS.PatchNotesData = {
             }},
     },
     koKR = {
+        { version = "1.9.24", date = "미리 보기", sections = {
+                { title = "개인정보 보호", items = {
+                    "**진단 정보 복사** 창을 닫으면 창의 보고서가 지워집니다. 징표 옵션에 파티원에게 보이는 정보가 표시됩니다.",
+                }},
+            }},
         { version = "1.9.23", date = "2026년 12월 30일", sections = {
                 { title = "Next! 2.0 공지", items = {
                     "**1.x 마지막 업데이트입니다.** 지금은 변경할 필요가 없습니다. 자동 패치 노트를 꺼도 계정당 한 번 공지가 표시됩니다.",
@@ -4385,6 +4430,11 @@ NS.PatchNotesData = {
             }},
     },
     jaJP = {
+        { version = "1.9.24", date = "プレビュー", sections = {
+                { title = "プライバシー", items = {
+                    "**診断情報のコピー**を閉じると、ウィンドウ内のレポートが消去されます。マークの設定でグループに何が見えるか確認できます。",
+                }},
+            }},
         { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 のお知らせ", items = {
                     "**1.x 最後の更新です。** 今は変更不要です。自動パッチノートがオフでもアカウントごとに一度だけお知らせが表示されます。",
@@ -4584,6 +4634,11 @@ NS.PatchNotesData = {
             }},
     },
     zhTW = {
+        { version = "1.9.24", date = "預覽", sections = {
+                { title = "隱私權", items = {
+                    "關閉**複製診斷資訊**視窗後，視窗內的報告會清空。標記選項會說明隊友能看到哪些內容。",
+                }},
+            }},
         { version = "1.9.23", date = "2026年12月30日", sections = {
                 { title = "Next! 2.0 公告", items = {
                     "**1.x 系列最後一次更新。** 今天無需變更。即使關閉自動更新說明，每個帳號登入時也會看到一次公告。",
@@ -4783,6 +4838,11 @@ NS.PatchNotesData = {
             }},
     },
     ruRU = {
+        { version = "1.9.24", date = "Предварительный обзор", sections = {
+                { title = "Конфиденциальность", items = {
+                    "При закрытии окна **Копировать диагностику** отчёт из него удаляется. В настройках меток указано, что видит группа.",
+                }},
+            }},
         { version = "1.9.23", date = "30 декабря 2026 г.", sections = {
                 { title = "Анонс Next! 2.0", items = {
                     "**Последнее обновление ветки 1.x.** Сегодня ничего менять не нужно. Объявление появится один раз на учётную запись, даже если автопоказ описаний обновлений отключён.",
@@ -4982,6 +5042,11 @@ NS.PatchNotesData = {
             }},
     },
     esMX = {
+        { version = "1.9.24", date = "Vista previa", sections = {
+                { title = "Privacidad", items = {
+                    "Al cerrar **Copiar diagnóstico**, se borra el informe de la ventana. Las opciones de marcado explican qué puede ver tu grupo.",
+                }},
+            }},
         { version = "1.9.23", date = "30 de diciembre de 2026", sections = {
                 { title = "Anuncio de Next! 2.0", items = {
                     "**Última actualización de la serie 1.x.** Hoy no tienes que cambiar nada. El anuncio aparece una vez por cuenta aunque desactives las notas automáticas.",
@@ -5183,6 +5248,7 @@ NS.PatchNotesData = {
 }
 
 NS.GazetteReleases = {
+    ["1.9.24"] = {types={{"changed"}}},
     ["1.9.23"] = {date="2026-12-30", types={{"added", "important"}, {"fixed"}}},
     ["1.9.22"] = {date="2026-12-28", types={{"fixed"}}},
     ["1.9.21"] = {date="2026-12-27", types={{"fixed"}, {"fixed"}}},
@@ -5250,13 +5316,13 @@ NS.GazetteReleases = {
 
 -- Reuse entries published before these translations were added.
 local historySources = {
-    ptBR = {locale = "enUS", translated = 20},
-    itIT = {locale = "enUS", translated = 20},
-    koKR = {locale = "enUS", translated = 20},
-    jaJP = {locale = "enUS", translated = 20},
-    zhTW = {locale = "enUS", translated = 20},
-    ruRU = {locale = "enUS", translated = 20},
-    esMX = {locale = "esES", translated = 20},
+    ptBR = {locale = "enUS", translated = 21},
+    itIT = {locale = "enUS", translated = 21},
+    koKR = {locale = "enUS", translated = 21},
+    jaJP = {locale = "enUS", translated = 21},
+    zhTW = {locale = "enUS", translated = 21},
+    ruRU = {locale = "enUS", translated = 21},
+    esMX = {locale = "esES", translated = 21},
 }
 for locale, fallback in pairs(historySources) do
     local history = NS.PatchNotesData[fallback.locale]

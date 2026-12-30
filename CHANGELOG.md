@@ -4,6 +4,11 @@ Spielerchronik ab der ersten belegten Veröffentlichung. Die neueste Version ste
 
 [English](docs/changelog/enUS.md) · [Español (España)](docs/changelog/esES.md) · [Français](docs/changelog/frFR.md) · [Türkçe](docs/changelog/trTR.md) · [简体中文](docs/changelog/zhCN.md) · [Português (Brasil)](docs/changelog/ptBR.md) · [Italiano](docs/changelog/itIT.md) · [한국어](docs/changelog/koKR.md) · [日本語](docs/changelog/jaJP.md) · [繁體中文](docs/changelog/zhTW.md) · [Русский](docs/changelog/ruRU.md) · [Español (Latinoamérica)](docs/changelog/esMX.md)
 
+## 1.9.24 – Vorschau
+
+### Datenschutz
+- Beim Schließen von **Diagnose kopieren** wird der Bericht im Fenster gelöscht. Die Markierungsoptionen erklären, was deine Gruppe sehen kann. <!-- gazette:changed -->
+
 ## 1.9.23 – 30.12.2026
 
 ### Ankündigung zu Next! 2.0

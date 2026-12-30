@@ -2,6 +2,11 @@
 
 Changements pour les joueurs, de la version la plus récente à la plus ancienne. Les indications d’installation historiques s’appliquent à la version indiquée.
 
+## 1.9.24 – Aperçu
+
+### Confidentialité
+- Fermer **Copier le diagnostic** efface le rapport de la fenêtre. Les options de marquage indiquent ce que voit votre groupe.
+
 ## 1.9.23 – 30 décembre 2026
 
 ### Annonce de Next! 2.0

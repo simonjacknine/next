@@ -1,5 +1,10 @@
 # Next – Notas da atualização
 
+## 1.9.24 – Prévia
+
+### Privacidade
+- Fechar **Copiar diagnóstico** limpa o relatório da janela. As opções de marcação explicam o que seu grupo pode ver.
+
 ## 1.9.23 – 30 de dezembro de 2026
 
 ### Aviso sobre o Next! 2.0
